@@ -21,6 +21,7 @@ const dataExport = loadSharedModule('../setup/data/index.js', '__openclawData');
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = resolve(__dirname, '../web');
+const SETUP_VERSION = (() => { try { return JSON.parse(fs.readFileSync(resolve(__dirname, '../../package.json'), 'utf8')).version || '0.0.0'; } catch { return '0.0.0'; } })();
 const DEFAULT_PROJECT_NAME = 'openclaw-bot';
 const STATE_FILE = '.openclaw-setup-state.json';
 const DEFAULT_MODEL = 'smart-route';
@@ -410,6 +411,12 @@ async function syncRuntimeState(projectDir) {
   state.mode = state.mode || rt.mode;
   state.syncSource = rt.syncSource || 'config';
   state.installed = true;
+  // Auto-sync Docker files if outdated
+  if (rt.mode === 'docker') {
+    await syncDockerInfra(projectDir).catch((err) =>
+      sendLog(`[sync] Docker infra sync skipped: ${err.message}`)
+    );
+  }
 }
 
 function uniqueSlug(base, used) {
@@ -1321,6 +1328,77 @@ function getBotContainerName(projectDir) {
   return 'openclaw-bot';
 }
 
+async function syncDockerInfra(projectDir) {
+  const dockerDir = join(projectDir, 'docker', 'openclaw');
+  if (!existsSync(join(dockerDir, 'docker-compose.yml'))) return false;
+
+  // Check existing entrypoint version stamp
+  const entrypointPath = join(dockerDir, 'entrypoint.sh');
+  const existingEntrypoint = existsSync(entrypointPath)
+    ? await fsp.readFile(entrypointPath, 'utf8').catch(() => '') : '';
+  const existingVersion = (existingEntrypoint.match(/# openclaw-setup v([\d.]+)/) || [])[1] || '0.0.0';
+
+  // Only regenerate if version differs
+  if (existingVersion === SETUP_VERSION) return false;
+
+  // Read existing compose to preserve customizations
+  const compose = await readComposeText(projectDir);
+  const botContainer = parseComposeServiceContainerName(compose, 'ai-bot') || `openclaw-${slugify(basename(projectDir))}`;
+  const routerContainer = parseComposeServiceContainerName(compose, '9router') || `9router-${slugify(basename(projectDir))}`;
+  const composeName = (compose.match(/^name:\s*(\S+)/m) || [])[1] || `oc-${slugify(basename(projectDir))}`;
+  const gatewayPort = state.gatewayPort || 18789;
+  const routerPort = state.routerPort || 20128;
+
+  // Detect features from openclaw.json
+  const cfgPath = join(projectDir, '.openclaw', 'openclaw.json');
+  let hasZalo = false;
+  let hasBrowser = false;
+  try {
+    const cfg = JSON.parse(await fsp.readFile(cfgPath, 'utf8'));
+    hasZalo = !!cfg.channels?.zalouser?.enabled;
+    hasBrowser = !!cfg.browser?.enabled;
+  } catch {}
+
+  // Regenerate with detected settings
+  const docker = buildDockerArtifacts({
+    is9Router: true,
+    openClawNpmSpec: OPENCLAW_NPM_SPEC,
+    openClawRuntimePackages: '',
+    allSkills: [],
+    dockerfilePlugins: [],
+    hasBrowser,
+    gatewayPort,
+    routerPort,
+    singleComposeName: composeName,
+    singleAppContainerName: botContainer,
+    singleRouterContainerName: routerContainer,
+    runtimeCommandParts: [
+      hasZalo ? 'ensure_zalouser' : '',
+      'while true; do sleep 5; openclaw devices approve --latest 2>/dev/null || true; done >/dev/null 2>&1 &',
+    ].filter(Boolean),
+    plainSingleExtraHosts: hasBrowser,
+  });
+
+  // Inject version stamp into entrypoint
+  let entryScript = docker.entrypointScript || '';
+  entryScript = entryScript.replace('#!/bin/sh', `#!/bin/sh\n# openclaw-setup v${SETUP_VERSION}`);
+
+  // Write updated files preserving env_file path convention
+  const newCompose = String(docker.compose || '')
+    .replace(/env_file:\s*\n\s*-\s*\.env/g, 'env_file:\n      - ../../.env')
+    .replace(/env_file:\s*\.env/g, 'env_file: ../../.env');
+
+  sendLog(`[sync] Updating Docker infrastructure files (v${existingVersion} \u2192 v${SETUP_VERSION})`);
+  await fsp.writeFile(join(dockerDir, 'Dockerfile'), docker.dockerfile, 'utf8');
+  await fsp.writeFile(join(dockerDir, 'docker-compose.yml'), newCompose, 'utf8');
+  await fsp.writeFile(entrypointPath, entryScript, 'utf8');
+  if (docker.syncScript) await fsp.writeFile(join(dockerDir, 'sync.js'), docker.syncScript, 'utf8');
+  if (docker.patchScript) await fsp.writeFile(join(dockerDir, 'patch-9router.js'), docker.patchScript, 'utf8');
+
+  sendLog(`[sync] Docker files updated to v${SETUP_VERSION}. Next rebuild will use new infrastructure.`);
+  return true;
+}
+
 async function recreateDockerBot(projectDir) {
   const composeFile = join(projectDir, 'docker', 'openclaw', 'docker-compose.yml');
   if (!existsSync(composeFile)) return false;
@@ -1343,6 +1421,8 @@ async function updateRuntime(target, projectDir) {
       await run('docker', ['compose', 'pull', '9router'], { cwd: dockerDir }).catch(() => {});
       await run('docker', ['compose', 'up', '-d', '--force-recreate', '9router'], { cwd: dockerDir });
     } else {
+      // Ensure Docker files are current before rebuilding
+      await syncDockerInfra(projectDir).catch(() => {});
       const serviceName = getBotServiceName(projectDir);
       const containerName = getBotContainerName(projectDir);
       await run('docker', ['compose', 'build', '--no-cache', serviceName], { cwd: dockerDir });
@@ -1443,7 +1523,8 @@ async function writeCoreProject({ projectDir, osChoice, mode, gatewayPort = 1878
     sendLog(`[writeCoreProject] Writing docker files to ${dockerDir} (compose ${compose.length} bytes, routerPort=${routerPort})`);
     await fsp.writeFile(join(dockerDir, 'Dockerfile'), docker.dockerfile, 'utf8');
     await fsp.writeFile(join(dockerDir, 'docker-compose.yml'), compose, 'utf8');
-    await fsp.writeFile(join(dockerDir, 'entrypoint.sh'), docker.entrypointScript || docker.entrypoint || '', 'utf8');
+    const entryScript = (docker.entrypointScript || docker.entrypoint || '').replace('#!/bin/sh', `#!/bin/sh\n# openclaw-setup v${SETUP_VERSION}`);
+    await fsp.writeFile(join(dockerDir, 'entrypoint.sh'), entryScript, 'utf8');
     // Write 9router helper scripts as separate files (mounted as volumes)
     if (docker.syncScript) await fsp.writeFile(join(dockerDir, 'sync.js'), docker.syncScript, 'utf8');
     if (docker.patchScript) await fsp.writeFile(join(dockerDir, 'patch-9router.js'), docker.patchScript, 'utf8');
@@ -1870,8 +1951,8 @@ async function applyFeatureToggle(projectDir, agentId, kind, id, enabled) {
     cfg.plugins.entries = cfg.plugins.entries || {};
     const pluginAliasMap = {
       'openclaw-zalo-mod': ['zalo-mod', 'openclaw-zalo-mod'],
-      'openclaw-n8n-facebook-crawler': ['openclaw-n8n-facebook-crawler', 'openclaw-facebook-crawler', 'n8n-facebook-crawler'],
-      'openclaw-facebook-poster': ['openclaw-facebook-poster', 'openclaw-n8n-facebook-poster', 'facebook-poster'],
+      'openclaw-facebook-crawler': ['openclaw-facebook-crawler', 'openclaw-n8n-facebook-crawler', 'n8n-facebook-crawler'],
+      'openclaw-n8n-facebook-poster': ['openclaw-n8n-facebook-poster', 'openclaw-facebook-poster', 'facebook-poster'],
     };
     const aliases = pluginAliasMap[id] || [id];
     const existingKey = aliases.find((a) => cfg.plugins.entries[a]) || aliases[0];
@@ -1907,7 +1988,8 @@ async function installFeature(projectDir, agentId, kind, id) {
       sendLog(`[plugin] Installing clawhub:${id} inside container ${botContainer}...`);
       
       let installSuccess = true;
-      const cmdOut = await runCapture('docker', ['exec', botContainer, 'sh', '-lc', `cd /root/project && openclaw plugins install clawhub:${id}`], { cwd: projectDir, shell: false }).catch((err) => {
+      const cleanCmd = `cd /root/project && (openclaw plugins uninstall zalo-mod || true) && (openclaw plugins uninstall openclaw-zalo-mod || true) && (openclaw plugins uninstall ${id} || true) && (openclaw plugins uninstall ${id.replace('openclaw-', '')} || true) && rm -rf .openclaw/extensions/zalo-mod .openclaw/extensions/openclaw-zalo-mod .openclaw/extensions/${id} .openclaw/extensions/${id.replace('openclaw-', '')} && openclaw plugins install clawhub:${id}`;
+      const cmdOut = await runCapture('docker', ['exec', botContainer, 'sh', '-lc', cleanCmd], { cwd: projectDir, shell: false }).catch((err) => {
         const aliases = ['openclaw-zalo-mod', 'zalo-mod', id, id.replace('openclaw-', '')];
         const folderExists = aliases.some((a) => existsSync(join(projectDir, '.openclaw', 'extensions', a)));
         if (folderExists) {
@@ -1928,9 +2010,9 @@ async function installFeature(projectDir, agentId, kind, id) {
         cfg.plugins = cfg.plugins || { entries: {} };
         cfg.plugins.entries = cfg.plugins.entries || {};
         const pluginAliasMap = {
-          'openclaw-zalo-mod': ['openclaw-zalo-mod', 'zalo-mod'],
-          'openclaw-n8n-facebook-crawler': ['openclaw-n8n-facebook-crawler', 'openclaw-facebook-crawler', 'n8n-facebook-crawler'],
-          'openclaw-facebook-poster': ['openclaw-facebook-poster', 'openclaw-n8n-facebook-poster', 'facebook-poster'],
+          'openclaw-zalo-mod': ['zalo-mod', 'openclaw-zalo-mod'],
+          'openclaw-facebook-crawler': ['openclaw-facebook-crawler', 'openclaw-n8n-facebook-crawler', 'n8n-facebook-crawler'],
+          'openclaw-n8n-facebook-poster': ['openclaw-n8n-facebook-poster', 'openclaw-facebook-poster', 'facebook-poster'],
         };
         const aliases = pluginAliasMap[id] || [id];
         const existingKey = aliases.find((a) => cfg.plugins.entries[a]) || aliases[0];
@@ -2016,9 +2098,9 @@ async function installFeature(projectDir, agentId, kind, id) {
         cfg.plugins = cfg.plugins || { entries: {} };
         cfg.plugins.entries = cfg.plugins.entries || {};
         const pluginAliasMap = {
-          'openclaw-zalo-mod': ['openclaw-zalo-mod', 'zalo-mod'],
-          'openclaw-n8n-facebook-crawler': ['openclaw-n8n-facebook-crawler', 'openclaw-facebook-crawler', 'n8n-facebook-crawler'],
-          'openclaw-facebook-poster': ['openclaw-facebook-poster', 'openclaw-n8n-facebook-poster', 'facebook-poster'],
+          'openclaw-zalo-mod': ['zalo-mod', 'openclaw-zalo-mod'],
+          'openclaw-facebook-crawler': ['openclaw-facebook-crawler', 'openclaw-n8n-facebook-crawler', 'n8n-facebook-crawler'],
+          'openclaw-n8n-facebook-poster': ['openclaw-n8n-facebook-poster', 'openclaw-facebook-poster', 'facebook-poster'],
         };
         const aliases = pluginAliasMap[id] || [id];
         const existingKey = aliases.find((a) => cfg.plugins.entries[a]) || aliases[0];
@@ -2039,6 +2121,29 @@ async function installFeature(projectDir, agentId, kind, id) {
     }
   }
   return { ok: true };
+}
+
+async function getInstalledPluginVersion(projectDir, aliases = []) {
+  if (!projectDir) return '';
+  try {
+    const instPath = join(projectDir, '.openclaw', 'plugins', 'installs.json');
+    if (existsSync(instPath)) {
+      const j = JSON.parse(await fsp.readFile(instPath, 'utf8'));
+      const found = (j.plugins || []).find(p => aliases.some(a => String(p.pluginId || '').toLowerCase() === String(a).toLowerCase()));
+      if (found && found.version) return found.version;
+    }
+  } catch (e) {}
+
+  for (const alias of aliases) {
+    try {
+      const pkgPath = join(projectDir, '.openclaw', 'extensions', alias, 'package.json');
+      if (existsSync(pkgPath)) {
+        const pkg = JSON.parse(await fsp.readFile(pkgPath, 'utf8'));
+        if (pkg.version) return pkg.version;
+      }
+    } catch (e) {}
+  }
+  return '';
 }
 
 async function getFeatureFlags(projectDir, agentId = '') {
@@ -2077,15 +2182,15 @@ async function getFeatureFlags(projectDir, agentId = '') {
     );
   const aliases = {
     zalo: ['openclaw-zalo-mod', 'zalo-mod'],
-    crawler: ['openclaw-n8n-facebook-crawler', 'openclaw-facebook-crawler', 'n8n-facebook-crawler'],
-    poster: ['openclaw-facebook-poster', 'openclaw-n8n-facebook-poster', 'facebook-poster'],
+    crawler: ['openclaw-facebook-crawler', 'openclaw-n8n-facebook-crawler', 'n8n-facebook-crawler'],
+    poster: ['openclaw-n8n-facebook-poster', 'openclaw-facebook-poster', 'facebook-poster'],
   };
   const flags = {
     'skill:browser': freshSaved['skill:browser'] ?? true,
     'skill:cron': freshSaved['skill:cron'] ?? true,
     'plugin:openclaw-zalo-mod': isEnabled(aliases.zalo),
-    'plugin:openclaw-n8n-facebook-crawler': isEnabled(aliases.crawler),
-    'plugin:openclaw-facebook-poster': isEnabled(aliases.poster),
+    'plugin:openclaw-facebook-crawler': isEnabled(aliases.crawler),
+    'plugin:openclaw-n8n-facebook-poster': isEnabled(aliases.poster),
   };
   const extensionsDir = join(projectDir || '', '.openclaw', 'extensions');
   const extensionDirExists = (aliases = []) =>
@@ -2094,10 +2199,15 @@ async function getFeatureFlags(projectDir, agentId = '') {
     extensionDirExists(aliases) || isInstalledByRecord(aliases);
   const installed = {
     'plugin:openclaw-zalo-mod': isActuallyInstalled(aliases.zalo),
-    'plugin:openclaw-n8n-facebook-crawler': isActuallyInstalled(aliases.crawler),
-    'plugin:openclaw-facebook-poster': isActuallyInstalled(aliases.poster),
+    'plugin:openclaw-facebook-crawler': isActuallyInstalled(aliases.crawler),
+    'plugin:openclaw-n8n-facebook-poster': isActuallyInstalled(aliases.poster),
   };
-  return { flags, installed };
+  const versions = {
+    'plugin:openclaw-zalo-mod': await getInstalledPluginVersion(projectDir, aliases.zalo),
+    'plugin:openclaw-facebook-crawler': await getInstalledPluginVersion(projectDir, aliases.crawler),
+    'plugin:openclaw-n8n-facebook-poster': await getInstalledPluginVersion(projectDir, aliases.poster),
+  };
+  return { flags, installed, versions };
 }
 
 async function serveStatic(req, res) {
@@ -2138,7 +2248,7 @@ async function handler(req, res, rootProjectDir) {
         node: projectVersions?.node || currentVersions.node || String(nodeStatus?.output || '').trim(),
       };
       const projects = await discoverProjects(rootProjectDir).catch(() => []);
-      return json(res, { os: osChoice, platform: process.platform, arch: process.arch, recommendedMode: recommendedMode(osChoice), node: nodeStatus, npm: npmStatus, docker: dockerStatus, versions: { desiredOpenclaw: OPENCLAW_NPM_SPEC, desiredNineRouter: NINE_ROUTER_NPM_SPEC, currentOpenclaw: mergedVersions.openclaw, currentNineRouter: mergedVersions.nineRouter, currentNode: mergedVersions.node, openclaw: mergedVersions.openclaw, nineRouter: mergedVersions.nineRouter, node: mergedVersions.node }, projects });
+      return json(res, { os: osChoice, platform: process.platform, arch: process.arch, recommendedMode: recommendedMode(osChoice), node: nodeStatus, npm: npmStatus, docker: dockerStatus, versions: { desiredOpenclaw: OPENCLAW_NPM_SPEC, desiredNineRouter: NINE_ROUTER_NPM_SPEC, currentOpenclaw: mergedVersions.openclaw, currentNineRouter: mergedVersions.nineRouter, currentNode: mergedVersions.node, openclaw: mergedVersions.openclaw, nineRouter: mergedVersions.nineRouter, node: mergedVersions.node, setup: SETUP_VERSION }, projects });
     }
     if (url.pathname === '/api/projects/discover' && req.method === 'GET') {
       return json(res, { ok: true, projects: await discoverProjects(rootProjectDir).catch(() => []) });
@@ -2312,8 +2422,8 @@ async function handler(req, res, rootProjectDir) {
       ],
       plugins: [
         { name: 'openclaw-zalo-mod', package: 'openclaw-zalo-mod' },
-        { name: 'openclaw-n8n-facebook-crawler', package: 'openclaw-n8n-facebook-crawler' },
-        { name: 'openclaw-facebook-poster', package: 'openclaw-facebook-poster' },
+        { name: 'openclaw-facebook-crawler', package: 'openclaw-facebook-crawler' },
+        { name: 'openclaw-n8n-facebook-poster', package: 'openclaw-n8n-facebook-poster' },
       ]
     });
     if (url.pathname === '/api/features' && req.method === 'GET') {

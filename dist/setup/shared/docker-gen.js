@@ -279,6 +279,20 @@ if(touched){console.log('[patch-9router] Applied Codex compatibility patch.');}e
       '  echo "[entrypoint] plugin $id missing; installing $spec"',
       '  openclaw plugins install "$spec" 2>/dev/null || echo "[entrypoint] warning: failed to install plugin $spec"',
       '}',
+      'ensure_zalouser() {',
+      '  NPM_DIR="$OPENCLAW_HOME/npm"',
+      '  PKG_DIR="$NPM_DIR/node_modules/@openclaw/zalouser"',
+      '  if [ -d "$PKG_DIR" ]; then',
+      '    echo "[entrypoint] zalouser plugin already installed"',
+      '  else',
+      '    echo "[entrypoint] zalouser plugin missing; installing via npm"',
+      '    mkdir -p "$NPM_DIR"',
+      '    cd "$NPM_DIR"',
+      '    npm init -y 2>/dev/null || true',
+      '    npm install @openclaw/zalouser@latest 2>/dev/null || echo "[entrypoint] warning: failed to install @openclaw/zalouser"',
+      '    cd /root/project',
+      '  fi',
+      '}',
       'ensure_skill() {',
       '  id="$1"',
       '  if find "$OPENCLAW_HOME" -maxdepth 4 -type d -path "*/skills/$id" -print -quit 2>/dev/null | grep -q .; then',
@@ -304,7 +318,7 @@ if(touched){console.log('[patch-9router] Applied Codex compatibility patch.');}e
       '  sed -i "s/LISTENER_WATCHDOG_MAX_GAP_MS\\\\s*=\\\\s*35e3/LISTENER_WATCHDOG_MAX_GAP_MS = 90e3/" "$ZALO_JS"',
       '  echo "[entrypoint] patched zalouser watchdog gap: 35s -> 90s"',
       'fi',
-    ].join('\\n'));
+    ].join('\n'));
     runtimeParts.push([
       '# Zalo channel auto-restart monitor (background)',
       '(',
@@ -314,12 +328,12 @@ if(touched){console.log('[patch-9router] Applied Codex compatibility patch.');}e
       '    STATUS=$(openclaw channels status 2>/dev/null | grep -i "Zalo Personal" || true)',
       '    if echo "$STATUS" | grep -qi "stopped"; then',
       '      echo "[zalo-monitor] Zalo channel stopped - restarting container in 5s"',
-      '      sleep 5',
+'      sleep 5',
       '      kill 1 2>/dev/null || true',
       '    fi',
       '  done',
       ') &',
-    ].join('\\n'));
+    ].join('\n'));
     if (hasBrowser) {
       runtimeParts.push('socat TCP-LISTEN:9222,fork,reuseaddr TCP:host.docker.internal:9222 &');
       runtimeParts.push('Xvfb :99 -screen 0 1280x720x24 > /dev/null 2>&1 & DISPLAY=:99 openclaw gateway run');

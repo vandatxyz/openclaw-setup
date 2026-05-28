@@ -1,10 +1,10 @@
 {
-  "projectDir": "E:\\minh-khang",
+  "projectDir": "E:\\mkt",
   "mode": "docker",
-  "os": "win",
+  "os": null,
   "installed": true,
-  "gatewayUrl": "http://127.0.0.1:18791",
-  "gatewayPort": 18791,
-  "routerUrl": "http://127.0.0.1:20129",
-  "routerPort": 20129
+  "gatewayUrl": "http://127.0.0.1:20789",
+  "gatewayPort": 20789,
+  "routerUrl": "http://127.0.0.1:21128",
+  "routerPort": 21128
 }

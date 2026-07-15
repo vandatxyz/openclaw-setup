@@ -1,0 +1,81 @@
+services:
+  9router-blue:
+    image: vandatxyz/9router:blue-vuz
+    container_name: 9router-blue
+    restart: unless-stopped
+    mem_limit: 1500m
+    memswap_limit: 1500m
+    oom_kill_disable: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:20131:20128"
+    environment:
+      INSTANCE_NAME: blue
+      DATA_DIR: /app/data
+      HOSTNAME: 0.0.0.0
+      PORT: 20128
+      REQUIRE_API_KEY: "false"
+      BASE_URL: http://127.0.0.1:20128
+      NEXT_PUBLIC_BASE_URL: http://103.249.116.175:20128
+      API_KEY_SECRET: endpoint-proxy-api-key-secret
+      MITM_STANDALONE_MODE: "1"
+      TZ: ":/etc/localtime"
+    volumes:
+      - 9router_custom_9router-data:/app/data
+      - /usr/share/zoneinfo/Asia/Ho_Chi_Minh:/etc/localtime:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:20128/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+
+  9router-green:
+    image: vandatxyz/9router:green-upstream
+    container_name: 9router-green
+    restart: unless-stopped
+    mem_limit: 1500m
+    memswap_limit: 1500m
+    oom_kill_disable: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    ports:
+      - "127.0.0.1:20132:20128"
+    environment:
+      INSTANCE_NAME: green
+      DATA_DIR: /app/data
+      HOSTNAME: 0.0.0.0
+      PORT: 20128
+      REQUIRE_API_KEY: "false"
+      BASE_URL: http://127.0.0.1:20128
+      NEXT_PUBLIC_BASE_URL: http://103.249.116.175:20128
+      API_KEY_SECRET: endpoint-proxy-api-key-secret
+      HEADROOM_URL: http://headroom:8787
+      MITM_STANDALONE_MODE: "1"
+      TZ: ":/etc/localtime"
+    volumes:
+      - 9router_custom_9router-data:/app/data
+      - /usr/share/zoneinfo/Asia/Ho_Chi_Minh:/etc/localtime:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:20128/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+
+  headroom:
+    image: ghcr.io/chopratejas/headroom:latest
+    container_name: headroom
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    volumes:
+      - 9router_custom_9router-data:/app/data
+
+volumes:
+  9router_custom_9router-data:
+    external: true

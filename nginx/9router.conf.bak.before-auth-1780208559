@@ -1,0 +1,58 @@
+# nginx server block for 9router (replaces the docker-proxy bind on :20128).
+# Listens on :20128 and forwards to the active blue/green upstream.
+# Upstream is defined in /etc/nginx/conf.d/9router-upstream.conf (rewritten by watcher).
+
+# Map: allow when source IP is local/docker bridges OR Authorization header matches expected token.
+# Token loaded from /etc/nginx/snippets/9router-key.conf which sets $public_key.
+
+map $remote_addr $is_internal {
+    default                       0;
+    "127.0.0.1"                   1;
+    "::1"                         1;
+    "~^172\.17\."                 1;   # default docker bridge
+    "~^172\.18\."                 1;   # 9router_custom_default
+    "~^172\.19\."                 1;   # bluegreen_default
+}
+
+map $http_authorization $auth_ok {
+    default                       0;
+    "~^Bearer\s+9R_PUBLIC_TOKEN$" 1;
+}
+
+map "$is_internal$auth_ok" $access_allowed {
+    default                       0;
+    "~1"                          1;   # any "1" in either flag
+}
+
+server {
+    listen 0.0.0.0:20128;
+    listen [::]:20128;
+    server_name _;
+
+    # Generous body size for image uploads / file diffs in chat
+    client_max_body_size 50m;
+    # Long timeouts for streamed (SSE) responses; keep alive for 10 min
+    proxy_read_timeout 600s;
+    proxy_send_timeout 600s;
+    proxy_buffering off;          # SSE / streaming friendliness
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    # Allow health endpoint without auth (for curl monitoring etc)
+    location = /api/health {
+        proxy_pass http://nineRouterActive;
+    }
+
+    location / {
+        if ($access_allowed != 1) {
+            return 401 '{"error":{"type":"authentication_error","message":"Missing or invalid Authorization header"}}';
+        }
+        default_type application/json;
+        proxy_pass http://nineRouterActive;
+    }
+}

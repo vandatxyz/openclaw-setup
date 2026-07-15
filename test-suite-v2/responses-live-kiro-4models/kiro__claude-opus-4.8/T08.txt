@@ -1,0 +1,76 @@
+Trước khi vào plan, một lưu ý về dữ liệu thiếu: bạn chưa cho biết stack cụ thể (backend framework, DB, frontend framework, thư viện export Excel, cơ chế auth/phân quyền hiện có). Plan dưới đây viết theo dạng tổng quát, chỗ nào phụ thuộc stack tôi đánh dấu rõ để bạn thay vào. Nếu cho biết stack, tôi sẽ chỉnh lại cụ thể hơn.
+
+## Phạm vi MVP (cắt gì, giữ gì)
+
+Giữ:
+- State machine 5 trạng thái + chuyển trạng thái có kiểm soát.
+- Khóa sửa khi Approved.
+- Audit log dạng append-only.
+- Export Excel danh sách + chi tiết.
+- Phân quyền 4 role.
+
+Cắt khỏi MVP (để sau):
+- Change Request / revision đầy đủ. Ngày 1-2 chỉ làm tối thiểu: nút "Create revision" tạo bản PR mới copy từ bản Approved, link `parent_id`. Không làm diff, không làm luồng duyệt riêng cho CR. Đây là phần dễ phình to nhất.
+- Multi-level approval,ủy quyền duệt, email notification.
+
+## State machine
+
+```
+Draft → PendingApproval (submit, requester)
+PendingAproval → Approved (approver)
+PendingApproval → Rejected (approver)
+Draft/PendingApproval → Cancelled (requester/admin)
+Approved → (read-only) → tạo revision = PR mới ở Draft
+```
+
+Quy tắc:
+- Chỉ Draft mới được sửa field nội dung.
+- Mọi transition validate ở backend (không tin frontend).
+- Rejected có thể cho quay lại Draft (tùy bạn, MVP nên cho phép để đỡ kẹt).
+
+## Ngày 1 — Backend nền tảng
+
+Backend:
+1. Migration: thêm cột `status`, `parent_id` (nullable, cho revision), version/timestamp. Bảng `purchase_request_audit_log` (id, pr_id, actor_id, action, from_status, to_status, payload_snapshot, created_at).
+2. Enum status + service `transition(pr, action, user)` tập trung toàn bộ rule chuyển trạng thái và check quyền. Không rải logic ra controller.
+3. Guard chống sửa: ở layer update, nếu `status != Draft` thì reject. Viết ở 1 chỗ (service/policy), không lặp.
+4. Audit log: ghi trong cùng transaction với mỗi transition và mỗi update thành công.
+5. Phân quyền: map role → action cho phép (requester: create/submit/cancel/revision; approver: approve/reject; purchasing: read + export; admin: tất cả). Dùng cơ chế authz sẵn có của bạn.
+
+Test (ngày 1, chạy song khi code):
+- Unit test state machine: mọi transition hợp lệ +ít nhất các transition bị cấm (vd Approved→update phải fail, Draft→Approved trực tiếp phải fail).
+- Test guard sửa khi Approved.
+- Test mỗi role chỉ làm được action được phép.
+
+## Ngày 2 — API còn lại, Excel, Frontend
+
+Backend:
+6. Endpoints: submit, approve, reject, cancel, create-revision, get audit log, export Excel. (Tên/route tùy convention dự án bạn.)
+7. Export Excel: dùng thư viện Excel của stack bạn — tôi không giả định thư viện cụ thể.2 export: danh sách PR (theo filter) và chi tiết 1 PR kèm audit log. Stream để tránh giữ file lớn trên RAM nếu dataset to.
+
+Frontend:
+8. Hiển thị status badge + chỉ enable nút theo state và role (lấy danh sách action cho phép từ backend, đừng hardcode quyền ở FE).
+9. Form chi tiết: readonly khi status != Draft; hiện baner "Đã duyệt, tạo revision để sửa" + nút Create revision khi Approved.
+10. Tab/section Audit log (read-only list).
+11. Nút Export Excel gọi endpoint, tải file.
+
+Test (ngày 2):
+- Integration test mỗi endpoint: happy path + 1 case từ chối quyền + 1 case transition sai.
+- Test export trả về file đúng content-type và có dữ liệu.
+- Smoke test FE thủ công theo từng role (đăng nhập 4 role, kiểm tra nút enable/disable).
+
+## Rủi ro lớn nhất
+
+1. Change Request/Revision phình scope. Đây là rủi ro số một về thời gian. "Sửa phải tạo CR/revision" nghe đơn giản nhưng làm đầy đủ (diff, luồng duyệt riêng, gộp thay đổi) thừa sứcăn hết 2 ngày. MVP phải chốt: revision = clone bản Approved thành PR Draft mới có `parent_id`. Cần bạn xác nhận điều này có chấp nhận được không.
+
+2. Race condition khi 2 người cùng approve/sửa. Cần optimistic lock (version column) hoặc khóa ở DB; nếu bỏ qua, có thể duyệt trên dữ liệu cũ.
+
+3. Phân quyền rải rác giữa FE và BE. Nếu enforce ở FE mà BE lỏng thì thủng bảo mật. BE phải là nguồn chân lý.
+
+## Cần bạn cung cấp để chốt plan
+- Stack backend/frontend + DB.
+- Module PR hiện có model/bảng tên gì, đã có cơ chế auth/role chưa.
+- Thư viện export Excel muốn dùng (nếu có yêu cầu).
+- Xác nhận mức cắt scope của revision ở trên có ổn không.
+
+Thiếu mấy thông tin này tôi vẫn đưa được khung như trên, nhưng phần lệnh/route/thư viện cụ thể thì tôi không bịa.

@@ -1,0 +1,94 @@
+Dưới đây là các vấn đề và bản sửa bám đúng code/spec đã cho, không bịa thêm interface/method.
+
+## 1. Tất cả vấn đề so với spec
+
+1. **Validate budget sau khi đã đổi status và ghi audit**
+   - Trong `PurchaseRequestService.Submit`, code đang:
+     1) đổi `pr.Status = Submitted`
+     2) ghi audit `"Draft->Submitted"`
+     3) mới check budget
+   - Vi phạm spec:
+     - **(a)** phải đảm bảo không vượt budget khi submit
+     - **(d)** nếu vượt budget phải throw `BudgetExceededException` và **không được tạo** audit entry `"Submitted"`
+   - Hậu quả: vượt budget vẫn có audit `"Draft->Submitted"` được ghi trước khi exception xảy ra.
+
+2. **Có thể làm object `pr` bị đổi sang Submitted dù submit thất bại**
+   - Vì `pr.Status` bị set trước khi validate budget, nếu `EnsureWithinBudget` ném exception thì object trong memory đã bị đổi trạng thái.
+   - Dù `_repo.Save(pr)` chưa chạy, đây vẫn là trạng thái không nhất quán trong flow xử lý.
+   - Rủi ro: side effect ngoài ý muốn, đặc biệt nếu repo trả tracked entity.
+
+3. **Audit timestamp dùng `DateTime.Now` thay vì UTC**
+   - Spec yêu cầu audit log phải có **UtcTimestamp**.
+   - `AuditLogger` đang ghi `At = DateTime.Now`.
+   - Vi phạm **(c)**.
+
+4. **Audit log không đảm bảo rõ đây là status change**
+   - Spec yêu cầu ghi lại **mọi thay đổi status** với `UserId` và `UtcTimestamp`.
+   - Hiện tại `change` là string tự do `"Draft->Submitted"`. Điều này không sai hoàn toàn, nhưng implementation chỉ đúng cho case này nếu được gọi đúng chỗ.
+   - Điểm cần lưu ý: để đáp ứng spec, phải chỉ ghi audit sau khi status thực sự được đổi hợp lệ. Hiện tại do thứ tự sai nên audit có thể ghi cho một thay đổi không hợp lệ.
+
+5. **Không đảm bảo “Submitted” audit chỉ được tạo khi save thành công**
+   - Code hiện log trước `_repo.Save(pr)`.
+   - Spec nói khi `Submit(prId)` được gọi, hệ thống phải đảm bảo status chuyển `Draft -> Submitted` và audit log ghi lại thay đổi đó.
+   - Nếu `_repo.Save(pr)` fail sau khi audit đã insert, sẽ có audit nói đã Submitted nhưng PR thực tế chưa được persist.
+   - Đây là **rủi ro nhất quán dữ liệu**. Spec không nói transaction, nên không thể sửa triệt để nếu không có hạ tầng transaction/repo support; nhưng ít nhất nên đổi thứ tự để giảm sai lệch logic theo spec.
+
+## 2. Bản fix cho 3 file
+
+### File 1: `PurchaseRequestService.cs`
+Chỉ in phần cần đổi.
+
+```csharp
+public void Submit(Guid prId, Guid userId) {
+    var pr = _repo.Get(prId);
+
+    if (pr.Status != PrStatus.Draft)
+        throw new InvalidOperationException("Only Draft can be submitted");
+
+    var oldStatus = pr.Status;
+
+    // Validate budget trước khi đổi trạng thái và trước khi ghi audit
+    _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);
+
+    pr.Status = PrStatus.Submitted;
+    _repo.Save(pr);
+
+    // Chỉ ghi audit sau khi submit hợp lệ
+    _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");
+}
+```
+
+### File 2: `BudgetValidator.cs`
+Không thấy sai với spec về logic budget, nên không cần đổi.
+
+```csharp
+public void EnsureWithinBudget(Guid deptId, int fy, decimal amount) {
+    var remaining = _b.GetRemaining(deptId, fy);
+    if (amount > remaining)
+        throw new BudgetExceededException($"Need {amount}, remaining {remaining}");
+}
+```
+
+### File 3: `AuditLogger.cs`
+Đổi sang UTC timestamp.
+
+```csharp
+public void Log(Guid entityId, Guid userId, string change) {
+    _ar.Insert(new AuditEntry {
+        Id = Guid.NewGuid(),
+        EntityId = entityId,
+        UserId = userId,
+        Change = change,
+        At = DateTime.UtcNow
+    });
+}
+```
+
+## 3. Giả định
+
+1. `AuditEntry.At` là field tương ứng với timestamp mà spec gọi là `UtcTimestamp`.
+2. Không đổi tên property `At` vì spec không cung cấp model/interface khác và yêu cầu không bịa thêm.
+3. `IBudgetRepo.GetRemaining(deptId, fy)` đã phản ánh đúng “budget còn lại của department theo năm tài khoá”.
+4. Không có transaction API/repo unit-of-work nào được cung cấp, nên không thể đảm bảo tính nguyên tử tuyệt đối giữa `_repo.Save(pr)` và `_audit.Log(...)`.
+   - Bản fix đã đảm bảo đúng điều khoản **(d)**: nếu vượt budget thì throw và **không tạo** audit `"Submitted"`.
+   - Nhưng nếu `Save` thành công rồi `Log` thất bại, hoặc ngược lại trong kiến trúc khác, cần transaction/hạ tầng bổ sung ngoài phạm vi code/spec đã cho.

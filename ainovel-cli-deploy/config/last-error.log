@@ -1,0 +1,1 @@
+[2026-06-26T03:55:40Z] error: create models: default model: provider zonen-proxy (openai): provider error: llm: openai: openai provider validation failed: openai: API key is required

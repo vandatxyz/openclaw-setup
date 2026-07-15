@@ -1,0 +1,54 @@
+**Hàm C#:**
+
+```csharp
+public static string NormalizeSku(string input)
+{
+    if (string.IsNullOrWhiteSpace(input))
+        return null;
+
+    string upper = input.Trim().ToUpperInvariant();
+    var sb = new StringBuilder();
+    bool inWhitespace = false;
+
+    foreach (char c in upper)
+    {
+        if (char.IsWhiteSpace(c))
+        {
+            if (!inWhitespace)
+            {
+                sb.Append('-');
+                inWhitespace = true;
+            }
+        }
+        else
+        {
+            if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_')
+            {
+                sb.Append(c);
+            }
+            inWhitespace = false;
+        }
+    }
+
+    string result = sb.ToString();
+    return string.IsNullOrEmpty(result) ? null : result;
+}
+```
+
+**Giải thích ngắn edge cases (tự nêu test case):**
+
+- **null**: `IsNullOrWhiteSpace` bắt → null.
+- **chuỗi rỗng `""`**: `IsNullOrWhiteSpace` → null.
+- **toàn khoảng trắng `"   "`**: `IsNullOrWhiteSpace` → null.
+- **tab/newline `" \t\n\r "`**: `IsNullOrWhiteSpace` → null.
+- **unicode `"café123"`**: upper `"CAFÉ123"` → giữ `CAF123` (É không thuộc A-Z ASCII → bị xóa).
+- **ký tự đặc biệt `"a@b#c$d"`**: upper `"A@B#C$D"` → xóa `@# $` → `"ABCD"`.
+- **dấu gạch ngang + gạch dưới `"a-b_c"`**: giữ nguyên → `"A-B_C"`.
+- **kết hợp ws + đặc biệt `"a - b@c"`**: upper `"A - B@C"` → thay ws thành `-` → `"A---B@C"` → xóa `@` → `"A---B C"` wait, `"A---BC"`.
+- **toàn đặc biệt `"@#$"`**: xóa hết → null.
+- **ws liên tiếp `"a  b"`**: thay bằng 1 `-` → `"A-B"`.
+- **chỉ dấu `-` `"---"`**: giữ nguyên.
+- **sau xử lý rỗng `" @ # "`**: trim `"@ #"`, xóa hết → null.
+- **unicode ws + chữ cái**: `char.IsWhiteSpace` xử lý đúng, chữ cái unicode bị xóa nếu không A-Z.
+
+Hàm dùng chỉ core .NET (không regex, không lib ngoài), xử lý đúng thứ tự rule, trả null khi rỗng sau cùng.

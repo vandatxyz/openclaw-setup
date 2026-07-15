@@ -1,0 +1,9 @@
+{
+  "task": "T11",
+  "model": "sapk/claude-opus-4.8",
+  "status": "success",
+  "duration_s": 53.13,
+  "usage": {},
+  "attempt": 1,
+  "content_length": 13286
+}

@@ -1,0 +1,42 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Phân tích kỹ, cóví dụ firstRender và edge cases rõ ràng."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Trình bày đầy đủ lifecycle, nhiều trường hợp, ví dụ pending flag tốt."
+  },
+  "C": {
+    "correctness": 8,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Đầy đủ ý chính, có debug và @key, hơi trùng lặp."
+  },
+  "D": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Súc tích, nêu chính xác thời điểm ref được gán trước OnAfterRender."
+  },
+  "E": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Cô đọng, phân biệt lifecycle rõ, đề xuất debug có thứ tự hợp lý."
+  }
+}

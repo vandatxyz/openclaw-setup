@@ -1,0 +1,10 @@
+{
+  "task": "T10",
+  "model": "ttf/gpt-5.6-sol-thinking",
+  "status": "ok",
+  "duration_s": 33.110805634,
+  "usage": {"prompt_tokens": 5537, "completion_tokens": 565, "total_tokens": 6102},
+  "attempt": 1,
+  "content_length": 1462,
+  "finished_at": "2026-07-14T09:25:54+07:00"
+}

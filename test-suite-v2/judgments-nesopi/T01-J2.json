@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Xác định đúng bug, sửa tối thiểu và nêu rõ các giả định nghiệp vụ còn thiếu."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng bug và bản sửa tối thiểu, phân tích tốt nhưng ít chi tiết hơn A một chút."
+  }
+}

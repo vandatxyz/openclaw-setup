@@ -1,0 +1,16 @@
+SUMMARY for pix4k/claude-opus-4.8
+============================================================
+
+T01: ok | 30.7s | 2337 chars | attempt 1 | tokens=3214
+T02: ok | 48.4s | 3707 chars | attempt 1 | tokens=3433
+T03: ok | 44.1s | 3927 chars | attempt 1 | tokens=3545
+T04: ok | 22.0s | 824 chars | attempt 1 | tokens=2689
+T05: ok | 14.9s | 535 chars | attempt 1 | tokens=2410
+T06: ok | 37.5s | 2686 chars | attempt 1 | tokens=3283
+T07: ok | 10.7s | 668 chars | attempt 1 | tokens=2444
+T08: ok | 48.3s | 4390 chars | attempt 1 | tokens=3638
+T09: ok | 55.5s | 3102 chars | attempt 1 | tokens=3842
+T10: ok | 145.8s | 2234 chars | attempt 1 | tokens=4324
+T11: ok | 48.4s | 5554 chars | attempt 1 | tokens=4255
+
+Total: 11/11 ok | 506.2s total | 29964 total chars

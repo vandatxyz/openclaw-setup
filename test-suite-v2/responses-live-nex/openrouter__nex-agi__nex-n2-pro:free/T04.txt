@@ -1,0 +1,23 @@
+Thời gian hoàn thành tối thiểu là **11 phút**.
+
+Timeline ví dụ:
+
+| Worker | 0–3 | 3–4 | 4–6 | 6–11 |
+|---|---:|---:|---:|---:|
+| Worker 1 | A | E | — | D |
+| Worker 2 | B | — | C | — |
+
+Chi tiết:
+
+- **0–3 phút**: Worker 1 chạy **A**, Worker 2 chạy **B**
+- **3–4 phút**: Worker 1 chạy **E**
+- **4–6 phút**: Worker 2 chạy **C** sau khi A và B đều xong
+- **6–11 phút**: Worker 1 chạy **D** sau khi C xong
+
+Tổng thời gian là **11 phút**.
+
+Đây là tối thiểu vì chuỗi bắt buộc:
+
+**B 4 phút → C 2 phút → D 5 phút**
+
+đã mất **11 phút**, nên không thể hoàn thành sớm hơn 11 phút.

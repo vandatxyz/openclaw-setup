@@ -1,0 +1,49 @@
+### 1. Tìm lỗi
+Lỗi nằm ở dòng `return seen[item]`. Dòng này đang trả về **giá trị (value)** được gán cho key `item` trong dictionary `seen`, thay vì trả về bản thân **phần tử (key)** đó.
+
+### 2. Giải thích nguyên nhân
+Trong code cũ, mỗi khi duyệt qua một phần tử chưa từng xuất hiện, nó được thêm vào dictionary với cặp key-value là `seen[item] = 1`. 
+Khi gặp một phần tử đã tồn tại trong dictionary (`if item in seen` là True), lệnh `return seen[item]` sẽ trả về giá trị `1` (vì giá trị này đã được gán cố định ở bước trước). Do đó, hàm sẽ luôn trả về số `1` bất cứ khi nào tìm thấy phần tử trùng lặp, thay vì trả về chính phần tử đó.
+
+### 3. Sửa lại code
+Cách sửa đơn giản nhất là đổi `return seen[item]` thành `return item`.
+
+Ngoài ra, vì mục đích của `seen` chỉ là kiểm tra xem phần tử đã xuất hiện chưa (không cần lưu giá trị đếm hay dữ liệu phụ), chúng ta nên dùng **`set`** thay vì `dict` để tối ưu bộ nhớ và tốc độ (thời gian kiểm tra `in` trong set là O(1)).
+
+**Code sửa dùng set (khuyên dùng):**
+```python
+def first_duplicate(lst):
+    seen = set()
+    for item in lst:
+        if item in seen:
+            return item  # Trả về chính phần tử đó
+        seen.add(item)
+    return None
+```
+
+**Code sửa giữ nguyên dictionary (chỉ sửa lỗi cơ bản):**
+```python
+def first_duplicate(lst):
+    seen = {}
+    for item in lst:
+        if item in seen:
+            return item  # Sửa: seen[item] -> item
+        seen[item] = 1
+    return None
+```
+
+### 4. Mô tả các edge case mà code cũ hành động sai
+
+*   **Danh sách có phần tử trùng lặp khác số 1:**
+    *   Đầu vào: `[2, 3, 2]`
+    *   Code cũ trả về: `1` (sai)
+    *   Kết quả đúng: `2`
+*   **Danh sách có phần tử trùng lặp là chuỗi (string) hoặc các kiểu dữ liệu khác:**
+    *   Đầu vào: `['a', 'b', 'a']`
+    *   Code cũ trả về: `1` (sai)
+    *   Kết quả đúng: `'a'`
+*   **Edge case "trùng lặp ngẫu nhiên" (False Positive logic):**
+    *   Đầu vào: `[1, 2, 1]`
+    *   Code cũ trả về: `1`
+    *   Kết quả đúng: `1`
+    *   *Giải thích:* Dù kết quả trả về trùng khớp với kết quả mong đợi, nhưng đây chỉ là sự **trùng hợp ngẫu nhiên** vì giá trị của `seen[1]` là `1`. Bản chất logic của hàm vẫn hoàn toàn sai (nó đang trả về value của dict chứ không phải item của list). Nếu thay đổi giá trị gán trong dict (ví dụ `seen[item] = True`), hàm sẽ trả về `True` thay vì `1`, và edge case này sẽ lập tức bị lỗi.

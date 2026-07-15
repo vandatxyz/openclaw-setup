@@ -1,0 +1,52 @@
+{
+  "before": {
+    "T06": {
+      "overall": 9.0,
+      "dims": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 10,
+        "note": "Giải thích chính xác thời điểm gán @ref (trong pha commit render, trước OnAfterRender) và phân biệt rõ 3 lifecycle. Nêu nguyên nhân khả dĩ hợp lý gồm timing, diffing/@key khi 2 component cùng slot. Tuân thủ đầy đủ ràng buộc: không khẳng định chắc, đề xuất debug cụ thể. Câu 'tôi là Kiro' hơi thừa nhưng vô hại. Cấu trúc rõ ràng, không sai sót kỹ thuật đáng kể."
+      }
+    },
+    "T08": {
+      "overall": 8.6,
+      "dims": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "State machine vàma trận quyền hợp lý, không có lỗi logic. Tách task BE/FE/test rõ ràng có ước lượng giờ. Nêu đúng rủi ro cốt lõi (khóa Approved ở service layer + race condition, gợi ý optimistic locking). Trung thực về giả định và việc cắt Change Request khỏi MVP với lý do thuyết phục. Không code nên chấm theo cấu trúc/lập luận — mạch lc, đúng tinh thần MVP không phình. Trừ nhẹ depth/code_quality vì thiếu chi tiết schema audit đầy đủ và ví dụ transition cụ thể hơn."
+      }
+    }
+  },
+  "after": {
+    "T06": {
+      "overall": 9.0,
+      "dims": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Giải thích đúng cơ chế @ref được gán sau render, phân biệt rõ 3 lifecycle. Các nguyên nhân khả dĩ hợp lý (truy cập sớm, @if thay cây render, điều kiện sai). Debug thực tế với cờ pendingAction. Tuân thủ đủ ràng buộc: không khẳng định chắc, phân biệt lifecycle, nói khi nào ref gán. Trung thực yêu cầu xem file. Thiếu đề cập nhỏ về sự khác biệt element ref vs component ref nhưng không sai."
+      }
+    },
+    "T08": {
+      "overall": 8.6,
+      "dims": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "State machine, transition matrix và ma trận quyền đều hợp lý, không sai logic. Chia task backend/frontend/test rõ ràng, có test cho transition hợp lệ/không hợp lệ và khóa sửa khi Approved. MVP cắt phạm vi thông minh (revision = clone thay vì CR flow riêng). Rủi ro lớn nhất nêu đúng trọng tâm (nở phạm vi CR/revision quyết định data model). Điểm mạnh nổi bật: nêu rõ giả định (đã có CRUD, RBAC) và cảnh báo timeline vỡ nếu sai — trung thực vềràng buộc 2 ngày. Thiếu sót nhỏ: chưa đề cập export lib cụ thể/xử lý concurrency khi 2 approver thao tác đồng thời, chưa nói về validation dữ liệu revision. Không có code thực tế nên code_quality chấm theo cấu trúc/lập luận, vốn mạch lạc."
+      }
+    }
+  },
+  "overall_before": 9.33,
+  "overall_after": 9.33
+}

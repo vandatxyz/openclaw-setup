@@ -1,0 +1,80 @@
+```csharp
+using System;
+using System.Text;
+
+public static class SkuHelper
+{
+    public static string NormalizeSku(string input)
+    {
+        if (input == null)
+            return null;
+
+        input = input.Trim();
+        if (input.Length == 0)
+            return null;
+
+        input = input.ToUpperInvariant();
+
+        var sb = new StringBuilder();
+        bool previousWasWhitespace = false;
+
+        foreach (char c in input)
+        {
+            if (char.IsWhiteSpace(c))
+            {
+                if (!previousWasWhitespace)
+                {
+                    sb.Append('-');
+                    previousWasWhitespace = true;
+                }
+            }
+            else
+            {
+                previousWasWhitespace = false;
+
+                if ((c >= 'A' && c <= 'Z') ||
+                    (c >= '0' && c <= '9') ||
+                    c == '-' ||
+                    c == '_')
+                {
+                    sb.Append(c);
+                }
+            }
+        }
+
+        return sb.Length == 0 ? null : sb.ToString();
+    }
+}
+```
+
+### Giải thích ngắn
+- `null` đầu vào → trả `null`.
+- `Trim()` xử lý khoảng trắng đầu/cuối trước, nên chuỗi chỉ toàn khoảng trắng sẽ thành rỗng → `null`.
+- `char.IsWhiteSpace` bắt cả space, tab, newline... và gom chuỗi khoảng trắng liên tiếp thành đúng một `-`.
+- Chỉ giữ lại `A-Z`, `0-9`, `-`, `_`.
+- Unicode như `á`, `中`, `ß` không thuộc `A-Z` nên sẽ bị xóa.
+- Dấu `-` và `_` được giữ nguyên.
+- Không tự gộp nhiều dấu `-` có sẵn; ví dụ `"---"` vẫn là `"---"` đúng theo rule.
+
+### Test case đề xuất
+
+```csharp
+Console.WriteLine(SkuHelper.NormalizeSku(null) == null);                  // True
+Console.WriteLine(SkuHelper.NormalizeSku("") == null);                    // True
+Console.WriteLine(SkuHelper.NormalizeSku("   ") == null);                 // True
+Console.WriteLine(SkuHelper.NormalizeSku("\t\r\n") == null);              // True
+
+Console.WriteLine(SkuHelper.NormalizeSku(" ab c ") == "AB-C");            // True
+Console.WriteLine(SkuHelper.NormalizeSku("a@b#c") == "ABC");              // True
+Console.WriteLine(SkuHelper.NormalizeSku("---") == "---");                // True
+Console.WriteLine(SkuHelper.NormalizeSku("a\tb\nc") == "A-B-C");          // True
+
+Console.WriteLine(SkuHelper.NormalizeSku("ábç") == "B");                  // True
+Console.WriteLine(SkuHelper.NormalizeSku("中 A ß 1") == "A-1");           // True
+
+Console.WriteLine(SkuHelper.NormalizeSku("A__B--C") == "A__B--C");        // True
+Console.WriteLine(SkuHelper.NormalizeSku(" _ a - b _ ") == "_-A---B-_");  // True
+Console.WriteLine(SkuHelper.NormalizeSku("!@#$%^&*()") == null);          // True
+```
+
+Nếu muốn, tôi có thể viết thêm bản dùng `Regex` của .NET chuẩn để ngắn hơn.

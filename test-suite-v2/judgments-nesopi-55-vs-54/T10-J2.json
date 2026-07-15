@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng lịch và chứng minh tối ưu; phần bất khả thi của 26 hơi ngắn nhưng hợp lệ."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng lịch, cộng setup chính xác và chứng minh tối ưu rõ ràng hơn với tải từng loại."
+  }
+}

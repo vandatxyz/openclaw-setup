@@ -1,0 +1,72 @@
+```csharp
+public static string NormalizeSku(string input)
+{
+    if (input == null)
+        return null;
+
+    string s = input.Trim().ToUpperInvariant();
+
+    var result = new System.Text.StringBuilder();
+    bool previousWasWhitespace = false;
+
+    foreach (char c in s)
+    {
+        if (char.IsWhiteSpace(c))
+        {
+            if (!previousWasWhitespace)
+            {
+                result.Append('-');
+                previousWasWhitespace = true;
+            }
+
+            continue;
+        }
+
+        previousWasWhitespace = false;
+
+        bool isAllowed =
+            (c >= 'A' && c <= 'Z') ||
+            (c >= '0' && c <= '9') ||
+            c == '-' ||
+            c == '_';
+
+        if (isAllowed)
+            result.Append(c);
+    }
+
+    return result.Length == 0 ? null : result.ToString();
+}
+```
+
+Ví dụ:
+
+```csharp
+NormalizeSku(" ab c ");   // "AB-C"
+NormalizeSku("a@b#c");    // "ABC"
+NormalizeSku("---");      // "---"
+NormalizeSku(" ");        // null
+```
+
+Test case nên có:
+
+```csharp
+NormalizeSku(null);             // null
+NormalizeSku("");               // null
+NormalizeSku("   ");            // null
+NormalizeSku("a\t\nb");         // "A-B"
+NormalizeSku("á中");            // null
+NormalizeSku("á b 中");         // "-B-"
+NormalizeSku("a@b#c!");         // "ABC"
+NormalizeSku("a---b");          // "A---B"
+NormalizeSku("a_b");            // "A_B"
+NormalizeSku("a - _ b");        // "A---_-B"
+```
+
+Edge case ngắn:
+
+- `null` trả về `null`.
+- Chuỗi rỗng hoặc toàn khoảng trắng sau `Trim()` sẽ trả về `null`.
+- Tab/newline được xem là khoảng trắng và nhiều khoảng trắng liên tiếp chỉ thành một dấu `-`.
+- Unicode như `á`, `中` không thuộc `A-Z`, `0-9`, `-`, `_` nên bị xóa.
+- Dấu `-` và `_` hợp lệ nên được giữ nguyên.
+- Ký tự đặc biệt như `@`, `#`, `!` bị xóa.

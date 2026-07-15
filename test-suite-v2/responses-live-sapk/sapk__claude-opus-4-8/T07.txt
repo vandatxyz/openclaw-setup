@@ -1,0 +1,13 @@
+Dưới đây là các câu hỏi được chuẩn hóa cho buổi họp triển khai phần mềm:
+
+**Tiếng Việt:**
+1. Quy trình xử lý khi cần chỉnh sửa đề nghị mua hàng đã duyệt: Sửa trực tiếp hay tạo yêu cầu thay đổi mới?
+2. Tính năng xuất file Excel có giữ nguyên định dạng mẫu cũ không?
+3. Cơ chế kiểm soát và xử lý khi chi phí vượt ngân sách dự kiến là gì?
+4. Quy trình ủy quyền phê duyệt trong trường hợp người duyệt chính vắng mặt?
+
+**English:**
+1. Change Management: Should approved purchase requests be edited directly or require a new change request?
+2. Reporting: Will the Excel export maintain the existing template format?
+3. Budgeting: What is the workflow for handling requests that exceed the budget?
+4. Delegation: What is the approval escalation process if the primary approver is unavailable?

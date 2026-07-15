@@ -1,0 +1,8 @@
+Tôi cần làm module Purchase Request / Đề nghị mua hàng. Người dùng chọn mã vật tư/dịch vụ, nhập quantity, nhập đơn giá dự kiến, chọn phòng ban/cost center, sau đó submit để duyệt và export Excel.
+
+Hãy phân tích những điểm chưa rõ trước khi thiết kế database.
+
+Yêu cầu:
+- Không được tự bịa quy trình.
+- Phân loại câu hỏi theo: dữ liệu, approval, ngân sách/costing, vendor/báo giá, export, quyền hạn, audit.
+- Với mỗi câu hỏi, giải thích vì sao câu đó ảnh hưởng thiết kế.

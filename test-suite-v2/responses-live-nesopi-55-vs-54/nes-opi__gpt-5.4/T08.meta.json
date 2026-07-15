@@ -1,0 +1,19 @@
+{
+  "task": "T08",
+  "model": "nes-opi/gpt-5.4",
+  "alias": "N4",
+  "status": "ok",
+  "duration_s": 49,
+  "usage": {
+    "prompt_tokens": 2222,
+    "completion_tokens": 2471,
+    "total_tokens": 4693,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 41
+    }
+  },
+  "error": null
+}

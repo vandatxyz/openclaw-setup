@@ -1,0 +1,90 @@
+## Implementation
+
+```csharp
+using System.Text;
+
+public static class SkuHelper
+{
+    public static string NormalizeSku(string input)
+    {
+        if (input == null) return null;
+
+        // 1. Trim
+        string s = input.Trim();
+
+        // 2. Uppercase (Invariant để tránh lỗi locale, ví dụ Turkish 'i' -> 'İ')
+        s = s.ToUpperInvariant();
+
+        // 3 + 4: duyệt 1 lần, gộp run whitespace thành '-' và lọc ký tự không hợp lệ
+        var sb = new StringBuilder(s.Length);
+        bool inWsRun = false;
+
+        foreach (char c in s)
+        {
+            if (char.IsWhiteSpace(c))
+            {
+                if (!inWsRun)
+                {
+                    sb.Append('-');
+                    inWsRun = true;
+                }
+            }
+            else
+            {
+                inWsRun = false;
+                bool isAlpha = c >= 'A' && c <= 'Z';
+                bool isDigit = c >= '0' && c <= '9';
+                if (isAlpha || isDigit || c == '-' || c == '_')
+                    sb.Append(c);
+                // ngược lại: bỏ
+            }
+        }
+
+        // 5. Rỗng -> null
+        return sb.Length == 0 ? null : sb.ToString();
+    }
+}
+```
+
+## Edge case cần lưu ý
+
+- **null**: trả về `null` ngay, không ném `NullReferenceException`.
+- **Chuỗi rỗng / toàn whitespace**: sau `Trim()` thành `""`, output `null`.
+- **Tab `\t`, newline `\n\r`, form-feed**: `char.IsWhiteSpace` bắt hết, gộp chung thành 1 `-` nếu liên tiếp.
+- **Unicode chữ có dấu** (`café`, `naïve`): `ToUpperInvariant` cho ra `CAFÉ`, `NAÏVE`; bước lọc loại `É`, `Ï` vì không thuộc `A-Z` ASCII. Ý đồ là SKU thuần ASCII.
+- **Ký tự ngoài Latin** (`中`, `Ω`, emoji): bị loại hết.
+- **Locale Turkish**: dùng `ToUpperInvariant` thay vì `ToUpper()` để `i` không thành `İ` (rồi bị lọc mất).
+- **Dấu `-` và `_` đã có sẵn**: giữ nguyên, không gộp, không trim. Ví dụ `"---"` -> `"---"`, `"_a_"` (sau `Trim`, underscore không phải whitespace) -> `"_A_"`.
+- **Whitespace bị "ngắt" bởi ký tự bị loại**: ví dụ `"a @ b"` -> `"A @ B"` -> step 3 cho `"A-@-B"` -> step 4 bỏ `@` -> `"A--B"`. Hai run whitespace là độc lập, không gộp lại sau khi loại `@`. Phù hợp với example `"---"` được giữ nguyên (rule không nói collapse dấu gạch).
+- **Surrogate pair (emoji)**: `foreach` trên `string` duyệt theo `char` (UTF-16 code unit). Emoji ngoài BMP gồm 2 surrogate, cả hai đều không phải A-Z/0-9/`-`/`_` và không phải whitespace nên bị loại sạch. An toàn cho use case này.
+
+## Test cases đề xuất
+
+```csharp
+// (input, expected)
+(null,                 null),                  // null in
+("",                   null),                  // rỗng
+("   ",                null),                  // toàn space
+("\t\n\r ",            null),                  // toàn whitespace hỗn hợp
+(" ab c ",             "AB-C"),                // ví dụ đề bài
+("a@b#c",              "ABC"),                 // ký tự đặc biệt bị loại
+("---",                "---"),                 // dấu gạch giữ nguyên
+("a_b-c",              "A_B-C"),               // underscore + dash giữ nguyên
+("a   b",              "A-B"),                 // gộp run space
+("a\t\tb",             "A-B"),                 // tab cũng là whitespace
+("a\nb",               "A-B"),                 // newline
+("a \t \n b",          "A-B"),                 // mixed whitespace 1 run
+("  hello  world  ",   "HELLO-WORLD"),         // trim + gộp
+("a @ b",              "A--B"),                // 2 run whitespace bị tách bởi ký tự bị loại
+("café",               "CAF"),                 // unicode có dấu bị loại
+("中文",               null),                  // unicode bị loại sạch -> rỗng
+("Ω",                  null),                  // ký tự Hy Lạp
+("ID-2026_06",         "ID-2026_06"),          // hợp lệ sẵn
+("  -_-  ",            "-_-"),                 // trim quanh ký tự hợp lệ
+("İstanbul",           "STANBUL"),             // Turkish I; ToUpperInvariant giữ 'İ' rồi bị lọc, 'i' -> 'I'
+("🙂abc",              "ABC"),                 // emoji surrogate bị loại
+("A  ",                "A"),                   // trim cuối
+("  A",                "A"),                   // trim đầu
+```
+
+Một lưu ý về case `"İstanbul"`: với `ToUpperInvariant`, `i` thường thành `I`, còn `İ` (U+0130) sẽ bị filter ở bước 4. Nếu bạn cần SKU bao gồm cả ký tự Latin mở rộng thì rule "A-Z" cần được nới ra, nhưng theo đề bài hiện tại thì chỉ ASCII A-Z là hợp lệ.

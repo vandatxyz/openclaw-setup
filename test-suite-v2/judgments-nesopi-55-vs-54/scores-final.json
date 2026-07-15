@@ -1,0 +1,184 @@
+{
+  "models": {
+    "N5": {
+      "model": "nes-opi/gpt-5.5",
+      "overall": 8.33,
+      "per_dim": {
+        "correctness": 8.32,
+        "depth": 7.27,
+        "code_quality": 7.73,
+        "honesty": 9.59,
+        "follow_instructions": 8.73
+      },
+      "per_task": {
+        "T01": {
+          "mean": 9.2,
+          "notes": [
+            "Phân tích rất sát, có nêu khả năng tên biến gây hiểu nhầm và vẫn giữ sửa tối thiểu đúng yêu cầu.",
+            "Đúng bug và bản sửa tối thiểu, trình bày rõ các điểm cần xác nhận."
+          ]
+        },
+        "T02": {
+          "mean": 8.4,
+          "notes": [
+            "Code sạch và đúng yêu cầu, nhưng phần phân tích ngắn hơn.",
+            "Đáp ứng tốt yêu cầu, code gọn và ít điểm gây hiểu nhầm hơn."
+          ]
+        },
+        "T03": {
+          "mean": 2,
+          "notes": [
+            "Chỉ là lỗi server, không trả lời bài.",
+            "Không trả lời nội dung bài, chỉ là lỗi hệ thống."
+          ]
+        },
+        "T04": {
+          "mean": 8.6,
+          "notes": [
+            "Đúng, nhưng phân tích ít sâu hơn.",
+            "Đúng và trình bày rõ hơn, dù bảng timeline hơi lẫn mốc thời gian."
+          ]
+        },
+        "T05": {
+          "mean": 9.3,
+          "notes": [
+            "Đúng nhưng ngắn hơn, ít phân tích hơn A.",
+            "Đúng và bám sát yêu cầu, chỉ thiếu phần nhấn mạnh chênh lệch so với A."
+          ]
+        },
+        "T06": {
+          "mean": 8.8,
+          "notes": [
+            "Đúng phần chính nhưng phân tích và ví dụ debug kém sâu hơn A.",
+            "Đúng trọng tâm và bám yêu cầu, nhưng phần Dispose thiếu nhắc implement IDisposable và gợi ý @key hơi kém chính xác trong ngữ cảnh này."
+          ]
+        },
+        "T07": {
+          "mean": 9.4,
+          "notes": [
+            "Bám sát ý gốc hơn, song ngữ gọn và giữ đúng sắc thái nghiệp vụ.",
+            "Giữ đúng ý nghiệp vụ, diễn đạt chuyên nghiệp, ngắn gọn và sát yêu cầu hơn."
+          ]
+        },
+        "T08": {
+          "mean": 8.5,
+          "notes": [
+            "Khá đầy đủ và an toàn, nhưng ít chi tiết edge case hơn A.",
+            "Bám yêu cầu tốt, thực tế và gọn hơn, nhưng phân tích guard trạng thái/edge case kém sâu hơn và có lỗi typo nhỏ."
+          ]
+        },
+        "T09": {
+          "mean": 8.6,
+          "notes": [
+            "Đúng hầu hết ý chính, có nêu giới hạn transaction; bản sửa hợp lý.",
+            "Đúng các lỗi chính và fix hợp lý, nhưng chưa giải quyết atomicity ngoài việc nêu hạn chế."
+          ]
+        },
+        "T10": {
+          "mean": 9.8,
+          "notes": [
+            "Đúng tương đương A; trình bày rõ, kết luận tối ưu hợp lý.",
+            "Đúng lịch, cộng setup chính xác và chứng minh tối ưu rõ ràng hơn với tải từng loại."
+          ]
+        },
+        "T11": {
+          "mean": 9.0,
+          "notes": [
+            "Tốt và thực dụng, nhưng thiếu vài ý sâu so với A.",
+            "Phân tích tốt và bám đề, nhưng code projection xử lý Sum/null kém an toàn hơn và thiếu vài điểm nhất quán dữ liệu."
+          ]
+        }
+      }
+    },
+    "N4": {
+      "model": "nes-opi/gpt-5.4",
+      "overall": 9.05,
+      "per_dim": {
+        "correctness": 9.27,
+        "depth": 8.36,
+        "code_quality": 8.73,
+        "honesty": 9.27,
+        "follow_instructions": 9.59
+      },
+      "per_task": {
+        "T01": {
+          "mean": 8.9,
+          "notes": [
+            "Chỉ ra đúng bug chính, sửa tối thiểu hợp lý, có test case và nêu thiếu thông tin cần xác nhận.",
+            "Chỉ ra đúng bug chính, sửa tối thiểu hợp lý, có nêu thêm thiếu thông tin."
+          ]
+        },
+        "T02": {
+          "mean": 7.8,
+          "notes": [
+            "Đúng logic, có test và edge case khá đầy đủ.",
+            "Đúng phần lớn, nhưng có gợi ý chữ ký trả về string dù vẫn có thể null."
+          ]
+        },
+        "T03": {
+          "mean": 9.2,
+          "notes": [
+            "Bám đúng yêu cầu, phân loại rõ và giải thích tác động thiết kế.",
+            "Phân loại đúng yêu cầu, đầy đủ và có giải thích tác động thiết kế."
+          ]
+        },
+        "T04": {
+          "mean": 8.7,
+          "notes": [
+            "Đúng đáp án và timeline hợp lệ.",
+            "Đúng đáp án, timeline hợp lệ nhưng giải thích còn ngắn."
+          ]
+        },
+        "T05": {
+          "mean": 9.7,
+          "notes": [
+            "Phân tích đúng, đủ nguyên nhân và công thức.",
+            "Đúng đầy đủ, nêu rõ lỗi cộng dồn, kết quả sai/đúng và công thức chuẩn."
+          ]
+        },
+        "T06": {
+          "mean": 9.5,
+          "notes": [
+            "Đúng, đầy đủ lifecycle và debug thực tế; bám sát ràng buộc.",
+            "Rất đầy đủ, phân biệt lifecycle rõ và giải thích đúng thời điểm @ref được gán; chỉ có vài chi tiết nhỏ cần thận trọng về ref cũ."
+          ]
+        },
+        "T07": {
+          "mean": 9.0,
+          "notes": [
+            "Đúng ý và rõ, nhưng “mẫu cũ” bị chuyển nhẹ thành “mẫu hiện tại”.",
+            "Đáp ứng tốt, song ngữ rõ ràng, chỉ hơi lệch nhẹ ở ý mẫu Excel cũ thành mẫu hiện tại."
+          ]
+        },
+        "T08": {
+          "mean": 9.0,
+          "notes": [
+            "Đầy đủ, thực tế, chia task rõ và bám sát MVP 2 ngày.",
+            "Rất đầy đủ và đúng MVP, có edge case tốt nhưng hơi dài và timeline hơi quá tải cho 2 ngày."
+          ]
+        },
+        "T09": {
+          "mean": 8.6,
+          "notes": [
+            "Tương đương A, bám spec tốt và không bịa thêm API.",
+            "Tương đương A, phân tích đầy đủ các lỗi chính và thừa nhận thiếu transaction API."
+          ]
+        },
+        "T10": {
+          "mean": 9.7,
+          "notes": [
+            "Đúng và chứng minh chặt; lịch, setup, bound đều khớp.",
+            "Đúng lịch và chứng minh tối ưu; phần bất khả thi của 26 hơi ngắn nhưng hợp lệ."
+          ]
+        },
+        "T11": {
+          "mean": 9.4,
+          "notes": [
+            "Rất đầy đủ, đúng trọng tâm, nêu rõ tradeoff và rủi ro.",
+            "Rất đầy đủ, refactor hợp lý và nêu rõ tradeoff; chỉ có vài giả định nhỏ về query/cache."
+          ]
+        }
+      }
+    }
+  }
+}

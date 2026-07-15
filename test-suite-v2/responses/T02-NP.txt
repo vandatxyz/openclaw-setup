@@ -1,0 +1,75 @@
+```csharp
+using System.Text;
+
+public static string? NormalizeSku(string? input)
+{
+    if (input == null)
+        return null;
+
+    string trimmed = input.Trim();
+    if (trimmed.Length == 0)
+        return null;
+
+    var sb = new StringBuilder();
+    bool previousWasWhitespace = false;
+
+    foreach (char ch in trimmed)
+    {
+        if (char.IsWhiteSpace(ch))
+        {
+            if (!previousWasWhitespace)
+                sb.Append('-');
+
+            previousWasWhitespace = true;
+            continue;
+        }
+
+        previousWasWhitespace = false;
+
+        char upper = char.ToUpperInvariant(ch);
+
+        if ((upper >= 'A' && upper <= 'Z') ||
+            (upper >= '0' && upper <= '9') ||
+            upper == '-' ||
+            upper == '_')
+        {
+            sb.Append(upper);
+        }
+    }
+
+    return sb.Length == 0 ? null : sb.ToString();
+}
+```
+
+Ví dụ:
+
+```csharp
+NormalizeSku(" ab c "); // "AB-C"
+NormalizeSku("a@b#c"); // "ABC"
+NormalizeSku("---");   // "---"
+NormalizeSku(" ");     // null
+```
+
+Test case nên có:
+
+```csharp
+NormalizeSku(null);              // null
+NormalizeSku("");                // null
+NormalizeSku("   ");             // null
+NormalizeSku("a\tb\nc");         // "A-B-C"
+NormalizeSku("đé a");            // "-A"
+NormalizeSku("a@b#c!");          // "ABC"
+NormalizeSku("ab-c_d");          // "AB-C_D"
+NormalizeSku("  ab   cd  ");     // "AB-CD"
+NormalizeSku("@@@");             // null
+NormalizeSku("___---");          // "___---"
+```
+
+Edge case ngắn:
+
+- `null` hoặc chuỗi rỗng/toàn khoảng trắng trả về `null`.
+- Tab/newline được xem là khoảng trắng và được đổi thành `-`.
+- Unicode sau khi uppercase vẫn bị xóa nếu không thuộc `A-Z`, `0-9`, `-`, `_`.
+- Ký tự đặc biệt như `@`, `#`, `!` bị loại bỏ.
+- Dấu `-` và `_` được giữ nguyên.
+- Khoảng trắng liên tiếp chỉ tạo ra một dấu `-`.

@@ -1,0 +1,86 @@
+**1. Liệt kê TẤT CẢ vấn đề:**
+
+1. **Performance**: N+1 query (OrderLines + Products bên trong vòng lặp `foreach`).
+2. **Performance**: Query Customer lặp lại nhiều lần (cùng customerId) bên trong vòng lặp.
+3. **Performance**: Load toàn bộ entity (Order, OrderLine, Product, Customer) thay vì projection chỉ lấy field cần.
+4. **Performance**: Không dùng `Include`/`ThenInclude` hay eager loading.
+5. **Performance**: Static cache không có limit size, expiration, invalidation → memory leak + stale data.
+6. **Correctness**: `_db.Customers.First(...)` throw `InvalidOperationException` nếu customer không tồn tại.
+7. **Correctness**: Cache tĩnh không thread-safe (Dictionary), exception bị nuốt im lặng.
+8. **Correctness**: Dữ liệu cache không invalidation khi Order/OrderLine thay đổi.
+9. **Design**: Code claim “repository pattern” nhưng thực tế là service trực tiếp dùng DbContext (vi phạm abstraction).
+10. **Design**: Logic tính Total (fetch Product price) nằm trong service thay vì dùng snapshot price trong OrderLine hoặc computed column.
+11. **Design**: Static mutable state trong service (khó test, không phù hợp multi-instance).
+12. **Design**: Không dùng async (`ToListAsync`, `FirstOrDefaultAsync`...).
+13. **Design**: Controller `new OrderService(_db)` thay vì DI.
+14. **Observability**: Không có logging, metrics, hay query tracking.
+15. **Scalability**: Cache in-memory static không scale được khi deploy nhiều instance hoặc restart app.
+16. **Scalability/UX**: Không có pagination → có thể trả về hàng nghìn order.
+
+**2. Đề xuất refactor (mô tả thay đổi + code mẫu):**
+
+- Loại bỏ static cache (hoặc thay bằng `IMemoryCache` scoped + expiration ngắn nếu thực sự cần).
+- Dùng projection + `Select` để giảm data transfer và tránh N+1.
+- Dùng `Include` + `ThenInclude` nếu cần navigation sau này (tradeoff: projection nhanh hơn nhưng mất navigation property nếu sau muốn lazy load).
+- Tính Total bằng subquery hoặc sau khi load lines (EF Core hỗ trợ `Sum` trong Select nếu cấu hình đúng).
+- Thêm async.
+- Controller inject service qua DI.
+
+**Tradeoff rõ ràng**:
+- Projection: nhanh hơn, ít data hơn, nhưng nếu sau cần thêm field từ navigation thì phải sửa query (không “mất” navigation vĩnh viễn, chỉ là không load sẵn).
+- Bỏ cache: đúng dữ liệu realtime nhưng tăng query load (có thể thêm `IMemoryCache` với 30-60s expiration nếu chấp nhận stale nhẹ).
+- Giữ cache tĩnh: không khuyến khích vì rủi ro stale + memory.
+
+**Code refactor mẫu (phiên bản projection + Include an toàn):**
+
+```csharp
+public class OrderService
+{
+    private readonly AppDbContext _db;
+    public OrderService(AppDbContext db) { _db = db; }
+
+    public async Task<List<OrderDto>> GetOrdersByCustomerAsync(Guid customerId)
+    {
+        // Projection + eager load Customer + Lines + Product
+        var orders = await _db.Orders
+            .Where(o => o.CustomerId == customerId)
+            .Include(o => o.Customer)
+            .Include(o => o.Lines)
+                .ThenInclude(l => l.Product)
+            .AsNoTracking()                    // không track nếu chỉ đọc
+            .ToListAsync();
+
+        return orders.Select(o => new OrderDto
+        {
+            Id = o.Id,
+            CustomerName = o.Customer?.Name ?? string.Empty,
+            Total = o.Lines.Sum(l => (l.Product?.Price ?? 0) * l.Quantity),
+            LineCount = o.Lines.Count,
+            CreatedAt = o.CreatedAt
+        }).ToList();
+    }
+}
+```
+
+**Phiên bản projection thuần túy (tối ưu nhất, không load entity thừa):**
+
+```csharp
+var dtos = await _db.Orders
+    .Where(o => o.CustomerId == customerId)
+    .Select(o => new OrderDto
+    {
+        Id = o.Id,
+        CustomerName = o.Customer.Name,
+        Total = o.Lines.Sum(l => (decimal?)(l.Product.Price * l.Quantity)) ?? 0,
+        LineCount = o.Lines.Count(),
+        CreatedAt = o.CreatedAt
+    })
+    .ToListAsync();
+```
+
+Controller: inject `OrderService` qua constructor thay vì `new`.
+
+**3. Hai câu hỏi cho team trước khi merge:**
+
+1. Số lượng order trung bình và line trung bình per customer là bao nhiêu? Có cần pagination/sorting không?
+2. Yêu cầu dữ liệu realtime hay chấp nhận stale data trong 30-60 giây (để quyết định có giữ cache hay không)?

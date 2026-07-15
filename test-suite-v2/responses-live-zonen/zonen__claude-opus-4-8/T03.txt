@@ -1,0 +1,93 @@
+<think></think>Dựa trên mô tả ban đầu, dưới đây là các điểm chưa rõ được phân loại theo 7 nhóm, cùng giải thích ảnh hưởng đến thiết kế database. Lưu ý: tôi chỉ đặt câu hỏi làm rõ yêu cầu, không tự bịa quy trình.
+
+---
+
+### 1. Dữ liệu (Data)
+- **Nguồn "mã vật tư/dịch vụ"**: Có bảng master data riêng (items) không? Các trường bắt buộc là gì (tên, đơn vị tính, nhóm hàng, ...)?  
+  *Ảnh hưởng*: Xác định cấu trúc bảng `items` và các bảng liên kết (unit_of_measure, category).
+- **Mối quan hệ phòng ban/cost center**: Đây là một hay hai thực thể? Cost center có thuộc về phòng ban không?  
+  *Ảnh hưởng*: Cần bảng `departments` và `cost_centers` (có khóa ngoại), hoặc bảng đơn `departments` với cột `cost_center_code`.
+- **Đơn giá dự kiến**: Cần lưu đồng tiền (currency) không? Nếu có, danh sách đồng tiền nào?  
+  *Ảnh hưởng*: Thêm trường `currency_id` và bảng `currencies`.
+- **Số lượng**: Kiểu số (integer/decimal) và đơn vị tính nào?  
+  *Ảnh hưởng*: Kiểu dữ liệu `quantity`, có thể cần bảng `uom` (unit of measure).
+- **Cấu trúc request**: Một request có nhiều dòng vật tư không? Hay mỗi request chỉ một vật tư?  
+  *Ảnh hưởng*: Quyết định thiết kế bảng `purchase_request` (header) và `purchase_request_line` (chi tiết).
+- **Các trường bổ sung**: Có cần ngày giao hàng dự kiến, mô tả, địa điểm giao, trạng thái tồn kho không?  
+  *Ảnh hưởng*: Thêm các cột vào header/line tương ứng.
+
+---
+
+### 2. Approval
+- **Quy trình duyệt**: Số bước? Thứ tự (tuần tự/ song song)?  
+  *Ảnh hưởng*: Cần bảng `approval_workflow` (định nghĩa quy trình) và `approval_step` (các bước).
+- **Người duyệt**: Dựa trên vai trò (role), phòng ban, hay chỉ định thủ công?  
+  *Ảnh hưởng*: Cần bảng `approver_assignments` (liên kết user/role với bước) hoặc logic động.
+- **Điều kiện phê duyệt**: Có phụ thuộc vào số tiền (amount) hoặc loại vật tư không?  
+  *Ảnh hưởng*: Cần lưu `threshold` trong workflow hoặc bảng riêng để xác định approver.
+- **Trạng thái request**: Các giá trị cụ thể (Draft, Submitted, Approved, Rejected, ...)?  
+  *Ảnh hưởng*: Trường `status` trong bảng chính, có thể cần bảng `status_types`.
+- **Thông báo**: Cần gửi thông báo tự động khi cần duyệt?  
+  *Ảnh hưởng*: Có thể cần bảng `notifications` hoặc tích hợp với hệ thống message queue.
+- **Hành động từ chối**: Có cho phép trả về chỉnh sửa (return for revision) không?  
+  *Ảnh hưởng*: Cần trạng thái phụ (ví dụ: `Returned`) và lý do từ chối.
+
+---
+
+### 3. Ngân sách/Costing
+- **Kiểm tra ngân sách**: Có bắt buộc kiểm tra khi submit không? Ngân sách theo kỳ (năm/quý)?  
+  *Ảnh hưởng*: Cần bảng `budget_allocation` (phân bổ ngân sách) và `budget_consumption` (đã sử dụng).
+- **Liên kết cost center với ngân sách**: Cost center có mã ngân sách riêng không?  
+  *Ảnh hưởng*: Cần trường `budget_code` trong `cost_centers` hoặc `purchase_request`.
+- **Chính sách vượt ngân sách**: Cho phép vượt bao nhiêu %? Có cần phê duyệt đặc biệt?  
+  *Ảnh hưởng*: Cần cấu hình `overbudget_threshold` và logic xử lý khi vượt.
+- **Đặt trước ngân sách (encumbrance)**: Có trừ ngân sách khả dụng khi request được duyệt không?  
+  *Ảnh hưởng*: Cần bảng `encumbrances` để theo dõi số tiền đã đặt trước.
+
+---
+
+### 4. Vendor/Báo giá
+- **Thông tin vendor**: Ở giai đoạn request, có cần chọn nhà cung cấp không?  
+  *Ảnh hưởng*: Nếu có, cần bảng `vendors` và trường `vendor_id` trong request.
+- **Báo giá**: Có yêu cầu đính kèm file báo giá không? Có thể có nhiều báo giá?  
+  *Ảnh hưởng*: Cần bảng `quotations` (liên kết với request) hoặc bảng `attachments`.
+- **Quy trình chọn vendor**: Khi nào chọn vendor (trước hay sau duyệt)?  
+  *Ảnh hưởng*: Xác định thời điểm thêm `vendor_id` và tính bắt buộc.
+
+---
+
+### 5. Export
+- **Nội dung export**: Chỉ danh sách request, hay kèm chi tiết, lịch sử duyệt, ngân sách?  
+  *Ảnh hưởng*: Xác định các bảng cần join trong query xuất báo cáo.
+- **Định dạng template**: Có cần template Excel cố định với cột cố định không?  
+  *Ảnh hưởng*: Có thể cần lưu cấu hình template hoặc tạo view riêng.
+- **Bộ lọc export**: Xuất theo phòng ban, cost center, khoảng thời gian, trạng thái?  
+  *Ảnh hưởng*: Thiết kế query linh hoạt, có thể cần index trên các cột lọc.
+
+---
+
+### 6. Quyền hạn (Permissions)
+- **Tạo request**: Ai được tạo? Chỉ nhân viên trong phòng ban, hay quản lý cấp trên?  
+  *Ảnh hưởng*: Cần bảng `user_roles` và logic kiểm tra phòng ban khi tạo.
+- **Xem request**: Ai được xem? Người tạo, quản lý, phòng ban liên quan, kế toán?  
+  *Ảnh hưởng*: Cần thiết kế access control (row-level security) dựa trên department/role.
+- **Phê duyệt**: Ai được duyệt? Dựa trên role (Approver) hay chỉ định thủ công?  
+  *Ảnh hưởng*: Cần bảng `approver_roles` hoặc `approver_assignments`.
+- **Phân quyền theo số tiền**: Có giới hạn số tiền tối đa mỗi role được duyệt?  
+  *Ảnh hưởng*: Cần lưu `max_approval_amount` trong bảng role.
+
+---
+
+### 7. Audit
+- **Thay đổi cần theo dõi**: Chỉ thao tác CRUD, hay cả thay đổi trạng thái, quyết định duyệt?  
+  *Ảnh hưởng*: Cần bảng `audit_log` với loại hành động (action_type).
+- **Thông tin audit**: Lưu ai, khi nào, thay đổi gì (giá trị cũ/mới)?  
+  *Ảnh hưởng*: Cần trường `changed_by`, `changed_at`, `old_value`, `new_value`.
+- **Lịch sử duyệt chi tiết**: Cần lưu từng bước duyệt với người duyệt, quyết định, ý kiến?  
+  *Ảnh hưởng*: Cần bảng `approval_history` riêng (approver, decision, comments, timestamp).
+- **Lưu trữ audit**: Cần lưu lâu dài (archiving) không?  
+  *Ảnh hưởng*: Có thể cần partitioning hoặc chính sách xóa/lưu trữ.
+
+---
+
+Các câu hỏi trên giúp xác định đầy đủ yêu cầu nghiệp vụ trước khi vẽ ERD và lên kế hoạch triển khai. Bạn có thể cung cấp thêm thông tin cho từng điểm không?

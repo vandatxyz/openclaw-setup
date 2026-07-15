@@ -1,0 +1,19 @@
+{
+  "task": "T11",
+  "model": "nes-opi/gpt-5.5",
+  "alias": "N5",
+  "status": "ok",
+  "duration_s": 54,
+  "usage": {
+    "prompt_tokens": 2597,
+    "completion_tokens": 2630,
+    "total_tokens": 5227,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 489
+    }
+  },
+  "error": null
+}

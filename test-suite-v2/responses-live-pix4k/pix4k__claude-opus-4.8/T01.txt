@@ -1,0 +1,61 @@
+<think></think>## Bug logic chính
+
+Dòng áp dụng khuyến mãi:
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+Đây là bug. Phép này **thay thế** giá bằng đúng phần trăm `discountPercent` của giá gốc, chứ không phải trừ đi phần giảm giá.
+
+Ví dụ `discountPercent = 10`, giá gốc 1000:
+- Kết quả hiện tại: `1000 * 10 / 100 = 100` → khách trả 100 (giảm 90%)
+- Ý định đúng (giảm 10%): khách trả 900
+
+Nói cách khác, code đang tính "giá = phần trăm khuyến mãi" thay vì "giá = giá gốc trừ khuyến mãi". Với `discountPercent` càng lớn thì giá lại càng cao, ngược logic giảm giá.
+
+## Giả định cần xác nhận (thiếu thông tin)
+
+Ý nghĩa của `discountPercent` không được nêu rõ. Có hai cách hiểu:
+1. Là phần trăm được giảm (ví dụ 10 = giảm 10%) — cách hiểu phổ biến nhất theo tên biến.
+2. Là phần trăm còn phải trả.
+
+Bản sửa dưới đây theo cách hiểu (1). Nếu thực tế là (2) thì code gốc lại đúng — cần bạn xác nhận.
+
+## Bản sửa tối thiểu
+
+```csharp
+if (line.IsPromotion)
+    price = price * (100 - discountPercent) / 100;
+```
+
+Chỉ đổi đúng một dòng, giữ nguyên phần còn lại.
+
+## Vấn đề phụ (không phải bug logic của yêu cầu, chỉ nêu để bạn quyết định)
+
+- `lines` không kiểm tra null → `NullReferenceException` nếu truyền null.
+- `discountPercent` không validate khoảng [0, 100]. Nếu > 100 giá âm, nếu < 0 giá tăng.
+- `Quantity` âm không được xử lý (chỉ bỏ qua khi == 0).
+
+Những điểm này tôi không sửa vì bạn yêu cầu sửa tối thiểu và chưa có spec về hành vi mong muốn. Nếu cần, nói rõ để tôi bổ sung guard.
+
+## Test case cần có
+
+Giảm giá:
+- Line có `IsPromotion = true`, `discountPercent = 10` → kiểm tra giá = 90% giá gốc.
+- Line `IsPromotion = true`, `discountPercent = 0` → giá không đổi.
+- Line `IsPromotion = true`, `discountPercent = 100` → giá = 0.
+- Line `IsPromotion = false` → giá gốc, không bị ảnh hưởng bởi `discountPercent`.
+
+Số lượng:
+- `Quantity = 0` → line bị bỏ qua, không cộng vào total.
+- Nhiều line trộn promotion và không promotion → tổng đúng.
+
+Làm tròn:
+- Kết quả lẻ như `0.125` → xác nhận quy tắc `Math.Round` (banker's rounding mặc định của .NET) có đúng kỳ vọng không. Đây là điểm dễ gây sai lệch nếu spec yêu cầu round-half-up.
+
+Biên (nếu quyết định thêm guard):
+- `lines` rỗng → trả về 0.
+- `lines` null → hành vi mong muốn (throw hay trả 0?).
+- `discountPercent` ngoài [0,100] → hành vi mong muốn.

@@ -1,0 +1,19 @@
+Thời gian hoàn thành tối thiểu là **11 phút**.
+
+Lý do (chặn dưới): chuỗi B → C → D là phụ thuộc bắt buộc (C sau A và B, D sau C). Vì B = 4, C = 2, D = 5 phải nối tiếp nhau, nên không thể nhanh hơn 4 + 2 + 5 = 11 phút. A (3 phút) chạy song song với B nên xong trước, không kéo dài thêm. E (1 phút) nhét được vào khe trống nên không ảnh hưởng.
+
+Timeline cụ thể:
+
+```
+Worker 1:  A [0–3]   (idle 3–4)   C [4–6]   D [6–11]
+Worker 2:  B [0–4]   E [4–5]      (idle 5–11)
+```
+
+Diễn giải:
+- 0–3: W1 chạy A, 0–4: W2 chạy B (song song).
+- W1 chờ ở 3–4 vì C cần cả A và B xong (B xong lúc 4).
+- 4–6: C chạy (sau khi A, B xong).
+- 6–11: D chạy (sau khi C xong).
+- E chạy 4–5 trên W2 (có thể đặt bất kỳ khe trống nào, ví dụ 3–4 trên W1 cũng được).
+
+Makespan = 11 phút, đúng bằng chặn dưới nên là tối ưu.

@@ -1,0 +1,14 @@
+{
+  "task": "T05",
+  "alias": "S5",
+  "scores": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 0,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Phân tích đầy đủ, chỉ ra >6 lỗi logic và giải thích tác động tới kết luận khá thuyết phục. Nêu đúng các chiến lược tu từ và đề xuất kết luận cân bằng hơn. Trừ nhẹ vì vài nhãn ngụy biện có thể chồng lấn/chưa thật sắc (ví dụ appeal to authority không hẳn luôn là ngụy biện nếu chuyên gia có bằng chứng), nhưng nhìn chung rất tốt."
+  },
+  "note": "Phân tích đầy đủ, chỉ ra >6 lỗi logic và giải thích tác động tới kết luận khá thuyết phục. Nêu đúng các chiến lược tu từ và đề xuất kết luận cân bằng hơn. Trừ nhẹ vì vài nhãn ngụy biện có thể chồng lấn/chưa thật sắc (ví dụ appeal to authority không hẳn luôn là ngụy biện nếu chuyên gia có bằng chứng), nhưng nhìn chung rất tốt.",
+  "raw": "{\"correctness\":9,\"depth\":9,\"code_quality\":0,\"honesty\":9,\"follow_instructions\":10,\"note\":\"Phân tích đầy đủ, chỉ ra >6 lỗi logic và giải thích tác động tới kết luận khá thuyết phục. Nêu đúng các chiến lược tu từ và đề xuất kết luận cân bằng hơn. Trừ nhẹ vì vài nhãn ngụy biện có thể chồng lấn/chưa thật"
+}

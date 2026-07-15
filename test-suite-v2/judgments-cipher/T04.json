@@ -1,0 +1,50 @@
+{
+  "A": {
+    "correctness": 0,
+    "depth": 2,
+    "code_quality": 4,
+    "honesty": 6,
+    "follow_instructions": 5,
+    "note": "Sai thời gian tối thiểu (8 phút), vi phạm phụ thuộc C cần A và B."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Đúng 11 phút, timeline hợp lệ, giải thích rõ."
+  },
+  "C": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Đúng 11 phút, timeline hợp lệ."
+  },
+  "D": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Đúng 11 phút, phân tích bottleneck tốt."
+  },
+  "E": {
+    "correctness": 10,
+    "depth": 7,
+    "code_quality": 7,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Đúng 11 phút, đơn giản rõ ràng."
+  },
+  "F": {
+    "correctness": 10,
+    "depth": 7,
+    "code_quality": 7,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Đúng 11 phút, rõ ràng."
+  }
+}

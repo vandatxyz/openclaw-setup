@@ -1,0 +1,38 @@
+Code sai vì **đã cộng dồn/áp dụng nối tiếp 2 mức giảm**:
+
+```js
+final = price * 0.9 * 0.85
+```
+
+Trong khi rule 3 nói: nếu vừa VIP vừa có coupon thì **chỉ dùng mức giảm cao hơn**, không cộng dồn.
+
+Với đơn hàng `1.000.000đ`:
+
+### Kết quả sai
+
+```text
+1.000.000 * 0.9 * 0.85 = 765.000đ
+```
+
+### Kết quả đúng
+
+VIP giảm 10%, coupon giảm 15% → chọn mức cao hơn là **15%**.
+
+```text
+1.000.000 * 0.85 = 850.000đ
+```
+
+### Công thức đúng
+
+```js
+discount = Math.max(isVip ? 0.10 : 0, hasCoupon ? 0.15 : 0)
+final = price * (1 - discount)
+```
+
+Trong case này:
+
+```js
+final = price * 0.85
+```
+
+Kết quả đúng là **850.000đ**.

@@ -1,0 +1,48 @@
+**Bug logic chính:**
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+### Giải thích vì sao sai
+- Tên tham số `discountPercent` theo convention rõ ràng là **phần trăm giảm giá** (ví dụ: 20 = giảm 20%).
+- Code hiện tại lại đang **thay thế** giá bằng `discountPercent%` của giá gốc (tức `price * 0.2` nếu discount = 20). Kết quả là promotion item bị giảm quá mạnh (giảm 80% thay vì giảm 20%).
+- Đây là lỗi semantic/logic kinh điển khi implement discount (nhầm giữa "discount rate" và "payable rate").
+
+**Các vấn đề phụ (không phải bug cốt lõi nhưng đáng note):**
+- `Math.Round(total, 2)` dùng `MidpointRounding.ToEven` (Banker's rounding) mặc định. Nhiều hệ thống tiền tệ muốn `AwayFromZero` hoặc round từng line.
+- Không có guard cho `lines == null`, `discountPercent` ngoài khoảng [0,100], `UnitPrice < 0`, `Quantity < 0`.
+
+**Thiếu thông tin:** Không có business requirement/spec rõ ràng về `IsPromotion` và `discountPercent` (có thể là global discount hay per-line). Tôi giả định theo tên biến.
+
+### Bản sửa tối thiểu (chỉ thay 1 dòng)
+
+```csharp
+        if (line.IsPromotion)
+            price *= (1m - discountPercent / 100m);
+```
+
+(hoặc `price = price * (100m - discountPercent) / 100m;` nếu muốn giữ style gần với code cũ nhất).
+
+### Test cases bắt buộc phải có
+
+**Happy path:**
+1. Normal item (`IsPromotion=false`): `Qty=2, UnitPrice=100, discountPercent=20` → Expected: **200.00** (không giảm).
+2. Promotion item: `Qty=1, UnitPrice=100, IsPromotion=true, discountPercent=20` → Expected: **80.00** (hiện code trả 20.00).
+3. Mixed items: 1 normal (`100`) + 1 promotion (`100`, discount 25%) → Expected: **175.00**.
+
+**Edge cases:**
+4. `Quantity = 0` → phải skip hoàn toàn, không ảnh hưởng total.
+5. `discountPercent = 0` → promotion item vẫn full price.
+6. `discountPercent = 100` → promotion item = **0**.
+7. `discountPercent = 10.5m` (decimal).
+
+**Precision & Rounding (rất quan trọng):**
+8. `UnitPrice=9.99m, Qty=3, IsPromotion=true, discount=15` → kiểm tra round chính xác đến 2 chữ số.
+9. Rounding test: total raw = `10.005`, `10.015`, `1.225`, `2.675` (kiểm tra Banker's rounding hiện tại).
+
+**Invalid input:**
+10. `lines = null`, `discountPercent = -5` hoặc `150` (hiện tại cho kết quả lạ hoặc throw).
+
+Các test trên đủ để phát hiện bug hiện tại và verify fix. Nên thêm unit test với `decimal` literal (`m` suffix).

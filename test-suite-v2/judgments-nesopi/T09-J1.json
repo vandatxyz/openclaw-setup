@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Đúng trọng tâm, fix hợp lý; hơi thiếu rủi ro concurrent budget."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Bao quát hơn A, nêu thêm rủi ro concurrency và atomicity hợp lý."
+  }
+}

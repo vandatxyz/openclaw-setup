@@ -1,0 +1,134 @@
+Lỗi nằm ở dòng:
+
+```python
+return seen[item]
+```
+
+`seen[item]` đang được gán bằng `1`, nên khi gặp phần tử lặp lại, hàm trả về `1` thay vì trả về chính phần tử bị lặp.
+
+## Code cũ bị sai thế nào?
+
+Ví dụ:
+
+```python
+first_duplicate([2, 3, 2])
+```
+
+Luồng chạy:
+
+```python
+seen = {}
+item = 2  -> seen[2] = 1
+item = 3  -> seen[3] = 1
+item = 2  -> 2 in seen -> return seen[2]
+```
+
+Mà `seen[2] == 1`, nên hàm trả về:
+
+```python
+1
+```
+
+Trong khi kết quả đúng phải là:
+
+```python
+2
+```
+
+## Code sửa đúng
+
+Cách sửa tối thiểu:
+
+```python
+def first_duplicate(lst):
+    seen = {}
+    for item in lst:
+        if item in seen:
+            return item
+        seen[item] = 1
+    return None
+```
+
+Có thể viết gọn hơn bằng `set`, vì ta chỉ cần biết phần tử đã từng xuất hiện hay chưa:
+
+```python
+def first_duplicate(lst):
+    seen = set()
+    for item in lst:
+        if item in seen:
+            return item
+        seen.add(item)
+    return None
+```
+
+## Ví dụ kiểm tra
+
+```python
+print(first_duplicate([2, 3, 2]))        # 2
+print(first_duplicate(["a", "b", "a"]))  # "a"
+print(first_duplicate([1, 2, 3]))        # None
+print(first_duplicate([]))               # None
+print(first_duplicate([1, 1]))           # 1
+```
+
+## Edge cases code cũ hành động sai
+
+- **Phần tử trùng không phải `1`**
+
+```python
+first_duplicate([5, 5])
+```
+
+Code cũ trả về `1`, đúng phải là `5`.
+
+- **Phần tử trùng là chuỗi**
+
+```python
+first_duplicate(["x", "y", "x"])
+```
+
+Code cũ trả về `1`, đúng phải là `"x"`.
+
+- **Phần tử trùng là `None`**
+
+```python
+first_duplicate([None, 1, None])
+```
+
+Code cũ trả về `1`, đúng theo đặc tả là `None`.
+
+Lưu ý: trường hợp này kết quả `None` cũng giống với “không có phần tử trùng”, nên nếu cần phân biệt hai tình huống đó thì nên đổi thiết kế API, ví dụ trả về tuple `(found, value)`.
+
+- **Phần tử trùng là tuple**
+
+```python
+first_duplicate([(1, 2), (3, 4), (1, 2)])
+```
+
+Code cũ trả về `1`, đúng phải là `(1, 2)`.
+
+- **Trùng giá trị `1` thì code cũ đúng do trùng hợp**
+
+```python
+first_duplicate([1, 2, 1])
+```
+
+Code cũ trả về `1`, nhưng không phải vì logic đúng, mà vì `seen[1]` cũng được gán là `1`.
+
+## Độ phức tạp
+
+Với phiên bản dùng `set`:
+
+```python
+def first_duplicate(lst):
+    seen = set()
+    for item in lst:
+        if item in seen:
+            return item
+        seen.add(item)
+    return None
+```
+
+- Thời gian: `O(n)` trung bình.
+- Bộ nhớ: `O(n)` trong trường hợp không có phần tử trùng.
+- Điều kiện: các phần tử trong `lst` cần hashable, ví dụ `int`, `str`, `tuple`. Nếu danh sách chứa phần tử như `list` hoặc `dict`, hàm sẽ bị `TypeError`.

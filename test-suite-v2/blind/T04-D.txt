@@ -1,0 +1,29 @@
+# Phân tích
+
+**Đường găng (critical path):** C phải chờ A và B xong, D phải chờ C xong. Vậy chuỗi bắt buộc là `max(A, B) → C → D`.
+
+- A và B chạy song song trên 2 worker → mất `max(3, 4) = 4 phút`
+- Cộng C (2) + D (5) = **4 + 2 + 5 = 11 phút**
+
+E (1 phút) chỉ cần "nhét" vào khe trống là xong, không làm tăng tổng thời gian.
+
+# Timeline cụ thể
+
+| Thời gian   | Worker 1 | Worker 2 |
+|-------------|----------|----------|
+| 0 → 3       | A        | B (đang chạy) |
+| 3 → 4       | E        | B (đang chạy) |
+| 4 → 6       | C        | idle     |
+| 6 → 11      | D        | idle     |
+
+Kiểm tra ràng buộc:
+- C bắt đầu tại t=4: A xong tại t=3, B xong tại t=4 ✅
+- D bắt đầu tại t=6: C xong tại t=6 ✅
+- E chạy tại t=3–4: không vi phạm gì ✅
+- Mỗi worker tại mọi thời điểm chỉ làm 1 job ✅
+
+# Đáp án
+
+**Thời gian hoàn thành tối thiểu = 11 phút.**
+
+Ghi chú: cận dưới theo tổng công việc là `15/2 = 7.5 phút`, nhưng đường găng tuần tự `B → C → D = 11` mới là ràng buộc thực sự, nên 11 phút là tối ưu.

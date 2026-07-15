@@ -1,0 +1,701 @@
+Dưới đây là một thiết kế hệ thống **smart queue cho bệnh viện** đáp ứng đầy đủ các quy tắc ưu tiên và các tình huống vận hành thực tế.
+
+---
+
+# 1) Mục tiêu thiết kế
+
+Hệ thống cần chọn **bệnh nhân tiếp theo** một cách:
+
+- **Ưu tiên tuyệt đối cho cấp cứu**
+- **Không để bệnh nhân chờ vô hạn**  
+- **Tôn trọng lịch hẹn**
+- **Công bằng khi điểm bằng nhau**
+- **Cập nhật linh hoạt theo thời gian thực**: đến muộn, hủy lịch, đổi trạng thái, chuyển sang cấp cứu,...
+
+---
+
+# 2) Mô hình dữ liệu
+
+## 2.1. Thực thể bệnh nhân
+
+Mỗi bệnh nhân có thể có các thuộc tính:
+
+```text
+Patient {
+    patient_id
+    arrival_time                // thời điểm check-in thực tế
+    appointment_time            // null nếu không có lịch hẹn
+    triage_level                // mức độ y khoa: EMERGENCY / URGENT / NORMAL
+    status                      // WAITING / IN_SERVICE / DONE / CANCELLED / NO_SHOW
+    waiting_start_time          // thời điểm bắt đầu xếp hàng
+    last_priority_update_time   // phục vụ tối ưu cập nhật
+    age / special flags         // tùy chọn: người già, trẻ em, thai sản...
+    queue_sequence              // số thứ tự tăng dần khi vào hàng, dùng tie-break
+}
+```
+
+---
+
+## 2.2. Cấu trúc dữ liệu chính
+
+Vì có nhiều mức ưu tiên động, nên nên dùng:
+
+### A. `Emergency Queue`
+- Hàng ưu tiên riêng cho bệnh nhân cấp cứu.
+- Có thể là:
+  - `FIFO queue` nếu mọi ca cấp cứu đều như nhau
+  - hoặc `max-heap` nếu cấp cứu vẫn có các mức nội bộ (ví dụ đỏ > cam > vàng)
+
+### B. `Main Priority Queue`
+- Dùng cho bệnh nhân không cấp cứu.
+- Cấu trúc phù hợp: **heap** (thường là max-heap)
+- Mỗi phần tử được sắp theo:
+  1. `composite_priority_score`
+  2. `tie-breaker`
+
+### C. `Hash Map: patient_id -> patient record`
+- Tra cứu nhanh để cập nhật trạng thái, hủy lịch, đánh dấu no-show
+
+### D. `Indexed Heap` hoặc `Heap + lazy deletion`
+Do điểm ưu tiên thay đổi theo thời gian chờ, cần hỗ trợ:
+- cập nhật điểm
+- xóa phần tử giữa heap
+- tái chèn
+
+Thực tế có 2 cách:
+
+#### Cách 1: Indexed Heap
+- heap + map từ `patient_id -> heap_index`
+- hỗ trợ update O(log n)
+
+#### Cách 2: Lazy deletion
+- mỗi lần cập nhật, push bản ghi mới vào heap
+- bản ghi cũ đánh dấu obsolete qua version
+- khi pop thì bỏ qua phần tử cũ
+- dễ triển khai hơn trong hệ thống phân tán
+
+**Khuyến nghị thực tế:** dùng **heap + version/lazy deletion + hash map**.
+
+---
+
+# 3) Quy tắc ưu tiên tổng thể
+
+Ta chia làm 2 tầng:
+
+## Tầng 1: Hard priority
+1. **Emergency** luôn lấy trước
+2. Nếu không có emergency, xét bệnh nhân thường theo composite score
+
+Điều này đơn giản, rõ ràng và đảm bảo quy tắc số 1.
+
+---
+
+# 4) Composite priority score
+
+Với bệnh nhân **không cấp cứu**, ta tính điểm:
+
+\[
+Score = W_t \cdot TriageScore + W_w \cdot WaitingScore + W_a \cdot AppointmentScore + W_s \cdot SpecialScore
+\]
+
+Trong đó:
+
+- `TriageScore`: mức độ ưu tiên y khoa không phải cấp cứu
+- `WaitingScore`: tăng theo thời gian chờ
+- `AppointmentScore`: phản ánh độ gần/đến hạn của lịch hẹn
+- `SpecialScore`: tùy chọn (người già, trẻ nhỏ, thai phụ...)
+
+---
+
+## 4.1. Thành phần cụ thể
+
+### a) TriageScore
+Ví dụ:
+
+```text
+URGENT  = 60
+NORMAL  = 20
+LOW     = 10
+```
+
+Nếu `EMERGENCY` thì không đưa vào score nữa, vì đã nằm ở hard-priority queue riêng.
+
+---
+
+### b) WaitingScore
+Để chống starvation, điểm chờ phải tăng dần theo thời gian.
+
+Ví dụ đơn giản:
+
+\[
+WaitingScore = \min(50,\ \alpha \cdot waiting\_minutes)
+\]
+
+Chọn:
+- `α = 1.0` điểm/phút
+- trần `50` hoặc cao hơn tùy chính sách
+
+Ví dụ:
+- chờ 10 phút -> 10 điểm
+- chờ 40 phút -> 40 điểm
+- chờ 80 phút -> 50 điểm
+
+Nếu muốn chống starvation mạnh hơn, có thể dùng:
+
+\[
+WaitingScore = \min(80,\ 0.8 \cdot waiting\_minutes)
+\]
+
+hoặc tăng theo bậc thang sau ngưỡng SLA:
+\[
+WaitingScore =
+\begin{cases}
+0.5 \cdot w & w < 30 \\
+15 + 1.5(w-30) & w \ge 30
+\end{cases}
+\]
+
+Cách này khiến người chờ quá lâu được “aging” mạnh hơn.
+
+---
+
+### c) AppointmentScore
+Mục tiêu: bệnh nhân có lịch hẹn nên được ưu tiên theo **thời gian hẹn**, đặc biệt khi đã đến gần hoặc quá giờ hẹn.
+
+Gọi:
+
+\[
+delta = current\_time - appointment\_time
+\]
+
+- `delta < 0`: chưa đến giờ hẹn
+- `delta = 0`: đúng giờ hẹn
+- `delta > 0`: quá giờ hẹn
+
+Một công thức hợp lý:
+
+\[
+AppointmentScore =
+\begin{cases}
+\max(0,\ 30 - |delta\_minutes|) & \text{nếu đến trước giờ hẹn trong vòng 30 phút}\\
+40 + \min(30,\ delta\_minutes) & \text{nếu đã quá giờ hẹn}\\
+0 & \text{nếu không có lịch hẹn hoặc còn quá xa}
+\end{cases}
+\]
+
+Ý nghĩa:
+- đến trước 10 phút: được 20 điểm
+- đúng giờ: 30 điểm
+- quá giờ 5 phút: 45 điểm
+- quá giờ 30 phút: 70 điểm
+
+Cách này giúp người có hẹn được ưu tiên tăng dần quanh thời điểm hẹn, và đặc biệt không bị bỏ rơi khi đã quá giờ.
+
+---
+
+### d) SpecialScore
+Tùy bệnh viện, có thể thêm:
+
+```text
+elderly (>75): +10
+pregnant: +15
+child under 5: +10
+disabled: +10
+```
+
+Nếu không cần, đặt bằng 0.
+
+---
+
+## 4.2. Công thức mẫu hoàn chỉnh
+
+Một công thức cụ thể, dễ triển khai:
+
+\[
+Score = TriageScore + WaitingScore + AppointmentScore + SpecialScore
+\]
+
+Với:
+
+\[
+TriageScore =
+\begin{cases}
+60 & URGENT\\
+20 & NORMAL\\
+10 & LOW
+\end{cases}
+\]
+
+\[
+WaitingScore = \min(80,\ 1.0 \cdot waiting\_minutes)
+\]
+
+\[
+AppointmentScore =
+\begin{cases}
+0 & appointment = null\\
+\max(0, 30 - |delta|) & -30 \le delta < 0\\
+30 & delta = 0\\
+40 + \min(30,\ delta) & delta > 0\\
+0 & delta < -30
+\end{cases}
+\]
+
+\[
+SpecialScore \in \{0,10,15...\}
+\]
+
+---
+
+# 5) Cơ chế chọn bệnh nhân tiếp theo
+
+## 5.1. Thuật toán mức cao
+
+```text
+function getNextPatient():
+    if EmergencyQueue not empty:
+        return pop EmergencyQueue
+
+    while MainPriorityQueue not empty:
+        candidate = pop max from MainPriorityQueue
+
+        if candidate is obsolete or status != WAITING:
+            continue
+
+        recompute latest score(candidate)
+
+        if candidate still belongs at top:
+            mark candidate IN_SERVICE
+            return candidate
+        else:
+            push candidate back with new score
+
+    return null
+```
+
+---
+
+## 5.2. Giải thích
+
+Do điểm phụ thuộc vào thời gian chờ, score thay đổi liên tục. Có 2 cách:
+
+### Cách A: cập nhật định kỳ
+- mỗi phút, cập nhật điểm cho toàn bộ bệnh nhân đang chờ
+- heap được rebuild hoặc update dần
+
+### Cách B: lazy recomputation khi pop
+- lúc lấy top, tính lại score hiện tại
+- nếu score khác cũ đáng kể thì đẩy lại heap
+- thường hiệu quả hơn
+
+**Khuyến nghị:**  
+- cập nhật định kỳ mỗi 1 phút cho dashboard
+- và **recompute khi pop** để đảm bảo đúng tại thời điểm chọn
+
+---
+
+# 6) Cơ chế chống starvation
+
+Đây là yêu cầu rất quan trọng.
+
+## 6.1. Aging
+Mỗi phút chờ làm tăng `WaitingScore`.
+
+=> bệnh nhân chờ lâu sẽ dần vượt người mới đến.
+
+## 6.2. Max waiting threshold / SLA boost
+Nếu bệnh nhân vượt ngưỡng chờ tối đa cho phép, cộng thêm bonus mạnh.
+
+Ví dụ:
+
+\[
+if\ waiting\_minutes > SLA:
+\quad Score += 50
+\]
+
+Ví dụ:
+- bệnh nhân thường SLA = 60 phút
+- quá 60 phút, cộng thêm +50
+
+## 6.3. Hard anti-starvation rule
+Ngoài score, đặt luật cứng:
+
+> Nếu một bệnh nhân không cấp cứu đã chờ quá `X` phút, thì phải được đưa vào nhóm ưu tiên cưỡng bức.
+
+Ví dụ:
+- chờ > 90 phút => chuyển sang `URGENT_AGED`
+
+Điều này ngăn trường hợp luôn có dòng bệnh nhân hẹn/urgent mới vào làm người cũ bị trễ vô hạn.
+
+---
+
+# 7) Xử lý xung đột công bằng khi trùng điểm
+
+Khi nhiều bệnh nhân có điểm bằng nhau, dùng tie-break theo thứ tự:
+
+1. **earlier appointment_time** nếu cả hai có lịch hẹn
+2. **longer waiting time**
+3. **earlier arrival_time**
+4. **smaller queue_sequence** (FIFO ổn định)
+
+Comparator:
+
+```text
+(-score,
+ appointment_time asc if exists,
+ waiting_start_time asc,
+ queue_sequence asc)
+```
+
+Giải thích:
+- người có hẹn sớm hơn được ưu tiên
+- nếu cùng điểm, ai chờ lâu hơn trước
+- nếu tiếp tục bằng nhau, ai đến trước trước
+- cuối cùng dùng sequence để đảm bảo ổn định và công bằng
+
+---
+
+# 8) Xử lý các tình huống đặc biệt
+
+## 8.1. Bệnh nhân cấp cứu
+- Khi được phân loại là `EMERGENCY`, chuyển ngay vào `EmergencyQueue`
+- Nếu đang ở MainPriorityQueue, đánh dấu record cũ obsolete
+- `getNextPatient()` luôn kiểm tra EmergencyQueue trước
+
+Nếu cấp cứu có nhiều mức:
+- đỏ > cam > vàng
+- dùng heap nội bộ trong EmergencyQueue
+
+---
+
+## 8.2. Cập nhật trạng thái bệnh nhân
+Các trạng thái:
+
+```text
+WAITING
+IN_SERVICE
+DONE
+CANCELLED
+NO_SHOW
+TRANSFERRED
+```
+
+Khi cập nhật:
+- ghi vào hash map
+- nếu đang chờ thì invalidate node cũ trong heap
+- nếu vẫn WAITING thì push node mới với version mới
+
+---
+
+## 8.3. Hủy lịch
+Nếu bệnh nhân hủy:
+- set `status = CANCELLED`
+- không cần xóa tức thời khỏi heap nếu dùng lazy deletion
+- khi pop gặp node này thì bỏ qua
+
+Độ phức tạp tốt, triển khai đơn giản.
+
+---
+
+## 8.4. Đến muộn
+Cần có chính sách rõ ràng.
+
+### Chính sách đề xuất
+- Có **grace period**: ví dụ 15 phút
+- Nếu đến sau giờ hẹn nhưng trong grace period:
+  - vẫn giữ quyền ưu tiên hẹn, nhưng giảm nhẹ nếu cần
+- Nếu quá grace period:
+  - mất ưu tiên lịch hẹn một phần hoặc toàn bộ
+  - xếp như walk-in + một bonus nhỏ
+
+Ví dụ công thức:
+
+Nếu `arrival_time > appointment_time + 15 phút`:
+
+\[
+AppointmentScore = \max(10,\ 40 - late\_minutes)
+\]
+
+hoặc đơn giản hơn:
+- quá 15 phút: chỉ còn 50% AppointmentScore
+- quá 30 phút: AppointmentScore = 0, chuyển thành walk-in
+
+---
+
+## 8.5. No-show
+Nếu bệnh nhân không check-in sau `appointment_time + no_show_window`:
+- đánh dấu `NO_SHOW`
+- giải phóng slot
+
+Ví dụ `no_show_window = 30 phút`.
+
+---
+
+## 8.6. Bệnh nhân đang chờ rồi chuyển nặng hơn
+Nếu triage thay đổi:
+- cập nhật `triage_level`
+- nếu lên `EMERGENCY`: chuyển sang EmergencyQueue ngay
+- nếu từ NORMAL -> URGENT: cập nhật score và reinsert heap
+
+---
+
+# 9) Thuật toán chi tiết đề xuất
+
+## 9.1. Comparator
+
+Ưu tiên theo tuple:
+
+```text
+priority_key = (
+    emergency_flag,           // 1 cho emergency, 0 cho non-emergency
+    composite_score,          // cao hơn tốt hơn
+    -appointment_urgency,     // hoặc appointment_time sớm hơn
+    waiting_minutes,          // lâu hơn tốt hơn
+    -queue_sequence           // vào trước tốt hơn
+)
+```
+
+Thực tế với heap:
+- emergency tách queue riêng sẽ sạch hơn
+
+---
+
+## 9.2. Pseudocode
+
+### Thêm bệnh nhân
+
+```text
+addPatient(p):
+    p.status = WAITING
+    p.waiting_start_time = now
+    p.queue_sequence = nextSequence()
+    store p in map
+
+    if p.triage_level == EMERGENCY:
+        push EmergencyQueue(p)
+    else:
+        score = computeScore(p, now)
+        push MainHeap(node(patient_id, score, version))
+```
+
+### Chọn bệnh nhân tiếp theo
+
+```text
+selectNext():
+    if EmergencyQueue not empty:
+        p = pop valid emergency
+        p.status = IN_SERVICE
+        return p
+
+    loop:
+        if MainHeap empty:
+            return null
+
+        node = pop MainHeap
+        p = map[node.patient_id]
+
+        if p.status != WAITING:
+            continue
+
+        if node.version != p.version:
+            continue
+
+        newScore = computeScore(p, now)
+
+        if abs(newScore - node.score) > epsilon:
+            p.version++
+            push MainHeap(node(p.id, newScore, p.version))
+            continue
+
+        p.status = IN_SERVICE
+        return p
+```
+
+### Hủy bệnh nhân
+
+```text
+cancelPatient(patient_id):
+    p = map[patient_id]
+    p.status = CANCELLED
+    p.version++
+```
+
+### Cập nhật triage
+
+```text
+updateTriage(patient_id, new_level):
+    p = map[patient_id]
+    p.triage_level = new_level
+    p.version++
+
+    if p.status == WAITING:
+        if new_level == EMERGENCY:
+            push EmergencyQueue(p)
+        else:
+            score = computeScore(p, now)
+            push MainHeap(node(p.id, score, p.version))
+```
+
+---
+
+# 10) Phân tích độ phức tạp
+
+Giả sử có `n` bệnh nhân đang chờ.
+
+## 10.1. Thêm bệnh nhân
+- push heap: **O(log n)**
+- thêm map: **O(1)**
+
+## 10.2. Chọn bệnh nhân tiếp theo
+- pop heap: **O(log n)**
+- trong trường hợp có lazy deletion hoặc stale node, có thể pop vài lần
+- amortized vẫn thường là **O(log n)**
+
+## 10.3. Cập nhật trạng thái / triage / hủy
+- hash map update: **O(1)**
+- reinsert heap: **O(log n)**
+
+## 10.4. Cập nhật định kỳ toàn bộ điểm
+Nếu mỗi phút cập nhật toàn bộ:
+- duyệt n bệnh nhân: **O(n)**
+- nếu rebuild heap: **O(n)** hoặc **O(n log n)** tùy cách triển khai
+
+Vì vậy, **lazy recomputation** thường tối ưu hơn cho hệ thống lớn.
+
+## 10.5. Bộ nhớ
+- map: **O(n)**
+- heap chính: **O(n)**  
+- heap cấp cứu: **O(e)** với `e <= n`
+
+Nếu dùng lazy deletion, heap có thể phình tạm thời do node cũ chưa dọn.
+=> cần job dọn rác hoặc rebuild định kỳ.
+
+---
+
+# 11) Thiết kế thực tế nên dùng
+
+Một kiến trúc hợp lý:
+
+## Thành phần
+- **Patient Service**: quản lý hồ sơ và trạng thái
+- **Triage Service**: nhận mức độ cấp cứu
+- **Queue Engine**: tính score và chọn bệnh nhân
+- **Appointment Service**: quản lý lịch hẹn
+- **Operator UI**: quầy tiếp nhận / điều phối / bác sĩ
+- **Event Bus**: phát sự kiện update trạng thái
+
+## Luồng chính
+1. Bệnh nhân check-in
+2. Triage xác định mức độ
+3. Queue Engine đưa vào emergency queue hoặc main heap
+4. Khi bác sĩ rảnh, gọi `selectNext()`
+5. Khi có hủy / đến muộn / đổi triage, phát event cập nhật
+
+---
+
+# 12) Đề xuất chính sách điểm cụ thể, dễ áp dụng
+
+Nếu cần một cấu hình đơn giản mà mạnh:
+
+## Emergency
+- Queue riêng, luôn trước
+
+## Non-emergency score
+\[
+Score = Triage + Waiting + Appointment + Special + SLA\_Boost
+\]
+
+Trong đó:
+
+- `Triage`:
+  - URGENT = 60
+  - NORMAL = 20
+  - LOW = 10
+
+- `Waiting = min(90, waiting_minutes)`
+
+- `Appointment`:
+  - không có lịch = 0
+  - đến trước trong 30 phút = `30 - abs(delta)`
+  - đúng giờ = 30
+  - quá giờ = `40 + min(30, delta)`
+
+- `Special`:
+  - 0..15
+
+- `SLA_Boost`:
+  - +50 nếu chờ > 60 phút
+  - +100 nếu chờ > 90 phút
+
+Tie-break:
+1. appointment_time sớm hơn
+2. waiting lâu hơn
+3. arrival_time sớm hơn
+4. queue_sequence nhỏ hơn
+
+---
+
+# 13) Ví dụ ngắn
+
+Giả sử hiện tại là 10:00
+
+### BN A
+- NORMAL
+- đến lúc 9:30 => chờ 30 phút
+- không có hẹn
+
+Score:
+- Triage = 20
+- Waiting = 30
+- Appointment = 0
+=> Tổng = 50
+
+### BN B
+- NORMAL
+- có hẹn 10:00
+- đến lúc 9:55
+
+Score:
+- Triage = 20
+- Waiting = 5
+- Appointment = 30
+=> Tổng = 55
+
+### BN C
+- URGENT
+- đến lúc 9:50
+- không hẹn
+
+Score:
+- Triage = 60
+- Waiting = 10
+=> Tổng = 70
+
+### BN D
+- EMERGENCY
+
+=> D luôn được gọi trước, sau đó đến C, rồi B, rồi A.
+
+---
+
+# 14) Kết luận
+
+Thiết kế phù hợp nhất là:
+
+- **Queue cấp cứu riêng** để đảm bảo ưu tiên tuyệt đối
+- **Priority Queue (heap)** cho bệnh nhân thường
+- **Hash map + version/lazy deletion** để cập nhật trạng thái linh hoạt
+- **Composite priority score** gồm:
+  - mức độ y khoa
+  - thời gian chờ
+  - thời gian hẹn
+  - bonus đặc biệt
+- **Aging + SLA boost + hard threshold** để chống starvation
+- **Tie-break nhiều tầng** để đảm bảo công bằng
+- **Độ phức tạp chính**: đa số thao tác ở mức **O(log n)**
+
+Nếu bạn muốn, tôi có thể làm tiếp một trong 3 phần sau:
+
+1. **Vẽ kiến trúc hệ thống dạng component diagram**
+2. **Viết pseudocode hoàn chỉnh hơn**
+3. **Thiết kế database schema + API endpoints**

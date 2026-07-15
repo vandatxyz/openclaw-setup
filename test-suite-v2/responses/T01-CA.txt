@@ -1,0 +1,162 @@
+Bug logic chính nằm ở đoạn áp dụng giảm giá:
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+## Vì sao sai
+
+Nếu `discountPercent = 10`, code hiện tại biến `price` thành **10% của giá gốc**, thay vì **giá sau khi giảm 10%**.
+
+Ví dụ:
+
+- `UnitPrice = 100`
+- `Quantity = 2`
+- Giá gốc = `200`
+- Giảm `10%`
+
+Kỳ vọng:
+- Thành tiền sau giảm = `200 - 20 = 180`
+
+Code hiện tại:
+- `price = 200 * 10 / 100 = 20`
+
+Tức là đang lấy **phần tiền được giảm**, không phải **giá phải trả sau giảm**.
+
+---
+
+## Bản sửa tối thiểu
+
+Chỉ cần sửa đúng công thức giảm giá, không cần rewrite toàn bộ:
+
+```csharp
+public decimal CalculateTotal(List<OrderLine> lines, decimal discountPercent)
+{
+    decimal total = 0;
+
+    foreach (var line in lines)
+    {
+        if (line.Quantity == 0) continue;
+
+        var price = line.UnitPrice * line.Quantity;
+
+        if (line.IsPromotion)
+            price = price * (100 - discountPercent) / 100;
+
+        total += price;
+    }
+
+    return Math.Round(total, 2);
+}
+```
+
+Hoặc tương đương:
+
+```csharp
+price -= price * discountPercent / 100;
+```
+
+---
+
+## Điểm còn thiếu / chưa rõ
+
+Có vài chỗ chưa đủ thông tin để kết luận business rule đúng hay sai:
+
+1. **`discountPercent` có luôn nằm trong khoảng `0..100` không?**
+   - Nếu không, cần validate.
+   - Ví dụ `150%` sẽ ra giá âm.
+
+2. **`lines` có thể là `null` không?**
+   - Hiện tại sẽ bị lỗi runtime nếu `lines == null`.
+
+3. **`Quantity` âm có hợp lệ không?**
+   - Hiện tại chỉ bỏ qua `Quantity == 0`, còn số âm vẫn được tính thành total âm.
+
+4. **`UnitPrice` âm có hợp lệ không?**
+   - Nếu không hợp lệ thì cần validate.
+
+Vì bạn yêu cầu không đoán framework/version, mình không giả định thêm behavior nào ngoài code hiện có.
+
+---
+
+## Test case cần có
+
+### 1. Không có promotion
+- Input:
+  - 1 line: `Quantity=2`, `UnitPrice=100`, `IsPromotion=false`
+  - `discountPercent=10`
+- Expected: `200.00`
+
+### 2. Có promotion, giảm giá đúng phần trăm
+- Input:
+  - 1 line: `Quantity=2`, `UnitPrice=100`, `IsPromotion=true`
+  - `discountPercent=10`
+- Expected: `180.00`
+
+### 3. Trộn line thường và line promotion
+- Input:
+  - Line 1: `2 x 100`, `IsPromotion=false`
+  - Line 2: `1 x 50`, `IsPromotion=true`
+  - `discountPercent=10`
+- Expected:
+  - Line 1 = `200`
+  - Line 2 = `45`
+  - Total = `245.00`
+
+### 4. `discountPercent = 0`
+- Input:
+  - promotion line: `2 x 100`
+- Expected: `200.00`
+
+### 5. `discountPercent = 100`
+- Input:
+  - promotion line: `2 x 100`
+- Expected: `0.00`
+
+### 6. `Quantity = 0` bị bỏ qua
+- Input:
+  - Line 1: `Quantity=0`, `UnitPrice=999`, `IsPromotion=true`
+  - Line 2: `Quantity=1`, `UnitPrice=100`, `IsPromotion=false`
+- Expected: `100.00`
+
+### 7. Nhiều line, kiểm tra rounding 2 chữ số
+- Input:
+  - giá có phần thập phân, ví dụ `UnitPrice=33.335`, `Quantity=3`
+- Expected:
+  - xác nhận `Math.Round(total, 2)` đúng theo yêu cầu hiện tại
+
+### 8. Danh sách rỗng
+- Input: `lines = []`
+- Expected: `0.00`
+
+---
+
+## Test case nên có nếu business rule yêu cầu validate
+
+Các case này phụ thuộc yêu cầu hệ thống, hiện code chưa thể hiện rõ:
+
+1. `lines = null`
+   - Hiện tại: lỗi runtime
+   - Cần rõ mong muốn: throw exception hay return `0`
+
+2. `discountPercent < 0`
+
+3. `discountPercent > 100`
+
+4. `Quantity < 0`
+
+5. `UnitPrice < 0`
+
+---
+
+## Kết luận
+
+- **Bug logic chính**: công thức áp dụng giảm giá sai, đang lấy **số tiền giảm** thay vì **giá sau giảm**.
+- **Sửa tối thiểu**: đổi thành
+
+```csharp
+price = price * (100 - discountPercent) / 100;
+```
+
+Nếu muốn, mình có thể viết luôn bộ unit test mẫu cho các case trên.

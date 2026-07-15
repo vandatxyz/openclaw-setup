@@ -1,0 +1,146 @@
+<think></think>## Plan Triển Khai Approval cho Purchase Request (2 ngày, 1 developer)
+
+### **Giả định**
+- Có sẵn module PR với CRUD cơ bản
+- Có hệ thống user/role (requester, approver, purchasing, admin)
+- Stack: Node.js/Express + React (có thể điều chỉnh)
+- Database: PostgreSQL/MySQL
+
+---
+
+### **Day 1: Backend + DB**
+
+#### **Backend (6h)**
+1. **Status enum & validation** (1h)
+   - Thêm enum: `DRAFT`, `PENDING_APPROVAL`, `APPROVED`, `REJECTED`, `CANCELLED`
+   - Validation logic: chỉ `DRAFT` và `CANCELLED` được edit/suppress
+
+2. **Approval workflow API** (2h)
+   - `POST /pr/:id/submit` → chuyển DRAFT → PENDING_APPROVAL
+   - `POST /pr/:id/approve` → PENDING_APPROVAL → APPROVED
+   - `POST /pr/:id/reject` → PENDING_APPROVAL → REJECTED (có reason)
+   - `POST /pr/:id/cancel` → DRAFT/PENDING_APPROVAL → CANCELLED
+
+3. **Revision/Change Request** (2h)
+   - `POST /pr/:id/create-revision` → copy PR mới với status DRAFT, lưu `original_pr_id`
+   - `GET /pr/:id/revisions` → list các revision
+   - Trong PR response: thêm `is_editable` flag (logic: `status === 'DRAFT' || status === 'CANCELLED'`)
+
+4. **Audit log middleware** (1h)
+   - Log table: `pr_audit_log` (pr_id, user_id, action, old_status, new_status, timestamp, metadata)
+   - Tự động log trên các endpoint approval/submit
+
+#### **Database (2h)**
+```sql
+-- Thêm vào bảng purchase_requests:
+ALTER TABLE purchase_requests 
+ADD COLUMN status VARCHAR(20) DEFAULT 'DRAFT',
+ADD COLUMN current_version INT DEFAULT 1,
+ADD COLUMN original_pr_id INT NULL,
+ADD COLUMN approved_by INT NULL,
+ADD COLUMN approved_at TIMESTAMP NULL;
+
+-- Bảng audit_log (nếu chưa có):
+CREATE TABLE pr_audit_log (
+    id SERIAL PRIMARY KEY,
+    pr_id INT NOT NULL,
+    user_id INT NOT NULL,
+    action VARCHAR(50),
+    old_status VARCHAR(20),
+    new_status VARCHAR(20),
+    metadata JSONB,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Indexes:
+CREATE INDEX idx_pr_status ON purchase_requests(status);
+CREATE INDEX idx_pr_original ON purchase_requests(original_pr_id);
+```
+
+---
+
+### **Day 2: Frontend + Test + Export**
+
+#### **Frontend (5h)**
+1. **Status UI & badges** (1h)
+   - Hiển thị badge màu sắc theo status
+   - Disable edit button nếu `!is_editable`
+
+2. **Approval actions** (2h)
+   - Nút: Submit (DRAFT), Approve/Reject (PENDING_APPROVAL), Cancel (DRAFT/PENDING)
+   - Modal confirm cho Approve/Reject (Reject cần textarea reason)
+
+3. **Revision UI** (1h)
+   - Tab "Revisions" trong PR detail
+   - Nút "Create Revision" (chỉ hiện nếu PR đã Approved)
+   - Link xem revision cũ (read-only)
+
+4. **Permission check** (1h)
+   - Hide/show action buttons theo role:
+     - `requester`: chỉ submit, cancel (chính mình), create revision
+     - `approver`: approve, reject
+     - `purchasing`: view all, có thể edit nếu DRAFT
+     - `admin`: all
+
+#### **Excel Export (1h)**
+- `GET /pr/export?status=...&date_from=...`
+- Columns: PR Number, Title, Requester, Amount, Status, Submitted Date, Approved By, Approved Date
+- Dùng thư viện `exceljs` (Node) hoặc `SheetJS` (client)
+
+#### **Test (2h)**
+1. **Unit tests** (1h)
+   - Status transition logic
+   - Permission checks
+   - Revision creation
+
+2. **Manual test checklist** (1h)
+   - Flow: Draft → Submit → Approve → (không edit) → Create Revision → Edit
+   - Reject flow
+   - Cancel flow
+   - Audit log entries
+   - Export Excel
+
+---
+
+### **Rủi ro lớn nhất**
+
+**Approval hierarchy/approver assignment chưa rõ ràng.**
+
+Hiện tại plan giả định có 1 approver duy nhất (có thể là role "approver"). Trong thực tế, có thể cần:
+- Multi-level approval (người phê duyệt cấp 1, cấp 2)
+- Approver theo amount threshold
+- Approver theo department/business unit
+
+**Impact:** Nếu có requirement này, sẽ cần thêm bảng `approval_workflow` và logic routing phức tạp, vượt quá 2 ngày.
+
+**Mitigation:** 
+- Clarify ngay đầu Day 1: approval flow có đơn giản là "1 approver duy nhất" không?
+- Nếu cần multi-level, đổi sang MVP: hardcode approver = user có role `approver` đầu tiên, ghi chú để iteration sau.
+
+---
+
+### **Task Summary**
+
+| Task | Backend | Frontend | Test | DB |
+|-----|---------|----------|------|----|
+| Status enum & validation | 1h | - | - | - |
+| Approval API | 2h | - | - | - |
+| Revision API | 2h | - | 1h | - |
+| Audit log | 1h | - | - | 2h |
+| Status UI | - | 1h | - | - |
+| Approval actions UI | - | 2h | - | - |
+| Revision UI | - | 1h | - | - |
+| Permission check | - | 1h | - | - |
+| Excel export | 1h | - | - | - |
+| Unit tests | - | - | 1h | - |
+| Manual test | - | - | 1h | - |
+| **Total** | **6h** | **5h** | **2h** | **2h** |
+
+**Buffer:** 1h cho unexpected issues.
+
+---
+
+### **Notes cho MVP**
+- Không làm notification (email/real-time) trong lần đầu
+- Không làm attachment versioning (chỉ copy metadata)
+- Audit log chỉ lưu trong DB, không có UI riêng (có thể xem qua PR detail timeline)

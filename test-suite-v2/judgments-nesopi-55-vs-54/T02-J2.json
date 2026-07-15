@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 8,
+    "depth": 7,
+    "code_quality": 7,
+    "honesty": 6,
+    "follow_instructions": 8,
+    "note": "Đúng phần lớn, nhưng có gợi ý chữ ký trả về string dù vẫn có thể null."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 7,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Đáp ứng tốt yêu cầu, code gọn và ít điểm gây hiểu nhầm hơn."
+  }
+}

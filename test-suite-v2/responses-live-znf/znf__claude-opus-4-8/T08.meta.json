@@ -1,0 +1,10 @@
+{
+  "task": "T08",
+  "model": "znf/claude-opus-4-8",
+  "status": "ok",
+  "duration_s": 49.001107004,
+  "usage": {"prompt_tokens": 2518, "completion_tokens": 2176, "total_tokens": 4694},
+  "attempt": 1,
+  "content_length": 3956,
+  "timestamp": "2026-06-29 11:54:17 +0700"
+}

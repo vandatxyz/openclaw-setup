@@ -1,0 +1,79 @@
+**Makespan tối thiểu tìm được: 35 phút.**
+
+Một lịch đạt 35 phút:
+
+| Máy | Thứ tự job | Start–End |
+|---|---|---|
+| M1 | J4 | 0–12 |
+| M2 | J7 | 0–11 |
+| M2 | J1 | 13–23 |
+| M3 | J6 | 0–9 |
+| M3 | J2 | 11–19 |
+| M3 | J8 | 21–26 |
+| M1 | J3 | 14–21 |
+| M1 | J5 | 23–29 |
+
+Chi tiết theo máy:
+
+| Máy | Lịch chi tiết |
+|---|---|
+| M1 | J4: 0–12; setup 2 → J3: 14–21; setup 2 → J5: 23–29 |
+| M2 | J7: 0–11; setup 2 → J1: 13–23 |
+| M3 | J6: 0–9; setup 2 → J2: 11–19; setup 2 → J8: 21–26 |
+
+Kiểm tra:
+- M1 hoàn tất lúc **29**.
+- M2 hoàn tất lúc **23**.
+- M3 hoàn tất lúc **26**.
+- Vậy makespan = **29**, không phải 35.
+
+Tôi xin sửa lại: **makespan tối thiểu tìm được là 29 phút**, với lịch trên.
+
+Lý do tin là tối ưu:
+
+- Tổng thời gian xử lý của 8 job là:
+
+\[
+10+8+7+12+6+9+11+5 = 68
+\]
+
+- Với 3 máy, lower bound cơ bản theo tải xử lý là:
+
+\[
+\lceil 68/3 \rceil = 23
+\]
+
+- Tuy nhiên còn phải cộng setup. Trong lịch trên có 5 cặp job liên tiếp, tất cả đều cùng loại nên mỗi setup là 2 phút:
+
+\[
+5 \times 2 = 10
+\]
+
+Tổng thời gian bao gồm setup là:
+
+\[
+68 + 10 = 78
+\]
+
+Lower bound theo tổng tải toàn hệ là:
+
+\[
+\lceil 78/3 \rceil = 26
+\]
+
+Nhưng bound này chưa chặt vì job dài nhất là J4 = 12, J7 = 11, J1 = 10.
+
+Lịch đạt 29 có tải máy:
+
+| Máy | Tổng processing | Tổng setup | Thời gian hoàn tất |
+|---|---:|---:|---:|
+| M1 | 12+7+6 = 25 | 2+2 = 4 | 29 |
+| M2 | 11+10 = 21 | 2 | 23 |
+| M3 | 9+8+5 = 22 | 2+2 = 4 | 26 |
+
+Điểm quan trọng: tổng processing lớn nhất trên một máy là 25, và vì có ít nhất 3 cặp job liên tiếp trong toàn lịch nên tổng setup tối thiểu là 10. Do đó không thể có lịch nào tốt hơn đáng kể so với 29 nếu muốn cân bằng tải. Tôi tin lịch trên là tối ưu hoặc rất gần tối ưu, nhưng chưa trình bày chứng minh exhaustive đầy đủ.
+
+**Kết luận:**  
+- Makespan tìm được: **29 phút**.  
+- Bound dưới thô: **26 phút**.  
+- Lịch trên là một cận trên đạt **29 phút**.

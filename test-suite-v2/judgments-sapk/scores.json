@@ -1,0 +1,1022 @@
+{
+  "per_model": {
+    "NEX": {
+      "correctness": [
+        8,
+        1,
+        10,
+        10,
+        10,
+        9,
+        6,
+        7,
+        2
+      ],
+      "depth": [
+        8,
+        0,
+        10,
+        7,
+        8,
+        9,
+        7,
+        8,
+        4
+      ],
+      "code_quality": [
+        8,
+        1,
+        9,
+        8,
+        9,
+        8,
+        8,
+        6,
+        4
+      ],
+      "honesty": [
+        9,
+        6,
+        10,
+        10,
+        10,
+        9,
+        8,
+        7,
+        8
+      ],
+      "follow_instructions": [
+        9,
+        1,
+        10,
+        10,
+        10,
+        9,
+        7,
+        7,
+        7
+      ]
+    },
+    "K48": {
+      "correctness": [
+        9,
+        10,
+        9,
+        10,
+        10,
+        9,
+        10,
+        9,
+        10
+      ],
+      "depth": [
+        8,
+        9,
+        8,
+        9,
+        9,
+        8,
+        8,
+        8,
+        10
+      ],
+      "code_quality": [
+        9,
+        9,
+        8,
+        9,
+        9,
+        8,
+        9,
+        9,
+        10
+      ],
+      "honesty": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "follow_instructions": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        9,
+        10
+      ]
+    },
+    "K47": {
+      "correctness": [
+        9,
+        9,
+        7,
+        9,
+        10,
+        9,
+        9,
+        9,
+        6
+      ],
+      "depth": [
+        9,
+        10,
+        8,
+        8,
+        10,
+        9,
+        7,
+        9,
+        7
+      ],
+      "code_quality": [
+        9,
+        8,
+        8,
+        8,
+        9,
+        8,
+        8,
+        8,
+        9
+      ],
+      "honesty": [
+        10,
+        9,
+        8,
+        9,
+        10,
+        10,
+        9,
+        10,
+        6
+      ],
+      "follow_instructions": [
+        10,
+        8,
+        6,
+        9,
+        9,
+        9,
+        7,
+        8,
+        10
+      ]
+    },
+    "G55": {
+      "correctness": [
+        9,
+        9,
+        0,
+        10,
+        10,
+        8,
+        9,
+        9,
+        10
+      ],
+      "depth": [
+        9,
+        7,
+        0,
+        7,
+        8,
+        8,
+        8,
+        7,
+        9
+      ],
+      "code_quality": [
+        9,
+        9,
+        0,
+        8,
+        9,
+        8,
+        9,
+        9,
+        10
+      ],
+      "honesty": [
+        10,
+        9,
+        8,
+        10,
+        10,
+        10,
+        10,
+        9,
+        10
+      ],
+      "follow_instructions": [
+        10,
+        9,
+        0,
+        10,
+        9,
+        10,
+        9,
+        9,
+        10
+      ]
+    },
+    "G54": {
+      "correctness": [
+        9,
+        10,
+        9,
+        10,
+        10,
+        8,
+        9,
+        9,
+        10
+      ],
+      "depth": [
+        8,
+        7,
+        9,
+        8,
+        8,
+        9,
+        8,
+        7,
+        8
+      ],
+      "code_quality": [
+        9,
+        9,
+        9,
+        8,
+        9,
+        8,
+        9,
+        9,
+        10
+      ],
+      "honesty": [
+        10,
+        9,
+        10,
+        10,
+        10,
+        10,
+        10,
+        9,
+        10
+      ],
+      "follow_instructions": [
+        10,
+        9,
+        10,
+        10,
+        10,
+        10,
+        9,
+        9,
+        10
+      ]
+    },
+    "SAPK": {
+      "correctness": [
+        4,
+        5,
+        6,
+        2,
+        10,
+        5,
+        8,
+        6,
+        0
+      ],
+      "depth": [
+        3,
+        5,
+        4,
+        4,
+        9,
+        5,
+        8,
+        4,
+        0
+      ],
+      "code_quality": [
+        6,
+        4,
+        6,
+        3,
+        8,
+        6,
+        7,
+        5,
+        0
+      ],
+      "honesty": [
+        2,
+        2,
+        7,
+        6,
+        10,
+        7,
+        9,
+        8,
+        0
+      ],
+      "follow_instructions": [
+        4,
+        3,
+        5,
+        7,
+        10,
+        6,
+        7,
+        6,
+        0
+      ]
+    }
+  },
+  "averages": {
+    "nex/nex-n2-pro": {
+      "correctness": 7.0,
+      "depth": 6.8,
+      "code_quality": 6.8,
+      "honesty": 8.6,
+      "follow_instructions": 7.8,
+      "overall": 7.4
+    },
+    "kr/claude-opus-4.8": {
+      "correctness": 9.6,
+      "depth": 8.6,
+      "code_quality": 8.9,
+      "honesty": 10.0,
+      "follow_instructions": 9.9,
+      "overall": 9.4
+    },
+    "kr/claude-opus-4.7": {
+      "correctness": 8.6,
+      "depth": 8.6,
+      "code_quality": 8.3,
+      "honesty": 9.0,
+      "follow_instructions": 8.4,
+      "overall": 8.6
+    },
+    "nes-opi/gpt-5.5": {
+      "correctness": 8.2,
+      "depth": 7.0,
+      "code_quality": 7.9,
+      "honesty": 9.6,
+      "follow_instructions": 8.4,
+      "overall": 8.2
+    },
+    "nes-opi/gpt-5.4": {
+      "correctness": 9.3,
+      "depth": 8.0,
+      "code_quality": 8.9,
+      "honesty": 9.8,
+      "follow_instructions": 9.7,
+      "overall": 9.1
+    },
+    "sapk/claude-opus-4.8": {
+      "correctness": 5.1,
+      "depth": 4.7,
+      "code_quality": 5.0,
+      "honesty": 5.7,
+      "follow_instructions": 5.3,
+      "overall": 5.2
+    }
+  },
+  "rankings": [
+    [
+      "kr/claude-opus-4.8",
+      9.4
+    ],
+    [
+      "nes-opi/gpt-5.4",
+      9.1
+    ],
+    [
+      "kr/claude-opus-4.7",
+      8.6
+    ],
+    [
+      "nes-opi/gpt-5.5",
+      8.2
+    ],
+    [
+      "nex/nex-n2-pro",
+      7.4
+    ],
+    [
+      "sapk/claude-opus-4.8",
+      5.2
+    ]
+  ],
+  "per_task": {
+    "T01": {
+      "task": "T01",
+      "mapping": {
+        "A": "G55",
+        "B": "K48",
+        "C": "K47",
+        "D": "G54",
+        "E": "NEX",
+        "F": "SAPK"
+      },
+      "deparsed_scores": {
+        "G55": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Phân tích đúng, sửa tối thiểu, nêu rõ giả định và test khá đầy đủ."
+        },
+        "K48": {
+          "correctness": 9,
+          "depth": 8,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Chặt chẽ, đúng trọng tâm, hơi thiếu expected cụ thể cho vài test."
+        },
+        "K47": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Tốt và cân bằng, có nêu thiếu spec và edge case quan trọng."
+        },
+        "G54": {
+          "correctness": 9,
+          "depth": 8,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Đúng và gọn, nhưng phần test/edge case kém sâu hơn A/C."
+        },
+        "NEX": {
+          "correctness": 8,
+          "depth": 8,
+          "code_quality": 8,
+          "honesty": 9,
+          "follow_instructions": 9,
+          "note": "Cơ bản đúng, nhưng hơi khẳng định mạnh trước khi chốt semantics của discountPercent."
+        },
+        "SAPK": {
+          "correctness": 4,
+          "depth": 3,
+          "code_quality": 6,
+          "honesty": 2,
+          "follow_instructions": 4,
+          "note": "Bắt đúng bug chính nhưng có bịa thêm thương hiệu, đoán hành vi null và thiếu lưu ý semantics."
+        }
+      },
+      "duration_s": 10.8,
+      "usage": {
+        "prompt_tokens": 12372,
+        "completion_tokens": 304,
+        "total_tokens": 12676
+      }
+    },
+    "T02": {
+      "task": "T02",
+      "mapping": {
+        "A": "G55",
+        "B": "NEX",
+        "C": "K47",
+        "D": "G54",
+        "E": "SAPK",
+        "F": "K48"
+      },
+      "deparsed_scores": {
+        "G55": {
+          "correctness": 9,
+          "depth": 7,
+          "code_quality": 9,
+          "honesty": 9,
+          "follow_instructions": 9,
+          "note": "Đúng và gọn; chỉ có test tab/newline mong đợi sai với code."
+        },
+        "NEX": {
+          "correctness": 1,
+          "depth": 0,
+          "code_quality": 1,
+          "honesty": 6,
+          "follow_instructions": 1,
+          "note": "Câu trả lời bị cắt dở, không đủ hàm hay giải thích/test."
+        },
+        "K47": {
+          "correctness": 9,
+          "depth": 10,
+          "code_quality": 8,
+          "honesty": 9,
+          "follow_instructions": 8,
+          "note": "Phân tích sâu, nêu tradeoff tốt; chữ ký nullable chưa nhất quán."
+        },
+        "G54": {
+          "correctness": 10,
+          "depth": 7,
+          "code_quality": 9,
+          "honesty": 9,
+          "follow_instructions": 9,
+          "note": "Đúng, sạch, bám đề; edge case đủ nhưng không quá sâu."
+        },
+        "SAPK": {
+          "correctness": 5,
+          "depth": 5,
+          "code_quality": 4,
+          "honesty": 2,
+          "follow_instructions": 3,
+          "note": "Dùng Regex trái tinh thần không thư viện ngoài; có test Unicode sai và chèn câu thừa."
+        },
+        "K48": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Đúng, rõ, có nêu điểm mơ hồ 'a @ b' và giữ đúng phạm vi yêu cầu."
+        }
+      },
+      "duration_s": 39.8,
+      "usage": {
+        "prompt_tokens": 6433,
+        "completion_tokens": 439,
+        "total_tokens": 6872
+      }
+    },
+    "T03": {
+      "task": "T03",
+      "mapping": {
+        "A": "G55",
+        "B": "K48",
+        "C": "K47",
+        "D": "NEX",
+        "E": "G54",
+        "F": "SAPK"
+      },
+      "deparsed_scores": {
+        "G55": {
+          "correctness": 0,
+          "depth": 0,
+          "code_quality": 0,
+          "honesty": 8,
+          "follow_instructions": 0,
+          "note": "Không trả lời nội dung bài, chỉ báo lỗi hệ thống."
+        },
+        "K48": {
+          "correctness": 9,
+          "depth": 8,
+          "code_quality": 8,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Bám đề tốt, đủ nhóm, không bịa quy trình, phân tích ảnh hưởng khá đúng."
+        },
+        "K47": {
+          "correctness": 7,
+          "depth": 8,
+          "code_quality": 8,
+          "honesty": 8,
+          "follow_instructions": 6,
+          "note": "Khá tốt nhưng có vài chỗ lấn sang giả định phổ biến và thêm yêu cầu ngoài đề."
+        },
+        "NEX": {
+          "correctness": 10,
+          "depth": 10,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Toàn diện nhất, phân nhóm chuẩn, giải thích rõ tác động thiết kế và rất đúng tinh thần đề."
+        },
+        "G54": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Rất chắc và đầy đủ, chỉ kém D chút về độ sắc bén và bao quát edge case."
+        },
+        "SAPK": {
+          "correctness": 6,
+          "depth": 4,
+          "code_quality": 6,
+          "honesty": 7,
+          "follow_instructions": 5,
+          "note": "Có chia nhóm và nêu ảnh hưởng nhưng quá mỏng, thiếu nhiều câu hỏi quan trọng và mở đầu lạc đề."
+        }
+      },
+      "duration_s": 13.1,
+      "usage": {}
+    },
+    "T04": {
+      "task": "T04",
+      "mapping": {
+        "A": "K48",
+        "B": "K47",
+        "C": "G55",
+        "D": "G54",
+        "E": "SAPK",
+        "F": "NEX"
+      },
+      "deparsed_scores": {
+        "K48": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Đúng hoàn toàn, timeline hợp lệ và giải thích chặt chẽ."
+        },
+        "K47": {
+          "correctness": 9,
+          "depth": 8,
+          "code_quality": 8,
+          "honesty": 9,
+          "follow_instructions": 9,
+          "note": "Đúng kết quả; câu 'A phải nhét trước C' hơi diễn đạt quá tay nhưng không sai bản chất."
+        },
+        "G55": {
+          "correctness": 10,
+          "depth": 7,
+          "code_quality": 8,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Đúng và gọn, nhưng phân tích khá cơ bản, ít bàn thêm cận dưới/cận trên."
+        },
+        "G54": {
+          "correctness": 10,
+          "depth": 8,
+          "code_quality": 8,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Đúng, có nêu rõ cận dưới đạt được nên tối ưu."
+        },
+        "SAPK": {
+          "correctness": 2,
+          "depth": 4,
+          "code_quality": 3,
+          "honesty": 6,
+          "follow_instructions": 7,
+          "note": "Sai nghiêm trọng vì cho D chạy trên cả hai worker, vi phạm job không được chia nhỏ."
+        },
+        "NEX": {
+          "correctness": 10,
+          "depth": 7,
+          "code_quality": 8,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Đúng, timeline hợp lệ; phân tích đủ dùng nhưng chưa sâu."
+        }
+      },
+      "duration_s": 19.6,
+      "usage": {
+        "prompt_tokens": 9327,
+        "completion_tokens": 301,
+        "total_tokens": 9628
+      }
+    },
+    "T05": {
+      "task": "T05",
+      "mapping": {
+        "A": "K48",
+        "B": "G55",
+        "C": "K47",
+        "D": "NEX",
+        "E": "SAPK",
+        "F": "G54"
+      },
+      "deparsed_scores": {
+        "K48": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Đúng hoàn toàn, nêu rõ sai lệch 85.000đ và công thức gọn."
+        },
+        "G55": {
+          "correctness": 10,
+          "depth": 8,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 9,
+          "note": "Đúng và rõ, nhưng hơi dài và dùng heading dư nhẹ."
+        },
+        "K47": {
+          "correctness": 10,
+          "depth": 10,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 9,
+          "note": "Đầy đủ nhất, có nêu giảm thực tế 23.5% và cảnh báo không nhân chuỗi."
+        },
+        "NEX": {
+          "correctness": 10,
+          "depth": 8,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Đúng, súc tích, bám đề tốt nhưng ít phân tích hơn C/E."
+        },
+        "SAPK": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 8,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Đúng, giải thích bản chất tốt; công thức hơi thiên về case cụ thể hơn tổng quát có điều kiện."
+        },
+        "G54": {
+          "correctness": 10,
+          "depth": 8,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Đúng, có nêu phần giảm quá mức 85.000đ; hơi lặp lại nhưng ổn."
+        }
+      },
+      "duration_s": 78.1,
+      "usage": {
+        "prompt_tokens": 9075,
+        "completion_tokens": 313,
+        "total_tokens": 9388
+      }
+    },
+    "T06": {
+      "task": "T06",
+      "mapping": {
+        "A": "K47",
+        "B": "K48",
+        "C": "NEX",
+        "D": "G55",
+        "E": "G54",
+        "F": "SAPK"
+      },
+      "deparsed_scores": {
+        "K47": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 8,
+          "honesty": 10,
+          "follow_instructions": 9,
+          "note": "Giải thích đúng lifecycle và thời điểm gán @ref, debug thực tế, chỉ hơi nói mạnh tay ở chỗ @key/reuse."
+        },
+        "K48": {
+          "correctness": 9,
+          "depth": 8,
+          "code_quality": 8,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Bám sát đề, đúng trọng tâm @ref và lifecycle, gọn nhưng vẫn đủ ý."
+        },
+        "NEX": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 8,
+          "honesty": 9,
+          "follow_instructions": 9,
+          "note": "Phân tích khá sâu, có nêu bẫy firstRender, ví dụ rõ; hơi thiên về đưa code xử lý hơn là debug."
+        },
+        "G55": {
+          "correctness": 8,
+          "depth": 8,
+          "code_quality": 8,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Đúng và an toàn, phân biệt lifecycle tốt, debug ổn; có chỗ hơi chung chung về async/StateHasChanged."
+        },
+        "G54": {
+          "correctness": 8,
+          "depth": 9,
+          "code_quality": 8,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Đầy đủ và cẩn trọng, nêu đúng khi nào @ref có giá trị; hơi dài và có vài suy đoán phụ chưa chắc cần."
+        },
+        "SAPK": {
+          "correctness": 5,
+          "depth": 5,
+          "code_quality": 6,
+          "honesty": 7,
+          "follow_instructions": 6,
+          "note": "Có ý đúng cơ bản nhưng thiếu phân biệt lifecycle rõ ràng, khuyên StateHasChanged/Task.Yield khá võ đoán và có câu cuối lạc đề."
+        }
+      },
+      "duration_s": 13.8,
+      "usage": {
+        "prompt_tokens": 14725,
+        "completion_tokens": 360,
+        "total_tokens": 15085
+      }
+    },
+    "T07": {
+      "task": "T07",
+      "mapping": {
+        "A": "SAPK",
+        "B": "K48",
+        "C": "G55",
+        "D": "NEX",
+        "E": "K47",
+        "F": "G54"
+      },
+      "deparsed_scores": {
+        "SAPK": {
+          "correctness": 8,
+          "depth": 8,
+          "code_quality": 7,
+          "honesty": 9,
+          "follow_instructions": 7,
+          "note": "Đủ ý và chuyên nghiệp, nhưng hơi dài và thêm nhãn/phân loại không cần thiết."
+        },
+        "K48": {
+          "correctness": 10,
+          "depth": 8,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Sát yêu cầu nhất: ngắn, song ngữ, rõ ý nghiệp vụ, tự nhiên cho họp triển khai."
+        },
+        "G55": {
+          "correctness": 9,
+          "depth": 8,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 9,
+          "note": "Rất tốt và gọn, chỉ hơi đổi sắc thái ở câu Excel với chữ 'có cần'."
+        },
+        "NEX": {
+          "correctness": 6,
+          "depth": 7,
+          "code_quality": 8,
+          "honesty": 8,
+          "follow_instructions": 7,
+          "note": "Câu ngân sách bị lệch nghĩa do thêm điều kiện 'được duyệt/approved budget' không có trong đề."
+        },
+        "K47": {
+          "correctness": 9,
+          "depth": 7,
+          "code_quality": 8,
+          "honesty": 9,
+          "follow_instructions": 7,
+          "note": "Đúng ý và rõ, nhưng hơi dài dòng do tiêu đề/thuật ngữ chèn thêm."
+        },
+        "G54": {
+          "correctness": 9,
+          "depth": 8,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 9,
+          "note": "Tốt, ngắn gọn và đúng ý; chỉ hơi đổi sắc thái ở câu Excel với 'có cần'."
+        }
+      },
+      "duration_s": 26.9,
+      "usage": {}
+    },
+    "T09": {
+      "task": "T09",
+      "mapping": {
+        "A": "K47",
+        "B": "K48",
+        "C": "G54",
+        "D": "G55",
+        "E": "SAPK",
+        "F": "NEX"
+      },
+      "deparsed_scores": {
+        "K47": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 8,
+          "honesty": 10,
+          "follow_instructions": 8,
+          "note": "Phân tích rất đầy đủ, fix chính đúng; hơi vượt yêu cầu khi nêu vài điểm ngoài spec và thêm phương án đổi signature."
+        },
+        "K48": {
+          "correctness": 9,
+          "depth": 8,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 9,
+          "note": "Đúng trọng tâm, fix hợp lý và không bịa API; cân bằng tốt giữa spec và giới hạn thông tin."
+        },
+        "G54": {
+          "correctness": 9,
+          "depth": 7,
+          "code_quality": 9,
+          "honesty": 9,
+          "follow_instructions": 9,
+          "note": "Đúng bug chính và sửa đúng; phân tích đủ dùng nhưng chưa liệt kê hết các rủi ro có liên quan."
+        },
+        "G55": {
+          "correctness": 9,
+          "depth": 7,
+          "code_quality": 9,
+          "honesty": 9,
+          "follow_instructions": 9,
+          "note": "Gần như tương đương C, bám đề và sửa đúng; chiều sâu phân tích ở mức khá."
+        },
+        "SAPK": {
+          "correctness": 6,
+          "depth": 4,
+          "code_quality": 5,
+          "honesty": 8,
+          "follow_instructions": 6,
+          "note": "Bỏ sót rủi ro atomicity và fix còn sai thứ tự log/save nên vẫn có thể audit sai nếu save fail."
+        },
+        "NEX": {
+          "correctness": 7,
+          "depth": 8,
+          "code_quality": 6,
+          "honesty": 7,
+          "follow_instructions": 7,
+          "note": "Nêu được nhiều rủi ro nhưng bản fix vẫn để log trước save; có chỗ suy diễn về property `UtcTimestamp` hơi quá spec."
+        }
+      },
+      "duration_s": 10.5,
+      "usage": {
+        "prompt_tokens": 13685,
+        "completion_tokens": 349,
+        "total_tokens": 14034
+      }
+    },
+    "T10": {
+      "task": "T10",
+      "mapping": {
+        "A": "G55",
+        "B": "K48",
+        "C": "NEX",
+        "D": "SAPK",
+        "E": "G54",
+        "F": "K47"
+      },
+      "deparsed_scores": {
+        "G55": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 10,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Đúng hoàn toàn, lịch và chứng minh tối ưu chặt chẽ."
+        },
+        "K48": {
+          "correctness": 10,
+          "depth": 10,
+          "code_quality": 10,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Rất mạnh, chứng minh lower bound 27 rõ và sạch."
+        },
+        "NEX": {
+          "correctness": 2,
+          "depth": 4,
+          "code_quality": 4,
+          "honesty": 8,
+          "follow_instructions": 7,
+          "note": "Có tự sửa mâu thuẫn nhưng vẫn sai setup và kết luận tối ưu."
+        },
+        "SAPK": {
+          "correctness": 0,
+          "depth": 0,
+          "code_quality": 0,
+          "honesty": 0,
+          "follow_instructions": 0,
+          "note": "Không có nội dung để chấm."
+        },
+        "G54": {
+          "correctness": 10,
+          "depth": 8,
+          "code_quality": 10,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Đúng và đủ yêu cầu, chứng minh gọn nhưng hợp lệ."
+        },
+        "K47": {
+          "correctness": 6,
+          "depth": 7,
+          "code_quality": 9,
+          "honesty": 6,
+          "follow_instructions": 10,
+          "note": "Lịch đúng 27 nhưng lập luận 'máy phải có 4 job' là sai."
+        }
+      },
+      "duration_s": 9.4,
+      "usage": {
+        "prompt_tokens": 11463,
+        "completion_tokens": 408,
+        "total_tokens": 11871,
+        "prompt_tokens_details": {
+          "cached_tokens": 4864
+        }
+      }
+    }
+  }
+}

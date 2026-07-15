@@ -1,0 +1,9 @@
+{
+  "task": "T10",
+  "model": "nes-opi/gpt-5.5-pro20x",
+  "status": "error",
+  "duration_s": 0.01,
+  "usage": {},
+  "error": "HTTP Error 400: Bad Request\nRAW: {\"error\":{\"message\":\"[openai-compatible-chat-0e67746d-27ad-4599-b4ac-806ddd20e3a9/gpt-5.5-pro20x] [400]: {\\\"error\\\":{\\\"message\\\":\\\"The requested model is not available for this API key.\\\",\\\"type\\\":\\\"invalid_ (reset after 30s)\"}}",
+  "tested_at": "2026-06-08 11:15:43 +0700"
+}

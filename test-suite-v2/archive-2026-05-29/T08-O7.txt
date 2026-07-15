@@ -1,0 +1,90 @@
+## Thông tin còn thiếu (cần xác nhận trước khi code)
+
+- Stack backend/frontend (ảnh hưởng lib export Excel, ORM, auth middleware).
+- Cơ chế auth/role hiện có (RBAC sẵn hay phải tự build?).
+- Schema `PurchaseRequest` hiện tại và đã có bảng audit log dùng chung chưa.
+- Quy tắc approval: 1 cấp hay nhiều cấp? Có theo ngưỡng tiền không?
+
+Plan dưới đây giả định: đã có RBAC cơ bản, ORM/migration sẵn, **1 cấp approver**, **không theo ngưỡng tiền**. Nếu sai giả định, scope 2 ngày sẽ vỡ.
+
+## Quyết định cắt scope cho MVP
+
+- **Change Request không làm thành module riêng**. MVP chỉ hỗ trợ "tạo revision mới": clone PR Approved sang PR mới ở Draft, lưu `parent_id` + `revision_no`. Workflow CR phức tạp (so sánh diff, approve riêng phần sửa) đẩy sang sprint sau.
+- Audit log dùng 1 bảng đơn giản `pr_audit_log(pr_id, actor_id, action, from_status, to_status, payload_json, created_at)`. Không làm event sourcing, không versioning toàn bộ entity.
+- Export Excel: 1 endpoint, fix sẵn cột, lọc theo filter list hiện tại. Không cấu hình cột động.
+- Phân quyền: check ở service layer bằng role, chưa làm field-level permission.
+
+## Day 1 — Backend (≈8h)
+
+**Task BE-1 (1h): Migration**
+- Thêm cột `status` (enum), `parent_id` (nullable, FK self), `revision_no` (int, default 1) vào `purchase_request`.
+- Tạo bảng `pr_audit_log`.
+
+**Task BE-2 (1.5h): State machine**
+- Hằng số transitions hợp lệ:
+  - Draft → PendingApproval (requester)
+  - Draft → Cancelled (requester)
+  - PendingApproval → Approved | Rejected (approver)
+  - PendingApproval → Cancelled (requester)
+  - Approved/Rejected/Cancelled → ❌ (terminal)
+- Hàm `assertTransition(from, to, role)` tập trung 1 chỗ.
+
+**Task BE-3 (2h): Endpoints**
+- `POST /pr` (Draft)
+- `PUT /pr/:id` — chỉ cho phép khi status=Draft
+- `POST /pr/:id/submit` → PendingApproval
+- `POST /pr/:id/approve` | `/reject` (role=approver) — body có `comment`
+- `POST /pr/:id/cancel`
+- `POST /pr/:id/revise` — chỉ khi Approved, clone row, set `parent_id`, `revision_no = parent.revision_no + 1`, status=Draft.
+- Mỗi action ghi 1 dòng audit log.
+
+**Task BE-4 (1.5h): Authorization**
+- Middleware/guard map role → action cho phép:
+  - requester: create, update(Draft), submit, cancel(own), revise
+  - approver: approve, reject
+  - purchasing: read all, export
+  - admin: all
+- Owner check cho requester (chỉ thao tác PR của mình).
+
+**Task BE-5 (1h): Export Excel**
+- `GET /pr/export?filters=...` trả file. Cột: code, revision_no, requester, status, total, created_at, approved_at, approver.
+- Chốt 1 thư viện theo stack đang dùng (cần user xác nhận).
+
+**Task BE-6 (1h): Smoke test thủ công + fix**
+
+## Day 2 — Frontend + Test (≈8h)
+
+**Task FE-1 (2h): List + filter**
+- Cột status (badge màu theo trạng thái), revision_no.
+- Filter theo status, người tạo, khoảng ngày.
+- Nút **Export Excel** gọi endpoint BE-5.
+
+**Task FE-2 (2h): Detail + actions**
+- Hiển thị action button theo status + role hiện tại (lấy từ state machine ở FE, mirror BE).
+- Form sửa chỉ enable khi Draft.
+- Khi Approved: hiện nút **Tạo revision mới**; banner cảnh báo "không thể sửa trực tiếp".
+- Modal nhập comment cho approve/reject.
+- Tab/section **Audit log** đọc từ `pr_audit_log`.
+
+**Task FE-3 (1h): Hiển thị quan hệ revision**
+- Trên detail của PR có `parent_id`: hiện link "Revision của #PR-xxx".
+- Trên parent: hiện list revisions con.
+
+**Task TEST-1 (2h): Test tự động**
+- Unit test cho `assertTransition`: bảng test đủ cặp (from, to, role) hợp lệ + không hợp lệ. Đây là phần **bắt buộc có test** vì là core logic.
+- 2-3 integration test cho luồng chính: submit → approve → revise.
+
+**Task TEST-2 (1h): QA tay theo checklist role**
+- Đăng nhập 4 role, đi đủ luồng, verify audit log + export.
+
+## Buffer & cắt thêm nếu trễ
+
+Nếu cuối Day 1 trễ > 2h: bỏ Task FE-3 (link revision), chỉ giữ `revision_no` ở list. Audit log có thể chỉ hiện ở admin view.
+
+## Rủi ro lớn nhất
+
+**Race condition khi 2 approver cùng approve/reject 1 PR đang PendingApproval**, hoặc requester submit lại trong lúc approver đang xử lý. Nếu chỉ check status rồi mới UPDATE, sẽ có khả năng ghi đè trạng thái sai.
+
+Cách phòng ở MVP: dùng **conditional update** — `UPDATE pr SET status=? WHERE id=? AND status=?` (expected from-status), kiểm tra số row affected. Nếu = 0 → trả lỗi 409 "trạng thái đã thay đổi, vui lòng reload". Rẻ, không cần lock, đủ cho MVP.
+
+Rủi ro phụ cần biết: nếu thực tế cần **multi-level approval** hoặc **approval theo ngưỡng tiền**, state machine và schema phải mở rộng (`approval_steps`, `current_step`), 2 ngày không đủ. Cần chốt với stakeholder trước khi bắt đầu.

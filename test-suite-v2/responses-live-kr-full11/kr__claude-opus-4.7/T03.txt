@@ -1,0 +1,50 @@
+Dưới đây là các điểm tôi thấy chưa rõ. Tôi sẽ không thiết kế DB cho đến khi có câu trả lời, vì mỗi nhóm câu hỏi sẽ thay đổi schema, bảng liên kết, hoặc cột quan trọng.
+
+## 1. Dữ liệu (master data & item)
+
+- **Mã vật tư/dịch vụ lấy từ đâu?** Có sẵn bảng `Item` / `Material` trong hệ thống chưa, hay PR cho phép nhập item tự do (free text)? → Quyết định có FK cứng tới `item_master` hay chỉ lưu `item_code` dạng string + snapshot tên.
+- **Một PR có nhiều dòng (line items) hay chỉ 1 item?** Mô tả bạn đưa ra dùng số ít ("chọn mã... nhập quantity") nên chưa rõ. → Quyết định có cần bảng `purchase_request_line` tách riêng không.
+- **Đơn vị tính (UOM)** lấy theo item master hay người dùng chọn? Có cần convert UOM không? → Ảnh hưởng cột `uom`, `uom_conversion`.
+- **Đơn giá dự kiến theo loại tiền tệ nào?** Đa tệ hay chỉ VND? Có cần `currency`, `exchange_rate`, `amount_in_base_currency` không?
+- **Có cần ngày cần hàng (required date), địa điểm giao (delivery location/warehouse) không?** Bạn chưa nhắc tới nhưng đây là field rất phổ biến của PR.
+
+## 2. Approval (luồng duyệt)
+
+- **Quy trình duyệt mấy cấp?** Cố định (ví dụ Trưởng phòng → Giám đốc) hay động theo ngưỡng tiền / loại item / cost center? → Schema có thể chỉ cần `status` + `approver_id`, hoặc cần hẳn bảng `approval_step` + `approval_history`.
+- **Ai là người duyệt được xác định thế nào?** Theo chức danh, theo cây tổ chức (manager của requester), hay cấu hình thủ công theo phòng ban? → Ảnh hưởng có cần bảng `approval_matrix` / `approval_rule`.
+- **Có cho phép reject + resubmit, hay reject là đóng PR?** Có cho phép edit sau khi submit không? → Ảnh hưởng `status` enum và versioning.
+- **Có cần delegation (uỷ quyền khi vắng) không?** → Cần bảng `approver_delegation` nếu có.
+
+## 3. Ngân sách / costing
+
+- **Có check ngân sách (budget control) khi submit không?** Nếu có thì check theo cost center + tài khoản kế toán + kỳ (tháng/quý/năm)? → Cần biết có tích hợp module Budget không, có cột `budget_code`, `account_code` không.
+- **Cost center là gì trong hệ thống của bạn?** Trùng với phòng ban hay là chiều phân tích riêng (project, department, cost center là 3 thứ khác nhau)? → Quyết định có 1 FK `department_id` hay tách `cost_center_id`, `project_id`.
+- **PR có ghi nhận giá trị commitment (đã cam kết chi) không?** → Ảnh hưởng có cột `committed_amount` và liên kết tới PO sau này.
+
+## 4. Vendor / báo giá
+
+- **PR có gắn vendor đề xuất không, hay vendor chỉ xuất hiện ở bước PO?** Bạn không nhắc → cần xác nhận. → Có FK `suggested_vendor_id` hay không.
+- **Có đính kèm báo giá (file) hoặc nhiều báo giá so sánh không?** → Cần bảng `purchase_request_attachment` và/hoặc `purchase_request_quotation`.
+- **Đơn giá dự kiến lấy từ đâu?** Người dùng tự nhập, lấy từ giá lần mua gần nhất, hay từ báo giá? → Ảnh hưởng có cần lưu nguồn giá (`price_source`) cho audit.
+
+## 5. Export Excel
+
+- **Export ở cấp độ nào?** 1 PR ra 1 file (kiểu form in), hay danh sách nhiều PR ra 1 sheet (kiểu report)? → Hai use case này khác hẳn nhau về template.
+- **Có template Excel cố định** (mẫu công ty, có logo, chữ ký) hay chỉ cần dump dữ liệu? → Quyết định dùng thư viện như template engine (ví dụ EPPlus/Apache POI với file mẫu) hay chỉ generate sheet thường. *Lưu ý: tôi chưa biết bạn dùng stack/ngôn ngữ gì nên chưa đề xuất lib cụ thể.*
+- **Export bao gồm thông tin approval history không?** → Ảnh hưởng việc query và có cần denormalize không.
+
+## 6. Quyền hạn
+
+- **Ai được tạo PR?** Mọi nhân viên, hay chỉ một số role? Có giới hạn theo phòng ban (chỉ tạo cho phòng mình) không?
+- **Ai xem được PR của ai?** Requester chỉ xem PR của mình, manager xem cả phòng, mua hàng xem tất cả? → Ảnh hưởng cách viết query (row-level filter) và có cần cột `visibility` / `owner_department_id` để index.
+- **Có phân quyền theo trạng thái không?** Ví dụ chỉ edit được khi `status = Draft`. → Nên định nghĩa rõ ma trận role × status × action.
+
+## 7. Audit
+
+- **Cần log những thay đổi nào?** Chỉ log submit/approve/reject, hay log mọi thay đổi field (ai sửa quantity từ 10 → 5)? → Quyết định có bảng `purchase_request_audit_log` chi tiết hay chỉ `approval_history`.
+- **Soft delete hay hard delete?** PR đã duyệt có được xoá không? → Ảnh hưởng cột `is_deleted`, `deleted_at`, `deleted_by`.
+- **Có yêu cầu compliance cụ thể nào không** (ISO, SOX, nội bộ)? → Có thể cần lưu IP, user agent, signature điện tử.
+
+---
+
+Khi bạn trả lời các nhóm trên (đặc biệt **1, 2, 3** vì ảnh hưởng cấu trúc bảng nhiều nhất), tôi sẽ phác thảo schema. Ngoài ra tôi cũng cần biết **stack công nghệ** (DB engine, ngôn ngữ backend, ORM nếu có) để đề xuất kiểu dữ liệu và convention đặt tên cho khớp dự án, vì những thứ này bạn chưa cung cấp.

@@ -1,0 +1,74 @@
+<think></think>Tôi là Claude Opus 4.8, developed by Anthropic. Dưới đây là phân tích các điểm chưa rõ cần làm rõ trước khi thiết kế database cho module Purchase Request, được phân loại theo 7 nhóm yêu cầu:
+
+---
+
+### **1. Dữ liệu (Data)**
+- **Cấu trúc master data vật tư/dịch vụ**: Cần xác định các trường trong bảng vật tư (mã, tên, đơn vị tính, nhóm, loại, trạng thái...). Ảnh hưởng đến thiết kế bảng `items` và khóa ngoại trong `pr_lines`.
+- **Đơn vị tính (UOM)**: Có cần bảng `uom` riêng? Có quy đổi đơn vị không? Ảnh hưởng đến lưu trữ `quantity` và `unit_price`.
+- **Đơn giá**: Là giá bao gồm thuế hay chưa? Cần lưu thêm `tax_rate`, `tax_amount`? Ảnh hưởng đến tính toán tổng tiền.
+- **Tiền tệ**: Có hỗ trợ đa tiền tệ không? Nếu có, cần bảng `currencies` và lưu `currency_code` + `exchange_rate`.
+- **Ngày giao hàng dự kiến**: Có bắt buộc? Lưu ở header hay line? Ảnh hưởng đến field `delivery_date`.
+- **Địa điểm giao hàng/Kho**: Có cần chọn kho hoặc địa điểm không? Thêm field `warehouse_id`/`location`.
+- **File đính kèm**: Có upload được tài liệu (báo giá, yêu cầu kỹ thuật)? Cần bảng `pr_attachments` với `pr_id`, `file_path`.
+- **Mã PR**: Tự động sinh theo quy tắc gì? Có cần phân loại (PR-CAPEX, PR-OPEX)? Ảnh hưởng đến `pr_number` và có thể thêm `pr_type`.
+- **Phân bổ chi phí**: Một PR line có thể phân bổ cho nhiều cost center/account không? Nếu có, cần bảng `pr_cost_allocations` (line_id, cost_center_id, amount, %).
+
+---
+
+### **2. Approval (Duyệt)**
+- **Quy trình duyệt**: Số cấp? Tuần tự hay song song? Dựa trên tiêu chí nào (số tiền, nhóm hàng, phòng ban)? Ảnh hưởng đến thiết kế bảng `approval_routes` và `approval_steps`.
+- **Người duyệt**: Xác định theo vai trò (role) hay theo người cụ thể? Có cần bảng `approvers` (user_id, role, max_amount, department_id)?
+- **Trạng thái PR**: Các trạng thái nào (Draft, Submitted, Approved, Rejected, Cancelled, PO Created)? Ảnh hưởng đến field `status` và logic chuyển trạng thái.
+- **Lịch sử duyệt**: Cần lưu ai duyệt, khi nào, ý kiến, chữ ký điện tử? Cần bảng `approval_logs` (pr_id, approver_id, step, decision, comment, timestamp).
+- **Ủy quyền (delegation)**: Có cho phép ủy quyền tạm thời không? Cần bảng `delegations` (delegator_id, delegate_id, start_date, end_date, scope).
+- **Điều kiện duyệt**: Nếu vượt ngân sách/đặc biệt có cần cấp phép thêm? Ảnh hưởng đến logic routing động.
+- **Rút lại/ hủy**: Người gửi có thể rút PR sau khi submit không? Cần xử lý trạng thái và thông báo.
+
+---
+
+### **3. Ngân sách/Costing (Budget/Costing)**
+- **Tồn tại bảng ngân sách**: Có module ngân sách riêng không? Nếu có, cần bảng `budgets` (period, cost_center_id, account_code, amount, consumed).
+- **Kiểm soát ngân sách**: Kiểm tra khi submit hay khi duyệt? Ảnh hưởng đến trigger/ business logic.
+- **Vượt ngân sách**: Cho phép vượt với lý do? Cần field `budget_override` (boolean) và `override_reason`.
+- **Loại ngân sách**: CAPEX vs OPEX? Cần phân loại PR theo `budget_type`.
+- **Phạm vi kiểm soát**: Ngân sách theo phòng ban, cost center, dự án, tài khoản? Xác định dimension để liên kết PR với budget.
+
+---
+
+### **4. Vendor/Báo giá (Vendor/Quotation)**
+- **Chọn nhà cung cấp**: Chọn vendor ở mức PR hay chỉ ở PO? Nếu chọn ở PR, cần `vendor_id` trong header hoặc line.
+- **Yêu cầu báo giá**: Bắt buộc báo giá cho PR > X? Cần lưu thông tin báo giá (vendor, số báo giá, file, ngày) vào bảng `pr_quotations` (pr_line_id, vendor_id, quote_number, quote_date, price, file).
+- **So sánh báo giá**: Có cần chọn báo giá nào để chuyển sang PO? Cần field `selected_quote_id` trong `pr_lines`.
+- **Master data vendor**: Có bảng `vendors` riêng? Cần lưu mã, tên, tax code, trạng thái.
+- **Nhà cung cấp ưu tiên**: Vật tư có vendor ưu tiên? Có lưu trong `items` (`preferred_vendor_id`)?
+
+---
+
+### **5. Export (Xuất Excel)**
+- **Phạm vi xuất**: Xuất toàn bộ PR hay theo lọc? Cần xác định các bảng tham gia (PR header, lines, approval logs, attachments?).
+- **Template xuất**: Có template cố định không? Cần lưu cấu hình template? Ảnh hưởng đến logic export (cột nào, thứ tự).
+- **Định dạng**: Xuất .xlsx hay .csv? Có cần định dạng đặc biệt (ví dụ cho kế toán)? Ảnh hưởng đến công cụ export.
+- **Tần suất**: Xuất ad-hoc hay theo lịch? Nếu theo lịch, cần job scheduler.
+
+---
+
+### **6. Quyền hạn (Permissions)**
+- **Vai trò (roles)**: Các role nào (Requester, Approver, Viewer, Admin, Procurement)? Ảnh hưởng đến bảng `roles` và `user_roles`.
+- **Phân quyền theo phòng ban**: User chỉ xem PR của phòng mình? Cần lưu `department_id` trong user và filter theo đó.
+- **Quyền tạo PR**: Ai được tạo? Tất cả nhân viên? Cần check role/permission.
+- **Quyền duyệt**: Approver được duyệt PR của những phòng ban nào? Cần bảng `approver_permissions` (approver_id, allowed_department_ids, max_amount).
+- **Quyền chỉnh sửa**: Ai được sửa PR đã submit? Thường chỉ admin hoặc chưa duyệt. Cần logic kiểm tra.
+- **Quyền xuất**: Chỉ role cụ thể được export? Cần permission flag `can_export`.
+
+---
+
+### **7. Audit (Kiểm tra)**
+- **Audit trail cơ bản**: Lưu `created_by`, `created_at`, `updated_by`, `updated_at`? Cần trigger hoặc application-level logging.
+- **Thay đổi dữ liệu**: Cần theo dõi thay đổi quantity, unit_price? Có thể dùng bảng `pr_line_history` hoặc audit log tổng quát.
+- **Thay đổi trạng thái**: Ghi log mỗi khi status thay đổi (ai, khi nào, từ A->B)? Cần bảng `status_change_logs`.
+- **Chữ ký điện tử**: Có yêu cầu chữ ký số không? Cần lưu `digital_signature`, `signature_time`.
+- **Tuổi thọ audit log**: Lưu bao lâu? Có cần archive không? Ảnh hưởng đến chiến lược lưu trữ và partition.
+
+---
+
+Các câu hỏi trên giúp xác định đầy đủ các bảng, field, quan hệ, ràng buộc và logic nghiệp vụ trước khi viết SQL schema. Bạn cần làm rõ từng điểm tương ứng với quy trình thực tế của tổ chức.

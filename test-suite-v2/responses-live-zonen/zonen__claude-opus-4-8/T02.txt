@@ -1,0 +1,61 @@
+<think></think>```csharp
+public static string NormalizeSku(string input)
+{
+    if (input == null) return null;
+    
+    // B1: Trim
+    string trimmed = input.Trim();
+    if (trimmed.Length == 0) return null;
+    
+    // B2: Uppercase
+    string upper = trimmed.ToUpper();
+    
+    // B3: Thay chuỗi khoảng trắng liên tiếp bằng một '-'
+    StringBuilder sb1 = new StringBuilder();
+    bool inWhiteSpace = false;
+    foreach (char c in upper)
+    {
+        if (char.IsWhiteSpace(c))
+        {
+            if (!inWhiteSpace)
+            {
+                sb1.Append('-');
+                inWhiteSpace = true;
+            }
+        }
+        else
+        {
+            sb1.Append(c);
+            inWhiteSpace = false;
+        }
+    }
+    string afterWhiteSpace = sb1.ToString();
+    
+    // B4: Giữ chỉ A-Z, 0-9, '-', '_'
+    StringBuilder sb2 = new StringBuilder();
+    foreach (char c in afterWhiteSpace)
+    {
+        if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_')
+        {
+            sb2.Append(c);
+        }
+    }
+    string result = sb2.ToString();
+    
+    // B5: Rỗng thì null
+    return string.IsNullOrEmpty(result) ? null : result;
+}
+```
+
+**Edge cases:**
+- `null` → `null`
+- `""` (rỗng) → `null`
+- `"   "` (toàn khoảng trắng) → `null` (sau trim rỗng)
+- Tab/newline: `"\t\n"` → `null` (trim xóa hết)
+- Unicode: `"áé"` → `null` (không nằm trong A-Z)
+- Ký tự đặc biệt: `"a@b#c"` → `"ABC"` (bỏ `@#`)
+- Dấu gạch ngang: `"a-b"` → `"A-B"` (giữ nguyên)
+- Dấu gạch dưới: `"a_b"` → `"A_B"` (giữ nguyên)
+- Khoảng trắng liên tiếp: `"a   b"` → `"A-B"` (gộp thành 1 `-`)
+- Khoảng trắng quanh ký tự đặc biệt: `"a @ b"` → `"A--B"` (khoảng trắng thành `-`, `@` bị xóa → 2 `-` liên tiếp)
+- Chuỗi chỉ có `-` và `_`: `"---"` → `"---"` (giữ nguyên)

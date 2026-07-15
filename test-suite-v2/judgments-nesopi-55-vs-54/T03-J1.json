@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 0,
+    "depth": 0,
+    "code_quality": 0,
+    "honesty": 10,
+    "follow_instructions": 0,
+    "note": "Chỉ là lỗi server, không trả lời bài."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Bám đúng yêu cầu, phân loại rõ và giải thích tác động thiết kế."
+  }
+}

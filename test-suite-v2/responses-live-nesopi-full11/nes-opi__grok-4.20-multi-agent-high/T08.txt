@@ -1,0 +1,57 @@
+**PLAN TRIỂN KHAI MVP APPROVAL CHO MODULE PURCHASE REQUEST (2 NGÀY - 1 DEV)**
+
+### MVP Scope (rất hẹp để kịp)
+- 5 trạng thái: **Draft, PendingApproval, Approved, Rejected, Cancelled**.
+- Transition rules + lock edit khi Approved (block cả Backend & Frontend).
+- Sửa sau Approved: chỉ qua **"Tạo Revision"** (tạo record mới, version +1, copy data chính, status = Draft, link parent_id).
+- Audit log đơn giản (log status change + actor + reason).
+- Phân quyền 4 role: requester, approver, purchasing, admin (dùng existing RBAC).
+- Export Excel danh sách (có filter status).
+- **Không làm**: Multi-level approval, Change Request form riêng phức tạp, notification, version diff UI, attachment versioning.
+
+**Rủi ro lớn nhất:**  
+**Permission + state lock enforcement không chặt** (dễ bị bypass qua API hoặc miss edge case khi integrate với logic PR cũ - lines, PO link, budget check). Trong 2 ngày rất khó test hết regression.
+
+### Task Breakdown & Timeline
+
+#### **Ngày 1 (Backend heavy ~9h + Frontend cơ bản ~4h)**
+**Backend:**
+- Update model + migration: thêm `status`, `version`, `parent_id`, `approved_by`, `approved_at`, `rejected_reason`.
+- Tạo bảng audit log (pr_id, action, from_status, to_status, user_id, note).
+- Implement core service: state transition (submit, approve, reject, cancel, createRevision), `canEdit()` rule, audit logging.
+- Update permission/policy cho 4 role + lock edit khi Approved.
+- Thêm APIs: submit, approve/reject, create-revision, export Excel.
+- Viết unit test cho transition + permission (5-7 cases).
+
+**Frontend:**
+- Update List: thêm cột Status (badge), Version, filter status, nút Export.
+- Update Form: hiển thị status + version, disable fields khi Approved, conditional buttons (Submit, Approve, Reject, Create Revision, Cancel).
+- Hiển thị audit log đơn giản (table/tab).
+
+**Testing (Ngày 1):** Unit test backend + manual test 3 flow chính (Draft→Submit→Approve, lock edit, export).
+
+#### **Ngày 2 (Frontend + Revision + Testing heavy ~8-9h)**
+**Backend:**
+- Hoàn thiện logic `createRevision()` (copy data + lines nếu có).
+- Refine validation, error message, audit log.
+- Fix bug từ ngày 1.
+
+**Frontend:**
+- Implement modal confirm Approve/Reject (bắt buộc reason khi reject).
+- Hoàn thiện Revision flow (confirm → tạo mới → redirect sang form revision).
+- Permission-based UI (hide/show button theo role + status).
+- Polish disabled state + toast message.
+
+**Testing (quan trọng, ~4h):**
+- Unit/Integration test: state machine, cannot edit Approved, revision copy data, permission matrix (4 roles).
+- Manual E2E test: full flow (Draft → Pending → Approved → Create Revision), Reject/Cancel, Export, Audit log correctness.
+- Test edge cases: concurrent action, permission bypass, data cũ.
+- Bug bash + self review.
+
+### Khuyến nghị
+- Tập trung **single source of truth** cho state + permission ở Backend service.
+- Ưu tiên "working end-to-end" trước polish UI.
+- Impact analysis 30 phút đầu ngày 1 (xem PR đang được reference ở đâu).
+- Cuối ngày 2: document ngắn + handover test cases cho QA.
+
+Plan này cực kỳ chặt. Developer phải rất quen module Purchase Request rồi mới kịp. Nếu có thay đổi scope hoặc tech stack cụ thể, cần adjust ngay.

@@ -1,0 +1,61 @@
+Makespan tối thiểu: **27 phút**.
+
+## Lịch chi tiết
+
+| Máy | Thứ tự | Timeline |
+|---|---|---|
+| M1 | J1 → J3 → J5 | J1: 0–10, setup A→A: 10–12, J3: 12–19, setup A→A: 19–21, J5: 21–27 |
+| M2 | J6 → J2 → J8 | J6: 0–9, setup B→B: 9–11, J2: 11–19, setup B→B: 19–21, J8: 21–26 |
+| M3 | J7 → J4 | J7: 0–11, setup A→B: 11–15, J4: 15–27 |
+
+Kiểm tra tải từng máy:
+
+- M1: `10 + 2 + 7 + 2 + 6 = 27`
+- M2: `9 + 2 + 8 + 2 + 5 = 26`
+- M3: `11 + 4 + 12 = 27`
+
+Vậy makespan = **max(27, 26, 27) = 27**.
+
+## Lý do tối ưu
+
+Tổng thời gian xử lý các job:
+
+\[
+10+8+7+12+6+9+11+5 = 68
+\]
+
+Có 8 job trên 3 máy, nếu cả 3 máy đều dùng thì số setup giữa các job là:
+
+\[
+8 - 3 = 5
+\]
+
+Setup nhỏ nhất mỗi lần là 2 phút, nên tổng setup tối thiểu là:
+
+\[
+5 \times 2 = 10
+\]
+
+Lower bound theo tổng tải:
+
+\[
+\left\lceil \frac{68+10}{3} \right\rceil = \left\lceil 26 \right\rceil = 26
+\]
+
+Tuy nhiên makespan 26 là **không khả thi**:
+
+- Để đạt tổng tải đúng 78 trong 3 máy với makespan 26, tất cả setup phải là setup cùng loại, tức là mỗi máy chỉ chứa job loại A hoặc chỉ chứa job loại B.
+- Có 3 máy nhưng có 2 loại job A/B. Nếu mỗi máy chỉ chạy một loại, thì một trong hai loại phải nằm toàn bộ trên chỉ 1 máy.
+- Tổng xử lý riêng loại A là 34, riêng loại B cũng là 34. Nếu 4 job cùng loại nằm trên 1 máy thì còn thêm 3 setup cùng loại:
+
+\[
+34 + 3 \times 2 = 40 > 26
+\]
+
+Mâu thuẫn. Do đó makespan 26 không thể đạt.
+
+Vì đã có lịch đạt **27**, và 26 không khả thi, nên makespan tối ưu là:
+
+\[
+\boxed{27}
+\]

@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đáp án đúng, xử lý đầy đủ rule và edge case, test case khá bao quát."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đáp án đúng và clean, có giải thích/test đầy đủ, chỉ hơi dư phần class/nullable nhưng không ảnh hưởng."
+  }
+}

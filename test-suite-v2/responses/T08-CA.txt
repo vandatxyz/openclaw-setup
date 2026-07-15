@@ -1,0 +1,334 @@
+Dưới đây là plan MVP trong **2 ngày / 1 developer** cho tính năng **approval của Purchase Request / Đề nghị mua hàng**.
+
+---
+
+## 1. Phạm vi MVP
+
+### Trạng thái
+- `Draft`
+- `PendingApproval`
+- `Approved`
+- `Rejected`
+- `Cancelled`
+
+### Rule chính
+- `Approved` **không được sửa trực tiếp**
+- Muốn sửa:
+  - tạo **Change Request** đơn giản, hoặc
+  - tạo **revision mới**
+- Có **audit log**
+- Có **export Excel**
+- Có phân quyền:
+  - `requester`
+  - `approver`
+  - `purchasing`
+  - `admin`
+
+### Chốt hướng MVP
+Để kịp 2 ngày, nên chọn:
+- **Revision mới** thay vì workflow Change Request phức tạp
+- Approval **1 cấp**
+- Audit log ở mức action/business event, chưa cần tracking từng field quá chi tiết
+- Export Excel chỉ export danh sách + chi tiết cơ bản
+
+---
+
+## 2. Thiết kế MVP gọn nhất
+
+## 2.1. Model dữ liệu tối thiểu
+
+### PurchaseRequest
+Thêm các field:
+- `id`
+- `code`
+- `status`
+- `requestedBy`
+- `approvedBy` nullable
+- `approvedAt` nullable
+- `rejectedBy` nullable
+- `rejectedAt` nullable
+- `rejectReason` nullable
+- `cancelledBy` nullable
+- `cancelledAt` nullable
+- `parentRequestId` nullable → dùng cho revision
+- `revisionNo` default `1`
+- `isLatestRevision` bool
+- `createdAt`, `updatedAt`
+
+### PurchaseRequestItem
+- giữ như hiện tại
+- gắn với `purchaseRequestId`
+
+### AuditLog
+- `id`
+- `entityType` = `PurchaseRequest`
+- `entityId`
+- `action`  
+  Ví dụ: `CREATE_DRAFT`, `SUBMIT`, `APPROVE`, `REJECT`, `CANCEL`, `CREATE_REVISION`, `EXPORT`
+- `oldValue` nullable
+- `newValue` nullable
+- `performedBy`
+- `performedAt`
+
+### User / Role
+Nếu hệ thống đã có auth/role thì **tận dụng**, không làm mới.
+
+---
+
+## 2.2. Rule nghiệp vụ
+
+### Requester
+- Tạo Draft
+- Sửa Draft
+- Submit lên `PendingApproval`
+- Cancel khi chưa Approved
+- Tạo revision từ bản `Approved`
+
+### Approver
+- Xem PR chờ duyệt
+- Approve
+- Reject + reason
+
+### Purchasing
+- Xem PR đã Approved
+- Export Excel
+- Không duyệt nếu không có quyền approver
+
+### Admin
+- Full quyền
+
+---
+
+## 2.3. State transition MVP
+
+- `Draft -> PendingApproval`
+- `Draft -> Cancelled`
+- `PendingApproval -> Approved`
+- `PendingApproval -> Rejected`
+- `PendingApproval -> Cancelled` *(nếu cho requester/admin hủy trước khi duyệt)*
+- `Rejected -> Draft` *(không nên cho sửa trực tiếp để đơn giản; requester sửa lại rồi submit nếu business muốn, nhưng để MVP nên cho edit rejected hoặc tạo revision?)*
+
+### Khuyến nghị để đơn giản
+Chọn 1 trong 2:
+1. **Rejected vẫn cho sửa và submit lại**  
+   → nhanh hơn, ít tạo bản ghi mới
+2. **Rejected phải tạo revision mới**  
+   → chặt hơn nhưng tốn thời gian hơn
+
+**Để kịp 2 ngày, nên chọn:**  
+- `Draft` và `Rejected` được sửa
+- `Approved` khóa cứng
+- Chỉ `Approved` mới bắt buộc tạo revision mới nếu cần sửa
+
+---
+
+## 3. API/Chức năng cần có
+
+## 3.1 Backend
+### CRUD cơ bản
+- `POST /purchase-requests` → tạo draft
+- `PUT /purchase-requests/:id` → chỉ cho `Draft/Rejected`
+- `GET /purchase-requests`
+- `GET /purchase-requests/:id`
+
+### Action API
+- `POST /purchase-requests/:id/submit`
+- `POST /purchase-requests/:id/approve`
+- `POST /purchase-requests/:id/reject`
+- `POST /purchase-requests/:id/cancel`
+- `POST /purchase-requests/:id/revise` → tạo revision mới từ bản Approved
+
+### Audit / Export
+- `GET /purchase-requests/:id/audit-logs`
+- `GET /purchase-requests/export` → Excel
+
+---
+
+## 3.2 Frontend
+### Màn danh sách
+- Hiển thị:
+  - code
+  - requester
+  - status
+  - revision no
+  - created date
+- Filter tối thiểu:
+  - status
+  - keyword/code
+- Nút action theo quyền và trạng thái
+
+### Màn chi tiết / form
+- Tạo / sửa Draft
+- Xem Approved ở chế độ readonly
+- Hiển thị lịch sử audit log
+
+### Action UI
+- Submit
+- Approve
+- Reject + popup nhập reason
+- Cancel
+- Create Revision
+
+### Export
+- Nút Export Excel ở list
+
+---
+
+## 4. Kế hoạch triển khai 2 ngày
+
+# Ngày 1
+
+## Backend
+### Buổi sáng
+1. **Chốt rule MVP**
+   - Approved khóa sửa
+   - Draft/Rejected cho sửa
+   - Revision mới chỉ áp dụng cho Approved
+   - Approval 1 cấp
+
+2. **DB migration**
+   - thêm `status`, `approvedBy`, `approvedAt`, `rejectedBy`, `rejectedAt`, `rejectReason`, `cancelledBy`, `cancelledAt`
+   - thêm `parentRequestId`, `revisionNo`, `isLatestRevision`
+   - tạo `audit_logs`
+
+3. **Business validation**
+   - chặn update nếu `status = Approved`
+   - validate state transition
+   - validate role theo action
+
+### Buổi chiều
+4. **Làm API action**
+   - submit
+   - approve
+   - reject
+   - cancel
+   - revise
+
+5. **Audit log**
+   - ghi log cho create/update/status change/revise/export
+
+6. **API list/detail**
+   - trả thêm status, revision info, role-based visibility nếu cần
+
+---
+
+## Frontend
+### Cuối ngày 1
+1. Thêm badge trạng thái ở list/detail
+2. Disable form khi `Approved`
+3. Thêm action buttons:
+   - Submit
+   - Approve
+   - Reject
+   - Cancel
+   - Create Revision
+
+---
+
+# Ngày 2
+
+## Frontend
+### Buổi sáng
+1. Hoàn thiện form/action flow
+2. Popup reject reason
+3. Hiển thị audit log
+4. Role-based UI:
+   - requester thấy nút submit/cancel/revise
+   - approver thấy approve/reject
+   - purchasing thấy export/xem approved
+   - admin thấy tất cả
+
+## Backend
+### Buổi trưa
+5. Export Excel
+   - sheet list PR hoặc 1 sheet detail đơn giản
+   - cột cơ bản: code, requester, status, revision, approvedBy, approvedAt, createdAt
+
+6. Kiểm tra phân quyền server-side
+   - không chỉ ẩn UI, phải chặn ở API
+
+## Test / Fix
+### Buổi chiều
+7. Test end-to-end các flow chính
+8. Fix bug
+9. Seed/test data demo
+
+---
+
+## 5. Breakdown task rõ theo Backend / Frontend / Test
+
+## Backend
+- [ ] Migration thêm status + approval fields
+- [ ] Migration bảng audit_logs
+- [ ] Logic state transition
+- [ ] Chặn sửa Approved
+- [ ] API submit/approve/reject/cancel/revise
+- [ ] Role authorization
+- [ ] Audit logging
+- [ ] Excel export
+- [ ] Unit/service test tối thiểu cho transition
+
+## Frontend
+- [ ] Hiển thị status badge
+- [ ] Readonly form khi Approved
+- [ ] Action buttons theo role + status
+- [ ] Reject modal nhập reason
+- [ ] Create Revision flow
+- [ ] Audit log tab/section
+- [ ] Export button
+- [ ] Toast/error handling
+
+## Test
+- [ ] Requester tạo Draft, sửa, submit
+- [ ] Approver approve/reject
+- [ ] Approved không edit được qua UI và API
+- [ ] Create Revision từ Approved
+- [ ] Role sai bị chặn
+- [ ] Export chạy được
+- [ ] Audit log có record đúng action
+
+---
+
+## 6. Acceptance criteria MVP
+
+- Tạo được PR ở `Draft`
+- Submit sang `PendingApproval`
+- Approver approve/reject được
+- Approved không sửa trực tiếp được
+- Có thể tạo revision mới từ Approved
+- Có audit log cho các action chính
+- Export Excel hoạt động
+- Phân quyền đúng ở cả UI và API
+
+---
+
+## 7. Rủi ro lớn nhất
+
+### Rủi ro lớn nhất:
+**Logic nghiệp vụ sửa sau duyệt: chọn giữa “Change Request” và “Revision” chưa chốt rõ.**
+
+Vì:
+- Nếu làm **Change Request** thật, sẽ phát sinh thêm entity, flow duyệt riêng, mapping dữ liệu cũ/mới, UI mới
+- Không phù hợp trong 2 ngày cho 1 dev
+
+### Cách giảm rủi ro
+- Chốt ngay từ đầu: **MVP dùng revision mới**
+- Chưa làm workflow Change Request riêng
+- Ghi rõ trong scope: “Approved muốn sửa thì tạo bản revision mới, không sửa trực tiếp”
+
+---
+
+## 8. Đề xuất chốt nhanh với business
+
+Nếu cần kịp 2 ngày, nên xác nhận 4 điểm này trước khi code:
+1. Approval chỉ **1 cấp**
+2. `Approved` phải **tạo revision mới** nếu muốn sửa
+3. `Rejected` có thể sửa và submit lại
+4. Excel export chỉ cần **cột cơ bản**
+
+---
+
+Nếu bạn muốn, tôi có thể viết tiếp:
+- **state transition table**
+- hoặc **checklist task theo giờ trong 2 ngày**
+- hoặc **mẫu API contract/request-response** cho backend.

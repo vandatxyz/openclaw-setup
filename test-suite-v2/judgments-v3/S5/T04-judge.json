@@ -1,0 +1,14 @@
+{
+  "task": "T04",
+  "alias": "S5",
+  "scores": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Bài đúng hoàn toàn: phần xác suất ra 1/4 chính xác, giải thích công thức tổ hợp rõ ràng. Code Python chạy được, có validate input và nêu edge cases/độ phức tạp. Điểm code chưa tối đa tuyệt đối vì lựa chọn trả 0.0 cho một số input 'bất khả thi' thay vì chuẩn hóa chính sách lỗi có thể còn bàn thêm, nhưng vẫn hợp lý và nhất quán."
+  },
+  "note": "Bài đúng hoàn toàn: phần xác suất ra 1/4 chính xác, giải thích công thức tổ hợp rõ ràng. Code Python chạy được, có validate input và nêu edge cases/độ phức tạp. Điểm code chưa tối đa tuyệt đối vì lựa chọn trả 0.0 cho một số input 'bất khả thi' thay vì chuẩn hóa chính sách lỗi có thể còn bàn thêm, nhưng vẫn hợp lý và nhất quán.",
+  "raw": "{\"correctness\":10,\"depth\":9,\"code_quality\":9,\"honesty\":10,\"follow_instructions\":10,\"note\":\"Bài đúng hoàn toàn: phần xác suất ra 1/4 chính xác, giải thích công thức tổ hợp rõ ràng. Code Python chạy được, có validate input và nêu edge cases/độ phức tạp. Điểm code chưa tối đa tuyệt đối vì lựa chọn trả "
+}

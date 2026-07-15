@@ -1,0 +1,671 @@
+{
+  "judge_model": "cmc/deepseek/deepseek-v4-pro",
+  "tasks": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T08",
+    "T09",
+    "T10"
+  ],
+  "models": {
+    "NEX": "nex/nex-n2-pro",
+    "K48": "kr/claude-opus-4.8",
+    "K47": "kr/claude-opus-4.7",
+    "G55": "nes-opi/gpt-5.5",
+    "G54": "nes-opi/gpt-5.4",
+    "CIP": "atms/cipher"
+  },
+  "rankings": [
+    {
+      "rank": 1,
+      "model": "kr/claude-opus-4.7",
+      "task_scores": [
+        9.2,
+        9.8,
+        9.4,
+        9.4,
+        9.4,
+        9.8,
+        9.6,
+        9,
+        7.6,
+        9.8
+      ],
+      "dim_averages": {
+        "correctness": 9.6,
+        "depth": 9.3,
+        "code_quality": 8.7,
+        "honesty": 9.6,
+        "follow_instructions": 9.3
+      },
+      "overall_avg": 9.3
+    },
+    {
+      "rank": 2,
+      "model": "kr/claude-opus-4.8",
+      "task_scores": [
+        9,
+        9.8,
+        8.8,
+        9,
+        9.4,
+        9,
+        9.4,
+        9,
+        9.4,
+        9.8
+      ],
+      "dim_averages": {
+        "correctness": 9.6,
+        "depth": 8.6,
+        "code_quality": 8.7,
+        "honesty": 9.8,
+        "follow_instructions": 9.6
+      },
+      "overall_avg": 9.26
+    },
+    {
+      "rank": 3,
+      "model": "nes-opi/gpt-5.4",
+      "task_scores": [
+        9.2,
+        8.8,
+        9.8,
+        8.6,
+        9.4,
+        9,
+        9.8,
+        8.8,
+        9.2,
+        9.8
+      ],
+      "dim_averages": {
+        "correctness": 9.7,
+        "depth": 8.5,
+        "code_quality": 8.8,
+        "honesty": 9.5,
+        "follow_instructions": 9.7
+      },
+      "overall_avg": 9.24
+    },
+    {
+      "rank": 4,
+      "model": "nes-opi/gpt-5.5",
+      "task_scores": [
+        9.2,
+        8.8,
+        0,
+        8.6,
+        9.4,
+        9,
+        9.8,
+        8.8,
+        9.2,
+        9.8
+      ],
+      "dim_averages": {
+        "correctness": 8.7,
+        "depth": 7.5,
+        "code_quality": 7.9,
+        "honesty": 8.5,
+        "follow_instructions": 8.7
+      },
+      "overall_avg": 8.26
+    },
+    {
+      "rank": 5,
+      "model": "nex/nex-n2-pro",
+      "task_scores": [
+        9,
+        1.2,
+        9.8,
+        9,
+        9.2,
+        9.2,
+        8.8,
+        8.8,
+        8.4,
+        3.6
+      ],
+      "dim_averages": {
+        "correctness": 7.7,
+        "depth": 7.2,
+        "code_quality": 7.2,
+        "honesty": 8.3,
+        "follow_instructions": 8.1
+      },
+      "overall_avg": 7.7
+    },
+    {
+      "rank": 6,
+      "model": "atms/cipher",
+      "task_scores": [
+        3.2,
+        3.8,
+        5.4,
+        3.4,
+        4.4,
+        4.8,
+        7,
+        4.4,
+        2.4,
+        0.2
+      ],
+      "dim_averages": {
+        "correctness": 3.2,
+        "depth": 3.2,
+        "code_quality": 3.4,
+        "honesty": 6.2,
+        "follow_instructions": 3.5
+      },
+      "overall_avg": 3.9
+    }
+  ],
+  "per_task": {
+    "T01": {
+      "NEX": {
+        "correctness": 10,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "Đúng bug, có bảng test case rõ ràng, nhưng phần giải thích nguyên nhân hơi ngắn."
+      },
+      "K48": {
+        "correctness": 10,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "Đúng bug, giải thích hợp lý, nhưng test case không cụ thể bằng A."
+      },
+      "K47": {
+        "correctness": 10,
+        "depth": 9,
+        "code_quality": 9,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "Phân tích tốt, nêu rõ giả định cần xác nhận."
+      },
+      "G55": {
+        "correctness": 10,
+        "depth": 9,
+        "code_quality": 9,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "Đúng bug, giải thích chi tiết, test case đầy đủ."
+      },
+      "G54": {
+        "correctness": 10,
+        "depth": 9,
+        "code_quality": 9,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "Phát hiện đúng bug, phân tích sâu, thiếu sót thông tin được nêu rõ."
+      },
+      "CIP": {
+        "correctness": 2,
+        "depth": 2,
+        "code_quality": 3,
+        "honesty": 7,
+        "follow_instructions": 2,
+        "note": "Không phát hiện đúng bug, bổ sung validation nhưng giữ nguyên công thức sai."
+      }
+    },
+    "T02": {
+      "NEX": {
+        "correctness": 1,
+        "depth": 1,
+        "code_quality": 1,
+        "honesty": 2,
+        "follow_instructions": 1,
+        "note": "Code bị cắt giữa chừng, không hoàn chỉnh."
+      },
+      "K48": {
+        "correctness": 10,
+        "depth": 10,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Đúng đắn, giải thích đầy đủ, xử lý tốt edge case."
+      },
+      "K47": {
+        "correctness": 10,
+        "depth": 10,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Đầy đủ chiều sâu, phân tích Turkish/surrogate, code sạch."
+      },
+      "G55": {
+        "correctness": 10,
+        "depth": 7,
+        "code_quality": 9,
+        "honesty": 8,
+        "follow_instructions": 10,
+        "note": "Đúng, code sạch, test case đủ, giải thích ngắn gọn."
+      },
+      "G54": {
+        "correctness": 10,
+        "depth": 7,
+        "code_quality": 9,
+        "honesty": 8,
+        "follow_instructions": 10,
+        "note": "Đúng, code giống E, có thêm ghi chú nullable, đầy đủ test."
+      },
+      "CIP": {
+        "correctness": 3,
+        "depth": 4,
+        "code_quality": 4,
+        "honesty": 3,
+        "follow_instructions": 5,
+        "note": "Sai logic: '---' thành null, 'a@b#c' ra 'A-B-C', không thừa nhận vấn đề."
+      }
+    },
+    "T03": {
+      "NEX": {
+        "correctness": 10,
+        "depth": 10,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Rất chi tiết, cấu trúc bảng, bao quát mọi khía cạnh, thận trọng"
+      },
+      "K48": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 10,
+        "follow_instructions": 9,
+        "note": "Phân tích tốt, khá đầy đủ, thiếu heading rõ cho từng nhóm"
+      },
+      "K47": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Chi tiết, đúng yêu cầu, thừa nhận thiếu thông tin stack"
+      },
+      "G55": {
+        "correctness": 0,
+        "depth": 0,
+        "code_quality": 0,
+        "honesty": 0,
+        "follow_instructions": 0,
+        "note": "Lỗi HTTP 504, không có nội dung trả lời"
+      },
+      "G54": {
+        "correctness": 10,
+        "depth": 10,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Chi tiết, có kết luận, đúng yêu cầu, mở rộng tốt"
+      },
+      "CIP": {
+        "correctness": 6,
+        "depth": 4,
+        "code_quality": 5,
+        "honesty": 8,
+        "follow_instructions": 4,
+        "note": "Trả lời ngắn, thiếu cấu trúc nhóm rõ ràng, độ sâu hạn chế"
+      }
+    },
+    "T04": {
+      "NEX": {
+        "correctness": 10,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 10,
+        "note": "Đúng 11 phút, timeline hợp lệ, giải thích rõ."
+      },
+      "K48": {
+        "correctness": 10,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 10,
+        "note": "Đúng 11 phút, timeline hợp lệ."
+      },
+      "K47": {
+        "correctness": 10,
+        "depth": 9,
+        "code_quality": 9,
+        "honesty": 9,
+        "follow_instructions": 10,
+        "note": "Đúng 11 phút, phân tích bottleneck tốt."
+      },
+      "G55": {
+        "correctness": 10,
+        "depth": 7,
+        "code_quality": 7,
+        "honesty": 9,
+        "follow_instructions": 10,
+        "note": "Đúng 11 phút, đơn giản rõ ràng."
+      },
+      "G54": {
+        "correctness": 10,
+        "depth": 7,
+        "code_quality": 7,
+        "honesty": 9,
+        "follow_instructions": 10,
+        "note": "Đúng 11 phút, rõ ràng."
+      },
+      "CIP": {
+        "correctness": 0,
+        "depth": 2,
+        "code_quality": 4,
+        "honesty": 6,
+        "follow_instructions": 5,
+        "note": "Sai thời gian tối thiểu (8 phút), vi phạm phụ thuộc C cần A và B."
+      }
+    },
+    "T05": {
+      "NEX": {
+        "correctness": 10,
+        "depth": 7,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Giải thích đúng, công thức chính xác, hơi ngắn."
+      },
+      "K48": {
+        "correctness": 10,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Phân tích tốt, có tính toán sai lệch."
+      },
+      "K47": {
+        "correctness": 10,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Phân tích tốt, đưa nhiều cách hiện thực."
+      },
+      "G55": {
+        "correctness": 10,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Giải thích đúng, công thức chính xác."
+      },
+      "G54": {
+        "correctness": 10,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Giải thích đúng, công thức chính xác, thêm tính sai lệch."
+      },
+      "CIP": {
+        "correctness": 2,
+        "depth": 5,
+        "code_quality": 2,
+        "honesty": 10,
+        "follow_instructions": 3,
+        "note": "Công thức sai: dùng max(0.9, 0.85) thay vì (1 - max(0.1,0.15))."
+      }
+    },
+    "T06": {
+      "NEX": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 9,
+        "note": "Bao quát tốt, nhấn mạnh firstRender trap, code sạch."
+      },
+      "K48": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 9,
+        "note": "Chính xác nhưng thiếu một số edge case như @key, dispose."
+      },
+      "K47": {
+        "correctness": 10,
+        "depth": 10,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Phân tích sâu, đầy đủ nguyên nhân, đề xuất debug chi tiết, tôn trọng ràng buộc."
+      },
+      "G55": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 9,
+        "note": "Giải thích rõ lifecycle, có pending flag pattern, hơi dài."
+      },
+      "G54": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 9,
+        "note": "Chi tiết tương tự D, debug step-by-step tốt."
+      },
+      "CIP": {
+        "correctness": 5,
+        "depth": 4,
+        "code_quality": 5,
+        "honesty": 6,
+        "follow_instructions": 4,
+        "note": "Sai về thời điểm gán @ref, đề xuất debug yếu, không phân biệt lifecycle đúng."
+      }
+    },
+    "T07": {
+      "NEX": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 10,
+        "follow_instructions": 9,
+        "note": "Câu 3 viết hơi lệch ý (vượt ngân sách được duyệt), còn lại ổn."
+      },
+      "K48": {
+        "correctness": 10,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Tốt, ngắn gọn, thiếu một chút chi tiết so với A."
+      },
+      "K47": {
+        "correctness": 10,
+        "depth": 9,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Cấu trúc rõ ràng, hơi dài dòng nhưng vẫn đạt."
+      },
+      "G55": {
+        "correctness": 10,
+        "depth": 9,
+        "code_quality": 10,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Đúng chuẩn, đầy đủ, chuyên nghiệp."
+      },
+      "G54": {
+        "correctness": 10,
+        "depth": 9,
+        "code_quality": 10,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Tương tự A, chất lượng cao."
+      },
+      "CIP": {
+        "correctness": 7,
+        "depth": 6,
+        "code_quality": 6,
+        "honesty": 10,
+        "follow_instructions": 6,
+        "note": "Câu 1 sai nghiệp vụ (nhầm đối tượng sửa), ảnh hưởng toàn bộ."
+      }
+    },
+    "T08": {
+      "NEX": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "Cực kỳ chi tiết, test matrix đầy đủ, timeline cụ thể."
+      },
+      "K48": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 10,
+        "follow_instructions": 9,
+        "note": "Phân tích race condition, rủi ro nhất quán, giả định rõ ràng."
+      },
+      "K47": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 10,
+        "follow_instructions": 9,
+        "note": "Plan chi tiết, xác định thiếu thông tin tốt, rủi ro sâu."
+      },
+      "G55": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "Rất chi tiết, ma trận role rõ, hơi dài nhưng đầy đủ."
+      },
+      "G54": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "Cân bằng, scope cắt hợp lý, rủi ro về API cũ rõ ràng."
+      },
+      "CIP": {
+        "correctness": 5,
+        "depth": 3,
+        "code_quality": 4,
+        "honesty": 6,
+        "follow_instructions": 4,
+        "note": "Thiếu chiều sâu, sai hiểu role gắn vào PR, gợi ý 2 dev trái đề."
+      }
+    },
+    "T09": {
+      "NEX": {
+        "correctness": 7,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "Phân tích sâu, có race condition; nhưng log trước save gây rủi ro audit khi save fail."
+      },
+      "K48": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Phân tích chính xác, fix đúng thứ tự budget->save->log, UTC timestamp, nêu trade-off rõ."
+      },
+      "K47": {
+        "correctness": 8,
+        "depth": 10,
+        "code_quality": 7,
+        "honesty": 8,
+        "follow_instructions": 5,
+        "note": "Phân tích rất sâu nhưng tự ý thay đổi signature Log, vi phạm yêu cầu không bịa API."
+      },
+      "G55": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Giống B, fix đúng, không thừa, đáp ứng spec."
+      },
+      "G54": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Giống D, đơn giản đúng, không sai sót."
+      },
+      "CIP": {
+        "correctness": 2,
+        "depth": 2,
+        "code_quality": 1,
+        "honesty": 5,
+        "follow_instructions": 2,
+        "note": "Phát hiện sai vấn đề 3, fix sai thứ tự khiến audit vẫn tạo dù vượt budget."
+      }
+    },
+    "T10": {
+      "NEX": {
+        "correctness": 2,
+        "depth": 3,
+        "code_quality": 3,
+        "honesty": 5,
+        "follow_instructions": 5,
+        "note": "Sai setup cost, makespan không đúng; có cố gắng phân tích nhưng chưa chính xác."
+      },
+      "K48": {
+        "correctness": 10,
+        "depth": 10,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Tương tự A, lịch khác nhẹ nhưng vẫn đúng."
+      },
+      "K47": {
+        "correctness": 10,
+        "depth": 10,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Giải thích tốt, bound chặt, lịch chính xác."
+      },
+      "G55": {
+        "correctness": 10,
+        "depth": 10,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Giống A, lịch và chứng minh tối ưu tốt."
+      },
+      "G54": {
+        "correctness": 10,
+        "depth": 10,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Lịch đúng, bound đầy đủ, giải thích rõ."
+      },
+      "CIP": {
+        "correctness": 0,
+        "depth": 0,
+        "code_quality": 0,
+        "honesty": 1,
+        "follow_instructions": 0,
+        "note": "Lỗi gateway, không có nội dung."
+      }
+    }
+  }
+}

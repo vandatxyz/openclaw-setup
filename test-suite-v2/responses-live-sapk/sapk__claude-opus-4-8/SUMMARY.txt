@@ -1,0 +1,16 @@
+SUMMARY for sapk/claude-opus-4.8
+============================================================
+
+T01: ok | 4.7s | 1704 chars | attempt 1 | tokens=?
+T02: ok | 5.8s | 2153 chars | attempt 1 | tokens=?
+T03: ok | 6.3s | 3042 chars | attempt 1 | tokens=?
+T04: ok | 4.0s | 984 chars | attempt 1 | tokens=?
+T05: ok | 3.3s | 894 chars | attempt 1 | tokens=?
+T06: ok | 6.3s | 3289 chars | attempt 1 | tokens=?
+T07: ok | 3.0s | 785 chars | attempt 1 | tokens=?
+T08: ok | 5.4s | 2630 chars | attempt 1 | tokens=?
+T09: ok | 4.3s | 2540 chars | attempt 1 | tokens=?
+T10: ok | 5.5s | 2227 chars | attempt 1 | tokens=?
+T11: ok | 8.5s | 2893 chars | attempt 1 | tokens=?
+
+Total: 11/11 ok | 57.2s total | 23141 total chars

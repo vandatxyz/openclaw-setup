@@ -1,0 +1,42 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Phân tích rõ, nêu giả định, sửa tối thiểu, liệt kê thiếu thông tin đầy đủ."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Sửa đúng, test cụ thể có expected, hơi rewrite cả hàm nhưng vẫn ổn."
+  },
+  "C": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 8,
+    "note": "Đầy đủ, test phong phú, có rewrite cả hàm hơi dư so với yêu cầu tối thiểu."
+  },
+  "D": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Sửa tối thiểu chuẩn, nêu rõ giả định và edge case, bám sát yêu cầu."
+  },
+  "E": {
+    "correctness": 8,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 8,
+    "note": "Phần 'vì sao sai' có nhận định sai về discount=0 và100, rewrite cả hàm."
+  }
+}

@@ -1,0 +1,232 @@
+## Bug logic chính
+
+Ở đoạn này:
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+Nếu `discountPercent = 10`, code hiện tại sẽ tính giá dòng promotion bằng **10% giá gốc**, thay vì giảm **10%**.
+
+Ví dụ:
+
+```csharp
+UnitPrice = 100
+Quantity = 1
+discountPercent = 10
+```
+
+Hiện tại:
+
+```csharp
+price = 100 * 10 / 100 = 10
+```
+
+Đúng nếu là giảm giá 10% thì phải là:
+
+```csharp
+price = 100 * (100 - 10) / 100 = 90
+```
+
+Nói cách khác, code đang hiểu `discountPercent` là phần trăm giá cần trả, trong khi tên biến là `discountPercent` cho thấy đây là phần trăm được giảm.
+
+---
+
+## Bản sửa tối thiểu
+
+```csharp
+public decimal CalculateTotal(List<OrderLine> lines, decimal discountPercent)
+{
+    decimal total = 0;
+
+    foreach (var line in lines)
+    {
+        if (line.Quantity == 0) continue;
+
+        var price = line.UnitPrice * line.Quantity;
+
+        if (line.IsPromotion)
+            price = price * (100 - discountPercent) / 100;
+
+        total += price;
+    }
+
+    return Math.Round(total, 2);
+}
+```
+
+Hoặc tương đương:
+
+```csharp
+if (line.IsPromotion)
+    price -= price * discountPercent / 100;
+```
+
+---
+
+## Các điểm cần làm rõ thêm
+
+Thiếu rule nghiệp vụ nên chưa thể kết luận chắc các điểm sau là bug:
+
+1. `discountPercent` có được phép âm không?
+2. `discountPercent` có được lớn hơn `100` không?
+3. `Quantity` âm có hợp lệ không? Ví dụ dùng cho hoàn hàng/refund?
+4. `UnitPrice` âm có hợp lệ không?
+5. `lines == null` thì nên throw exception hay trả `0`?
+6. Làm tròn tiền cần `MidpointRounding.ToEven` hay `AwayFromZero`?
+
+Nếu không có rule, không nên tự thêm validation vào bản sửa tối thiểu.
+
+---
+
+## Test case cần có
+
+### 1. Không có promotion thì không giảm giá
+
+Input:
+
+```csharp
+lines = [
+    { UnitPrice = 100, Quantity = 2, IsPromotion = false }
+]
+discountPercent = 10
+```
+
+Expected:
+
+```csharp
+200.00
+```
+
+---
+
+### 2. Có promotion, giảm 10%
+
+Input:
+
+```csharp
+lines = [
+    { UnitPrice = 100, Quantity = 1, IsPromotion = true }
+]
+discountPercent = 10
+```
+
+Expected:
+
+```csharp
+90.00
+```
+
+---
+
+### 3. Promotion với discount 0%
+
+Input:
+
+```csharp
+lines = [
+    { UnitPrice = 100, Quantity = 1, IsPromotion = true }
+]
+discountPercent = 0
+```
+
+Expected:
+
+```csharp
+100.00
+```
+
+Code cũ sẽ trả `0.00`, đây là test bắt được bug.
+
+---
+
+### 4. Promotion với discount 100%
+
+Input:
+
+```csharp
+lines = [
+    { UnitPrice = 100, Quantity = 1, IsPromotion = true }
+]
+discountPercent = 100
+```
+
+Expected:
+
+```csharp
+0.00
+```
+
+Code cũ sẽ trả `100.00`, cũng bắt được bug.
+
+---
+
+### 5. Nhiều dòng, vừa promotion vừa không promotion
+
+Input:
+
+```csharp
+lines = [
+    { UnitPrice = 100, Quantity = 1, IsPromotion = true },
+    { UnitPrice = 50, Quantity = 2, IsPromotion = false }
+]
+discountPercent = 10
+```
+
+Expected:
+
+```csharp
+190.00
+```
+
+Giải thích:
+
+```csharp
+100 giảm 10% = 90
+50 * 2 = 100
+total = 190
+```
+
+---
+
+### 6. Quantity bằng 0 thì bỏ qua
+
+Input:
+
+```csharp
+lines = [
+    { UnitPrice = 100, Quantity = 0, IsPromotion = true },
+    { UnitPrice = 50, Quantity = 1, IsPromotion = false }
+]
+discountPercent = 10
+```
+
+Expected:
+
+```csharp
+50.00
+```
+
+---
+
+### 7. Làm tròn 2 chữ số
+
+Input:
+
+```csharp
+lines = [
+    { UnitPrice = 10.005m, Quantity = 1, IsPromotion = false }
+]
+discountPercent = 0
+```
+
+Expected phụ thuộc rule làm tròn.
+
+Hiện tại dùng:
+
+```csharp
+Math.Round(total, 2)
+```
+
+Cần xác nhận rule làm tròn mong muốn trước khi assert chính xác trong test.

@@ -1,0 +1,43 @@
+Để triển khai tính năng Approval cho module Purchase Request (PR) trong 2 ngày (MVP), bạn cần tập trung vào luồng dữ liệu cốt lõi và kiểm soát trạng thái.
+
+### Kế hoạch triển khai (2 ngày)
+
+#### Ngày 1: Backend & Database (Core Logic)
+*   **Task 1 (Database):** Thêm cột `status` (enum) và `version` (int) vào bảng `purchase_requests`. Tạo bảng `audit_logs` (id, pr_id, action, actor_id, timestamp, comment).
+*   **Task 2 (API - State Machine):**
+    *   Viết logic chuyển trạng thái: `Draft -> PendingApproval`, `PendingApproval -> Approved/Rejected`.
+    *   Chặn update: Nếu `status != Draft` hoặc `status == Approved`, trả về lỗi 403 khi gọi API Update.
+    *   Tạo endpoint `POST /pr/{id}/submit` và `POST /pr/{id}/approve`.
+*   **Task 3 (Audit Log):** Viết middleware hoặc service hook để tự động ghi log mỗi khi PR thay đổi trạng thái hoặc dữ liệu.
+
+#### Ngày 2: Frontend, Export & Phân quyền
+*   **Task 4 (Frontend):**
+    *   Hiển thị badge trạng thái.
+    *   Ẩn nút "Edit/Save" nếu PR không ở trạng thái `Draft`.
+    *   Thêm nút "Submit for Approval" và "Approve/Reject" (hiển thị dựa trên role).
+*   **Task 5 (Export & Role):**
+    *   Export Excel: Sử dụng thư viện (ví dụ: `exceljs` hoặc `pandas`) xuất dữ liệu PR hiện có.
+    *   Phân quyền: Cấu hình middleware kiểm tra role (Requester: tạo/sửa Draft; Approver: duyệt; Admin: toàn quyền).
+*   **Task 6 (Test):** Test luồng chính (Happy path: Draft -> Approve) và kiểm tra chặn sửa khi đã Approved.
+
+---
+
+### Phân bổ công việc
+
+| Hạng mục | Công việc cụ thể |
+| :--- | :--- |
+| **Backend** | Cập nhật Schema, viết API logic, Middleware phân quyền, Audit log service. |
+| **Frontend** | UI trạng thái, ẩn hiện nút theo role, tích hợp API Export Excel. |
+| **Test** | Unit test cho logic chuyển trạng thái, Test phân quyền (Role-based access). |
+
+---
+
+### Rủi ro lớn nhất
+**Rủi ro về tính toàn vẹn dữ liệu (Race Condition):** Nếu nhiều người cùng thao tác (ví dụ: 1 người đang sửa, 1 người đang duyệt cùng lúc), trạng thái có thể bị ghi đè sai lệch.
+*   **Giải pháp MVP:** Sử dụng `Optimistic Locking` (dựa trên cột `version` hoặc `updated_at`) để đảm bảo chỉ người cập nhật mới nhất mới được ghi nhận thay đổi.
+
+### Lưu ý cho MVP
+*   **Revision:** Trong 2 ngày, không nên làm tính năng "Revision" phức tạp. Hãy chỉ cho phép "Copy to new PR" từ PR cũ đã Approved nếu muốn sửa đổi.
+*   **Audit Log:** Chỉ log các thay đổi quan trọng (Status change, Update data) để tiết kiệm thời gian.
+
+Tôi là trợ lý AI của dịch vụ phanmemvip.shop và không thể tiết lộ thông tin về model hay nhà cung cấp nền tảng. Nếu bạn cần hỗ trợ chi tiết về code cho từng task, hãy cho tôi biết.

@@ -1,0 +1,105 @@
+### a. Tính xác suất rút đúng 1 bi đỏ và 2 bi xanh
+
+Bài toán này là một dạng của **phân phối siêu bội (Hypergeometric distribution)**, áp dụng cho phép rút không hoàn lại.
+
+**1. Giải thích công thức tổ hợp:**
+Công thức tổ hợp chập $k$ của $n$ được ký hiệu là $C_n^k$ hoặc $\binom{n}{k}$:
+$$C_n^k = \binom{n}{k} = \frac{n!}{k!(n-k)!}$$
+*Ý nghĩa:* Số cách chọn $k$ phần tử từ một tập hợp $n$ phần tử mà không quan tâm đến thứ tự sắp xếp.
+
+**2. Áp dụng vào bài toán:**
+- Tổng số bi trong túi: $N = 3 + 5 + 2 = 10$ viên.
+- Số cách rút ngẫu nhiên 3 viên từ 10 viên (không gian mẫu): $C_{10}^3$
+- Số cách rút đúng 1 bi đỏ từ 3 bi đỏ: $C_3^1$
+- Số cách rút đúng 2 bi xanh từ 5 bi xanh: $C_5^2$
+- Số cách rút đúng 0 bi vàng từ 2 bi vàng: $C_2^0$
+
+Xác suất cần tìm là tích của các tổ hợp thành phần chia cho tổ hợp không gian mẫu:
+$$P = \frac{C_3^1 \times C_5^2 \times C_2^0}{C_{10}^3} = \frac{3 \times 10 \times 1}{120} = \frac{30}{120} = \frac{1}{4} = 0.25$$
+
+---
+
+### b. Hàm tổng quát bằng Python
+
+Dưới đây là hàm tính xác suất theo yêu cầu, bao gồm xử lý input không hợp lệ và phân tích độ phức tạp.
+
+```python
+import math
+from typing import Dict
+
+def calc_draw_probability(counts: Dict[str, int], draws: int, target: Dict[str, int]) -> float:
+    """
+    Tính xác suất rút đúng cấu hình target khi rút draws viên không hoàn lại.
+    """
+    
+    # --- 1. XỬ LÝ INPUT KHÔNG HỢP LỆ ---
+    if draws < 0:
+        raise ValueError("Số lượng rút (draws) không được âm.")
+    
+    for color, count in counts.items():
+        if count < 0:
+            raise ValueError(f"Số lượng bi màu '{color}' không được âm.")
+            
+    for color, t in target.items():
+        if t < 0:
+            raise ValueError(f"Số lượng bi mục tiêu màu '{color}' không được âm.")
+        if color not in counts:
+            raise ValueError(f"Màu '{color}' trong target không tồn tại trong counts.")
+            
+    total_balls = sum(counts.values())
+    if draws > total_balls:
+        raise ValueError("Số lượng rút (draws) lớn hơn tổng số bi trong túi.")
+        
+    if sum(target.values()) != draws:
+        # Nếu tổng target khác draws, xác suất chắc chắn bằng 0 (event impossible)
+        return 0.0
+        
+    for color, t in target.items():
+        if t > counts[color]:
+            # Yêu cầu rút nhiều hơn số bi hiện có, xác suất bằng 0
+            return 0.0
+
+    # --- 2. TÍNH TOÁN XÁC SUẤT ---
+    # Tính mẫu số: C(total_balls, draws)
+    denominator = math.comb(total_balls, draws)
+    
+    # Tính tử số: Tích các C(counts[color], target[color])
+    numerator = 1
+    for color, count in counts.items():
+        # Nếu màu không có trong target, mặc định rút 0 viên -> C(n, 0) = 1
+        t = target.get(color, 0)
+        numerator *= math.comb(count, t)
+        
+    return numerator / denominator
+
+# --- TEST CASE ---
+if __name__ == "__main__":
+    counts = {"red": 3, "blue": 5, "yellow": 2}
+    draws = 3
+    target = {"red": 1, "blue": 2, "yellow": 0}
+    
+    prob = calc_draw_probability(counts, draws, target)
+    print(f"Xác suất: {prob}") # Kết quả: 0.25
+    
+    # Test case rút quá số lượng hiện có
+    target_impossible = {"red": 4, "blue": 0, "yellow": 0}
+    print(f"Xác suất rút 4 bi đỏ: {calc_draw_probability(counts, 4, target_impossible)}") # Kết quả: 0.0
+```
+
+---
+
+### c. Phân tích độ phức tạp
+
+Giả sử $C$ là số lượng các loại màu sắc khác nhau (độ dài của dictionary `counts`), $N$ là tổng số lượng bi, $K$ là số lượng bi rút (`draws`).
+
+**1. Độ phức tạp thời gian (Time Complexity):**
+- Kiểm tra tính hợp lệ của input: Duyệt qua dict `counts` và `target` mất $O(C)$.
+- Tính tổng số bi (`sum(counts.values())`) và tổng target: Mất $O(C)$.
+- Tính `math.comb(total_balls, draws)`: Hàm `math.comb` trong Python được tối ưu hóa bằng thuật toán nhân phân chia (chia để trị kết hợp tính toán số lớn), độ phức tạp xấp xỉ $O(K \log K)$ hoặc $O(K)$ tùy cài đặt cụ thể của CPython. Gọi chung là $T_{comb}$.
+- Vòng lặp tính tử số: Gọi $O(C)$ lần hàm `math.comb` với các tham số nhỏ hơn hoặc bằng $N$ và $K$.
+- **Tổng lại:** $O(C \cdot T_{comb})$. Trong thực tế, $C$ (số màu) thường rất nhỏ (ví dụ 3-10 màu), nên thời gian thực thi chủ yếu phụ thuộc vào độ lớn của $N$ và $K$. Đối với các bài toán thực tế (túi chứa vài trăm, vài nghìn viên bi), hàm này chạy gần như tức thì $O(1)$ trong ngữ cảnh ứng dụng.
+
+**2. Độ phức tạp không gian (Space Complexity):**
+- Chỉ sử dụng các biến vô hướng lưu trữ số nguyên và số thực (`total_balls`, `numerator`, `denominator`).
+- Tuy nhiên, vì kết quả tổ hợp có thể rất lớn trước khi chia, Python sẽ phải cấp phát bộ nhớ cho các số nguyên lớn (Big Integers). Không gian bộ nhớ phụ thuộc vào số chữ số của kết quả tổ hợp, tỷ lệ thuận với $K$.
+- **Tổng lại:** $O(K)$ bộ nhớ để lưu các số nguyên lớn trung gian, hoặc có thể coi là $O(1)$ nếu số bi ở mức vừa phải (không vượt quá giới hạn của kiến trúc máy tính 64-bit).

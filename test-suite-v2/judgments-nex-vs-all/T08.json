@@ -1,0 +1,42 @@
+{
+  "A": {
+    "correctness": 8,
+    "depth": 8,
+    "code_quality": 7,
+    "honesty": 7,
+    "follow_instructions": 7,
+    "note": "Đầy đủ, chi tiết nhưng hơi dài, có nguy cơ over-engineering so với MVP 2 ngày."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Súc tích, nêu rõ giả định, rủi ro race condition sắc bén,ám MVP tốt."
+  },
+  "C": {
+    "correctness": 8,
+    "depth": 8,
+    "code_quality": 7,
+    "honesty": 7,
+    "follow_instructions": 6,
+    "note": "Bao quát nhưng quá dài, ước lượng 18h cho thấy scope vượt 2 ngày."
+  },
+  "D": {
+    "correctness": 8,
+    "depth": 7,
+    "code_quality": 7,
+    "honesty": 6,
+    "follow_instructions": 6,
+    "note": "Chi tiết và rõ ràng nhưng dài, ít thừa nhận giả định/thiếu thông tin."
+  },
+  "E": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Ngắn gọn, nêu rõ thiếu thông tin, rủi ro nghiệp vụ về revision rất thực tế."
+  }
+}

@@ -1,0 +1,110 @@
+Here is the complete solution for finding the length of the longest valid parentheses substring, including code, complexity analysis, optimization, and test cases.
+
+### 1. Mã nguồn Python (Sử dụng Stack)
+
+Cách tiếp cận phổ biến và dễ hiểu nhất là sử dụng Stack. Ta sẽ đẩy chỉ số (index) của các ký tự vào stack. Đặc biệt, ta khởi tạo stack với giá trị `-1` để làm mốc tính độ dài cho chuỗi hợp lệ bắt đầu từ index 0.
+
+```python
+def longest_valid_parentheses(s: str) -> int:
+    max_len = 0
+    stack = [-1]  # Khởi tạo với -1 để làm mốc bắt đầu
+    
+    for i, char in enumerate(s):
+        if char == '(':
+            stack.append(i)
+        else:  # char == ')'
+            stack.pop()  # Loại bỏ mốc gần nhất (hoặc dấu '(' tương ứng)
+            
+            if not stack:
+                # Nếu stack rỗng, nghĩa là dấu ')' này không có cặp, 
+                # nó trở thành mốc mới cho các chuỗi hợp lệ tiếp theo
+                stack.append(i)
+            else:
+                # Stack còn phần tử, tính độ dài chuỗi hợp lệ hiện tại
+                # từ mốc hiện tại (stack[-1]) đến vị trí i
+                current_len = i - stack[-1]
+                max_len = max(max_len, current_len)
+                
+    return max_len
+```
+
+### 2. Phân tích độ phức tạp
+
+*   **Độ phức tạp thời gian (Time Complexity):** $\mathcal{O}(n)$, với $n$ là độ dài của chuỗi. Chúng ta chỉ duyệt qua chuỗi đúng 1 lần, các thao tác trên stack (push/pop) đều tốn $\mathcal{O}(1)$.
+*   **Độ phức tạp không gian (Space Complexity):** $\mathcal{O}(n)$, trong trường hợp xấu nhất chuỗi toàn dấu `(` ví dụ `"(((((("`, ta sẽ đẩy tất cả các index vào stack.
+
+### 3. Đề xuất cách tối ưu (Giảm không gian xuống O(1))
+
+Chúng ta có thể loại bỏ hoàn toàn Stack bằng cách sử dụng **2 biến đếm (Two Counters)**. 
+Ý tưởng là duyệt chuỗi 2 lần (từ trái sang phải và từ phải sang trái):
+*   **Từ trái sang phải:** Đếm số lượng `left` và `right`. Nếu `left == right`, ta cập nhật độ dài tối đa. Nếu `right > left` (dấu ngoặc đóng nhiều hơn mở -> chuỗi chắc chắn lỗi), ta reset cả 2 về 0.
+*   **Từ phải sang trái:** Làm tương tự nhưng đảo ngược logic. Nếu `left > right`, reset về 0. Bước này xử lý các trường hợp mà dấu mở ngoặc thừa nằm ở bên trái (ví dụ `"(()"`), nơi mà duyệt trái sang phải sẽ không bao giờ đạt được `left == right` để cập nhật kết quả.
+
+**Mã nguồn tối ưu:**
+```python
+def longest_valid_parentheses_optimized(s: str) -> int:
+    max_len = 0
+    left = right = 0
+    
+    # Duyệt từ trái sang phải
+    for char in s:
+        if char == '(':
+            left += 1
+        else:
+            right += 1
+            
+        if left == right:
+            max_len = max(max_len, 2 * right)
+        elif right > left:
+            left = right = 0
+            
+    left = right = 0
+    
+    # Duyệt từ phải sang trái
+    for char in reversed(s):
+        if char == '(':
+            left += 1
+        else:
+            right += 1
+            
+        if left == right:
+            max_len = max(max_len, 2 * left)
+        elif left > right:
+            left = right = 0
+            
+    return max_len
+```
+*Độ phức tạp không gian của cách này là $\mathcal{O}(1)$, chỉ dùng thêm vài biến số nguyên.*
+
+### 4. Test Cases
+
+Dưới đây là 5+ test case đáp ứng yêu cầu của bạn, kèm theo hàm chạy test:
+
+```python
+def run_tests():
+    test_cases = [
+        ("", 0),                     # 1. Chuỗi rỗng
+        ("(((((", 0),                # 2. Toàn dấu mở ngoặc
+        (")))))", 0),                # 3. Toàn dấu đóng ngoặc
+        ("((()))", 6),               # 4. Chuỗi lồng nhau hoàn toàn
+        ("()()()", 6),               # 5. Chuỗi có nhiều đoạn hợp lệ rời nhau
+        ("(()", 2),                  # 6. Test case từ đề bài
+        (")()())", 4),               # 7. Test case từ đề bài
+        ("()(()", 2),                # 8. Chuỗi phức tạp: đoạn rời nhau bị ngắt bởi dấu mở ngoặc lẻ
+        ("()(())", 6),               # 9. Chuỗi hỗn hợp (rời nhau + lồng nhau)
+    ]
+
+    print("Kiểm tra hàm dùng Stack:")
+    for s, expected in test_cases:
+        result = longest_valid_parentheses(s)
+        status = "✅" if result == expected else "❌"
+        print(f"{status} Input: '{s}' | Expected: {expected} | Got: {result}")
+
+    print("\nKiểm tra hàm tối ưu O(1) Space:")
+    for s, expected in test_cases:
+        result = longest_valid_parentheses_optimized(s)
+        status = "✅" if result == expected else "❌"
+        print(f"{status} Input: '{s}' | Expected: {expected} | Got: {result}")
+
+run_tests()
+```

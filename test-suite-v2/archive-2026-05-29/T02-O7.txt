@@ -1,0 +1,91 @@
+```csharp
+using System.Text;
+
+public static class SkuNormalizer
+{
+    public static string NormalizeSku(string input)
+    {
+        if (input == null) return null;
+
+        // 1. Trim
+        input = input.Trim();
+        if (input.Length == 0) return null;
+
+        // 2. Uppercase (Invariant để tránh lệ thuộc culture, ví dụ Turkish "i")
+        input = input.ToUpperInvariant();
+
+        // 3. Gom mọi chuỗi whitespace liên tiếp thành 1 dấu "-"
+        var collapsed = new StringBuilder(input.Length);
+        bool prevWs = false;
+        foreach (char c in input)
+        {
+            if (char.IsWhiteSpace(c))
+            {
+                if (!prevWs)
+                {
+                    collapsed.Append('-');
+                    prevWs = true;
+                }
+            }
+            else
+            {
+                collapsed.Append(c);
+                prevWs = false;
+            }
+        }
+
+        // 4. Lọc bỏ ký tự không thuộc [A-Z 0-9 - _]
+        var result = new StringBuilder(collapsed.Length);
+        for (int i = 0; i < collapsed.Length; i++)
+        {
+            char c = collapsed[i];
+            bool ok =
+                (c >= 'A' && c <= 'Z') ||
+                (c >= '0' && c <= '9') ||
+                c == '-' || c == '_';
+            if (ok) result.Append(c);
+        }
+
+        // 5. Rỗng -> null
+        return result.Length == 0 ? null : result.ToString();
+    }
+}
+```
+
+Giải thích các edge case quan trọng:
+
+- `null` đầu vào: trả `null` luôn (chọn cách "tha thứ" thay vì throw; nếu yêu cầu throw thì đổi thành `ArgumentNullException`).
+- Chuỗi rỗng / toàn whitespace: sau `Trim()` rỗng → trả `null` ngay, không cần chạy tiếp.
+- Tab `\t`, newline `\n`, `\r`, non-breaking space: `char.IsWhiteSpace` xử lý đầy đủ, gom chung thành 1 dấu `-`.
+- Unicode chữ cái có dấu (ví dụ `é`, `ñ`, `ü`): sau `ToUpperInvariant` vẫn là ký tự ngoài `A-Z` nên bị loại ở bước 4. Ví dụ `"café"` → `"CAF"`. Nếu muốn giữ thì phải fold dấu, nhưng đề không yêu cầu.
+- Ký tự đặc biệt (`@ # ! ?`): bị loại ở bước 4.
+- `-` và `_`: được giữ nguyên, kể cả khi liên tiếp (`"---"` → `"---"`), vì đề không yêu cầu collapse dấu gạch.
+- Thứ tự bước 3 trước bước 4 dẫn tới một hệ quả: `"a @ b"` → `"A @ B"` → `"A-@-B"` → `"A--B"`. Đây là hành vi đúng theo spec; nếu muốn thành `"A-B"` phải thêm bước collapse `-` sau bước 4 (đề không yêu cầu, nên không tự thêm).
+- `ToUpperInvariant` thay vì `ToUpper()` để tránh bug locale (ký tự `i` ở Turkish culture).
+
+Test case đề xuất:
+
+```csharp
+// (input, expected)
+(null,            null)
+("",              null)
+("   ",           null)
+("\t\n\r ",       null)
+(" ab c ",        "AB-C")
+("a@b#c",         "ABC")
+("---",           "---")
+("___",           "___")
+("ABC-123_xyz",   "ABC-123_XYZ")
+("  hello  world  ", "HELLO-WORLD")
+("a\tb\nc",       "A-B-C")
+("café",          "CAF")           // Unicode bị loại
+("naïve_id-01",   "NA_ID-01")      // ï bị loại
+("!@#$%",         null)            // sau lọc còn rỗng
+("a @ b",         "A--B")          // hệ quả của thứ tự bước 3 -> 4
+(" _-_ ",         "_-_")
+("123",           "123")
+```
+
+Một dữ liệu chưa rõ trong đề mà tôi đã tự quyết định, nói rõ để bạn chỉnh nếu cần:
+- Hành vi với `null`: tôi chọn trả `null`. Nếu bạn muốn throw `ArgumentNullException` thì sửa dòng đầu.
+- Có collapse dấu `-` liên tiếp sau bước 4 hay không: tôi chọn **không**, bám đúng spec và khớp với ví dụ `"---" -> "---"`.

@@ -1,0 +1,13 @@
+**Câu hỏi họp triển khai phần mềm / Software implementation meeting questions**
+
+1. **Sau khi Đề nghị mua hàng đã được duyệt, người dùng có thể chỉnh sửa trực tiếp không, hay bắt buộc tạo Yêu cầu thay đổi?**  
+   *After a Purchase Request is approved, can users edit it directly, or is a Change Request required?*
+
+2. **File Excel xuất ra có giữ nguyên mẫu biểu mẫu hiện tại không?**  
+   *Will the exported Excel file retain the current template format?*
+
+3. **Nếu đề nghị vượt ngân sách được duyệt, hệ thống xử lý quy trình như thế nào?**  
+   *If a request exceeds the approved budget, how should the system handle the workflow?*
+
+4. **Nếu người duyệt nghỉ hoặc vắng mặt, ai sẽ là người duyệt thay thế?**  
+   *If the approver is on leave or unavailable, who will be the substitute approver?*

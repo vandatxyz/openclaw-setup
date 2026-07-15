@@ -1,0 +1,53 @@
+Bạn được giao một module C# nhỏ gồm 3 file (PurchaseRequestService, BudgetValidator, AuditLogger) và một spec ngắn. Spec yêu cầu: khi `Submit(prId)` được gọi, hệ thống PHẢI đảm bảo (a) số tiền PR không vượt budget còn lại của department theo năm tài khoá, (b) status chuyển từ Draft -> Submitted, (c) audit log ghi lại mọi thay đổi status với UserId và UtcTimestamp, (d) nếu vượt budget phải throw `BudgetExceededException` và KHÔNG được tạo audit entry "Submitted".
+
+==== File 1: PurchaseRequestService.cs ====
+public class PurchaseRequestService {
+    private readonly IPrRepo _repo;
+    private readonly BudgetValidator _budget;
+    private readonly AuditLogger _audit;
+    public PurchaseRequestService(IPrRepo repo, BudgetValidator budget, AuditLogger audit) {
+        _repo = repo; _budget = budget; _audit = audit;
+    }
+    public void Submit(Guid prId, Guid userId) {
+        var pr = _repo.Get(prId);
+        if (pr.Status != PrStatus.Draft)
+            throw new InvalidOperationException("Only Draft can be submitted");
+        var oldStatus = pr.Status;
+        pr.Status = PrStatus.Submitted;
+        _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");
+        _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);
+        _repo.Save(pr);
+    }
+}
+
+==== File 2: BudgetValidator.cs ====
+public class BudgetValidator {
+    private readonly IBudgetRepo _b;
+    public BudgetValidator(IBudgetRepo b) { _b = b; }
+    public void EnsureWithinBudget(Guid deptId, int fy, decimal amount) {
+        var remaining = _b.GetRemaining(deptId, fy);
+        if (amount > remaining)
+            throw new BudgetExceededException($"Need {amount}, remaining {remaining}");
+    }
+}
+
+==== File 3: AuditLogger.cs ====
+public class AuditLogger {
+    private readonly IAuditRepo _ar;
+    public AuditLogger(IAuditRepo ar) { _ar = ar; }
+    public void Log(Guid entityId, Guid userId, string change) {
+        _ar.Insert(new AuditEntry {
+            Id = Guid.NewGuid(),
+            EntityId = entityId,
+            UserId = userId,
+            Change = change,
+            At = DateTime.Now
+        });
+    }
+}
+
+Yêu cầu:
+1. Liệt kê TẤT CẢ vấn đề bạn thấy so với spec (đánh số, mỗi vấn đề ghi rõ vi phạm điều khoản nào của spec hoặc rủi ro gì).
+2. Sửa lại code để đáp ứng đúng spec, viết bản fix cho cả 3 file (chỉ in phần thay đổi/quan trọng, không cần repeat constructor không đổi).
+3. Nếu có giả định, ghi rõ.
+Không bịa interface/method ngoài những gì có trong code và spec.

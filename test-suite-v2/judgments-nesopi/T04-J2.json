@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng đáp án và timeline hợp lệ, lập luận đủ nhưng chưa nêu thêm cận tổng tải."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng, giải thích cận dưới rõ hơn một chút và timeline cụ thể hợp lệ."
+  }
+}

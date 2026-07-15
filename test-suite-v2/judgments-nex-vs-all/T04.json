@@ -1,0 +1,42 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Đáp án đúng, phân tích critical path rõ, timeline kèm kiểm tra ràng buộc."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Đúng 11 phút, có ghi chú linh hoạt về gán worker, trình bày gọn."
+  },
+  "C": {
+    "correctness": 10,
+    "depth": 7,
+    "code_quality": 9,
+    "honesty": 8,
+    "follow_instructions": 10,
+    "note": "Đúng đáp án, timeline rõ ràng nhưng phân tích vừa phải."
+  },
+  "D": {
+    "correctness": 10,
+    "depth": 6,
+    "code_quality": 8,
+    "honesty": 8,
+    "follow_instructions": 9,
+    "note": "Đúng nhưng bảng timeline hơi rối khi tách Worker theo cột thời gian."
+  },
+  "E": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Đúng, có nêu cận dưới và timeline rõ, trình bày đầy đủ."
+  }
+}

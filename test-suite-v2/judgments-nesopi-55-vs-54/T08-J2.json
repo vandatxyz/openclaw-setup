@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 8,
+    "note": "Rất đầy đủ và đúng MVP, có edge case tốt nhưng hơi dài và timeline hơi quá tải cho 2 ngày."
+  },
+  "B": {
+    "correctness": 8,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Bám yêu cầu tốt, thực tế và gọn hơn, nhưng phân tích guard trạng thái/edge case kém sâu hơn và có lỗi typo nhỏ."
+  }
+}

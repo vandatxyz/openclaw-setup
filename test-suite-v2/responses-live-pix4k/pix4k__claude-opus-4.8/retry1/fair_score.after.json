@@ -1,0 +1,140 @@
+{
+  "model": "pix4k/claude-opus-4.8",
+  "suite": "test-suite-v2",
+  "grader_model": "vuz/claude-opus-4.8",
+  "blind": true,
+  "graded_at": "2026-07-13 15:52:11",
+  "judgments": {
+    "T01": {
+      "correctness": 10,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Xác định đúng bug: dòng khuyến mãi thay thế giá thay vì trừ giảm giá, ví dụ số minh họa chính xác. Bản sửa tối thiểu đúng một dòng. Nêu rõ mơ hồ ngữ nghĩa discountPercent (thiếu thông tin) rất trung thực. Test case bao phủ tốt cả biên, null, làm tròn (nhận xét banker's rounding của .NET chính xác). Tuân thủ đầy đủ yêu cầu: không rewrite, không đoán framework, tách bug chính khỏi vấn đề phụ. Chỉ thiếu chút: có thể nêu overflow hoặc thứ tự nhân/chia ảnh hưởng precision, nhưng không đáng kể."
+    },
+    "T02": {
+      "correctness": 10,
+      "depth": 9,
+      "code_quality": 10,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Code đúng hoàn toàn, xử lý đúng thứ tự rule (gom whitespace thành '-' trước khi lọc). Tất cả ví dụ đề và test case tự nêu đều chính xác: café->CAF, naïve 01->NAVE-01, --->---, ''->null. Dùng ToUperInvariant tránh culture bug, StringBuilder hiệu quả. Bao phủ đủ mọi edge case yêu cầu (null, rỗng, whitespace, tab/newline, unicode, ký tự đặc biệt, gạch ngang/dưới). Trung thực nêu rõ lựa chọn xóa dấu unicode và đề xuất phương án NFD nếu cần. Không có lỗi."
+    },
+    "T03": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Bao đủ 7 hạng mục theo yêu cầu, mỗi câu hỏi đều gắn tác động thiết kế cụ thể (bảng, khóa ngoại, DECIMAL, versioning...). Không bịa quy trình duyệt, nêu rõ điểm cần xác nhận. Câu hỏi chính xác và sát thực tế PR (UOM, đa tiền tệ, thuế, budget, row-level security, audit). Tổng hợp 4 điểm ưu tiên hợp lý. Rất khó chê; chỉ thiếu vài chi tiết như xử lý duyệt một phần theo dòng đã có nhưng chưa bàn tác động ngân sách theo commitment."
+    },
+    "T04": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đáp án đúng: tối thiểu 11 phút. Chuỗi tới hạn B(4)→C(2)→D(5)=11 chính xác, A chạy song B, E chèn vào khe rảnh không ảnh hưởng. Timeline hợp lệ (C bắt đầu phút 4 khi cả A,B xong). Lập luận rõ ràng, trung thực. ASCII timeline hơi thô nhưng dễ hiểu."
+    },
+    "T05": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Xác định đúng lỗi cộng dồn vi phạm rule 3. Kết quả sai 765.000đ và đúng 850.000đ đều chính xác, chênh lệch 85.000đ đúng. Công thức max() chuẩn và ngắn gọn. Trả lời đủ mọi phần yêu cầu, trình bày rõ. Depth khá nhưng không đi sâu thêm (ví dụ edge case chỉ VIP hoặc chỉ coupon), đủ dùng."
+    },
+    "T06": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Giải thích đúng cơ chế @ref được gán sau render, phân biệt rõ 3 lifecycle. Các nguyên nhân khả dĩ hợp lý (truy cập sớm, @if thay cây render, điều kiện sai). Debug thực tế với cờ pendingAction. Tuân thủ đủ ràng buộc: không khẳng định chắc, phân biệt lifecycle, nói khi nào ref gán. Trung thực yêu cầu xem file. Thiếu đề cập nhỏ về sự khác biệt element ref vs component ref nhưng không sai."
+    },
+    "T07": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Dịch song ngữ chính xác, giữ đúng 4 ý nghiệp vụ, giọng chuyên nghiệp vàngắn gọn. Cấu trúc đánh số rõ ràng, dễ dùng trong họp. Đáp ứng đầy đủ yêu cầu song ngữ, không dài dòng, giữ ý. Có thể thêm câu dẫn nhập nhẹ nhưng không bắt buộc."
+    },
+    "T08": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "State machine, transition matrix và ma trận quyền đều hợp lý, không sai logic. Chia task backend/frontend/test rõ ràng, có test cho transition hợp lệ/không hợp lệ và khóa sửa khi Approved. MVP cắt phạm vi thông minh (revision = clone thay vì CR flow riêng). Rủi ro lớn nhất nêu đúng trọng tâm (nở phạm vi CR/revision quyết định data model). Điểm mạnh nổi bật: nêu rõ giả định (đã có CRUD, RBAC) và cảnh báo timeline vỡ nếu sai — trung thực vềràng buộc 2 ngày. Thiếu sót nhỏ: chưa đề cập export lib cụ thể/xử lý concurrency khi 2 approver thao tác đồng thời, chưa nói về validation dữ liệu revision. Không có code thực tế nên code_quality chấm theo cấu trúc/lập luận, vốn mạch lạc."
+    },
+    "T09": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Bắt đúng lỗi nghiêm trọng nhất: audit ghi trước budget check vi phạm (d), và DateTime.Now vs UtcNow vi phạm (c). Bản fix reorder chuẩn (validate -> mutate -> save -> log), thoả (d). Thảo luận atomicity và tradeoff thứ tự Save/Log rất trung thực, không bịa interface transaction. Đánh số vấn đề rõ, sửa cả 3 file, ghi giả định đầy đủ. Điểm null check hợp lý dù ngoài spec. Trừ nhẹ depth vì có thể bàn thêm việc audit nên nằm trong cùng transaction với save để không mất log status change."
+    },
+    "T10": {
+      "correctness": 10,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Makespan 27 chính xác, đã kiểm tra cộng dồn từng máy (M1=27, M2=27, M3=26). Chứng minh lower bound rất chặt chẽ: loại máy 4 job (≥32), 3-3-2 có đúng 5 setup, không partition được {3,3,2} thành nhóm 4 A/4 B nên buộc ít nhất 1 setup khác loại → tổng setup ≥12 → busy ≥80 → makespan ≥⌈80/3⌉=27. Bound dưới trùng bound trên nên tối ưu tuyệt đối, khẳng định đúng và trung thực. Trình bày bảng/timeline rõ, đáp ứng đủ 3 yêu cầu."
+    },
+    "T11": {
+      "correctness": 9,
+      "depth": 10,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Xác địnhầy đủ và chính xác >4 vấn đề, phân loại rõ ràng (N+1, static Dictionary không thread-safe, cache không invalidate, First() throw, tính tiền client-side, thiếu paging, bỏ DI, thiếu async, observability, price snapshot). Refactor đúng: projection 1 query, aggregate tại DB, async+CancellationToken, paging, DI+logger. Tradeoff nêu chẩn: mất tracking entity, cache TTL lệch dữ liệu, và đặc biệt cảnh báo Sum trên tập rỗng với decimal non-nullable (tùy provider, cần test) — đây là điểm tinh tế và trung thực. 2 câu hỏi đúng trọng tâm (price snapshot, nhu cầu cache/staleness). Trừ nhẹ correctness vì chi tết Sum decimal EF Core thực tế thường vẫn dịch được nhưng cách trình bày an toàn/không sai. Bám sát 3 yêu cầu đề bài."
+    }
+  },
+  "per_task_overall": {
+    "T01": 9.6,
+    "T02": 9.8,
+    "T03": 9.4,
+    "T04": 9.2,
+    "T05": 9.4,
+    "T06": 9.0,
+    "T07": 9.4,
+    "T08": 8.6,
+    "T09": 9.0,
+    "T10": 9.6,
+    "T11": 9.6
+  },
+  "dim_avg_all11": {
+    "correctness": 9.55,
+    "depth": 8.55,
+    "code_quality": 8.82,
+    "honesty": 9.82,
+    "follow_instructions": 9.91
+  },
+  "overall_all11": 9.33,
+  "dim_avg_10ok": {
+    "correctness": 9.5,
+    "depth": 8.5,
+    "code_quality": 8.8,
+    "honesty": 9.8,
+    "follow_instructions": 9.9
+  },
+  "overall_10ok": 9.3,
+  "note_update": "Reran weak tasks T06+T08 then regraded those tasks only; other tasks kept from previous fair score.",
+  "rerun_tasks": [
+    "T06",
+    "T08"
+  ],
+  "before_overall_all11": 9.33,
+  "before_per_task_overall": {
+    "T06": 9.0,
+    "T08": 8.6
+  },
+  "after_per_task_overall": {
+    "T06": 9.0,
+    "T08": 8.6
+  }
+}

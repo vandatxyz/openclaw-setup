@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 8,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Đúng các lỗi chính và fix hợp lý, nhưng chưa xử lý triệt để atomic/concurrency theo spec tuyệt đối."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Phân tích đầy đủ hơn, nêu cả rủi ro concurrency và atomicity; code fix phù hợp trong giới hạn interface."
+  }
+}

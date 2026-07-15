@@ -1,0 +1,536 @@
+Dưới đây là plan MVP triển khai trong **2 ngày cho 1 developer** cho tính năng approval module Purchase Request / Đề nghị mua hàng.
+
+## 0. Giả định MVP
+
+- Module Purchase Request đã có sẵn form/list/detail/create/edit.
+- Đã có hệ thống login/role cơ bản: `requester`, `approver`, `purchasing`, `admin`.
+- Không làm approval workflow phức tạp nhiều tầng.
+- Chỉ làm 1 bước approval: `PendingApproval -> Approved/Rejected`.
+- Approved rồi khóa sửa trực tiếp.
+- Muốn sửa thì tạo revision mới dạng Draft.
+
+---
+
+# 1. Phạm vi MVP
+
+## Trạng thái
+
+Thêm enum/status:
+
+- `Draft`
+- `PendingApproval`
+- `Approved`
+- `Rejected`
+- `Cancelled`
+
+## Quy tắc nghiệp vụ
+
+| Vai trò | Quyền |
+|---|---|
+| Requester | Tạo mới, sửa Draft của mình, submit để chờ duyệt, cancel Draft/Pending của mình |
+| Approver | Xem danh sách chờ duyệt, approve/reject |
+| Purchasing | Xem PR đã Approved, có thể xử lý mua hàng nếu module đã có |
+| Admin | Xem/sửa/xóa/quản lý tất cả theo quyền hiện tại |
+
+## Rule quan trọng
+
+- `Approved` không được sửa trực tiếp.
+- Nếu muốn sửa PR đã Approved:
+  - Tạo revision mới từ PR gốc.
+  - Revision mới có trạng thái `Draft`.
+  - Sau khi sửa xong, requester submit lại để approval.
+- Có audit log cho các hành động chính:
+  - Create
+  - Update
+  - Submit
+  - Approve
+  - Reject
+  - Cancel
+  - Create Revision
+  - Export Excel
+
+---
+
+# 2. Backend plan
+
+## Task 1: Database/model update
+
+### Purchase Request
+
+Thêm các trường:
+
+```text
+status
+submitted_at
+submitted_by
+approved_at
+approved_by
+rejected_at
+rejected_by
+rejected_reason
+cancelled_at
+cancelled_by
+revision_of_id
+revision_number
+```
+
+MVP có thể dùng:
+
+- `revision_of_id`: null nếu là bản gốc.
+- `revision_number`: 1 cho bản gốc, 2 cho revision đầu tiên.
+
+### Audit Log
+
+Tạo bảng/log đơn giản:
+
+```text
+id
+entity
+entity_id
+action
+actor_id
+actor_role
+from_status
+to_status
+metadata
+created_at
+```
+
+`metadata` có thể lưu JSON như:
+
+```json
+{
+  "reason": "Budget adjustment",
+  "revision_of_id": 1001
+}
+```
+
+---
+
+## Task 2: Backend validation/status rules
+
+Thêm logic:
+
+### Create
+
+- Mặc định `Draft`.
+- `revision_number = 1`.
+
+### Update
+
+Chỉ cho edit khi:
+
+```text
+status = Draft
+```
+
+Nếu:
+
+```text
+status = Approved
+```
+
+=> Trả lỗi:
+
+```text
+Approved Purchase Request cannot be edited directly. Please create a revision.
+```
+
+### Submit Approval
+
+Chỉ requester hoặc admin có thể submit.
+
+Từ:
+
+```text
+Draft -> PendingApproval
+```
+
+### Approve
+
+Chỉ approver/admin.
+
+Từ:
+
+```text
+PendingApproval -> Approved
+```
+
+### Reject
+
+Chỉ approver/admin.
+
+Từ:
+
+```text
+PendingApproval -> Rejected
+```
+
+Có thể yêu cầu `rejected_reason`.
+
+### Cancel
+
+Requester/admin.
+
+Chỉ cho cancel:
+
+```text
+Draft
+PendingApproval
+```
+
+Không cho cancel `Approved`.
+
+### Create Revision
+
+Từ `Approved`:
+
+- Clone dữ liệu từ PR gốc.
+- Tạo bản mới với:
+  - `status = Draft`
+  - `revision_of_id = original_id`
+  - `revision_number = original_revision_number + 1`
+
+---
+
+## Task 3: Permission check
+
+Backend phải kiểm tra quyền, không chỉ frontend.
+
+Quy tắc tối thiểu:
+
+```text
+Requester:
+- Create
+- Edit own Draft
+- Submit own Draft
+- Cancel own Draft/Pending
+- Create revision from own Approved PR
+
+Approver:
+- View PendingApproval
+- Approve/Reject PendingApproval
+
+Purchasing:
+- View Approved PR
+- View all PR nếu cần cho module mua hàng
+
+Admin:
+- Full access
+```
+
+---
+
+## Task 4: API cần có
+
+Nếu API đã có sẵn thì chỉ mở rộng hành vi.
+
+Các endpoint MVP:
+
+```text
+GET /purchase-requests
+GET /purchase-requests/:id
+POST /purchase-requests
+PUT /purchase-requests/:id
+POST /purchase-requests/:id/submit
+POST /purchase-requests/:id/approve
+POST /purchase-requests/:id/reject
+POST /purchase-requests/:id/cancel
+POST /purchase-requests/:id/revision
+GET /purchase-requests/:id/audit-logs
+GET /purchase-requests/export-excel
+```
+
+Nếu muốn tối giản hơn:
+
+- Gộp approve/reject/cancel vào endpoint update có `action`.
+- Nhưng nên tách riêng để dễ audit.
+
+---
+
+## Task 5: Export Excel
+
+MVP export các cột chính:
+
+```text
+PR No.
+Status
+Requester
+Submitted Date
+Approved Date
+Total Amount
+Items Count
+Revision Number
+```
+
+Hành vi:
+
+- Admin/export theo filter hiện tại.
+- Purchasing export Approved PR.
+- Requester export PR của mình.
+- Approver export PendingApproval hoặc danh sách được phép xem.
+
+---
+
+# 3. Frontend plan
+
+## Task 1: Cập nhật UI status
+
+Thêm badge màu:
+
+| Status | Màu gợi ý |
+|---|---|
+| Draft | Gray |
+| PendingApproval | Yellow |
+| Approved | Green |
+| Rejected | Red |
+| Cancelled | Gray/Blue |
+
+---
+
+## Task 2: Lock edit với Approved
+
+Ở màn hình detail:
+
+- Nếu `status = Approved`:
+  - Disable nút Edit.
+  - Hiển thị nút `Create Revision`.
+  - Hiển thị thông báo:  
+    “PR đã được duyệt, không thể sửa trực tiếp. Vui lòng tạo revision mới.”
+
+---
+
+## Task 3: Nút action theo role/status
+
+### Requester
+
+Nếu `Draft`:
+
+- Edit
+- Submit
+- Cancel
+
+Nếu `PendingApproval`:
+
+- Cancel
+
+Nếu `Approved`:
+
+- Create Revision
+
+Nếu `Rejected`:
+
+- Create Revision hoặc Edit nếu business cho phép.
+
+### Approver
+
+Nếu `PendingApproval`:
+
+- Approve
+- Reject
+
+### Admin
+
+- Có thể làm hầu hết action.
+
+### Purchasing
+
+- Xem Approved.
+- Có thể đi tiếp sang phần purchasing nếu đã có.
+
+---
+
+## Task 4: Form submit/approve/reject/cancel
+
+Cần thêm modal/xác nhận:
+
+- Submit for Approval
+- Approve
+- Reject với lý do
+- Cancel
+- Create Revision
+
+---
+
+## Task 5: Audit log panel
+
+Thêm tab hoặc section:
+
+```text
+Audit Log
+```
+
+Hiển thị:
+
+```text
+Time | User | Role | Action | From | To | Note
+```
+
+Ví dụ:
+
+```text
+2026-05-17 10:20 | admin | Approver | Approve | PendingApproval | Approved | -
+```
+
+---
+
+## Task 6: Export Excel button
+
+Thêm nút:
+
+```text
+Export Excel
+```
+
+Vị trí:
+
+- Trong list Purchase Request.
+- Chỉ hiện nếu user có quyền export theo role/filter hiện tại.
+
+---
+
+# 4. Test plan
+
+## Backend test
+
+Kiểm tra:
+
+1. Tạo PR mới có status `Draft`.
+2. Chỉ sửa được khi status `Draft`.
+3. Không sửa được khi status `Approved`.
+4. Submit thành công `Draft -> PendingApproval`.
+5. Approve thành công `PendingApproval -> Approved`.
+6. Reject thành công `PendingApproval -> Rejected`.
+7. Cancel thành công `Draft/PendingApproval`.
+8. Không cancel được `Approved`.
+9. Tạo revision từ `Approved` tạo bản mới `Draft`.
+10. Audit log ghi đủ action.
+11. Permission đúng theo role.
+12. Export Excel trả file đúng định dạng.
+
+---
+
+## Frontend test
+
+Kiểm tra:
+
+1. Badge status hiển thị đúng.
+2. Nút Edit ẩn/disable với `Approved`.
+3. Nút Create Revision hiện với `Approved`.
+4. Approver thấy nút Approve/Reject với `PendingApproval`.
+5. Requester không thấy nút Approve/Reject.
+6. Purchasing chỉ thấy dữ liệu theo quyền.
+7. Audit log hiển thị đúng.
+8. Export Excel hoạt động và không lỗi permission.
+9. Tạo revision từ PR đã Approved thành bản Draft mới.
+10. Submit revision mới đưa về `PendingApproval`.
+
+---
+
+## Manual test matrix tối thiểu
+
+| Case | Expected |
+|---|---|
+| Requester tạo PR | Status Draft |
+| Requester submit | PendingApproval |
+| Approver approve | Approved |
+| Requester edit Approved | Không cho phép |
+| Requester create revision | Bản mới Draft |
+| Requester submit revision | PendingApproval |
+| Approver reject | Rejected |
+| Requester cancel Draft | Cancelled |
+| Admin xem audit | Có đầy đủ log |
+| Purchasing export Approved | File Excel đúng |
+
+---
+
+# 5. Timeline 2 ngày cho 1 developer
+
+## Ngày 1: Backend + core logic
+
+### Buổi sáng
+
+- Update model/database cho status, approval fields, revision fields.
+- Tạo audit log table/service.
+- Thêm validation status transition.
+
+### Buổi trưa
+
+- Implement API:
+  - Submit
+  - Approve
+  - Reject
+  - Cancel
+  - Create Revision
+  - Audit log
+- Thêm permission check.
+
+### Buổi chiều
+
+- Implement export Excel.
+- Viết/backend test cơ bản.
+- Fix permission/status bugs.
+
+### Cuối ngày 1 cần đạt
+
+- Backend chạy được core workflow:
+  - Draft -> PendingApproval -> Approved/Rejected
+  - Approved không edit được
+  - Tạo revision từ Approved
+  - Có audit log
+  - Export Excel cơ bản
+
+---
+
+## Ngày 2: Frontend + test + polish
+
+### Buổi sáng
+
+- Cập nhật list/detail UI:
+  - Status badge
+  - Action buttons theo role/status
+  - Disable edit với Approved
+  - Nút Create Revision
+
+### Buổi trưa
+
+- Thêm modal/action:
+  - Submit
+  - Approve
+  - Reject
+  - Cancel
+  - Create Revision
+- Thêm tab/section Audit Log.
+- Thêm nút Export Excel.
+
+### Buổi chiều
+
+- Test end-to-end theo matrix.
+- Fix UI/permission issues.
+- Kiểm tra export.
+- Chuẩn bị note triển khai.
+
+### Cuối ngày 2 cần đạt
+
+- User có thể dùng được workflow approval cơ bản.
+- Approved không sửa trực tiếp.
+- Có revision.
+- Có audit log.
+- Có export Excel.
+- Có phân quyền tối thiểu theo role.
+
+---
+
+# 6. Rủi ro lớn nhất
+
+Rủi ro lớn nhất là **module Purchase Request hiện tại đang cho sửa tự do mọi trạng thái và chưa có cơ chế revision/audit**.
+
+Nếu code cũ chưa tách rõ permission/status validation ở backend, việc thêm rule “Approved không được sửa” có thể ảnh hưởng nhiều chỗ như:
+
+- Form edit.
+- API update.
+- Logic lưu item PR.
+- Permission theo user.
+- Export/filter theo role.
+
+Vì chỉ có 2 ngày và 1 developer, cần giới hạn scope thật chặt, ưu tiên backend validation trước, frontend chỉ làm đủ để điều hướng người dùng đúng quyền.

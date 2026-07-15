@@ -1,0 +1,24 @@
+{
+  "task": "T06",
+  "model": "nes-opi/grok-4.20-multi-agent-high",
+  "status": "ok",
+  "duration_s": 19.08,
+  "usage": {
+    "prompt_tokens": 254296,
+    "completion_tokens": 42237,
+    "total_tokens": 296533,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "text_tokens": 252296,
+      "audio_tokens": 0,
+      "image_tokens": 0
+    },
+    "completion_tokens_details": {
+      "text_tokens": 42237,
+      "audio_tokens": 0,
+      "reasoning_tokens": 0
+    }
+  },
+  "error": null,
+  "tested_at": "2026-06-08 11:46:23 +0700"
+}

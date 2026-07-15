@@ -1,0 +1,50 @@
+## Kết quả: Makespan tối thiểu = 27 phút (tối ưu)
+
+### Lịch chi tiết
+
+Phân loại: A = {J1, J3, J5, J7}, B = {J2, J4, J6, J8}.
+
+Máy 1 (toàn type A):
+| Job | Type | Setup trước | Start | End |
+|-----|------|-------------|-------|-----|
+| J1  | A    | – (đầu)     | 0     | 10  |
+| J3  | A    | 2 (A→A)     | 12    | 19  |
+| J5  | A    | 2 (A→A)     | 21    | 27  |
+
+Tải máy 1 = 10+7+6 + 2+2 = **27**
+
+Máy 2 (toàn type B):
+| Job | Type | Setup trước | Start | End |
+|-----|------|-------------|-------|-----|
+| J2  | B    | – (đầu)     | 0     | 8   |
+| J6  | B    | 2 (B→B)     | 10    | 19  |
+| J8  | B    | 2 (B→B)     | 21    | 26  |
+
+Tải máy 2 = 8+9+5 + 2+2 = **26**
+
+Máy 3 (2 job, khác loại):
+| Job | Type | Setup trước | Start | End |
+|-----|------|-------------|-------|-----|
+| J4  | B    | – (đầu)     | 0     | 12  |
+| J7  | A    | 4 (B→A)     | 16    | 27  |
+
+Tải máy 3 = 12+11 + 4 = **27**
+
+Makespan = max(27, 26, 27) = **27**. Cả 8 job đều được xếp đúng 1 lần.
+
+### Chứng minh đây là tối ưu
+
+Lập luận lower bound (chặt):
+
+1. Tổng thời gian xử lý = 10+8+7+12+6+9+11+5 = **68**.
+2. Dùng 3 máy thì luôn có đúng (8 − 3) = **5 setup** (job đầu mỗi máy miễn phí). Mỗi setup ≥ 2 phút, nên tổng setup ≥ 10. Dùng ≤ 2 máy còn tệ hơn (≥ 6 setup và chia cho ít máy hơn → makespan ≥ 40).
+3. Vậy tổng "công việc" (xử lý + setup) ≥ 78, suy ra makespan ≥ 78/3 = **26**.
+
+Tại sao 26 không đạt được:
+- Để makespan = 26, cần tổng công việc = 78, tức **toàn bộ 5 setup phải = 2 phút** → mọi job kề nhau trên cùng máy phải cùng loại → mỗi máy chỉ chứa **một loại** job.
+- Chỉ có 2 loại (A, B) cho 3 máy, nên theo nguyên lý ngăn kéo, một loại phải gom hết 4 job vào **một máy duy nhất**. Tải máy đó = 34 + 3×2 = **40 > 26**. Mâu thuẫn.
+- Do đó 26 bất khả thi → makespan ≥ **27**.
+
+Vì lịch trên đạt đúng 27, đây là **tối ưu tuyệt đối**.
+
+Lower bound = upper bound = 27, nên không còn khoảng nghi ngờ. (Lời giải tối ưu không duy nhất; ví dụ thứ tự job trong mỗi máy đổi được mà không đổi makespan.)

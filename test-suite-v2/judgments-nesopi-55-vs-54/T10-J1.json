@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 10,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng và chứng minh chặt; lịch, setup, bound đều khớp."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 10,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng tương đương A; trình bày rõ, kết luận tối ưu hợp lý."
+  }
+}

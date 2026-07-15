@@ -1,0 +1,101 @@
+Dưới đây là danh sách các điểm cần làm rõ, phân loại theo nhóm bạn yêu cầu. Mục tiêu là xác định đúng yêu cầu trước khi viết dòng SQL/ERD nào, tránh phải alter table sau này.
+
+---
+
+## 1. DỮ LIỆU (Data)
+
+| # | Câu hỏi | Tại sao ảnh hưởng thiết kế |
+|---|---------|---------------------------|
+| D1 | Mã vật tư/dịch vụ (item) có phải master data riêng biệt không, hay user nhập free-text? | Nếu có master → cần bảng `items` (id, code, name, unit, category, is_active). Nếu free-text → không cần bảng master, lưu trực tiếp trong PR line. Hai hướng này khác biệt hoàn toàn về ràng buộc FK và data integrity. |
+| D2 | Item có thuộc tính đặc thù cần lưu thêm không (ví dụ: serial number, warranty, specification)? | Ảnh hưởng đến việc có cần bảng phụ `item_attributes` hay thêm column trong PR line. Mỗi thuộc tính thêm vào có thể đổi kiểu dữ liệu, độ dài column. |
+| D3 | Đơn vị tính (unit) có master riêng hay user nhập tự do? | Nếu master → bảng `units` với FK. Nếu tự do → column `unit` kiểu varchar trong PR line. Ảnh hưởng đến việc có nên normalize hay không. |
+| D4 | PR có nhiều dòng (line items) không, hay chỉ 1 dòng duy nhất? | Quyết định cấu trúc bảng: 1 bảng `pr_header` + 1 bảng `pr_lines` (1:N), hay gộp hết vào 1 bảng. Đây là quyết định structural cốt lõi. |
+| D5 | Ngày cần hàng (required date) có phải là trường bắt buộc không? | Nếu có → thêm column `required_date` vào header hoặc line. Ảnh hưởng đến constraint NOT NULL và index nếu cần query theo ngày. |
+| D6 | Có cần lưu mô tả chi tiết / ghi chú cho từng dòng hay chỉ ghi chú chung cho cả PR? | Quyết định column `notes` đặt ở header hay line, hoặc cả hai. |
+
+---
+
+## 2. APPROVAL (Phê duyệt)
+
+| # | Câu hỏi | Tại sao ảnh hưởng thiết kế |
+|---|---------|---------------------------|
+| A1 | Quy trình approval có bao nhiêu cấp? Có phụ thuộc vào số tiền, phòng ban, loại hàng hóa không? | Quyết định cấu trúc bảng `approval_workflow` (workflow_id, level, approver_role, min_amount, max_amount) và bảng `approval_log` (pr_id, level, approver_id, action, comment, timestamp). Nếu có nhiều workflow khác nhau → cần bảng `workflow_templates`. |
+| A2 | Người tạo PR có được phép tự approve không? | Ảnh hưởng đến constraint/check logic trong application layer, hoặc có thể lưu `created_by` và `approved_by` với FK check. |
+| A3 | Approval có cần tuần tự (sequential) hay song song (parallel) không? | Sequential → cần `current_level` trong header + log theo thứ tự. Parallel → cần đếm số approval đạt ngưỡng trước khi chuyển level tiếp. DB schema khác nhau về cách lưu `status` và `approval_progress`. |
+| A4 | Trạng thái PR có những giá trị nào? (Draft, Submitted, Approved, Rejected, Cancelled, Converted-to-PO?) | Mỗi trạng thái có thể cần column riêng hoặc enum. Nếu có "Converted-to-PO" → cần lưu `po_id` trong header để trace linkage. |
+| A5 | Người approve có thể reject từng dòng (line-level rejection) hay chỉ reject cả PR? | Line-level rejection → cần column `status` trong `pr_lines` riêng biệt. Nếu chỉ reject cả PR → chỉ cần status ở header. |
+| A6 | Sau khi approve, PR có bị khóa (lock) không? Người dùng có được edit sau khi submit không? | Nếu lock → cần flag `is_locked` hoặc rely trên status. Ảnh hưởng đến việc có nên thêm trigger/check constraint hay chỉ xử lý ở application. |
+
+---
+
+## 3. NGÂN SÁCH / COSTING
+
+| # | Câu hỏi | Tại sao ảnh hưởng thiết kế |
+|---|---------|---------------------------|
+| C1 | Ngân sách được quản lý theo phòng ban (cost center) hay theo loại chi phí (expense category) hay cả hai? | Quyết định cấu trúc bảng `budget`: `budget(cost_center_id, category_id, period, amount)` hoặc `budget(cost_center_id, period, amount)` + `budget_category`. FK chain dài hay ngắn thay đổi query và constraint. |
+| C2 | Ngân sách được cấp theo tháng, quý, năm, hay theo dự án (project)? | Ảnh hưởng đến column `period_type` (enum: monthly/quarterly/annual) hoặc thêm bảng `projects` với FK. Nếu có project → cần bảng `projects` và `pr_header` thêm `project_id`. |
+| C3 | Kiểm tra ngân sách thực hiện ở đâu? (Trước khi submit? Trước khi approve? Cả hai?) | Ảnh hưởng đến việc có cần lưu `budget_check_result` (pass/fail, checked_at, checked_by) trong header hay không. Nếu kiểm tra trước submit → cần real-time query; nếu kiểm tra khi approve → có thể lưu snapshot. |
+| C4 | Có cho phép vượt ngân sách không? Nếu vượt cần approve thêm cấp nào? | Nếu cho phép vượt → cần column `budget_override` (boolean, approved_by, override_reason) trong header. Nếu không cho phép → cần constraint/check ở application. |
+| C5 | Đơn giá dự kiến có cần so sánh với ngân sách đơn vị (unit cost budget) không? | Nếu có → cần bảng `budget_unit_cost` (item_id, cost_center_id, max_unit_price). Ảnh hưởng đến việc có cần FK thêm vào `pr_lines`. |
+| C6 | Tổng tiền PR có được tính tự động (quantity × unit_price) hay user nhập thủ công? | Nếu tự động → không cần lưu `total_amount` (computed). Nếu thủ công → cần column `total_amount` với CHECK constraint hoặc trigger để đảm bảo consistency. |
+
+---
+
+## 4. VENDOR / BÁO GIÁ
+
+| # | Câu hỏi | Tại sao ảnh hưởng thiết kế |
+|---|---------|---------------------------|
+| V1 | Vendor có phải là master data riêng không, hay user nhập tên vendor trực tiếp vào PR? | Nếu master → bảng `vendors` (id, code, name, tax_code, address, contact, is_active) với FK trong PR. Nếu free-text → column `vendor_name` varchar trong header. |
+| V2 | Một PR có thể có nhiều vendor không (mỗi dòng khác vendor)? | Nếu có → `vendor_id` đặt ở `pr_lines` thay vì `pr_header`. Nếu chỉ 1 vendor/PR → `vendor_id` ở header là đủ. |
+| V3 | Có cần lưu báo giá (quotation) kèm theo PR không? | Nếu có → cần bảng `quotations` (id, vendor_id, item_id, price, valid_until, attachment_path) và bảng liên kết `pr_quotation_lines` hoặc lưu `quotation_id` trong `pr_lines`. |
+| V4 | Báo giá có cần có quy trình approve riêng không? | Nếu có → cần thêm trạng thái `quotation_status` và có thể cần bảng `quotation_approval`. Đây là module phụ có thể làm schema phức tạp hơn. |
+| V5 | Có cần lưu lịch sử giá của vendor cho từng item không? | Nếu có → cần bảng `vendor_price_history` (vendor_id, item_id, price, effective_date). Ảnh hưởng đến việc có nên thêm index trên (vendor_id, item_id, effective_date). |
+
+---
+
+## 5. EXPORT
+
+| # | Câu hỏi | Tại sao ảnh hưởng thiết kế |
+|---|---------|---------------------------|
+| E1 | Export Excel bao gồm những thông tin gì? (Chỉ header? Header + lines? Kèm approval history?) | Quyết định các bảng cần JOIN khi export. Nếu cần approval history → cần bảng `approval_log` được thiết kế đủ cột để hiển thị. Nếu cần budget info → cần JOIN với bảng `budget`. |
+| E2 | Có cần export theo template mẫu có sẵn (ví dụ: template của công ty, template kế toán)? | Nếu có → cần lưu `template_id` hoặc `export_format` trong bảng, hoặc đơn giản là xử lý ở application. Không ảnh hưởng DB nhiều nhưng ảnh hưởng đến việc có cần bảng `export_templates` không. |
+| E3 | Export có cần lưu lịch sử (ai export, lúc nào, file nào) không? | Nếu có → cần bảng `export_log` (id, pr_id, exported_by, exported_at, file_path, format). |
+| E4 | Có cần xuất hàng loạt (bulk export) nhiều PR cùng lúc không? | Ảnh hưởng đến việc có cần index phục vụ query nhanh cho range của PR, hoặc bảng `export_batch` để group các PR trong 1 lần export. |
+
+---
+
+## 6. QUYỀN HẠN (Authorization)
+
+| # | Câu hỏi | Tại sao ảnh hưởng thiết kế |
+|---|---------|---------------------------|
+| R1 | Ai được phép tạo PR? (Tất cả user? Chỉ người dùng được assign quyền?) | Ảnh hưởng đến việc có cần bảng `user_roles` hay chỉ dựa vào role trong hệ thống authentication hiện có. Quyết định FK từ `pr_header.created_by` → `users.id` có cần check thêm không. |
+| R2 | Ai được phép approve? Dựa trên role, phòng ban, hay số tiền? | Nếu dựa trên phòng ban → `pr_header.cost_center_id` cần khớp với `approver.cost_center_id`. Nếu dựa trên số tiền → cần logic trong `approval_workflow` với `min_amount/max_amount`. Schema cần hỗ trợ cả hai nếu cả hai đều có. |
+| R3 | Có phân quyền theo chi nhánh/đơn vị (company/entity) không? | Nếu multi-entity → cần column `entity_id` trong hầu hết các bảng (header, lines, budget, approval). Đây là column ảnh hưởng đến hầu hết FK và index. |
+| R4 | Người dùng có được xem PR của phòng ban khác không? | Ảnh hưởng đến việc có cần lưu `visibility_scope` trong `pr_header` hay chỉ xử lý ở application. Nếu cần lưu → thêm column `is_confidential` hoặc `allowed_departments`. |
+| R5 | Có role "viewer" chỉ xem được, không được edit/delete không? | Ảnh hưởng đến việc có cần lưu `deleted_at` (soft delete) hay hard delete. Soft delete → cần index trên `deleted_at IS NULL`. |
+
+---
+
+## 7. AUDIT
+
+| # | Câu hỏi | Tại sao ảnh hưởng thiết kế |
+|---|---------|---------------------------|
+| AU1 | Cần lưu lịch sử thay đổi trạng thái PR không? (Ai đổi, lúc nào, từ trạng thái nào sang trạng thái nào) | Nếu có → cần bảng `pr_status_history` (pr_id, old_status, new_status, changed_by, changed_at, comment). Không có bảng này thì mất khả năng audit trạng thái. |
+| AU2 | Cần lưu lịch sử thay đổi số tiền/số lượng sau khi submit không? | Nếu có → cần bảng `pr_line_history` (line_id, old_qty, new_qty, old_price, new_price, changed_by, changed_at). Hoặc dùng trigger ghi vào `audit_log` chung. |
+| AU3 | Có cần đảm bảo dữ liệu không bị xóa vĩnh viễn (compliance/legal)? | Nếu có → bắt buộc dùng soft delete (`deleted_at`, `deleted_by`) trên tất cả bảng liên quan. Ảnh hưởng đến mọi query phải thêm `WHERE deleted_at IS NULL`. |
+| AU4 | Lưu thông tin ai tạo, sửa, xóa cho mỗi record không? | Nếu có → cần các column `created_by`, `created_at`, `updated_by`, `updated_at` trên mỗi bảng. Có thể dùng trigger tự động hoặc xử lý ở application. |
+| AU5 | Có cần log tất cả thao tác (view, print, export) không hay chỉ log thay đổi dữ liệu? | Chỉ log thay đổi → bảng `audit_log` (table_name, record_id, action, old_values, new_values, changed_by, changed_at). Log cả view/print → cần bảng `activity_log` riêng, tăng volume đáng kể. |
+
+---
+
+## Tóm tắt thứ tự ưu tiên làm rõ
+
+Những câu hỏi có **impact cao nhất** đến structural DB design (phải quyết định trước khi viết dòng nào):
+
+1. **D1 + D4**: Master data hay free-text? Có bảng `pr_lines` riêng không?
+2. **A1 + A4**: Có bao nhiêu cấp approve? Trạng thái nào?
+3. **C1 + C2**: Ngân sách theo cost center? Theo period nào?
+4. **R3**: Có multi-entity không?
+5. **V1 + V2**: Vendor master? Vendor ở header hay line?
+
+Những câu hỏi còn lại có thể giải quyết sau, ảnh hưởng đến column cụ thể hoặc bảng phụ, không đổi cấu trúc chính.

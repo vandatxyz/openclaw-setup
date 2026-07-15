@@ -1,0 +1,61 @@
+## Bug logic chính
+
+Ở nhánh khuyến mãi:
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+Đây tính ra **chỉ phần discount**, không phải **giá sau discount**.
+
+Ví dụ `discountPercent = 10` (giảm 10%):
+- Mong đợi: khách trả 90% giá → `price * 0.9`
+- Code hiện tại: `price * 10 / 100 = price * 0.1` → chỉ còn 10% giá.
+
+Tức là giảm giá càng nhiều thì khách lại trả càng nhiều, ngược logic hoàn toàn. Khi `discountPercent = 0` thì price thành 0 (miễn phí), còn `discountPercent = 100` thì lại bằng giá gốc — đảo ngược ý nghĩa.
+
+## Bản sửa tối thiểu
+
+```csharp
+if (line.IsPromotion)
+    price = price * (100 - discountPercent) / 100;
+```
+
+Chỉ đổi đúng một dòng, giữ nguyên phần còn lại.
+
+## Thiếu thông tin cần xác nhận
+
+Tôi đang giả định theo tên biến `discountPercent` = "phần trăm được giảm". Cần xác nhận business intent:
+- `discountPercent` là **% giảm** (10 = giảm 10%) hay **% phải trả** (10 = trả 10%)? Bản sửa trên theo nghĩa thứ nhất. Nếu là nghĩa thứ hai thì code gốc... vẫn sai chỗ khác, nhưng cách hiểu khác đi.
+- Giá trị truyền vào là `10` cho 10% hay `0.1` cho 10%? Code chia `/100` nên đang ngầm hiểu là `10`. Cần chốt.
+
+Không có hai thông tin này thì không khẳng định chắc 100% được công thức đúng — nhưng theo quy ước phổ biến và tên biến, bản sửa trên là hợp lý nhất.
+
+## Vấn đề phụ (không phải bug logic chính, tùy yêu cầu mới sửa)
+
+- `lines == null` → ném `NullReferenceException`. Chưa rõ có cần guard không.
+- `discountPercent` không được validate (âm hoặc > 100 sẽ cho kết quả vô lý). Nên thêm kiểm tra range nếu domain yêu cầu.
+- `Quantity < 0` không xử lý — có thể hợp lệ cho hàng trả/credit, hoặc là dữ liệu bẩn. Cần xác nhận.
+
+Tôi để các điểm này dạng đề xuất vì chưa rõ scope.
+
+## Test case cần có
+
+Logic discount:
+- Line thường (không promotion): `UnitPrice=100, Qty=2` → `200`, không bị ảnh hưởng discount.
+- Line promotion với `discountPercent=10`: `UnitPrice=100, Qty=1` → `90`.
+- `discountPercent=0` trên line promotion → bằng giá gốc.
+- `discountPercent=100` trên line promotion → `0`.
+- Mix nhiều line: có promotion + không promotion trong cùng order.
+- Nhiều line promotion cùng lúc.
+
+Biên / dữ liệu đặc biệt:
+- `Quantity=0` → line bị bỏ qua, không cộng vào total.
+- List rỗng → trả về `0`.
+- Rounding: giá lẻ cần làm tròn 2 chữ số, ví dụ `UnitPrice=33.333, Qty=3` kiểm tra `Math.Round`.
+
+Phụ thuộc quyết định business (viết khi chốt requirement):
+- `lines == null`.
+- `discountPercent` âm hoặc `> 100`.
+- `Quantity < 0`.

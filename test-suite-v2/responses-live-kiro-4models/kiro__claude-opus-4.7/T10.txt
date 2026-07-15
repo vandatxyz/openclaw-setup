@@ -1,0 +1,37 @@
+## Đáp án: Makespan tối ưu = **27 phút**
+
+### 1. Lịch chi tiết
+
+| Máy | Trình tự | Timeline |
+|-----|----------|----------|
+| **M1** | J1 → J3 → J5 (toàn loại A) | J1 [0–10], setup [10–12], J3 [12–19], setup [19–21], J5 [21–**27**] |
+| **M2** | J2 → J6 → J8 (toàn loại B) | J2 [0–8], setup [8–10], J6 [10–19], setup [19–21], J8 [21–**26**] |
+| **M3** | J4 → J7 (B → A, khác loại) | J4 [0–12], setup [12–16], J7 [16–**27**] |
+
+Kiểm tra cộng:
+- M1: 10 + 2 + 7 + 2 + 6 = 27 ✓
+- M2: 8 + 2 + 9 + 2 + 5 = 26 ✓
+- M3: 12 + 4 + 11 = 27 ✓
+
+→ **Makespan = max(27, 26, 27) = 27**.
+
+### 2. Lập luận tối ưu (chứng minh chặt)
+
+**Tổng thời gian xử lý**: 10+8+7+12+6+9+11+5 = **68 phút**.
+**Số setup**: với 8 job trên 3 máy, tổng số setup = 8 − 3 = **5**.
+
+Đặt `X` = tổng số "lần đổi loại" (chuyển A↔B trong cùng máy). Mỗi setup tối thiểu là 2; mỗi lần đổi loại làm setup đó thành 4 (tức cộng thêm 2). Vậy:
+
+$$\text{Tổng (job + setup)} = 68 + 2 \cdot 5 + 2X = 78 + 2X$$
+
+**Tại sao X ≥ 1?** Nếu X = 0 thì mọi máy đều "thuần loại". Có4 job loại A và 4 job loại B trên 3 máy. Khi đó hoặc tất cả 4 A nằm trên 1 máy (≥ 34 + 6 = 40 phút), hoặc tất cả 4 B nằm trên 1 máy (≥ 34 + 6 = 40 phút). Cả hai đều cho makespan ≥ 40 ≫ 27. Vậy với mục tiêu < 40, bắt buộc X ≥ 1.
+
+→ Tổng ≥ 78 + 2 = **80**, do đó makespan ≥⌈80/3⌉ = **27**.
+
+Lịch trên đạt đúng 27 với X = 1 (chỉ M3 đổi loại 1 lần) → **đây là tối ưu tuyệt đối**.
+
+### 3. Kết luận
+
+- **Lower bound** = 27 (chứng minh ở trên).
+- **Upper bound** = 27 (lịch khả thi ở mục 1).
+- Hai bound trùng nhau ⇒ makespan **27 phút là tối ưu chắc chắn**.

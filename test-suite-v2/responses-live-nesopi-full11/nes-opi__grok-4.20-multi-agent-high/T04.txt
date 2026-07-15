@@ -1,0 +1,19 @@
+**Thời gian hoàn thành tối thiểu: 11 phút**
+
+### Timeline tối ưu (trên 2 workers):
+
+| Thời gian | Worker 1     | Worker 2          | Ghi chú |
+|-----------|--------------|-------------------|---------|
+| 0-3       | **A** (3p)   | **B** (4p)        | Chạy song song |
+| 3-4       | **E** (1p)   | **B** (tiếp tục)  | E chen vào khe trống |
+| 4-6       | **C** (2p)   | rảnh              | C bắt đầu ngay khi A & B xong (t=4) |
+| 6-11      | **D** (5p)   | rảnh              | D bắt đầu ngay sau C |
+
+**Hoàn thành toàn bộ lúc t=11.**
+
+### Lý do 11 phút là tối thiểu:
+- **Critical path**: B (4) → C (2) → D (5) = **11 phút**. Đây là lower bound không thể phá vỡ.
+- A chỉ mất 3 phút nên có thể chạy song song với B, không làm chậm C.
+- E (1 phút) rất ngắn, dễ dàng chen vào khoảng trống (3-4) mà không ảnh hưởng đến critical path.
+
+Không có cách sắp xếp nào cho phép hoàn thành trước 11 phút vì ràng buộc phụ thuộc và thời lượng của B-C-D.

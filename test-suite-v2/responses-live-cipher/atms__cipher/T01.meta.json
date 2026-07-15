@@ -1,0 +1,13 @@
+{
+  "task": "T01",
+  "model": "atms/cipher",
+  "status": "success",
+  "duration_s": 18.809,
+  "usage": {
+    "prompt_tokens": 2415,
+    "completion_tokens": 283,
+    "total_tokens": 2698
+  },
+  "attempt": 1,
+  "content_length": 1130
+}

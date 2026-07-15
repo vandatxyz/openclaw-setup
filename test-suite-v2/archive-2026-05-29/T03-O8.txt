@@ -1,0 +1,54 @@
+Trước khi thiết kế schema, đây là những điểm tôi thấy chưa đủ dữ liệu để quyết định. Tôi nhóm theo đúng 7 nhóm bạn yêu cầu, mỗi câu kèm lý do ảnh hưởng tới thiết kế.
+
+## 1. Dữ liệu (data)
+
+- Mã vật tư/dịch vụ lấy từ danh mục có sẵn hay người dùng tự nhập tự do? Ảnh hưởng: nếu có master data thì cần FK tới bảng `item`/`material`, nếu tự do thì phải lưu text + validate khác hẳn.
+- Một Purchase Request có nhiều dòng (line items) hay chỉ một dòng? Ảnh hưởng: quyết định tách `purchase_request` (header) và `purchase_request_line` (detail) hay gộp một bảng. Đây là quyết định cấu trúc cốt lõi.
+- Quantity dùng đơn vị tính (UOM) cố định theo item hay người dùng chọn? Có cần quy đổi đơn vị không? Ảnh hưởng: cần cột `uom`, và nếu có quy đổi thì cần bảng conversion.
+- Đơn giá dự kiến và thành tiền dùng loại tiền tệ nào? Có đa tiền tệ + tỷ giá không? Ảnh hưởng: cần `currency`, `exchange_rate`, và kiểu dữ liệu decimal với precision rõ ràng (tránh float cho tiền).
+- "Phòng ban" và "cost center" là hai khái niệm tách biệt hay là một? Ảnh hưởng: một FK hay hai FK, và ảnh hưởng tới logic ngân sách bên dưới.
+
+## 2. Approval (duyệt)
+
+- Quy trình duyệt gồm mấy cấp, và là tuần tự hay song song? Ảnh hưởng: quyết định có cần bảng `approval_step`/`approval_flow` riêng hay chỉ một trạng thái đơn giản.
+- Người duyệt được xác định cố định theo phòng ban, hay động theo giá trị đơn (ví dụ trên X tiền thì lên cấp cao hơn)? Ảnh hưởng: nếu theo ngưỡng tiền thì cần bảng cấu hình `approval_rule` theo amount threshold.
+- Người duyệt có thể từ chối / yêu cầu sửa / trả về không? Có cần ghi lý do? Ảnh hưởng: tập trạng thái (state machine) và cột `comment`/`reason` trong bảng log duyệt.
+- Một PR có thể bị thu hồi (recall) sau khi submit không? Ảnh hưởng: trạng thái và quyền chuyển trạng thái.
+
+Tôi không có thông tin quy trình duyệt thực tế của bạn nên không thể giả định số cấp hay điều kiện. Cần bạn cung cấp.
+
+## 3. Ngân sách / costing
+
+- Có kiểm soát ngân sách theo cost center không (so với hạn mức còn lại)? Ảnh hưởng: cần bảng `budget` và logic kiểm tra/giữ chỗ (commitment) khi submit. Đây là phần phức tạp, ảnh hưởng lớn tới thiết kế.
+- Nếu có, ngân sách theo kỳ nào (năm/quý/tháng)? Ảnh hưởng: cấu trúc khóa của bảng budget (cost_center + period).
+- Khi PR được duyệt, có "giữ" (commit/reserve) ngân sách không, hay chỉ trừ khi mua thực tế? Ảnh hưởng: cần lưu trạng thái committed vs actual, ảnh hưởng cả vòng đời PR.
+
+## 4. Vendor / báo giá
+
+- Ở bước PR đã cần gắn nhà cung cấp / báo giá chưa, hay vendor chỉ xuất hiện ở bước PO sau này? Ảnh hưởng: quyết định có FK `vendor` trong PR hay không. Đề bài của bạn chỉ nói "đơn giá dự kiến", nên hiện tại tôi hiểu là chưa có vendor — cần xác nhận.
+- "Đơn giá dự kiến" lấy từ đâu: người dùng tự nhập, hay từ báo giá / giá lịch sử / hợp đồng khung? Ảnh hưởng: nếu từ nguồn khác thì cần liên kết tới bảng nguồn giá.
+- Có cần đính kèm báo giá (file) ở mức PR không? Ảnh hưởng: cần bảng `attachment`.
+
+## 5. Export Excel
+
+- Export ở mức nào: một PR đơn lẻ, hay danh sách nhiều PR theo filter? Ảnh hưởng: không đổi schema nhiều, nhưng quyết định cần lưu metadata gì để query.
+- File Excel cần những cột/định dạng gì (template cố định của công ty)? Ảnh hưởng: cần biết để chắc chắn mọi field cần xuất đều được lưu trong DB (ví dụ tên người duyệt, ngày duyệt).
+- Có cần lưu lại lịch sử export (ai export, lúc nào) không? Ảnh hưởng: có thể cần bảng log export.
+
+Tôi không nên giả định template Excel. Cần bạn cung cấp mẫu cột.
+
+## 6. Quyền hạn (permissions)
+
+- Ai được tạo PR? Người dùng chỉ tạo cho phòng ban của mình hay cho phòng khác? Ảnh hưởng: cần lưu `created_by`, `department_id` và logic phân quyền theo phòng ban.
+- Người tạo có xem được PR của người khác không? Manager xem toàn phòng? Ảnh hưởng: mô hình phân quyền (row-level theo department/owner).
+- Quyền export có tách riêng quyền xem không? Ảnh hưởng: cấu trúc role/permission.
+
+## 7. Audit
+
+- Có cần lưu lịch sử thay đổi đầy đủ (ai sửa field nào, từ giá trị nào sang giá trị nào) hay chỉ cần các mốc trạng thái? Ảnh hưởng: quyết định giữa một bảng `audit_log` chi tiết (kiểu change-log) hay chỉ các cột `created_at/updated_at/by`.
+- Có yêu cầu không được xóa cứng (soft delete) để giữ vết không? Ảnh hưởng: cần cột `is_deleted`/`deleted_at` thay vì xóa thật.
+- Lịch sử duyệt (ai duyệt cấp nào, lúc nào, kết quả) có phải lưu vĩnh viễn cho mục đích kiểm toán không? Ảnh hưởng: bảng `approval_history` riêng, không cho phép sửa.
+
+---
+
+Những điểm tôi đang thiếu dữ liệu rõ ràng nhất, cần bạn trả lời trước khi thiết kế: cấu trúc PR (1 dòng hay nhiều dòng), quy trình duyệt (số cấp + điều kiện), có kiểm soát ngân sách hay không, và vendor có xuất hiện ở bước PR hay không. Bốn điểm này quyết định phần lớn cấu trúc bảng. Bạn muốn trả lời lần lượt hay tôi đề xuất một phương án mặc định phổ biến để bạn duyệt?

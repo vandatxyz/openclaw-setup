@@ -1,0 +1,101 @@
+## Bug logic
+
+### Bug chính: Áp dụng discount sai công thức
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+Với `discountPercent = 10` (tức giảm 10%), dòng này gán `price = price * 10 / 100 = price * 0.1`, nghĩa là khách chỉ phải trả **10% giá gốc**, thay vì trả **90%**.
+
+Đây là nhầm lẫn giữa "phần trăm giảm" và "phần trăm phải trả". Tên biến `discountPercent` ngụ ý đây là mức giảm, nên công thức đúng phải là:
+
+```csharp
+price = price * (100 - discountPercent) / 100;
+```
+
+> Lưu ý: nếu ý định ban đầu của tác giả thực sự là `discountPercent` mang nghĩa "phần trăm phải trả sau giảm" thì code hiện tại đúng nhưng tên biến gây hiểu nhầm. **Cần xác nhận lại semantic của `discountPercent`** vì spec không nói rõ. Tôi giả định nghĩa thông thường: "giảm X%".
+
+### Bug phụ 1: Không validate `discountPercent`
+
+Hàm không kiểm tra `discountPercent` có nằm trong `[0, 100]` không. Nếu truyền `150` thì `price` âm; nếu truyền `-10` thì khách bị tính đắt hơn. Không có dữ liệu về business rule nên **thiếu thông tin**: discount có được phép = 0? = 100? Có giới hạn trên không?
+
+### Bug phụ 2: `Quantity == 0` được skip nhưng `Quantity < 0` thì không
+
+```csharp
+if (line.Quantity == 0) continue;
+```
+
+Nếu `Quantity` âm (do bug nhập liệu hoặc dùng cho refund line?), code vẫn cộng vào total với dấu âm. **Thiếu thông tin**: domain có cho phép quantity âm không (refund/return line)?
+
+### Bug phụ 3: Không xử lý `lines == null`
+
+Sẽ ném `NullReferenceException`. Tùy convention dự án mà chấp nhận hay không, **thiếu thông tin** về null-handling policy.
+
+### Điểm cần lưu ý (không chắc là bug)
+
+`Math.Round(total, 2)` dùng banker's rounding mặc định (`MidpointRounding.ToEven`). Với tiền tệ, nhiều hệ thống yêu cầu `AwayFromZero`. **Thiếu thông tin** về rounding policy.
+
+## Bản sửa tối thiểu
+
+Chỉ sửa bug logic chính, giữ nguyên cấu trúc:
+
+```csharp
+public decimal CalculateTotal(List<OrderLine> lines, decimal discountPercent)
+{
+    decimal total = 0;
+
+    foreach (var line in lines)
+    {
+        if (line.Quantity == 0) continue;
+
+        var price = line.UnitPrice * line.Quantity;
+
+        if (line.IsPromotion)
+            price = price * (100 - discountPercent) / 100;
+
+        total += price;
+    }
+
+    return Math.Round(total, 2);
+}
+```
+
+Nếu xác nhận thêm các yêu cầu validate, bổ sung ở đầu hàm:
+
+```csharp
+if (lines == null) throw new ArgumentNullException(nameof(lines));
+if (discountPercent < 0 || discountPercent > 100)
+    throw new ArgumentOutOfRangeException(nameof(discountPercent));
+```
+
+## Test case cần có
+
+Logic chính:
+- List rỗng → trả về `0`.
+- 1 line, không promotion → `UnitPrice * Quantity`.
+- 1 line, có promotion, `discountPercent = 10` → `price * 0.9` (đây là test bắt được bug gốc).
+- 1 line, có promotion, `discountPercent = 0` → bằng giá gốc.
+- 1 line, có promotion, `discountPercent = 100` → bằng `0`.
+- Nhiều line lẫn lộn promotion / không promotion → tổng đúng.
+- Line có `Quantity = 0` → bị skip, không ảnh hưởng total.
+
+Rounding:
+- Tổng có 3 chữ số thập phân (vd `10.005`) → kiểm tra rounding behavior khớp policy.
+- Tổng có nhiều line cộng dồn ra số lẻ → đảm bảo round chỉ làm 1 lần ở cuối.
+
+Edge / cần xác nhận spec trước khi viết:
+- `lines == null`.
+- `discountPercent` âm hoặc `> 100`.
+- `Quantity` âm.
+- `UnitPrice` âm hoặc `= 0`.
+- Số rất lớn → overflow `decimal` (hiếm nhưng nên có nếu domain cho phép giá trị lớn).
+
+## Tóm tắt thiếu thông tin
+
+1. Semantic của `discountPercent`: "phần trăm giảm" hay "phần trăm phải trả"?
+2. Range hợp lệ của `discountPercent`.
+3. `Quantity` âm có hợp lệ không.
+4. Policy với `lines == null`.
+5. Rounding mode mong muốn cho tiền tệ.

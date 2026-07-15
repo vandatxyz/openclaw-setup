@@ -1,0 +1,142 @@
+# 1. Danh sách vấn đề
+
+1. **N+1 query (performance, nghiêm trọng)**: Với mỗi order, code gọi thêm 1 query lấy `OrderLines`, 1 query lấy `Customer`, và với mỗi line lại gọi 1 query lấy `Product`. Một customer có N orders, mỗi order M lines → tổng `1 + N*(2 + M)` round-trip tới DB.
+
+2. **Static `Dictionary` làm cache (correctness + design, nghiêm trọng)**:
+   - **Không thread-safe**: `Dictionary<,>` bị ghi đồng thời từ nhiều request sẽ corrupt internal state hoặc throw. Block `try/catch` nuốt exception là dấu hiệu tác giả biết có vấn đề nhưng "giấu" đi → che lỗi thật.
+   - **Cache không bao giờ invalidate**: order được update giá, thêm line, đổi tên customer → API vẫn trả dữ liệu cũ vĩnh viễn (process lifetime).
+   - **Memory leak**: dictionary chỉ lớn dần, không có TTL/size cap.
+   - **Cache theo `OrderId` nhưng DTO chứa `CustomerName`**: nếu customer đổi tên, cache vẫn giữ tên cũ.
+
+3. **Tính `Total` ở application layer thay vì DB (performance)**: Phép `SUM(price * quantity)` nên chạy trên SQL server. Ngoài ra dùng `Product.Price` hiện tại để tính total của order cũ là **sai về mặt nghiệp vụ** — giá sản phẩm có thể đã đổi từ lúc đặt hàng. Đúng ra `OrderLine` phải snapshot `UnitPrice` tại thời điểm tạo order. Đây là **correctness bug** chứ không chỉ performance.
+
+4. **Thiếu `AsNoTracking` (performance)**: Đây là read-only path trả về DTO, nhưng EF vẫn track toàn bộ entity → tốn memory và CPU cho change tracker.
+
+5. **Không async (performance/scalability)**: `ToList()`, `FirstOrDefault()`, `First()` đều đồng bộ → block thread pool, giảm throughput của API. Endpoint trả `IActionResult` đồng bộ cũng vậy.
+
+6. **`new OrderService(_db)` trong controller (design)**: Bypass DI container. Nếu `AppDbContext` được register `Scoped` thì còn ổn, nhưng pattern này phá vỡ testability và khiến việc thêm dependency sau này phải sửa cả controller. Nên inject `OrderService` qua constructor.
+
+7. **Không filter/paging (performance + design)**: Customer có 10k orders sẽ trả full payload. Endpoint `GET /customers/{id}/orders` thường cần `?page=&size=` hoặc cursor.
+
+8. **Không validate `customerId` tồn tại (correctness/UX)**: Customer không tồn tại và customer không có order đều trả về `[]` → client không phân biệt được. Nên trả `404` khi customer không tồn tại.
+
+9. **`Customers.First(...)` có thể throw (correctness)**: Nếu vì lý do nào đó customer bị xóa nhưng order còn (soft delete, FK lỏng), endpoint sẽ throw `InvalidOperationException` thay vì lỗi gracefully.
+
+10. **Thiếu observability (observability)**: Không có logging, không đo thời gian, không correlation id. Khi N+1 chậm trên prod sẽ rất khó chẩn đoán.
+
+11. **Trả entity/DTO nội bộ qua `Ok(...)` không rõ contract (design)**: Không có kiểu trả về tường minh (`ActionResult<IEnumerable<OrderDto>>`) → khó cho Swagger/OpenAPI và client codegen.
+
+---
+
+# 2. Refactor
+
+Giả định bổ sung (cần xác nhận với team — xem mục 3): `OrderLine` có sẵn `UnitPrice` snapshot. Nếu **không** có, xem tradeoff bên dưới.
+
+```csharp
+public sealed record OrderDto(
+    Guid Id,
+    string CustomerName,
+    decimal Total,
+    int LineCount,
+    DateTime CreatedAt);
+
+public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Page, int Size, int Total);
+
+public class OrderService
+{
+    private readonly AppDbContext _db;
+    private readonly ILogger<OrderService> _logger;
+
+    public OrderService(AppDbContext db, ILogger<OrderService> logger)
+    {
+        _db = db;
+        _logger = logger;
+    }
+
+    public async Task<PagedResult<OrderDto>> GetOrdersByCustomerAsync(
+        Guid customerId,
+        int page,
+        int size,
+        CancellationToken ct)
+    {
+        // Validate customer tồn tại để phân biệt 404 vs empty list
+        var customer = await _db.Customers
+            .AsNoTracking()
+            .Where(c => c.Id == customerId)
+            .Select(c => new { c.Id, c.Name })
+            .FirstOrDefaultAsync(ct);
+
+        if (customer is null) return null; // controller map -> 404
+
+        var baseQuery = _db.Orders
+            .AsNoTracking()
+            .Where(o => o.CustomerId == customerId);
+
+        var total = await baseQuery.CountAsync(ct);
+
+        // Projection: 1 query duy nhất, SUM chạy trên DB
+        var items = await baseQuery
+            .OrderByDescending(o => o.CreatedAt)
+            .Skip((page - 1) * size)
+            .Take(size)
+            .Select(o => new OrderDto(
+                o.Id,
+                customer.Name,
+                o.Lines.Sum(l => l.UnitPrice * l.Quantity), // snapshot price
+                o.Lines.Count(),
+                o.CreatedAt))
+            .ToListAsync(ct);
+
+        return new PagedResult<OrderDto>(items, page, size, total);
+    }
+}
+```
+
+Controller:
+
+```csharp
+public class OrdersController : ControllerBase
+{
+    private readonly OrderService _svc;
+    public OrdersController(OrderService svc) => _svc = svc;
+
+    [HttpGet("/customers/{id:guid}/orders")]
+    [ProducesResponseType(typeof(PagedResult<OrderDto>), 200)]
+    [ProducesResponseType(404)]
+    public async Task<ActionResult<PagedResult<OrderDto>>> Get(
+        Guid id,
+        [FromQuery] int page = 1,
+        [FromQuery] int size = 50,
+        CancellationToken ct = default)
+    {
+        if (page < 1 || size < 1 || size > 200) return BadRequest();
+        var result = await _svc.GetOrdersByCustomerAsync(id, page, size, ct);
+        return result is null ? NotFound() : Ok(result);
+    }
+}
+```
+
+Đăng ký DI: `services.AddScoped<OrderService>();`
+
+### Những thay đổi chính
+- Bỏ hoàn toàn static cache. Nếu cần cache thật, dùng `IMemoryCache` hoặc `IDistributedCache` ở **endpoint level** với TTL ngắn (vài giây tới 1 phút) và **invalidation event** khi order/line thay đổi. Không tự cache trong static field.
+- Một query SQL duy nhất với `Sum`/`Count` được EF translate xuống DB.
+- `AsNoTracking` cho read path.
+- Async + `CancellationToken` xuyên suốt.
+- Thêm paging, validate input.
+- Phân biệt 404 vs danh sách rỗng.
+- Inject service qua DI.
+
+### Tradeoffs cần nói thẳng
+- **Bỏ cache**: mất "lợi ích" (giả định) tốc độ nhưng cache cũ vốn đã sai (stale, race). Nếu profiling cho thấy DB là bottleneck thật, thêm `IMemoryCache` với key `(customerId, page, size)` + TTL 30–60s. Khi đó **chấp nhận stale tối đa = TTL**.
+- **Projection (`Select`) thay vì `Include`**: mất navigation property trong kết quả, nhưng đó chính là điều ta muốn cho read API — DTO phẳng, ít cột. Nếu sau này cần thêm field thì phải sửa projection.
+- **Snapshot `UnitPrice` trên `OrderLine`**: nếu schema hiện tại **không** có cột này, total sẽ phải join `Products` và dùng giá hiện tại — sai nghiệp vụ. Fix đúng cần migration thêm cột `UnitPrice` và backfill, **vượt scope task này**.
+- **Paging**: phá vỡ contract API cũ (trả mảng phẳng → trả object có metadata). Client cần update. Nếu không muốn breaking change, có thể giữ trả mảng + đặt `X-Total-Count` header, nhưng kém rõ ràng hơn.
+
+---
+
+# 3. Hai câu hỏi cho team trước khi merge
+
+1. **`OrderLine` có cột `UnitPrice` snapshot tại thời điểm đặt hàng chưa?** Nếu chưa, total đang tính theo giá `Product` hiện tại là sai nghiệp vụ — cần quyết định: (a) chấp nhận tạm và mở ticket migration, hay (b) chặn merge cho tới khi có snapshot price.
+
+2. **Endpoint `/customers/{id}/orders` hiện đang được client nào tiêu thụ, và có chấp nhận breaking change sang response có paging không?** Câu trả lời quyết định ta dùng `PagedResult<T>` trong body, hay giữ array + thêm header `X-Total-Count` để backward-compatible.

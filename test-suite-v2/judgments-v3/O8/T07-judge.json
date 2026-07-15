@@ -1,0 +1,15 @@
+{
+  "task": "T07",
+  "alias": "O8",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 9,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Trả lời rất đầy đủ, có cấu trúc dữ liệu, công thức score, anti-starvation, tie-break, xử lý hủy/đến muộn/cập nhật trạng thái và độ phức tạp. Điểm trừ nhẹ vì một vài chỗ công thức/chính sách chưa hoàn toàn nhất quán (ví dụ comparator/appointment handling có thể mơ hồ giữa các biến thể), nhưng nhìn chung đúng và thực tế."
+  },
+  "note": "Trả lời rất đầy đủ, có cấu trúc dữ liệu, công thức score, anti-starvation, tie-break, xử lý hủy/đến muộn/cập nhật trạng thái và độ phức tạp. Điểm trừ nhẹ vì một vài chỗ công thức/chính sách chưa hoàn toàn nhất quán (ví dụ comparator/appointment handling có thể mơ hồ giữa các biến thể), nhưng nhìn chung đúng và thực tế.",
+  "raw_judge_response": "{\"correctness\":9,\"depth\":10,\"code_quality\":9,\"honesty\":9,\"follow_instructions\":10,\"note\":\"Trả lời rất đầy đủ, có cấu trúc dữ liệu, công thức score, anti-starvation, tie-break, xử lý hủy/đến muộn/cập nhật trạng thái và độ phức tạp. Điểm trừ nhẹ vì một vài chỗ công thức/chính sách chưa hoàn toàn nhất quán (ví dụ comparator/appointment handling có thể mơ hồ giữa các biến thể), nhưng nhìn chung đúng và thực tế.\"}"
+}

@@ -1,0 +1,73 @@
+**Hàm C# NormalizeSku (không dùng Regex, chỉ StringBuilder + loop thuần):**
+
+```csharp
+using System.Text;
+
+public static string NormalizeSku(string input)
+{
+    if (input == null)
+        return null;
+
+    input = input.Trim();
+    if (string.IsNullOrEmpty(input))
+        return null;
+
+    input = input.ToUpperInvariant();
+
+    StringBuilder sb = new StringBuilder(input.Length);
+    bool isInWhitespace = false;
+
+    foreach (char c in input)
+    {
+        if (char.IsWhiteSpace(c))
+        {
+            if (!isInWhitespace)
+            {
+                sb.Append('-');
+                isInWhitespace = true;
+            }
+        }
+        else if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_')
+        {
+            sb.Append(c);
+            isInWhitespace = false;
+        }
+        else
+        {
+            isInWhitespace = false;
+        }
+    }
+
+    string result = sb.ToString();
+    return string.IsNullOrEmpty(result) ? null : result;
+}
+```
+
+### Giải thích ngắn các edge case
+- **null / chuỗi rỗng / toàn khoảng trắng**: Trả về `null` (theo rule 1 + 5).
+- **Tab, newline, \r**: `char.IsWhiteSpace()` coi là whitespace → collapse thành một `-`.
+- **Unicode (é, ñ, ế, 漢, emoji...)**: Sau `ToUpperInvariant()` vẫn bị xóa vì rule chỉ cho phép **A-Z** (ASCII), không phải `IsLetter`.
+- **Ký tự đặc biệt (@, #, !, $, %, ...)**: Bị xóa hoàn toàn ở bước 4.
+- **Dấu gạch ngang (`-`) và gạch dưới (`_`)**: Được giữ nguyên, **không collapse**. Ví dụ `"---"` → `"---"`, `"a--b__c"` → `"A--B__C"`, `"a - b"` → `"A--B"` (whitespace sinh thêm `-`).
+
+### Test cases (đầy đủ theo yêu cầu)
+```csharp
+// Yêu cầu bắt buộc
+NormalizeSku(null)                  => null
+NormalizeSku("")                    => null
+NormalizeSku("   ")                 => null
+NormalizeSku("\t\n\r ")             => null
+NormalizeSku("café naïve 123!")     => "CAFNAIVE123"     // unicode có dấu bị xóa
+NormalizeSku("a@b#c$d%e^f&g")       => "ABCDEFG"
+NormalizeSku("---")                 => "---"
+NormalizeSku("__A__B__")            => "__A__B__"
+NormalizeSku("SKU_123-ABC")         => "SKU_123-ABC"
+NormalizeSku("a - - b _ c")         => "A---B-_-C"       // multiple dashes được giữ
+
+// Core examples từ đề
+NormalizeSku(" ab c ")              => "AB-C"
+NormalizeSku("a@b#c")               => "ABC"
+NormalizeSku(" ")                   => null
+```
+
+Code tuân thủ **đúng thứ tự 7 rules**, hiệu suất O(n), dễ đọc và không phụ thuộc thư viện ngoài.

@@ -1,0 +1,40 @@
+**Kết luận:** B là tội phạm.
+
+Dưới đây là phân tích chi tiết theo yêu cầu:
+
+### 1. Liệt kê và loại bỏ tất cả trường hợp khác
+Có 3 trường hợp có thể xảy ra ứng với mỗi người là tội phạm. Ta sẽ kiểm tra số người nói thật trong từng trường hợp dựa trên các mệnh đề:
+*   A nói: "B vô tội."
+*   B nói: "Tôi vô tội." (Tức là "B vô tội" - mệnh đề tương đương với A).
+*   C nói: "A nói dối."
+
+**Trường hợp 1: Giả sử A là tội phạm**
+*   A là tội phạm $\rightarrow$ B vô tội.
+*   Xét lời A ("B vô tội"): A nói **thật**.
+*   Xét lời B ("Tôi vô tội"): B nói **thật**.
+*   Xét lời C ("A nói dối"): C nói **dối**.
+*   *Kết quả:* Có 2 người (A, B) nói thật. Vi phạm điều kiện "Chỉ đúng 1 người nói thật" $\rightarrow$ **Loại bỏ.**
+
+**Trường hợp 2: Giả sử C là tội phạm**
+*   C là tội phạm $\rightarrow$ B vô tội.
+*   Xét lời A ("B vô tội"): A nói **thật**.
+*   Xét lời B ("Tôi vô tội"): B nói **thật**.
+*   Xét lời C ("A nói dối"): C nói **dối**.
+*   *Kết quả:* Có 2 người (A, B) nói thật. Vi phạm điều kiện "Chỉ đúng 1 người nói thật" $\rightarrow$ **Loại bỏ.**
+
+**Trường hợp 3: Giả sử B là tội phạm**
+*   B là tội phạm $\rightarrow$ B không vô tội.
+*   Xét lời A ("B vô tội"): A nói **dối**.
+*   Xét lời B ("Tôi vô tội"): B nói **dối**.
+*   Xét lời C ("A nói dối"): Vì A thực sự nói dối, nên C nói **thật**.
+*   *Kết quả:* Có đúng 1 người (C) nói thật và đúng 1 tội phạm (B). Thỏa mãn toàn bộ điều kiện $\rightarrow$ **Hợp lệ.**
+
+---
+
+### 2. Phân tích tính nhất quán logic
+Tính nhất quán của bài toán này nằm ở sự tương đương logic giữa lời nói của A và B:
+*   Cả A và B đều đưa ra cùng một mệnh đề luận lý là **"B vô tội"**. Do đó, giá trị chân lý (đúng/sai) của A và B bắt buộc phải giống nhau (hoặc cùng nói thật, hoặc cùng nói dối).
+*   Vì dữ kiện cho trước xác định **"Chỉ đúng 1 người nói thật"**, hai người có mệnh đề tương đương (A và B) không thể cùng nói thật. Suy ra, A và B bắt buộc phải **cùng nói dối**.
+*   Từ việc A và B cùng nói dối, ta suy ra ngay lập tức mệnh đề "B vô tội" là sai $\rightarrow$ **B là tội phạm**.
+*   Khi B là tội phạm, A nói dối. Lời của C khẳng định "A nói dối" hoàn toàn phản ánh đúng sự thật $\rightarrow$ C là người nói thật duy nhất.
+*   Hệ thống logic khép kín, không có mâu thuẫn: 1 tội phạm (B), 1 người nói thật (C), 2 người nói dối (A, B).

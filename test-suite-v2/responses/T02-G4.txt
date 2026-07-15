@@ -1,0 +1,48 @@
+```csharp
+public static string? NormalizeSku(string? input)
+{
+    if (input == null) return null;
+
+    input = input.Trim();
+    if (input.Length == 0) return null;
+
+    var sb = new StringBuilder(input.Length);
+    bool prevWhitespace = false;
+
+    foreach (char c in input)
+    {
+        if (char.IsWhiteSpace(c))
+        {
+            if (!prevWhitespace)
+            {
+                sb.Append('-');
+                prevWhitespace = true;
+            }
+        }
+        else
+        {
+            prevWhitespace = false;
+            char upper = char.ToUpperInvariant(c);
+            if ((upper >= 'A' && upper <= 'Z') || 
+                (upper >= '0' && upper <= '9') || 
+                upper == '-' || upper == '_')
+            {
+                sb.Append(upper);
+            }
+        }
+    }
+
+    return sb.Length == 0 ? null : sb.ToString();
+}
+```
+
+**Edge cases cần test:**
+
+- `null` → `null`
+- `""` → `null`
+- `"   "` (toàn khoảng trắng) → `null`
+- `"\t\n\r "` → `null`
+- Unicode: `"café_123"` → `"CAF_123"` (é bị xóa)
+- Ký tự đặc biệt: `"a@b#c$d"` → `"ABCD"`
+- Dấu gạch ngang/dưới: `"--__--"` → `"--__--"`
+- `" ab  c--d_e "` → `"AB-C--D_E"`

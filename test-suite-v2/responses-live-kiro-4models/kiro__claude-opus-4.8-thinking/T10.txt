@@ -1,0 +1,46 @@
+## Kết quả: Makespan tối thiểu = 27 phút (tối ưu, có chứng minh)
+
+### 1. Lịch chi tiết
+
+Phân loại: A = {J1, J3, J5, J7}, B = {J2, J4, J6, J8}.
+
+| Máy | Thứ tự job | Timeline (start–end) | Setup giữa job | Hoàn tất |
+|-----|----------|------------------|----------------|
+| **M1** | J7 → J4 | J7: 0–11 / J4: 15–27 | A→B = 4 | **27** |
+| **M2** | J1 → J3 → J5 | J1: 0–10 / J3: 12–19 / J5: 21–27 | A→A=2, A→A=2 | **27** |
+| **M3** | J6 → J2 → J8 | J6: 0–9 / J2: 11–19 / J8: 21–26 | B→B=2, B→B=2 | **26** |
+
+Kiểm tra cộng:
+- M1: 11 + 4 + 12 = 27
+- M2: 10 + 2 + 7 + 2 + 6 = 27
+- M3: 9 + 2 + 8 + 2 + 5 = 26
+
+Đủ 8 job, mỗi job đúng 1 lần. **Makespan = max(27, 27, 26) = 27.**
+
+### 2. Chứng minh tối ưu (lower bound = 27)
+
+Tổng thời gian xử lý = 10+8+7+12+6+9+11+5 = **68**.
+
+Số lần setup cố định theo cấu trúc: với 8 job phân bổ trên *m* máy đang dùng, tổng số setup = 8 − m. Dùng cả 3 máy ⇒ **đúng 5 setup** (ít nhất có thể).
+
+Gọi *k* = số setup khác loại (mỗi cái 4 phút), thì 5−*k* setup cùng loại (mỗi cái 2 phút):
+- Tổng setup = 2(5−k) + 4k = **10 + 2k**.
+- Tổng thời gian toàn hệ = 68 + 10 + 2k = **78 + 2k**.
+
+Xét hai trường hợp:
+
+**TH k = 0** (mọi setup cùng loại ⇒ mỗi máy chỉ chứa 1 loại). Với 3 máy và 2 loại, một loại buộc phải nằm trọn trên 1 máy: 4 job loại đó = 34 phút + 3 setup×2 = **40 phút**. ⇒ makespan ≥ 40 (rất tệ).
+
+**TH k ≥ 1**: tổng thời gian ≥ 80. Vì 3 máy chạy song từ t=0 (không cần chèn idle), makespan = tải lớn nhất ≥ trung bình = 80/3 ≈ 26.67. Mọi giá trị đều nguyên ⇒ **makespan ≥ 27**.
+
+(Dùng ≤ 2 máy thì có ≥ 6 setup, tổng ≥ 80 chia cho 2 máy ⇒ ≥ 40, loại.)
+
+Vậy cận dưới khả thi là **27**, và lịch trên đạt đúng 27 với *k* = 1 (chỉ một setup khác loại trên M1).
+
+### 3. Độ chắc chắn
+
+Đây là **tối ưu tuyệt đối**:
+- Lower bound = 27 (chứng minh ở trên).
+- Uper bound = 27 (lịch cụ thể).
+
+Hai cận trùng nhau nên không thể có lịch < 27 phút.

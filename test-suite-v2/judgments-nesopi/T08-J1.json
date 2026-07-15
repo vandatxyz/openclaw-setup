@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Rất bám đề, chia backend/frontend/test rõ và nêu rủi ro business rule hợp lý."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Đúng và thực dụng, nhưng phần timeline/frontend-backend hơi kém chi tiết hơn A."
+  }
+}

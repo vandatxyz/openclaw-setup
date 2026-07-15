@@ -1,0 +1,26 @@
+Code sai vì nó nhân dồn cả hai mức giảm (10% rồi 15%), tức là cộng dồn discount, vi phạm rule 3. Rule 3 yêu cầu chỉ lấy mức giảm cao hơn.
+
+Kết quả sai của code:
+```
+1.000.000 * 0.9 * 0.85 = 765.000đ
+```
+
+Kết quả đúng (chỉ áp dụng mức cao hơn là 15%):
+```
+1.000.000 * 0.85 = 850.000đ
+```
+
+Chênh lệch: code tính thiếu 85.000đ.
+
+Công thức đúng:
+```
+discount = max(vipDiscount, couponDiscount)   // max(0.10, 0.15) = 0.15
+final = price * (1 - discount)
+```
+
+Ví dụ:
+```js
+const vipDiscount = isVip ? 0.10 : 0;
+const couponDiscount = hasCoupon ? 0.15 : 0;
+const discount = Math.max(vipDiscount, couponDiscount);
+const final = price * (1 - discount);

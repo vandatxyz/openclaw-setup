@@ -1,0 +1,65 @@
+Dưới đây là các điểm chưa rõ cần làm rõ trước khi thiết kế DB. Tôi không tự suy diễn quy trình, chỉ liệt kê khoảng trống thông tin.
+
+## 1. Dữ liệu (master data & nghiệp vụ cốt lõi)
+
+- **Mã vật tư/dịch vụ lấy từ đâu?** Có sẵn bảng `Item Master` chưa, hay PR là nơi tạo mã mới? → Quyết định FK sang bảng items hay cho phép free-text item.
+- **Phân biệt vật tư vs dịch vụ thế nào?** Cùng một bảng item với type, hay 2 bảng khác nhau? → Ảnh hưởng đến UOM, tồn kho, cách validate.
+- **Đơn vị tính (UOM)** cóố định theo item, hay user chọn được? Có cần quy đổi UOM không? → Ảnh hưởng schema `uom`, `conversion_factor`.
+- **Đa tiền tệ?** Đơn giá dự kiến là VND hay nhiều currency? Có cần tỷ giá tại thời điểm submit không? → Quyết định có cột `currency`, `exchange_rate`, `amount_base_currency`.
+- **1 PR có nhiều dòng item không?** (Gần như chắc chắn có, nhưng cần xác nhận.) → Quyết định cấu trúc header–line.
+- **Ngày cần hàng (required date), nơi giao hàng (delivery location)** có bắt buộc nhập không? → Có thêm cột tương ứng hay không.
+- **Trạng thái PR có những giá trị nào?** Draft / Submitted / Approved / Rejected / Cancelled / Closed / Converted-to-PO? → Thiết kế enum `status` và máy trạng thái.
+
+## 2. Approval (luồng duyệt)
+
+- **Bao nhiêu cấp duyệt?** 1 cấp, 2 cấp, hay động theo giá trị? → Quyết định bảng `approval_step` đơn giản hay engine workflow.
+- **Quy tắc phân cấp theo gì?** Theo tổng tiền PR, theo cost center, theo loại item, hay theo phòng ban người tạo? → Ảnh hưởng bảng `approval_matrix` / rule.
+- **Người duyệt là cố định hay theo chức danh?** Nếu theo chức danh thì cần liên kết `position` / `role`, không hardcode user_id.
+- **Có cho phép ủy quyền (delegation) khi vắng mặt không?** → Cần bảng `delegation` riêng.
+- **Reject thì PR quay về Draft để sửa, hay đóng luôn?** Có cho resubmit không? → Ảnh hưởng state machine và versioning.
+- **Có cầnghi nhận coment/lý do tại mỗi bước duyệt không?** → Cần bảng `approval_history` với cột `comment`.
+- **Duyệt theo dòng (line-level) hay theo cả PR (header-level)?** → Khác nhau hoàn toàn về schema.
+
+## 3. Ngân sách / Costing
+
+- **Cost center là master data có sẵn?** Có phân cấp cây (parent-child) không? → FK đơn giản hay cần `parent_id`.
+- **Có checkngân sách (budget control) khi submit không?** Nếu có thì check theo kỳ nào (tháng/quý/năm), theo cost center hay theo account? → Cần bảng `budget` và logic reservation.
+- **Có cần "reserve" ngân sách khi PR được approve không, hay chỉ check thông tin?** → Ảnh hưởng thiết kế `budget_commitment`.
+- **1 dòng PR có thể split sang nhiều cost center không?** → Có thể cần bảng `pr_line_distribution`.
+- **Có account/GL code không?** Thiết kế tích hợp kế toán hay chỉ standalone?
+
+## 4. Vendor / Báo giá
+
+- **Khi tạo PR có cần chọn vendor đề xuất không, hay vendor chọn ở bước PO?** → Có/không cột `suggested_vendor_id`.
+- **Đơn giá dự kiến lấy từ đâu?** User tự nhập, lấy từ giá lịch sử, hay từ báo giá vendor? → Có cần liên kết bảng `quotation` không.
+- **Có cần đính kèm báo giá (file)?** → Cần bảng `pr_attachment`.
+- **PR có chuyển thành PO (Purchase Order) trong cùng hệ thống không?** → Quyết định có cột `po_id` / bảng maping `pr_po_link`, và cơ chế tracking số lượng đã PO.
+
+## 5. Export Excel
+
+- **Exportở cấp nào?** 1 PR ra 1 file (kiểu form in), hay export danh sách nhiều PR (kiểu báo cáo)? → Khác hẳn về template và query.
+- **Có template cố định (logo, layout công ty, chữ ký) không?** → Quyết định dùng thư viện gì (template-based như Apache POI/EPPlus với file mẫu, hay generate thuần).
+- **Có cần ký số / chèn chữ ký người duyệt vào file Excel không?**
+- **Ngôn ngữ?** Tiếng Việt, song ngữ? → Ảnh hưởng cột label.
+
+*Thiếu thông tin: ngôn ngữ/stack backend đang dùng để chọn thư viện export phù hợp.*
+
+## 6. Quyền hạn
+
+- **Ai được tạo PR?** Mọi nhân viên, hay chỉ một số role? → Phân quyền theo role.
+- **User có chỉ thấy PR của mình, của phòng ban mình, hay tất cả?** → Ảnh hưởng filter và row-level security.
+- **Có khái niệm "tạo hộ" (tạo PR thay người khác) không?** → Cần phân biệt `created_by` và `requested_for`.
+- **Người duyệt có sửa được nội dung PR không, hay chỉ approve/reject?** → Ảnh hưởng audit và versioning.
+- **Đã có hệ thống user/role/permission sẵn chưa?** → Tận dụng hay phải tự thiết kế.
+
+## 7. Audit
+
+- **Cần log những thao tác nào?** Tạo, sửa, submit, approve, reject, cancel, xóa? → Thiết kế bảng `audit_log` chung hay `pr_history` riêng.
+- **Có cần lưu snapshot trước/sau khi sửa không (full diff)?** → Quyết định lưu JSON snapshot hay chỉ field-level change.
+- **Yêu cầu tuân thủ (SOX, ISO, nội bộ) có quy định thời gian lưu trữ không?** → Ảnh hưởng chính sách archive.
+- **PR sau khi approve có cho sửa không?** Nếu có thì cần versioning (`pr_version`)? → Schema khác nhau đáng kể.
+- **Soft delete hay hard delete?** → Có cột `deleted_at`/`is_deleted` không.
+
+---
+
+Cho tôi biết câu nào bạn đã có câu trả lời và câu nào cần thảo luận thêm. Khi đủ thông tin ở mục 1, 2, 3 (tối thiểu) tôi có thể bắt đầu phác schema. Các mục còn lại có thể bổ sung dần mà ít phải refactor nếu thiết kế đúng từ đầu.

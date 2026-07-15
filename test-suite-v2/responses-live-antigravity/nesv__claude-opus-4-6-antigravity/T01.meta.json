@@ -1,0 +1,9 @@
+{
+  "task": "T01",
+  "model": "nesv/claude-opus-4-6-antigravity",
+  "status": "all_attempts_failed",
+  "duration_s": 0.044963918,
+  "usage": {},
+  "attempt": 3,
+  "content_length": 0
+}

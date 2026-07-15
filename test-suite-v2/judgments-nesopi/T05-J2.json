@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng đầy đủ: nêu lỗi cộng dồn, tính sai/đúng và công thức chuẩn."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng và rõ ràng, đáp ứng đầy đủ yêu cầu với công thức hợp lý."
+  }
+}

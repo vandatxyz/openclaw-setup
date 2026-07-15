@@ -1,0 +1,66 @@
+## Thiếu dữ liệu cần xác nhận trước khi triển khai thực tế
+
+Plan dưới đây là generic, không gắn cụ thể framework/DB/lib vì đề bài chưa cung cấp. Trước khi code cần biết:
+- Backend framework + DB đang dùng (module PR đã tồn tại sẵn hay làm từ đầu?)
+- Đã có sẵn hệ thống Auth/RBAC chưa, hay phải tự làm permission check?
+- Lib export Excel nào được phép dùng (tuỳ ngôn ngữ/stack)?
+- Change Request nghĩa là "diff từng field cần approve riêng" hay chỉ "clone thành bản mới rồi approve lại"? Đây là điểm quyết định scope lớn nhất.
+
+Tôi giả định: module PR đã có sẵn (CRUD cơ bản), chỉ thêm approval + audit + export + RBAC. Change Request = model đơn giản "revision clone", không làm diff field-by-field. Nếu giả định sai, timeline 2 ngày sẽ không đủ.
+
+## Đánh giá thẳng: 2 ngày/1 dev là rất chặt
+
+Nếu làm đúng chuẩn (workflow approval, revision, audit, Excel, 4 role) đầy đủ cả BE+FE+test, thực tế cần 3-4 ngày. Để fit 2 ngày, phải cắt bớt như dưới đây và tôi nêu rõ cái gì bị cắt.
+
+## Ngày 1 — Backend (state machine + data model)
+
+**Task 1 (2h) – State machine**
+- Enum Status: Draft, PendingApproval, Approved, Rejected, Cancelled.
+- Bảng transition hợp lệ, validate ở service layer (không cho nhảy trạng thái tuỳ ý).
+- Chặn update trực tiếp field nghiệp vụ khi status = Approved (chỉ cho phép qua flow revision).
+
+**Task 2 (2h) – Audit log**
+- 1 bảng AuditLog: entity_id, action, actor_id, timestamp, before_snapshot (JSON), after_snapshot (JSON).
+- Ghi log tại mọi transition + mọi update field.
+
+**Task 3 (2h) – Revision (MVP của Change Request)**
+- Khi PR đã Approved và cần sửa: tạo bản clone mới, status = Draft, có `parent_id` trỏ về bản gốc, `version` tăng dần.
+- Revision phải qua lại flow approval từ đầu.
+- Khi revision được Approved → set bản cha thành "superseded" (không xoá, giữ lịch sử).
+- **Cắt bớt**: không làm diff so sánh field-by-field, không có UI review "trước/sau" chi tiết trong Change Request — chỉ so bằng audit log snapshot.
+
+**Task 4 (2h) – Permission layer**
+- Requester: tạo/sửa Draft của chính mình, submit.
+- Approver: approve/reject PR đang PendingApproval.
+- Purchasing: chỉ xem PR đã Approved.
+- Admin: full quyền + có thể cancel bất kỳ trạng thái.
+- Nếu chưa có RBAC framework sẵn, đây là điểm dễ vỡ timeline nhất trong ngày 1.
+
+## Ngày 2 — API, Frontend, Export, Test
+
+**Task 5 (2h) – API endpoints**
+- POST submit, POST approve, POST reject, POST cancel, POST create-revision, GET list, GET detail, GET export.
+
+**Task 6 (1.5h) – Export Excel**
+- Export list PR theo filter status/ngày. Cột cơ bản: mã PR, requester, status, ngày tạo, ngày approve.
+- Không làm export theo template phức tạp hoặc export kèm audit log (để giai đoạn sau).
+
+**Task 7 (2h) – Frontend**
+- Badge trạng thái, nút hành động hiện theo role (dùng permission từ BE trả về, không tự suy luận ở FE).
+- Form tạo revision khi PR đã Approved.
+- Màn xem audit log dạng list đơn giản (không timeline UI đẹp).
+- Nút export.
+
+**Task 8 (2h) – Test**
+- Unit test: mọi transition hợp lệ/không hợp lệ của state machine.
+- Unit test: permission theo từng role.
+- Integration test: flow submit → approve → tạo revision → approve lại.
+- Test: audit log được ghi đúng ở mỗi action.
+
+**Task 9 (0.5h) – Buffer**
+
+## Rủi ro lớn nhất
+
+1. **Scope Change Request bị hiểu khác nhau.** Nếu bên nghiệp vụ kỳ vọng "so sánh diff từng field và approve riêng từng thay đổi" thay vì clone-revision đơn giản, effort tăng gấp đôi, 2 ngày sẽ vỡ. Đây là rủi ro cần chốt trước khi code, không phải rủi ro kỹ thuật.
+2. **RBAC chưa có sẵn.** Nếu hệ thống chưa có permission framework, việc tự viết + test cho 4 role sẽ ăn hết thời gian dự phòng.
+3. **Concurrency khi approve.** Hai approver cùng approve/reject một lúc có thể gây race condition trên status — MVP 2 ngày khả năng sẽ bỏ qua optimistic locking, cần ghi rõ đây là nợ kỹ thuật để xử lý sau, không phải bug bị bỏ sót.

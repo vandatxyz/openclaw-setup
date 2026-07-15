@@ -1,0 +1,19 @@
+Thời gian hoàn thành tối thiểu: 11 phút.
+
+Lý do: chuỗi phụ thuộc bắt buộc tuần tự là (A và B) → C → D. C phải đợi cả A và B xong, mà B dài nhất trong hai job (4 phút), nên sớm nhất C bắt đầu là phút thứ 4. Sau đó C (2 phút) → D (5 phút). Vậy đường găng = max(A, B) + C + D = 4 + 2 + 5 = 11 phút. E (1 phút) chạy tự do nên nhét vào khoảng trống mà không kéo dài tổng thời gian.
+
+Timeline cụ thể:
+
+```
+Worker 1:  A[0-3]  E[3-4]  C[4-6]   D[6-11]
+Worker 2:  B[0-4]  (idle 4-11)
+```
+
+Diễn giải:
+- 0-3: Worker 1 chạy A, Worker 2 chạy B.
+- 3-4: A xong, Worker 1 tranh thủ chạy E. B vẫn đang chạy.
+- 4: A và B đều xong → đủ điều kiện chạy C.
+- 4-6: Worker 1 chạy C.
+- 6-11: C xong → Worker 1 chạy D.
+
+E có thể đặt ở bất kỳ khoảng trống nào (vd Worker 2 sau khi B xong) cũng cho kết quả 11 phút.

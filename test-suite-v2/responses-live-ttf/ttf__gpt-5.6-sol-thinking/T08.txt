@@ -1,0 +1,120 @@
+## Phạm vi MVP đề xuất
+
+Giả định module Purchase Request, đăng nhập và cơ chế phân quyền cơ bản đã tồn tại. Trong2 ngày, nên chọn **revision** thay vì xây cả Change Request:
+
+- Trạng thái: `Draft`, `PendingApproval`, `Approved`, `Rejected`, `Cancelled`.
+- Luồng chính:
+ - `Draft → PendingApproval`
+ - `PendingApproval → Approved | Rejected | Canceled`
+ - `Rejected → Draft` để chỉnh sửa và gửi lại.
+ - `Draft → Canceled`
+- `Approved` bị khóa tuyệt đối ở backend.
+- Sửa bản đã duyệt bằng **Create Revision**:
+ - Sao chép dữ liệu sang revision mới ở trạng thái `Draft`.
+ - Lưu `original_request_id`/`parent_revision_id` và `revision_no`.
+ - Bản cũ vẫn giữ nguyên để truy vết.
+- Audit log append-only: người thao tác, thời gian, hành động, trạng thái trước/sau, ghi chú và các trường thay đổi.
+- Excel: xuất danh sách theo bộ lọc hiện tại; ưu tiên Purchasing/Admin.
+- Không làm trong MVP: workflow nhiều cấp, ủy quyền duyệt, notification, SLA, file đính kèm trong Excel, cấu hình workflow động.
+
+## Phân quyền tối thiểu
+
+| Thao tác | Requester | Approver | Purchasing | Admin |
+|---|---:|---:|---:|---:|
+ Tạo/sửa Draft của mình | Có | Không | Không | Có |
+| Submit/Cancel yêu cầu của mình | Có | Không | Không | Có |
+| Approve/Reject Pending | Không | Có | Không | Có |
+| Xem yêu cầu Approved | Có* | Có | Có | Có |
+| Tạo revision từ Approved | Có* | Không | Có | Có |
+| Export Excel | Không | Không | Có | Có |
+| Xem audit log | Yêu cầu của mình | Yêu cầu được duyệt | Có | Có |
+
+`*` Chỉ các requester được phép xem. Khuyến nghị chặn approver tự duyệt yêu cầu do chính mình tạo.
+
+## Kế hoạch2 ngày
+
+### Ngày 1 — Backend và workflow cốt lõi
+
+**Backend (5 giờ)**
+
+1. Bổ sung dữ liệu:
+  - `status`
+  - `revision_no`
+  - `parent_revision_id` hoặc `original_request_id`
+  - Thông tin duyệt: người duyệt, thời điểm, lý do reject.
+  - Bảng audit log append-only.
+2. Xây state transition tập trung, không cho controller/UI tự gán trạng thái.
+3. Enforce bất biến:
+  - Chỉ `Draft`/`Rejected` được sửa.
+  - `Approved` không thể update/delete trực tiếp.
+  - Approve/Reject chỉ từ `PendingApproval`.
+4. Thêm endpoint/action cho:
+  - Submit
+  - Approve
+  - Reject, bắt buộc lý do
+  - Cancel
+  - Create revision
+  - Get audit log
+5. Kiểm tra quyền ở backend cho từng action.
+
+**Frontend (2 giờ)**
+
+1. Hiển thị badge trạng thái và revision.
+2. Ẩn/hiện nút theo trạng thái và quyền.
+3. Thêm action Submit, Approve, Reject, Cancel.
+4. Dialog xác nhận; Reject yêu cầu nhập lý do.
+5. Disable form khi Approved và hiển thị nút “Tạo revision”.
+
+**Test (1 giờ)**
+
+- Test các transition hợp lệ/không hợp lệ.
+- Test Approved không sửa được bằng API, kể cả khi bypass UI.
+- Test requester không approve và không sửa request của người khác.
+- Test mỗi transition tạo audit log.
+
+### Ngày 2 — Revision, audit UI, Excel và hoàn thiện
+
+**Backend (3 giờ)**
+
+1. Hoàn thiện Create Revision trong transaction:
+  - Copy header/items.
+  - Tăng `revision_no`.
+  - Revision mới là `Draft`.
+  - Không thay đổi bản Approved cũ.
+2. API lấy lịch sử revision và audit log.
+3. Export Excel theo filter và quyền truy cập.
+4. Đảm bảo audit ghi nhận create/editsubmit/approve/reject/cancel/create-revision/export.
+
+**Frontend (2.5 giờ)**
+
+1. Màn hình/timeline audit log.
+2. Hiển thị liên kết giữa các revision.
+3. Tích hợp Create Revision và chuyển tới bản Draft mới.
+4. Nút Export Excel, giữ các filter đang chọn.
+5. Thông báo lỗi rõàng khi trạng thái đã thay đổi bởi người khác.
+
+**Test và bàn giao (2.5 giờ)**
+
+1. End-to-end luồng:
+  - Tạo → submit → approve → khóa chỉnh sửa → tạo revision.
+  - Tạo → submit → reject → chỉnh sửa → gửi lại.
+  - Cancel từ trạng thái được phép.
+2. Test ma trận quyền bốn role.
+3. Test Excel: cột, Unicode tiếng Việt, filter và quyền.
+4. Test hai approver thao tác đồng thời; chỉ request đầu tiên thành công.
+5. Migration trên môi trường test, smoke test và ghi chú rollback.
+
+## Tiêu chí hoàn thành
+
+- Không endpoint nào sửa trực tiếp request `Approved`.
+- Mọi thay đổi trạng thái đều kiểm tra quyền và trạng thái hiện tại trong transaction.
+- Revision bảo toàn bản Approved cũ.
+- Audit log không sửa/xóa qua API thông thường.
+- Excel mở được, đúng dữ liệu được phép xem và đúng bộ lọc.
+- Các luồng chính và ma trận quyền có test tự động.
+
+## Rủi ro lớn nhất
+
+**Rủi ro lớn nhất là tích hợp vào schema, authentication và permission hiện tại trong giới hạn2 ngày.** Kế hoạch chỉ khả thi nếu module CRUD, user/role và test setup đã có. Nếu chưa có, cần giảm phạm vi audit UI hoặc export filter để ưu tiên khóa Approved, state machine và phân quyền backend.
+
+Rủi ro kỹ thuật tiếp theo là race condition khi hai người cùng approve/reject. Cần conditional update hoặc optimistic locking trong transac<think></think>tion; không chỉ kiểm tra trạng thái ở frontend.

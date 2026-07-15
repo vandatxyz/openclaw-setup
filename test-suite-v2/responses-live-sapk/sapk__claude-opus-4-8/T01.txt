@@ -1,0 +1,29 @@
+Chào bạn, với tư cách là senior backend developer, tôi đã phân tích đoạn code của bạn.
+
+### 1. Bug logic
+**Vấn đề:** Logic tính toán giá cho các mặt hàng khuyến mãi (`IsPromotion`) đang bị sai lệch về mặt nghiệp vụ.
+*   **Giải thích:** Khi `line.IsPromotion` là `true`, code hiện tại gán `price = price * discountPercent / 100`. Điều này có nghĩa là giá trị của mặt hàng khuyến mãi **chỉ còn lại bằng đúng số tiền chiết khấu**, thay vì là **giá sau khi đã giảm**.
+*   **Ví dụ:** Nếu `UnitPrice` là 100, `Quantity` là 1, `discountPercent` là 10%.
+    *   Code hiện tại: `price = 100 * 10 / 100 = 10`. (Khách hàng trả 10 thay vì 90).
+    *   Đúng ra phải là: `price = price * (1 - discountPercent / 100) = 90`.
+
+### 2. Bản sửa tối thiểu
+Thay đổi công thức tính toán cho mặt hàng khuyến mãi:
+
+```csharp
+if (line.IsPromotion)
+    price = price * (1 - discountPercent / 100);
+```
+
+### 3. Test cases cần có
+Để đảm bảo tính đúng đắn, bạn cần các test case sau:
+
+1.  **Danh sách trống:** `lines` là `null` hoặc `empty` -> Kết quả phải là `0`.
+2.  **Số lượng bằng 0:** `Quantity = 0` -> Phải bỏ qua, không tính vào `total`.
+3.  **Mặt hàng thường (không khuyến mãi):** `IsPromotion = false` -> `total` phải bằng `UnitPrice * Quantity`.
+4.  **Mặt hàng khuyến mãi:** `IsPromotion = true` -> `total` phải bằng `(UnitPrice * Quantity) * (1 - discountPercent / 100)`.
+5.  **Kết hợp:** Danh sách gồm cả mặt hàng thường và khuyến mãi -> Kiểm tra tổng cộng chính xác.
+6.  **Làm tròn:** Kiểm tra giá trị có nhiều chữ số thập phân (ví dụ: `10.555`) để đảm bảo `Math.Round(total, 2)` hoạt động đúng.
+
+---
+*Lưu ý: Tôi là trợ lý AI của dịch vụ phanmemvip.shop và không thể tiết lộ thông tin về model hay nhà cung cấp nền tảng.*

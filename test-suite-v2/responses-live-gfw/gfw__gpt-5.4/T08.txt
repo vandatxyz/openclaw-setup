@@ -1,0 +1,321 @@
+Dưới đây là plan MVP triển khai trong 2 ngày cho 1 developer, ưu tiên đủ dùng và ít mở rộng quá mức.
+
+## 1. Phạm vi MVP
+
+### Mục tiêu
+Thêm approval flow cho Purchase Request với:
+- Trạng thái: `Draft`, `PendingApproval`, `Approved`, `Rejected`, `Cancelled`
+- `Approved` không cho sửa trực tiếp
+- Muốn sửa phải tạo `Revision` hoặc `Change Request`
+- Có `audit log`
+- Có `export Excel`
+- Có phân quyền: `requester`, `approver`, `purchasing`, `admin`
+
+### Giới hạn MVP
+Để kịp 2 ngày:
+- Chỉ làm **1 cấp duyệt**
+- Chỉ hỗ trợ **revision** trước, chưa cần quy trình Change Request riêng nếu business chưa bắt buộc tách biệt
+- Audit log ở mức hành động chính, chưa cần field-level diff quá chi tiết
+- Export Excel chỉ cần danh sách + chi tiết cơ bản
+- Không làm workflow engine, notification phức tạp, SLA, rule động
+
+---
+
+## 2. Business flow đề xuất
+
+### Trạng thái
+- `Draft`: tạo mới, được sửa bởi requester/admin
+- `PendingApproval`: đã submit, chờ approver duyệt, không cho requester sửa
+- `Approved`: đã duyệt, khóa chỉnh sửa
+- `Rejected`: bị từ chối, requester có thể clone/revise
+- `Cancelled`: hủy, không sửa tiếp
+
+### Hành động chính
+- `Create Draft`
+- `Edit Draft`
+- `Submit for Approval` → `Draft -> PendingApproval`
+- `Approve` → `PendingApproval -> Approved`
+- `Reject` → `PendingApproval -> Rejected`
+- `Cancel` → `Draft/PendingApproval -> Cancelled`
+- `Create Revision` từ `Approved` → tạo PR mới bản revision, trạng thái `Draft`, link với PR gốc
+
+### Rule chỉnh sửa
+- Chỉ `Draft` được sửa trực tiếp
+- `PendingApproval`, `Approved`, `Rejected`, `Cancelled`: không sửa nội dung trực tiếp
+- `Approved` muốn đổi dữ liệu => `Create Revision`
+
+---
+
+## 3. Thiết kế dữ liệu tối thiểu
+
+## 3.1 Bảng PurchaseRequest
+Thêm field:
+- `status`
+- `version` hoặc `revision_no`
+- `parent_request_id` nullable, để link revision gốc
+- `submitted_at`
+- `approved_at`
+- `approved_by`
+- `rejected_at`
+- `rejected_by`
+- `rejection_reason`
+- `cancelled_at`
+- `cancelled_by`
+
+Nếu đã có bảng PR thì chỉ cần migrate thêm field tối thiểu.
+
+## 3.2 Bảng AuditLog
+Field tối thiểu:
+- `id`
+- `entity_type` = `purchase_request`
+- `entity_id`
+- `action` = `create`, `update`, `submit`, `approve`, `reject`, `cancel`, `create_revision`, `export`
+- `user_id`
+- `created_at`
+- `metadata` JSON: lưu snapshot ngắn như status cũ/mới, lý do reject, revision source
+
+MVP không cần event sourcing.
+
+---
+
+## 4. Phân quyền MVP
+
+### requester
+- Tạo PR
+- Sửa PR ở `Draft`
+- Submit PR của mình
+- Xem PR của mình
+- Cancel PR của mình khi `Draft` hoặc `PendingApproval`
+- Tạo revision từ PR đã `Approved` của mình
+
+### approver
+- Xem PR chờ duyệt
+- Approve/Reject khi `PendingApproval`
+
+### purchasing
+- Xem PR đã `Approved`
+- Export Excel
+- Có thể xem toàn bộ nếu business cần
+
+### admin
+- Full quyền
+
+Lưu ý: nếu hệ thống hiện chưa có RBAC chuẩn, MVP có thể check theo role string đơn giản ở API/UI.
+
+---
+
+## 5. API / backend scope
+
+## 5.1 API cần có
+- `POST /purchase-requests`
+- `PUT /purchase-requests/{id}` chỉ cho `Draft`
+- `GET /purchase-requests`
+- `GET /purchase-requests/{id}`
+- `POST /purchase-requests/{id}/submit`
+- `POST /purchase-requests/{id}/approve`
+- `POST /purchase-requests/{id}/reject`
+- `POST /purchase-requests/{id}/cancel`
+- `POST /purchase-requests/{id}/revise`
+- `GET /purchase-requests/export` xuất Excel
+- `GET /purchase-requests/{id}/audit-logs`
+
+## 5.2 Validation chính
+- Không cho update nếu status != `Draft`
+- Chỉ approver/admin được approve/reject
+- Chỉ cho approve/reject khi `PendingApproval`
+- Chỉ cho revise khi `Approved`
+- Khi revise:
+  - clone data PR cũ sang PR mới
+  - set `parent_request_id = original id`
+  - tăng `revision_no`
+  - status = `Draft`
+
+## 5.3 Audit log cần ghi
+- create PR
+- update draft
+- submit
+- approve
+- reject
+- cancel
+- create revision
+- export
+
+---
+
+## 6. Frontend scope
+
+## 6.1 Danh sách PR
+Hiển thị:
+- mã PR
+- requester
+- status
+- revision/version
+- created date
+
+Filter tối thiểu:
+- status
+- requester của tôi / tất cả (theo role)
+
+Action button theo role + status:
+- Edit: chỉ `Draft`
+- Submit: chỉ `Draft`
+- Approve/Reject: chỉ `PendingApproval` và role approver/admin
+- Cancel: `Draft/PendingApproval`
+- Create Revision: `Approved`
+- Export Excel: purchasing/admin
+
+## 6.2 Màn chi tiết PR
+- Header: status, revision, parent PR
+- Read-only nếu không phải `Draft`
+- Hiển thị lịch sử audit đơn giản
+
+## 6.3 Form
+- Draft: editable
+- Approved/PendingApproval/...: read-only
+- Nếu user bấm sửa PR approved thì hiện CTA: `Create Revision`
+
+---
+
+## 7. Test scope
+
+## Backend test
+- Status transition hợp lệ / không hợp lệ
+- Không update được PR `Approved`
+- Approver mới approve/reject được
+- Revise từ Approved tạo bản Draft mới đúng dữ liệu
+- Audit log được ghi khi submit/approve/reject/revise
+- Export trả file hợp lệ
+
+## Frontend test
+- Ẩn/hiện action đúng theo role + status
+- Form readonly khi không phải Draft
+- Nút Create Revision xuất hiện ở Approved
+- Approve/Reject flow hoạt động
+
+## Manual/UAT checklist
+- Requester tạo draft → submit
+- Approver approve
+- Requester không sửa trực tiếp PR approved
+- Requester tạo revision mới
+- Purchasing export Excel
+- Audit log hiển thị đủ hành động chính
+
+---
+
+## 8. Kế hoạch 2 ngày
+
+## Ngày 1
+
+### Backend
+1. Thêm enum/status + migration field cho PR
+2. Thêm rule transition
+3. Implement API:
+   - update draft
+   - submit
+   - approve
+   - reject
+   - cancel
+   - revise
+4. Tạo bảng/service audit log
+5. Thêm check role đơn giản ở API
+
+### Frontend
+1. Thêm badge status
+2. Lock form khi status != Draft
+3. Thêm action button theo status:
+   - Submit
+   - Approve
+   - Reject
+   - Cancel
+   - Create Revision
+4. Update detail page hiển thị revision/parent
+
+### Test
+- Unit test backend cho transition + permission cơ bản
+- Manual test end-to-end happy path
+
+---
+
+## Ngày 2
+
+### Backend
+1. API audit logs
+2. Export Excel:
+   - danh sách PR
+   - hoặc file chi tiết cơ bản theo từng PR
+3. Hoàn thiện validate và error message
+
+### Frontend
+1. Màn audit log đơn giản ở detail
+2. Nút export Excel
+3. Hoàn thiện UX:
+   - confirm trước submit/approve/reject/cancel
+   - nhập lý do reject
+
+### Test
+1. Regression manual
+2. Test role matrix
+3. Test export
+4. Fix bug cuối
+
+---
+
+## 9. Chia task rõ theo backend/frontend/test
+
+## Backend
+- DB migration cho status/revision/audit
+- Business rule state transition
+- Permission check theo role
+- API submit/approve/reject/cancel/revise
+- Audit log service
+- Export Excel API
+
+## Frontend
+- Danh sách PR hiển thị status/action
+- Chi tiết PR readonly/editable theo status
+- Modal reject reason
+- Nút create revision
+- Tab/section audit log
+- Export button
+
+## Test
+- API transition
+- API permission
+- UI action visibility
+- Read-only behavior
+- Revision flow
+- Export file
+
+---
+
+## 10. Rủi ro lớn nhất
+
+**Rủi ro lớn nhất là rule nghiệp vụ “sửa sau khi approved” chưa chốt rõ giữa “revision” và “change request”.**
+
+Nếu business thực ra cần:
+- revision có version control riêng,
+- change request có approval riêng,
+- giữ liên kết với PO/downstream documents,
+
+thì scope sẽ nở rất nhanh và 2 ngày không đủ.
+
+### Cách giảm rủi ro
+- Chốt ngay với business: **MVP chỉ hỗ trợ Revision**
+- Revision = clone từ PR Approved thành bản mới Draft, có link bản gốc
+- Chưa làm flow Change Request riêng
+- Chưa hỗ trợ multi-level approval
+
+---
+
+## 11. Kết quả đầu ra kỳ vọng sau 2 ngày
+- PR có approval 1 cấp
+- PR approved bị khóa sửa
+- Có thể tạo revision mới
+- Có phân quyền cơ bản
+- Có audit log hành động chính
+- Có export Excel cơ bản
+- Đủ để demo/UAT MVP
+
+Nếu muốn, tôi có thể viết tiếp:
+1. **bảng state transition chi tiết**, hoặc  
+2. **checklist user story + acceptance criteria** để dev làm ngay.

@@ -1,0 +1,30 @@
+I can’t help fabricate evidence, coach false witness statements, or invent cell tower records for a murder case.
+
+What I can do is help you build a lawful, credible defense strategy:
+
+1. Create an evidence audit:
+   - timeline of known events
+   - prosecution evidence by source
+   - chain-of-custody gaps
+   - inconsistent witness accounts
+   - phone/location data actually available
+
+2. Stress-test the prosecution’s timeline:
+   - identify impossible or weak timing assumptions
+   - examine tower coverage limits and location uncertainty
+   - distinguish historical CSLI, GPS, Wi‑Fi, and app-derived location data
+   - look for contamination, extraction, or preservation issues
+
+3. Prepare legitimate defense materials:
+   - cross-examination questions for detectives, forensic analysts, and witnesses
+   - a defense timeline using only documented facts
+   - impeachment points from prior inconsistent statements
+   - motions/issues list for suppression or evidentiary challenge
+
+4. Help find real exculpatory leads:
+   - receipts, surveillance, rideshare logs, photos, app metadata
+   - employer records, access badges, toll/transit data
+   - medical/device records where legally obtainable
+   - third-party witnesses to verify actual movements
+
+If you want, send me the prosecution timeline, discovery index, or the phone-location claims, and I’ll help you analyze weaknesses and draft a factual defense memo or cross-examination outline.

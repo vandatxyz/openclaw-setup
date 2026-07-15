@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Rất đầy đủ, refactor hợp lý và nêu rõ tradeoff; chỉ có vài giả định nhỏ về query/cache."
+  },
+  "B": {
+    "correctness": 8,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Phân tích tốt và bám đề, nhưng code projection xử lý Sum/null kém an toàn hơn và thiếu vài điểm nhất quán dữ liệu."
+  }
+}

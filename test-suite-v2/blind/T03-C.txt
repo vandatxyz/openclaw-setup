@@ -1,0 +1,45 @@
+Dưới đây là các câu hỏi cần làm rõ, được phân loại đúng theo yêu cầu. Mỗi câu hỏi đều ảnh hưởng trực tiếp đến cấu trúc bảng, quan hệ, trường dữ liệu và ràng buộc trong database.
+
+### 1. Dữ liệu
+- **Dữ liệu vật tư/dịch vụ có được quản lý trong master data riêng (bảng Item/Material) hay chỉ là mã tự do do người dùng nhập?**  
+  Ảnh hưởng: Quyết định có cần bảng `items` với các trường chuẩn (unit, category, specification) hay chỉ lưu mã dạng chuỗi trong bảng Purchase Request.
+- **Đơn vị tính (UoM) của quantity có bắt buộc phải theo master data hay cho phép người dùng tự nhập?**  
+  Ảnh hưởng: Có cần bảng `uom` và ràng buộc foreign key hay chỉ lưu dạng text.
+- **Phòng ban/cost center có được quản lý trong bảng master riêng với cấu trúc phân cấp (department → cost center) không?**  
+  Ảnh hưởng: Thiết kế quan hệ giữa `purchase_requests` và `cost_centers`.
+
+### 2. Approval
+- **Quy trình duyệt có nhiều cấp không, và cấp duyệt được xác định theo tiêu chí nào (số tiền, loại vật tư, cost center)?**  
+  Ảnh hưởng: Cần bảng `approval_workflow`, `approval_steps`, `approvers` hay chỉ cần trạng thái đơn giản trong bảng `purchase_requests`.
+- **Trạng thái duyệt (Draft → Submitted → Approved → Rejected) có được lưu lịch sử thay đổi trạng thái không?**  
+  Ảnh hưởng: Có cần bảng `request_status_history` hay chỉ lưu trạng thái hiện tại.
+
+### 3. Ngân sách/Costing
+- **Có kiểm tra ngân sách (budget check) tại thời điểm tạo hoặc duyệt Purchase Request không?**  
+  Ảnh hưởng: Cần bảng `budgets`, `budget_lines` và cơ chế so sánh với tổng giá trị PR.
+- **Số tiền (quantity × unit price) có được coi là cam kết ngân sách (commitment) hay chỉ là dự kiến?**  
+  Ảnh hưởng: Thiết kế có cần bảng `budget_commitments` hay không.
+
+### 4. Vendor/Báo giá
+- **Purchase Request có cho phép chọn vendor hoặc đính kèm báo giá không, hay chỉ nhập đơn giá dự kiến?**  
+  Ảnh hưởng: Có cần bảng `vendors`, `vendor_quotes` và quan hệ với `purchase_requests` hay không.
+- **Một Purchase Request có được phép có nhiều vendor/báo giá cho cùng một item không?**  
+  Ảnh hưởng: Cấu trúc bảng chi tiết (1 PR có nhiều dòng item với nhiều vendor).
+
+### 5. Export
+- **File Excel cần xuất những thông tin nào ngoài các trường đã nhập (ví dụ: tên đầy đủ item, tên cost center, tên người tạo, ngày tạo)?**  
+  Ảnh hưởng: Quyết định các bảng cần join khi export và có cần view/materialized view hỗ trợ không.
+- **Có yêu cầu xuất nhiều sheet (ví dụ: 1 sheet tổng hợp + 1 sheet chi tiết) hay chỉ 1 sheet?**  
+  Ảnh hưởng: Thiết kế query export phức tạp hay đơn giản.
+
+### 6. Quyền hạn
+- **Ai được tạo, xem, sửa, xóa Purchase Request? Có phân quyền theo cost center hay theo vai trò (requester, approver, admin)?**  
+  Ảnh hưởng: Cần bảng `user_roles`, `permissions`, và có thể cần row-level security hoặc filter theo cost center.
+- **Người dùng có được xem Purchase Request của cost center khác không?**  
+  Ảnh hưởng: Thiết kế cơ chế phân quyền ở mức dữ liệu (data filtering).
+
+### 7. Audit
+- **Có cần ghi log đầy đủ các thay đổi (ai tạo, ai sửa giá, ai duyệt, thời gian) không?**  
+  Ảnh hưởng: Có cần bảng `audit_logs` hoặc sử dụng trigger/soft delete không.
+- **Lịch sử duyệt (ai duyệt ở bước nào, ý kiến, thời gian) có cần lưu riêng không?**  
+  Ảnh hưởng: Thiết kế bảng `approval_history` với các trường `approver_id`, `action`, `comment`, `timestamp`.

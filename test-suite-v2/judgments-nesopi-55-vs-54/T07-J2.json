@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 10,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đáp ứng tốt, song ngữ rõ ràng, chỉ hơi lệch nhẹ ở ý mẫu Excel cũ thành mẫu hiện tại."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 10,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Giữ đúng ý nghiệp vụ, diễn đạt chuyên nghiệp, ngắn gọn và sát yêu cầu hơn."
+  }
+}

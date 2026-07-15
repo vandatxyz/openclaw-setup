@@ -1,0 +1,79 @@
+```csharp
+using System.Text;
+
+public static class SkuNormalizer
+{
+    // Nếu project không bật nullable reference types, có thể đổi string? thành string.
+    public static string? NormalizeSku(string? input)
+    {
+        if (input == null)
+            return null;
+
+        string s = input.Trim().ToUpperInvariant();
+
+        if (s.Length == 0)
+            return null;
+
+        var result = new StringBuilder(s.Length);
+        bool previousWasWhitespace = false;
+
+        foreach (char c in s)
+        {
+            if (char.IsWhiteSpace(c))
+            {
+                if (!previousWasWhitespace)
+                {
+                    result.Append('-');
+                    previousWasWhitespace = true;
+                }
+
+                continue;
+            }
+
+            previousWasWhitespace = false;
+
+            if ((c >= 'A' && c <= 'Z') ||
+                (c >= '0' && c <= '9') ||
+                c == '-' ||
+                c == '_')
+            {
+                result.Append(c);
+            }
+        }
+
+        return result.Length == 0 ? null : result.ToString();
+    }
+}
+```
+
+Ví dụ:
+
+```csharp
+NormalizeSku(" ab c "); // "AB-C"
+NormalizeSku("a@b#c"); // "ABC"
+NormalizeSku("---");    // "---"
+NormalizeSku(" ");      // null
+```
+
+Test case đề xuất:
+
+| Input | Output |
+|---|---|
+| `null` | `null` |
+| `""` | `null` |
+| `"   "` | `null` |
+| `"a\t\nb"` | `"A-B"` |
+| `"é"` | `null` |
+| `"á b Δ9"` | `"-B-9"` |
+| `"a@b#c!"` | `"ABC"` |
+| `"ab-c_d"` | `"AB-C_D"` |
+| `"a   b"` | `"A-B"` |
+| `"  a  b  "` | `"A-B"` |
+
+Edge case ngắn:
+
+- `null`, chuỗi rỗng, hoặc toàn khoảng trắng trả về `null`.
+- Tab/newline được coi là khoảng trắng và gộp thành một dấu `-`.
+- Unicode sau khi uppercase vẫn bị xóa nếu không thuộc `A-Z`, `0-9`, `-`, `_`.
+- Dấu `-` và `_` được giữ nguyên.
+- Ký tự đặc biệt như `@`, `#`, `!` bị xóa.

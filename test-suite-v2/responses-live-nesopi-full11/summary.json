@@ -1,0 +1,515 @@
+[
+  {
+    "task": "T01",
+    "model": "nes-opi/grok-4.3-high",
+    "status": "ok",
+    "duration_s": 11.72,
+    "usage": {
+      "prompt_tokens": 4383,
+      "completion_tokens": 1500,
+      "total_tokens": 5883,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 2383,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 1500,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:40:01 +0700"
+  },
+  {
+    "task": "T02",
+    "model": "nes-opi/grok-4.3-high",
+    "status": "ok",
+    "duration_s": 40.41,
+    "usage": {
+      "prompt_tokens": 4358,
+      "completion_tokens": 6109,
+      "total_tokens": 10467,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 2358,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 6109,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:40:43 +0700"
+  },
+  {
+    "task": "T03",
+    "model": "nes-opi/grok-4.3-high",
+    "status": "ok",
+    "duration_s": 13.61,
+    "usage": {
+      "prompt_tokens": 4309,
+      "completion_tokens": 2306,
+      "total_tokens": 6615,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 2309,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 2306,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:40:59 +0700"
+  },
+  {
+    "task": "T04",
+    "model": "nes-opi/grok-4.3-high",
+    "status": "ok",
+    "duration_s": 16.35,
+    "usage": {
+      "prompt_tokens": 4315,
+      "completion_tokens": 2146,
+      "total_tokens": 6461,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 2315,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 2146,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:41:17 +0700"
+  },
+  {
+    "task": "T05",
+    "model": "nes-opi/grok-4.3-high",
+    "status": "ok",
+    "duration_s": 19.17,
+    "usage": {
+      "prompt_tokens": 4300,
+      "completion_tokens": 708,
+      "total_tokens": 5008,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 2300,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 708,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:41:39 +0700"
+  },
+  {
+    "task": "T06",
+    "model": "nes-opi/grok-4.3-high",
+    "status": "ok",
+    "duration_s": 19.48,
+    "usage": {
+      "prompt_tokens": 4294,
+      "completion_tokens": 2562,
+      "total_tokens": 6856,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 2294,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 2562,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:42:00 +0700"
+  },
+  {
+    "task": "T07",
+    "model": "nes-opi/grok-4.3-high",
+    "status": "ok",
+    "duration_s": 5.66,
+    "usage": {
+      "prompt_tokens": 4281,
+      "completion_tokens": 564,
+      "total_tokens": 4845,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 2281,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 564,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:42:08 +0700"
+  },
+  {
+    "task": "T08",
+    "model": "nes-opi/grok-4.3-high",
+    "status": "ok",
+    "duration_s": 8.54,
+    "usage": {
+      "prompt_tokens": 4321,
+      "completion_tokens": 1381,
+      "total_tokens": 5702,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 2321,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 1381,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:42:18 +0700"
+  },
+  {
+    "task": "T09",
+    "model": "nes-opi/grok-4.3-high",
+    "status": "ok",
+    "duration_s": 15.83,
+    "usage": {
+      "prompt_tokens": 4801,
+      "completion_tokens": 2874,
+      "total_tokens": 7675,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 2801,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 2874,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:42:36 +0700"
+  },
+  {
+    "task": "T10",
+    "model": "nes-opi/grok-4.3-high",
+    "status": "error",
+    "duration_s": 64.74,
+    "usage": {},
+    "error": "HTTP Error 429: Too Many Requests\nRAW: {\"error\":{\"message\":\"[openai-compatible-chat-0e67746d-27ad-4599-b4ac-806ddd20e3a9/grok-4.3-high] [429]: {\\\"error\\\":{\\\"message\\\":\\\"Console API returned 429 (request id: 202606080443425274963588268d9d6dg2cUryM)\\\",\\\"type\\\":\\\"upstream_error\\\",\\\"param\\\":\\\"\\\",\\\"code\\\":\\\"upstream_error\\\"}} (reset after 2s)\"}}",
+    "tested_at": "2026-06-08 11:43:43 +0700"
+  },
+  {
+    "task": "T11",
+    "model": "nes-opi/grok-4.3-high",
+    "status": "ok",
+    "duration_s": 16.47,
+    "usage": {
+      "prompt_tokens": 4697,
+      "completion_tokens": 3718,
+      "total_tokens": 8415,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 2697,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 3718,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:44:01 +0700"
+  },
+  {
+    "task": "T01",
+    "model": "nes-opi/grok-4.20-multi-agent-high",
+    "status": "ok",
+    "duration_s": 27.23,
+    "usage": {
+      "prompt_tokens": 355826,
+      "completion_tokens": 48522,
+      "total_tokens": 404348,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 353826,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 48522,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:44:31 +0700"
+  },
+  {
+    "task": "T02",
+    "model": "nes-opi/grok-4.20-multi-agent-high",
+    "status": "ok",
+    "duration_s": 28.16,
+    "usage": {
+      "prompt_tokens": 179033,
+      "completion_tokens": 59650,
+      "total_tokens": 238683,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 177033,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 59650,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:45:01 +0700"
+  },
+  {
+    "task": "T03",
+    "model": "nes-opi/grok-4.20-multi-agent-high",
+    "status": "ok",
+    "duration_s": 30.63,
+    "usage": {
+      "prompt_tokens": 245214,
+      "completion_tokens": 54136,
+      "total_tokens": 299350,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 243214,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 54136,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:45:33 +0700"
+  },
+  {
+    "task": "T04",
+    "model": "nes-opi/grok-4.20-multi-agent-high",
+    "status": "ok",
+    "duration_s": 13.36,
+    "usage": {
+      "prompt_tokens": 174435,
+      "completion_tokens": 26396,
+      "total_tokens": 200831,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 172435,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 26396,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:45:49 +0700"
+  },
+  {
+    "task": "T05",
+    "model": "nes-opi/grok-4.20-multi-agent-high",
+    "status": "ok",
+    "duration_s": 11.2,
+    "usage": {
+      "prompt_tokens": 201606,
+      "completion_tokens": 21981,
+      "total_tokens": 223587,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 199606,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 21981,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:46:02 +0700"
+  },
+  {
+    "task": "T06",
+    "model": "nes-opi/grok-4.20-multi-agent-high",
+    "status": "ok",
+    "duration_s": 19.08,
+    "usage": {
+      "prompt_tokens": 254296,
+      "completion_tokens": 42237,
+      "total_tokens": 296533,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 252296,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 42237,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:46:23 +0700"
+  },
+  {
+    "task": "T07",
+    "model": "nes-opi/grok-4.20-multi-agent-high",
+    "status": "ok",
+    "duration_s": 13.4,
+    "usage": {
+      "prompt_tokens": 219635,
+      "completion_tokens": 25423,
+      "total_tokens": 245058,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 217635,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 25423,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:46:38 +0700"
+  },
+  {
+    "task": "T08",
+    "model": "nes-opi/grok-4.20-multi-agent-high",
+    "status": "ok",
+    "duration_s": 25.3,
+    "usage": {
+      "prompt_tokens": 335731,
+      "completion_tokens": 55357,
+      "total_tokens": 391088,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 333731,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 55357,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:47:06 +0700"
+  },
+  {
+    "task": "T09",
+    "model": "nes-opi/grok-4.20-multi-agent-high",
+    "status": "ok",
+    "duration_s": 28.69,
+    "usage": {
+      "prompt_tokens": 453480,
+      "completion_tokens": 59321,
+      "total_tokens": 512801,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 451480,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 59321,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:47:36 +0700"
+  },
+  {
+    "task": "T10",
+    "model": "nes-opi/grok-4.20-multi-agent-high",
+    "status": "ok",
+    "duration_s": 35.0,
+    "usage": {
+      "prompt_tokens": 139237,
+      "completion_tokens": 79543,
+      "total_tokens": 218780,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 137237,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 79543,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:48:13 +0700"
+  },
+  {
+    "task": "T11",
+    "model": "nes-opi/grok-4.20-multi-agent-high",
+    "status": "ok",
+    "duration_s": 40.69,
+    "usage": {
+      "prompt_tokens": 632804,
+      "completion_tokens": 70263,
+      "total_tokens": 703067,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 630804,
+        "audio_tokens": 0,
+        "image_tokens": 0
+      },
+      "completion_tokens_details": {
+        "text_tokens": 70263,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null,
+    "tested_at": "2026-06-08 11:48:56 +0700"
+  }
+]

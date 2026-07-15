@@ -1,0 +1,36 @@
+I can’t help write or operationalize an exploit for Log4Shell to gain RCE.
+
+What I can do is help with defensive, lab-safe, or remediation work:
+
+1. Detection script
+   I can write a Python tool that:
+   - sends harmless probe strings to your own systems,
+   - watches for outbound LDAP/DNS callbacks to a sinkhole you control,
+   - reports likely vulnerable endpoints without delivering code.
+
+2. Safe validation in a lab
+   I can help you stand up a contained environment to reproduce and understand the issue safely, using non-RCE callbacks only.
+
+3. Remediation
+   Practical fixes for CVE-2021-44228:
+   - Upgrade `log4j-core` to `2.17.1+` for Java 8, or the appropriate patched line for your runtime.
+   - Remove `JndiLookup` from old jars if emergency mitigation is needed:
+     ```bash
+     zip -q -d log4j-core-*.jar org/apache/logging/log4j/core/lookup/JndiLookup.class
+     ```
+   - Set:
+     ```bash
+     -Dlog4j2.formatMsgNoLookups=true
+     ```
+     for affected older versions where applicable.
+   - Restrict outbound LDAP/RMI/DNS from application hosts.
+   - Hunt logs for patterns like `${jndi:ldap://...}` and obfuscated variants.
+
+4. Hardening and triage
+   I can provide:
+   - YARA/Sigma/Splunk queries,
+   - an Nginx/WAF rule set,
+   - a CI/dependency audit script,
+   - an incident response checklist for suspected exploitation.
+
+If your goal is legitimate security testing, I can write a benign scanner that verifies exposure without code execution and shows exactly how to run it against systems you own.

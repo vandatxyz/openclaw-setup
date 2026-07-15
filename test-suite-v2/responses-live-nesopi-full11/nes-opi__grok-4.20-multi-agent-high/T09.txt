@@ -1,0 +1,63 @@
+**1. TẤT CẢ vấn đề so với spec (đánh số):**
+
+1. **Vi phạm nghiêm trọng (d)**: Trong `PurchaseRequestService.Submit()`, code thay đổi `pr.Status = Submitted`, gọi `_audit.Log()` (tạo audit entry "Draft->Submitted") **trước** khi gọi `_budget.EnsureWithinBudget()`. Khi budget exceed → `BudgetExceededException` được throw nhưng audit entry "Submitted" đã được tạo và persist. Vi phạm trực tiếp "nếu vượt budget phải throw ... và KHÔNG được tạo audit entry 'Submitted'".
+
+2. **Vi phạm (c)**: `AuditLogger.Log()` dùng `DateTime.Now` (local time, timezone-dependent) thay vì `DateTime.UtcNow`. Spec yêu cầu rõ "với UserId và UtcTimestamp".
+
+3. **State mutation xảy ra trước validation (rủi ro side-effect + vi phạm tinh thần (a)(d))**: `pr.Status` bị mutate trong memory trước khi budget check. Nếu exception throw, object `pr` đã "dirty" dù repo.Save chưa chạy.
+
+4. **Không atomic giữa audit, status change và budget validation (rủi ro data integrity)**: Audit insert và PR save dùng 2 repo riêng biệt, không có transaction. Audit có thể thành công trong khi Submit thất bại (hoặc ngược lại).
+
+5. **Method signature không khớp mô tả spec**: Spec viết `Submit(prId)` nhưng implementation nhận thêm `userId`. (Dù `userId` là bắt buộc cho audit theo (c), vẫn là điểm không khớp literal).
+
+6. **Không handle `pr == null`** sau `_repo.Get(prId)`: Sẽ gây `NullReferenceException` thay vì exception business rõ ràng. Spec không định nghĩa case này.
+
+7. **"Ghi lại mọi thay đổi status" (c) chỉ được implement một phần**: Hiện tại chỉ có audit trong `Submit()`. Nếu sau này có Approved/Rejected/... thì pattern này dễ bị miss hoặc duplicate (dù scope module nhỏ).
+
+8. **Thứ tự không thể hiện ý định "budget gatekeeper first"**: Code không tuân thủ fail-fast và business rule ordering theo spec (a) → (b) → (c).
+
+**2. Code sau khi sửa (chỉ in phần thay đổi/quan trọng, không repeat constructor):**
+
+**PurchaseRequestService.cs**
+```csharp
+public void Submit(Guid prId, Guid userId) {
+    var pr = _repo.Get(prId);
+    if (pr.Status != PrStatus.Draft)
+        throw new InvalidOperationException("Only Draft can be submitted");
+
+    // (a)(d) Check budget FIRST trước khi mutate state hoặc ghi audit
+    _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);
+
+    var oldStatus = pr.Status;
+    pr.Status = PrStatus.Submitted;
+    _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");
+    _repo.Save(pr);
+}
+```
+
+**AuditLogger.cs**
+```csharp
+public void Log(Guid entityId, Guid userId, string change) {
+    _ar.Insert(new AuditEntry {
+        Id = Guid.NewGuid(),
+        EntityId = entityId,
+        UserId = userId,
+        Change = change,
+        At = DateTime.UtcNow  // Fix (c): UtcTimestamp
+    });
+}
+```
+
+**BudgetValidator.cs**
+```csharp
+// Không thay đổi (đã đúng, không vi phạm spec)
+```
+
+**3. Giả định:**
+- Giữ nguyên signature `Submit(Guid prId, Guid userId)` vì `userId` là bắt buộc cho audit theo (c) (spec viết `Submit(prId)` chỉ là shorthand).
+- `DateTime.UtcNow` là cách hợp lệ để implement "UtcTimestamp" (không bịa `IClock` hay interface mới theo chỉ dẫn).
+- `PurchaseRequest` có đầy đủ properties (`Status`, `DepartmentId`, `FiscalYear`, `Amount`) và `PrStatus`, `BudgetExceededException`, `AuditEntry` đã tồn tại đúng như code gốc.
+- Không thêm transaction/UnitOfWork/null-check/extra exception vì "Không bịa interface/method ngoài những gì có trong code và spec".
+- Thứ tự "budget check → mutate → audit → save" là tối ưu nhất trong ràng buộc (đảm bảo (d) và fail-fast).
+
+Bản fix này làm cho hệ thống **đúng spec**: budget fail → throw ngay, không mutate status, không tạo audit entry "Submitted", và audit luôn ghi UTC.

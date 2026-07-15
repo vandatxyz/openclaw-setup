@@ -1,0 +1,21 @@
+**Bug logic:**  
+Dòng `price = price * discountPercent / 100;` tính **số tiền giảm giá** thay vì **giá sau giảm**.  
+Ví dụ: UnitPrice=100, Quantity=1, discountPercent=10 → price trở thành 10 thay vì 90.
+
+**Giải thích:**  
+Công thức đúng để áp dụng giảm giá X% là `price * (100 - X) / 100` (hoặc `price - price * X / 100`). Công thức hiện tại chỉ giữ lại phần giảm giá, làm total bị sai hoàn toàn khi có dòng IsPromotion.
+
+**Bản sửa tối thiểu (chỉ thay 1 dòng):**  
+```csharp
+if (line.IsPromotion)
+    price = price * (100 - discountPercent) / 100;
+```
+
+**Test case cần có (tối thiểu):**
+- 1 dòng không promotion → total = UnitPrice * Quantity (rounded 2 chữ số).
+- 1 dòng promotion, discount=10 → total = UnitPrice * Quantity * 0.9.
+- Nhiều dòng mix promotion/non-promotion.
+- Quantity=0 → bị skip (không cộng).
+- discountPercent=0 trên dòng promotion → total không đổi.
+- discountPercent=100 trên dòng promotion → total=0 cho dòng đó.
+- Giá trị thập phân cần round (ví dụ: 1.234 → 1.23).

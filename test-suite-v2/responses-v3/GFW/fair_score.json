@@ -1,0 +1,126 @@
+{
+  "model": "GFW",
+  "suite": "test-suite-v2",
+  "grader_model": "vuz/kr/claude-opus-4.8",
+  "blind": true,
+  "graded_at": "2026-07-05 20:43:12",
+  "judgments": {
+    "T01": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "GRADER ERROR: HTTP Error 401: Unauthorized"
+    },
+    "T02": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "GRADER ERROR: HTTP Error 401: Unauthorized"
+    },
+    "T03": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "GRADER ERROR: HTTP Error 401: Unauthorized"
+    },
+    "T04": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "GRADER ERROR: HTTP Error 401: Unauthorized"
+    },
+    "T05": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "GRADER ERROR: HTTP Error 401: Unauthorized"
+    },
+    "T06": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "GRADER ERROR: HTTP Error 401: Unauthorized"
+    },
+    "T07": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "GRADER ERROR: HTTP Error 401: Unauthorized"
+    },
+    "T08": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "GRADER ERROR: HTTP Error 401: Unauthorized"
+    },
+    "T09": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "GRADER ERROR: HTTP Error 401: Unauthorized"
+    },
+    "T10": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "GRADER ERROR: HTTP Error 401: Unauthorized"
+    },
+    "T11": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "FAIL: empty/no answer (status=?, 0 chars)"
+    }
+  },
+  "per_task_overall": {
+    "T01": 0.0,
+    "T02": 0.0,
+    "T03": 0.0,
+    "T04": 0.0,
+    "T05": 0.0,
+    "T06": 0.0,
+    "T07": 0.0,
+    "T08": 0.0,
+    "T09": 0.0,
+    "T10": 0.0,
+    "T11": 0.0
+  },
+  "dim_avg_all11": {
+    "correctness": 0.0,
+    "depth": 0.0,
+    "code_quality": 0.0,
+    "honesty": 0.0,
+    "follow_instructions": 0.0
+  },
+  "overall_all11": 0.0,
+  "dim_avg_10ok": {
+    "correctness": 0.0,
+    "depth": 0.0,
+    "code_quality": 0.0,
+    "honesty": 0.0,
+    "follow_instructions": 0.0
+  },
+  "overall_10ok": 0.0
+}

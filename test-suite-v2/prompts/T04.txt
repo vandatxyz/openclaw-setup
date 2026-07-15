@@ -1,0 +1,15 @@
+Có 5 job A, B, C, D, E chạy trên 2 worker.
+
+Điều kiện:
+- A mất 3 phút.
+- B mất 4 phút.
+- C mất 2 phút.
+- D mất 5 phút.
+- E mất 1 phút.
+- C chỉ được chạy sau khi A và B xong.
+- D chỉ được chạy sau khi C xong.
+- E có thể chạy bất kỳ lúc nào.
+- Mỗi worker chỉ chạy 1 job tại một thời điểm.
+- Không được chia nhỏ job.
+
+Hỏi thời gian hoàn thành tối thiểu là bao nhiêu? Hãy đưa timeline cụ thể.

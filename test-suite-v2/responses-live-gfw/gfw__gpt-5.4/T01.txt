@@ -1,0 +1,114 @@
+Bug logic chính nằm ở dòng xử lý khuyến mãi:
+
+```csharp
+price = price * discountPercent / 100;
+```
+
+## Vì sao sai
+Nếu `discountPercent` là phần trăm giảm giá, thì code hiện tại đang giữ lại **chỉ phần giảm**, không phải **giá sau giảm**.
+
+Ví dụ:
+- `price = 100`
+- `discountPercent = 10`
+
+Code hiện tại cho ra:
+```csharp
+100 * 10 / 100 = 10
+```
+
+Trong khi tổng tiền đúng sau giảm phải là:
+```csharp
+100 * (100 - 10) / 100 = 90
+```
+
+Tức là:
+- code hiện tại cộng **10**
+- đúng phải cộng **90**
+
+## Bản sửa tối thiểu
+Chỉ cần sửa công thức giảm giá:
+
+```csharp
+public decimal CalculateTotal(List<OrderLine> lines, decimal discountPercent)
+{
+    decimal total = 0;
+
+    foreach (var line in lines)
+    {
+        if (line.Quantity == 0) continue;
+
+        var price = line.UnitPrice * line.Quantity;
+
+        if (line.IsPromotion)
+            price = price * (100 - discountPercent) / 100;
+
+        total += price;
+    }
+
+    return Math.Round(total, 2);
+}
+```
+
+## Các điểm còn thiếu thông tin
+Có vài chỗ chưa rõ từ requirement, nên không thể kết luận là bug chắc chắn nếu chưa xác nhận:
+1. `discountPercent` có luôn nằm trong khoảng `0..100` không?
+   - Nếu không, có thể ra giá âm hoặc tăng giá ngoài ý muốn.
+2. `lines` có thể là `null` không?
+   - Nếu có, code sẽ ném exception.
+3. `Quantity` âm có hợp lệ không?
+   - Hiện tại chỉ bỏ qua `Quantity == 0`, còn số âm vẫn bị tính vào total.
+4. Rule làm tròn:
+   - Làm tròn ở cuối tổng như hiện tại, hay làm tròn từng dòng trước khi cộng?
+   - Hai cách có thể cho kết quả khác nhau.
+
+## Test case cần có
+
+### 1. Không có khuyến mãi
+- Input: 1 line, `Quantity=2`, `UnitPrice=50`, `IsPromotion=false`, `discountPercent=10`
+- Expected: `100`
+
+### 2. Có khuyến mãi cơ bản
+- Input: 1 line, `Quantity=1`, `UnitPrice=100`, `IsPromotion=true`, `discountPercent=10`
+- Expected: `90`
+
+### 3. Nhiều dòng, chỉ một số dòng được giảm
+- Input:
+  - line1: `Quantity=1`, `UnitPrice=100`, `IsPromotion=true`
+  - line2: `Quantity=2`, `UnitPrice=50`, `IsPromotion=false`
+  - `discountPercent=10`
+- Expected: `90 + 100 = 190`
+
+### 4. `Quantity == 0` bị bỏ qua
+- Input:
+  - line1: `Quantity=0`, `UnitPrice=999`, `IsPromotion=true`
+  - `discountPercent=10`
+- Expected: `0`
+
+### 5. `discountPercent = 0`
+- Nếu hiểu là không giảm giá:
+  - promo line không bị giảm
+- Input: `Quantity=1`, `UnitPrice=100`, `IsPromotion=true`, `discountPercent=0`
+- Expected: `100`
+
+### 6. `discountPercent = 100`
+- Giảm hết
+- Input: `Quantity=1`, `UnitPrice=100`, `IsPromotion=true`, `discountPercent=100`
+- Expected: `0`
+
+### 7. Kiểm tra rounding tổng cuối cùng
+- Input:
+  - line1: `Quantity=1`, `UnitPrice=10.005`, `IsPromotion=false`
+- Expected theo code hiện tại: `Math.Round(10.005m, 2)`  
+- Cần xác nhận expected đúng theo rule rounding của hệ thống.
+
+### 8. Danh sách rỗng
+- Input: `lines = empty`
+- Expected: `0`
+
+## Nên cân nhắc thêm validation nếu requirement cho phép
+Nếu muốn an toàn hơn, có thể thêm check:
+- `lines == null`
+- `discountPercent < 0 || discountPercent > 100`
+- `Quantity < 0`
+
+Nhưng đây không phải “bản sửa tối thiểu”, vì requirement chưa nói rõ cần validate.

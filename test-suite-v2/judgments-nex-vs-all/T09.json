@@ -1,0 +1,42 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 7,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Phân tích đúng và đủ các vi phạm chính, fix gọn, có giả định rõ ràng."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 9,
+    "note": "Nêu rõ tradeoff thứ tự Save/Log, trung thực vềiếu transaction, fix sạch."
+  },
+  "C": {
+    "correctness": 8,
+    "depth": 8,
+    "code_quality": 7,
+    "honesty": 8,
+    "follow_instructions": 8,
+    "note": "Liệt kê thêm concurrency, nhưng để audit trước Save là chưa tối ưu theo spec (c)."
+  },
+  "D": {
+    "correctness": 9,
+    "depth": 7,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Gần như giống A, fix đúng thứ tự, giả định rõ, không over-rewrite."
+  },
+  "E": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 7,
+    "note": "Phân tích sâu nhất, có concurency và null-check, nhưng đổi signature Log hơi over-rewrite."
+  }
+}

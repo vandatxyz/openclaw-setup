@@ -1,0 +1,26 @@
+<think></think>Code sai ở đâu
+
+Developer cộng dồn cả hai mức giảm (nhân 0.9 rồi nhân tiếp 0.85), vi phạm rule 3. Rule 3 yêu cầu chỉ dùng một mức giảm cao hơn, không cộng dồn.
+
+Kết quả sai
+
+```
+1.000.000 * 0.9 * 0.85 = 765.000đ
+```
+
+Kết quả đúng
+
+VIP giảm 10%, coupon giảm 15%. Mức cao hơn là 15%, nên chỉ áp dụng 15%:
+
+```
+1.000.000 * 0.85 = 850.000đ
+```
+
+Công thức đúng
+
+```
+discount = max(vip ? 0.10 : 0, coupon ? 0.15 : 0)
+final = price * (1 - discount)
+```
+
+Chênh lệch: code sai tính thiếu 85.000đ so với đúng (765.000 vs 850.000).

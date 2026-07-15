@@ -1,0 +1,34 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Xác định đúng bug, sửa tối thiểu, nêu test case, có nhắc thiếu thông tin về khoảng discountPercent và null, nhưng chưa đề cập rounding hay negative quantity."
+  },
+  "B": {
+    "correctness": 8,
+    "depth": 6,
+    "code_quality": 8,
+    "honesty": 6,
+    "follow_instructions": 6,
+    "note": "Phát hiện bug đúng, sửa cơ bản, nhưng không đề cập các điểm mơ hồ như ý nghĩa discountPercent hay thiếu thông tin về null/rounding, test case sơ sài."
+  },
+  "C": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 10,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Xuất sắc: giải thích rõ bug, nêu giả định quan trọng, liệt kê đầy đủ thông tin thiếu, test case toàn diện, sửa tối thiểu."
+  },
+  "D": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 9,
+    "note": "Tốt: sửa bug, thêm guard hợp lý, nêu rõ giả định và thiếu thông tin, test case bao quát. Hơi thêm so với tối thiểu nhưng không ảnh hưởng."
+  }
+}

@@ -1,0 +1,38 @@
+Vì chưa thấy file .razor của bạn nên tôi nói ở mức nguyên nhân khả dĩ, không khẳng định chắc chắn.
+
+## Khi nào @ref được gán
+
+Trong Blazor, `@ref` chỉ được gán sau khi component/element đó thực sự được render vào cây. Cụ thể, biến `@ref` còn `null` cho đến sau lần render mà phần tử đó xuất hiện. Ref được populate ngay trước khi `OnAfterRender`/`OnAfterRenderAsync` của component cha chạy cho lần render tương ứng. Đây là điểm mấu chốt: trước render đầu tiên có chứa component đó, ref luôn null.
+
+## Phân biệt lifecycle (của component cha)
+
+- `OnInitialized` / `OnInitializedAsync`: chạy một lần khi component được khởi tạo. Tại đây chưa có render nào hoàn tất, nên mọi `@ref` đều null. Không được dùng ref ở đây.
+- `OnParametersSet` / `OnParametersSetAsync`: chạy mỗi khi nhận tham số mới (kể cả lần đầu, và mỗi lần re-render do tham số đổi). Vẫn xảy ra trước khi render hoàn tất, nên ref của phần tử mới chưa chắc đã được gán.
+- `OnAfterRender(firstRender)` / `OnAfterRenderAsync`: chạy sau khi DOM đã được cập nhật. Đây là nơi duy nhất chắc chắn ref đã được gán cho những phần tử có mặt trong lần render vừa rồi.
+
+## Nguyên nhân khả dĩ khi đổi sang VIP làm ref VIP null
+
+Đây là các giả thuyết, cần xem file mới xác nhận:
+
+1. Bạn truy cập ref VIP ngay trong cùng frame xử lý sự kiện đổi trạng thái (ví dụ ngay sau khi set biến state, hoặc trong `OnParametersSet`). Lúc đó nhánh `@if` mới chỉ được đánh dấu sẽ render, component VIP chưa render xong nên ref vẫn null. Ref chỉ có giá trị sau render kế tiếp.
+
+2. Khi `@if` chuyển nhánh, component thường bị dispose và component VIP được tạo mới. Trong frame đó, ref cũ (thường) bị set null, ref mới (VIP) chưa được gán cho tới khi render hoàn tất.
+
+3. Hai nhánh `@if/@else` có thể bị Blazor coi như cùng vị trí và diff nhầm, gây tái sử dụng/dispose không như mong đợi. Thêm `@key` khác nhau cho mỗi nhánh có thể ảnh hưởng hành vi này. (Cần xem markup để biết có cần hay không.)
+
+4. Nếu code đọc ref trong một callback bất đồng bộ nhưng `StateHasChanged`/render chưa kịp chạy, ref cũng còn null.
+
+## Cách debug đề xuất
+
+- Log giá trị ref trong `OnAfterRenderAsync`, in cả `firstRender` và trạng thái hiện tại, để xác nhận ref được gán sau render nào:
+```csharp
+protected override void OnAfterRender(bool firstRender)
+{
+    Console.WriteLine($"AfterRender first={firstRender}, isVip={isVip}, vipRef={(vipRef is null ? "null" : "set")}");
+}
+```
+- Kiểm tra chính xác bạn đang đọc ref ở lifecycle/callback nào. Nếu đang đọc trong handler đổi state hoặc `OnParametersSet`, đó là nguyên nhân thời điểm.
+- Nếu cần thao tác với ref VIP ngay sau khi đổi state, hãy dời logic đó sang `OnAfterRender(Async)` và tự kiểm tra điều kiện `isVip && vipRef is not null`, hoặc dùng một cờ "pending action" rồi xử lý trong `OnAfterRender`.
+- Tạm thêm log ở thời điểm set state để xem thứ tự: set state → render → OnAfterRender → ref có giá trị.
+
+Nếu bạn dán đoạn `.razor` của component cha (phần `@if`, khai báo `@ref`, và nơi bạn truy cập ref) cùng đoạn code-behind, tôi sẽ chỉ ra chính xác nguyên nhân thay vì giả thuyết.

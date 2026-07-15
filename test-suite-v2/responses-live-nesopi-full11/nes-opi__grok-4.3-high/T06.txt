@@ -1,0 +1,32 @@
+**Không khẳng định chắc chắn nguyên nhân vì chưa xem file .razor.**
+
+### Khi nào @ref được gán
+- `@ref` được gán bởi Blazor renderer trong quá trình build render tree (sau khi component con được instantiate và parameters được set).
+- Giá trị thường **không có sẵn** ở `OnInitialized` và `OnParametersSet` (các lifecycle này chạy **trước** render).
+- Giá trị **thường đã có** ở `OnAfterRender` / `OnAfterRenderAsync` của component cha (sau khi render pass hoàn tất và component con nằm trong render tree).
+
+### Phân biệt lifecycle liên quan
+- **OnInitialized**: Chỉ chạy lần đầu khi component cha được tạo. Chưa có render → `@ref` hầu như luôn `null`.
+- **OnParametersSet**: Chạy khi parameters thay đổi (kể cả lần đầu). Vẫn trước render → `@ref` có thể vẫn `null`.
+- **OnAfterRender**: Chạy **sau** render. Đây là nơi `@ref` của component con (nếu được render bởi `@if`) thường đã được gán.
+
+### Nguyên nhân có thể xảy ra (không chắc chắn)
+- Code đang đọc `vipRef` ở `OnInitialized` hoặc `OnParametersSet` của cha (hoặc ngay trong event handler sau khi set flag VIP) → render chưa xảy ra nên ref vẫn `null`.
+- Điều kiện `@if` cho VIP component chưa đúng tại thời điểm render (biến flag chưa được cập nhật đúng hoặc không trigger re-render).
+- Khi chuyển trạng thái, component VIP được thêm vào render tree nhưng ref chưa kịp gán vì truy cập quá sớm (sync code sau `StateHasChanged`).
+- Component VIP bị dispose/re-create nhiều lần hoặc điều kiện `@if` phụ thuộc vào giá trị chưa ổn định.
+
+### Đề xuất debug (không cần đoán mò)
+1. Thêm log/console hoặc breakpoint ở **cả 3 lifecycle** của component cha:
+   ```razor
+   @code {
+       protected override void OnInitialized() { Console.WriteLine($"Init - vipRef: {vipRef != null}"); }
+       protected override void OnParametersSet() { Console.WriteLine($"Params - vipRef: {vipRef != null}, isVIP: {isVIP}"); }
+       protected override void OnAfterRender(bool firstRender) { Console.WriteLine($"AfterRender - vipRef: {vipRef != null}, isVIP: {isVIP}"); }
+   }
+   ```
+2. Kiểm tra giá trị biến điều kiện `@if` (ví dụ `isVIP`) ở cùng các lifecycle trên.
+3. Nếu cần dùng ref ngay sau khi đổi trạng thái → di chuyển logic sử dụng ref vào `OnAfterRender` (hoặc dùng `InvokeAsync` + cờ để chờ render tiếp theo).
+4. Thử render cả hai component cùng lúc (tạm thời bỏ `@if`) để xem ref có được gán không.
+
+Nếu vẫn gặp vấn đề, cung cấp đoạn code liên quan (component cha + khai báo @ref + lifecycle) để phân tích cụ thể hơn.

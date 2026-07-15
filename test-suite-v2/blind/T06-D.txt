@@ -1,0 +1,29 @@
+**Nguyên nhân có thể xảy ra:**
+
+`@ref` chỉ được gán **sau khi component con đã render xong**, tức là trong lifecycle `OnAfterRender` / `OnAfterRenderAsync` của component cha. Nó **không** được gán ở `OnInitialized` hay `OnParametersSet`.
+
+Khi bạn dùng `@if` để chuyển đổi giữa 2 component con, Blazor sẽ:
+
+- Hủy component cũ.
+- Tạo component mới (nếu điều kiện đúng).
+- Render lại phần đó.
+
+Lúc này ref của component VIP chỉ được gán **sau render** của lần render mà component VIP xuất hiện. Nếu bạn đọc ref ở `OnParametersSet` (hoặc sớm hơn), hoặc đọc ngay sau khi thay đổi state mà chưa qua render, thì ref sẽ là `null`.
+
+**Phân biệt lifecycle liên quan:**
+
+- `OnInitialized` / `OnInitializedAsync`: Chạy 1 lần khi component được tạo lần đầu. Chưa có render → `@ref` chắc chắn là `null`.
+- `OnParametersSet` / `OnParametersSetAsync`: Chạy khi parameter thay đổi (bao gồm cả lần render đầu). Vẫn có thể chưa có `@ref` nếu component con đang bị `@if` điều khiển.
+- `OnAfterRender` / `OnAfterRenderAsync`: Chạy **sau khi DOM đã được cập nhật**. Đây là nơi `@ref` mới được gán giá trị (nếu component con đang được render).
+
+**Cách debug (không khẳng định chắc chắn):**
+
+1. Kiểm tra bạn đang đọc `@ref` ở method nào (ưu tiên kiểm tra `OnParametersSet` và `OnAfterRender`).
+2. Thêm log hoặc breakpoint ở cả 3 lifecycle:
+   - `OnParametersSet` → in ra VIP ref
+   - `OnAfterRender` → in ra VIP ref
+3. Quan sát:
+   - Nếu ref chỉ khác `null` ở `OnAfterRender` → vấn đề là đọc quá sớm.
+   - Nếu ngay cả `OnAfterRender` cũng `null` → cần kiểm tra điều kiện `@if` và thứ tự render.
+
+Bạn đang đọc ref ở method nào?

@@ -1,0 +1,1 @@
+{ "task": "T01", "model": "kr/claude-sonnet-5-thinking", "status": "fail", "duration_s": .100604877, "usage": {}, "attempt": 999, "content_length": 0, "total_wait_s": 15795, "timestamp": "2026-07-01 23:25:28 +0700" }

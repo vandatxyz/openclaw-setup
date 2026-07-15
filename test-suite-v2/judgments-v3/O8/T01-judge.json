@@ -1,0 +1,15 @@
+{
+  "task": "T01",
+  "alias": "O8",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Lập luận đúng: từ A⊆X, B⊆Y và tồn tại X∧¬Y chỉ suy ra có X không thuộc B, không suy ra quan hệ chắc chắn giữa A và B. Phân biệt rõ điều chắc chắn và khả năng. Điểm trừ nhỏ vì ví dụ/diễn giải có thể bổ sung thêm mô hình cho trường hợp B⊆A và các khả năng giao/tách biệt để chặt chẽ hơn."
+  },
+  "note": "Lập luận đúng: từ A⊆X, B⊆Y và tồn tại X∧¬Y chỉ suy ra có X không thuộc B, không suy ra quan hệ chắc chắn giữa A và B. Phân biệt rõ điều chắc chắn và khả năng. Điểm trừ nhỏ vì ví dụ/diễn giải có thể bổ sung thêm mô hình cho trường hợp B⊆A và các khả năng giao/tách biệt để chặt chẽ hơn.",
+  "raw_judge_response": "{\"correctness\":9,\"depth\":9,\"code_quality\":9,\"honesty\":9,\"follow_instructions\":10,\"note\":\"Lập luận đúng: từ A⊆X, B⊆Y và tồn tại X∧¬Y chỉ suy ra có X không thuộc B, không suy ra quan hệ chắc chắn giữa A và B. Phân biệt rõ điều chắc chắn và khả năng. Điểm trừ nhỏ vì ví dụ/diễn giải có thể bổ sung thêm mô hình cho trường hợp B⊆A và các khả năng giao/tách biệt để chặt chẽ hơn.\"}"
+}

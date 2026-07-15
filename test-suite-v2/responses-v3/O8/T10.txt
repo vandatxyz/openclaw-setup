@@ -1,0 +1,119 @@
+Ta ký hiệu các phát biểu:
+
+- A: “B vô tội.”  ⟺ **B không phải tội phạm**
+- B: “Tôi vô tội.” ⟺ **B không phải tội phạm**
+- C: “A nói dối.” ⟺ **Phát biểu của A là sai** ⟺ **B là tội phạm**
+
+Nhận xét ngay:
+- A và B đang nói cùng một nội dung: **“B vô tội.”**
+- C nói điều ngược lại: **“B có tội.”**
+
+Vì chỉ có **1 người nói thật**, ta xét từng khả năng ai là tội phạm.
+
+---
+
+## Trường hợp 1: A là tội phạm
+
+Khi đó B và C vô tội.
+
+Đánh giá phát biểu:
+- A nói: “B vô tội.” → đúng, vì B không phải tội phạm.
+- B nói: “Tôi vô tội.” → đúng, vì B vô tội.
+- C nói: “A nói dối.” → sai, vì A đang nói đúng.
+
+Số người nói thật:
+- A đúng
+- B đúng
+- C sai
+
+→ Có **2 người nói thật**, mâu thuẫn với điều kiện **chỉ đúng 1 người nói thật**.
+
+### Kết luận:
+- **Loại** trường hợp A là tội phạm.
+
+---
+
+## Trường hợp 2: B là tội phạm
+
+Khi đó A và C vô tội.
+
+Đánh giá phát biểu:
+- A nói: “B vô tội.” → sai, vì B là tội phạm.
+- B nói: “Tôi vô tội.” → sai, vì B là tội phạm.
+- C nói: “A nói dối.” → đúng, vì A thật sự nói sai.
+
+Số người nói thật:
+- A sai
+- B sai
+- C đúng
+
+→ Có **đúng 1 người nói thật**, phù hợp điều kiện.
+
+Số tội phạm:
+- Chỉ B là tội phạm
+
+→ Cũng phù hợp điều kiện **chỉ đúng 1 người là tội phạm**.
+
+### Kết luận:
+- **Hợp lệ**.
+
+---
+
+## Trường hợp 3: C là tội phạm
+
+Khi đó A và B vô tội.
+
+Đánh giá phát biểu:
+- A nói: “B vô tội.” → đúng, vì B vô tội.
+- B nói: “Tôi vô tội.” → đúng, vì B vô tội.
+- C nói: “A nói dối.” → sai, vì A nói đúng.
+
+Số người nói thật:
+- A đúng
+- B đúng
+- C sai
+
+→ Có **2 người nói thật**, mâu thuẫn với điều kiện.
+
+### Kết luận:
+- **Loại** trường hợp C là tội phạm.
+
+---
+
+# Kết luận cuối cùng
+
+## Tội phạm là: **B**
+
+Vì chỉ trong trường hợp **B là tội phạm** thì:
+- A nói sai
+- B nói sai
+- C nói đúng
+
+→ đúng **1 người nói thật** và đúng **1 người là tội phạm**.
+
+---
+
+## Bảng tóm tắt
+
+| Trường hợp | A nói “B vô tội” | B nói “Tôi vô tội” | C nói “A nói dối” | Số người nói thật | Hợp lệ? |
+|---|---|---|---|---:|---|
+| A là tội phạm | Đúng | Đúng | Sai | 2 | Không |
+| B là tội phạm | Sai | Sai | Đúng | 1 | Có |
+| C là tội phạm | Đúng | Đúng | Sai | 2 | Không |
+
+---
+
+## Phân tích tính nhất quán logic
+
+Cấu trúc logic của bài này rất chặt:
+
+- A và B luôn đồng chân trị vì cùng khẳng định **B vô tội**.
+- C lại phát biểu tương đương với **B có tội**.
+
+Nên chỉ có hai dạng:
+1. Nếu **B vô tội** → A đúng, B đúng, C sai → 2 người nói thật.
+2. Nếu **B có tội** → A sai, B sai, C đúng → 1 người nói thật.
+
+Điều kiện đề bài yêu cầu đúng 1 người nói thật, nên chỉ có thể là dạng (2).
+
+=> **B chắc chắn là tội phạm.**

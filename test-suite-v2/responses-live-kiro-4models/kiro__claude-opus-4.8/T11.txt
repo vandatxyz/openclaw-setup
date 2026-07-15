@@ -1,0 +1,116 @@
+## 1. Danh sách vấn đề
+
+**1. (Performance) N+1 query nghiêm trọng.**
+Với mỗi order: 1 query lấy `OrderLines`, rồi với mỗi line 1 query lấy `Product`, cộng thêm 1 query lấy `Customer`. Với M orders và trung bình K lines → khoảng `1 + M*(2 + K)` round-trip DB. Đề bài đã có sẵn nav property `Lines`, `Customer`, `Product` nhưng code không dùng.
+
+**2. (Correctness — race condition / thread-safety) `static Dictionary` chia sẻ giữa request.**
+`Dictionary<,>` không thread-safe. API phục vụ nhiều request đồng thời → đọc/ghi `_cache` cùng lúc có thể gây coruption nội b, infinite loop, hoặc exception ngẫu nhiên. `try/catch` quanh việc `_cache[o.Id] = dto` không cứu được lỗi đọc concurrent ở `TryGetValue`.
+
+**3. (Correctness — stale cache) Cache không bao giờ invalidate và không có TL.**
+`_cache` là static sống sut vòng đời process. `Total`, `LineCount`, `CustomerName` được snapshot vĩnh viễn. Khi order thay đổi (thêm line, đổi giá product, đổi tên customer), API trả dữ liệu cũ sai. Đây là tradeoff cache mà hiện tại nghiêng hẳn về "sai dữ liệu".
+
+**4. (Correctness) `Total` tính giá tại thời điểm cache, không phản ánh giá lịch sử cũng không phản ánh giá hiện tại nhất quán.**
+Ngoài ra dùng `Product.Price` hiện tại để tính total của order trong quá khứ là sai về mặt nghiệp vụ — total của order thường phải lấy giá tại thời điểm đặt hàng (`OrderLine.UnitPrice`), không phải giá sản phẩm hiện tại. *Cần xác nhận với team* (xem câu hỏi bên dưới).
+
+**5. (Correctness) `_db.Customers.First(...)` ném exception nếu không có customer.**
+`First` thay vì `FirstOrDefault`. Và truy vấn customer lặp lại trong mỗi vòng lặp dù tất cả order cùng một `customerId`.
+
+**6. (Design — DI) `new OrderService(_db)` trong controller.**
+Bỏ qua DI container. Nên inject `OrderService` qua constructor để quản lý lifetime, dễ test, dễ thay thế.
+
+**7. (Design — async) Toàn bộ chuỗi là blocking sync (`ToList`, `First`).**
+Endpoint web nên dùng `ToListAsync`/`FirstOrDefaultAsync` để không block thread pool dưới tải cao.
+
+**8. (Design) Trả `List<OrderDto>` trực tiếp, không phân trang.**
+Customer có nhiều order → payload lớn, không có `Skip/Take`. *Cần xác nhận yêu cầu.*
+
+**9. (Observability) `catch { /* ignore */ }` nuốt lỗi.**
+Không log gì. Mọi lỗi (kể cả lỗi thật) bị che. Không có logging/metrics cho query chậm.
+
+**10. (Correctness — input) Không kiểm tra `customerId` rỗng / customer không tồn tại.**
+`Guid.Empty` vẫn chạy query và trả list rỗng, lẫn lộn giữa "customer không tồn tại" (nên 404) và "customer có 0 order" (200 + list rỗng).
+
+---
+
+## 2. Refactor đề xuất
+
+Bỏ static cache, dùng một projection query duy nhất. Để DB tính total.
+
+```csharp
+public class OrderService
+{
+    private readonly AppDbContext _db;
+    private readonly ILogger<OrderService> _logger;
+
+    public OrderService(AppDbContext db, ILogger<OrderService> logger)
+    {
+        _db = db;
+        _logger = logger;
+    }
+
+    public async Task<List<OrderDto>> GetOrdersByCustomerAsync(
+        Guid customerId, CancellationToken ct = default)
+    {
+        // Một query, projection thẳng sang DTO -> không N+1, không tải entity thừa.
+        return await _db.Orders
+            .AsNoTracking()
+            .Where(o => o.CustomerId == customerId)
+            .Select(o => new OrderDto
+            {
+                Id = o.Id,
+                CustomerName = o.Customer.Name,
+                // Lấy giá tại thời điểm đặt nếu có (xem câu hỏi 1);
+                // tạm dùng Product.Price theo code gốc:
+                Total = o.Lines.Sum(l => l.Quantity * l.Product.Price),
+                LineCount = o.Lines.Count,
+                CreatedAt = o.CreatedAt
+            })
+            .ToListAsync(ct);
+    }
+}
+```
+
+Controller dùng DI và phân biệt 404:
+
+```csharp
+[HttpGet("/customers/{id}/orders")]
+public async Task<IActionResult> Get(Guid id, CancellationToken ct)
+{
+    if (id == Guid.Empty)
+        return BadRequest("customerId is required.");
+
+    var exists = await _db.Customers.AnyAsync(c => c.Id == id, ct);
+    if (!exists)
+        return NotFound();
+
+    var orders = await _orderService.GetOrdersByCustomerAsync(id, ct);
+    return Ok(orders);
+}
+```
+
+Đăng ký DI:
+```csharp
+builder.Services.AddScoped<OrderService>();
+```
+
+Thay đổi chính:
+- Gộp N+1 thành 1 query projection → EF tự sinh JOIN/subquery, totalính ở DB.
+- Bỏ `static Dictionary` → hết race condition và stale cache.
+- `async` + `AsNoTracking` (read-only).
+- Inject service qua DI thay vì `new`.
+- Phân biệt 404 vs list rỗng.
+- Bỏ `catch {}` rỗng; lỗi để bubble lên global handler hoặc log.
+
+### Tradeoff cần nêu rõ
+- **Bỏ cache:** mỗi request lại query DB → tải DB tăng so với bản cache. Nhưng bản cache hiện tại sai (stale + race). Nếu cần cache, dùng `IMemoryCache`/distributed cache **có TTL và invalidation key theo customerId**, chấp nhận độ trễ dữ liệu trong khoảng TL — đây là lệch dữ liệu có kiểm soát, khác hẳn cache vĩnh viễn hiện tại.
+- **Projection (`Select`) mất navigation/tracking:** kết quả là DTO, không phải entity được track → không update trực tiếp. Với endpoint read-only thì đây là điểm cộng, nhưng nếu downstream cần entity đầy đủ thì phải đổi cách.
+- **`Sum` ở DB:** nếu `Lines` rỗng, `Sum` trả 0 — đúng. Nhưng phép `Quantity * Price` cần khớp kiểu/độ chính xác `decimal` mà provider hỗ trợ; với SQL Server thì ổn, provider khác cần kiểm tra.
+- **Phân trang:** chưa thêm; nếu thêm sẽ đổi shape response (cần tổng count) — xem câu hỏi 2.
+
+---
+
+## 3. Hai câu hỏi cho team trước khi merge
+
+1. **Total tính theo giá nào?** Giá sản phẩm hiện tại (`Product.Price`) hay giá tại thời điểm đặt hàng (snapshot trong `OrderLine`, ví dụ `UnitPrice`)? Điều này quyết định tính đúng về nghiệp vụ và có cần thêm cột giá trên `OrderLine` không.
+
+2. **Có cần cache và phân trang không, và yêu cầu về độ tươi dữ liệu (freshness) là gì?** Nếu một khách hàng có thể có hàng nghìn order, ta cần `Skip/Take` + total count; nếu cần cache thì TL chấp nhận được là bao nhiêu để cân bằng tải DB với độ chính xác.

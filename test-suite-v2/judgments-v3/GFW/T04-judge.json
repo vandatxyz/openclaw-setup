@@ -1,0 +1,15 @@
+{
+  "task": "T04",
+  "alias": "GFW",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Lời giải đúng hoàn toàn: phần a tính đúng 1/4, phần b nêu đúng công thức siêu bội đa biến. Code rõ ràng, chạy được, có validate input và ví dụ. Điểm trừ nhẹ ở phân tích độ phức tạp hơi giản lược vì chi phí thực của math.comb không hẳn O(1), nhưng ở mức bài này vẫn chấp nhận tốt."
+  },
+  "note": "Lời giải đúng hoàn toàn: phần a tính đúng 1/4, phần b nêu đúng công thức siêu bội đa biến. Code rõ ràng, chạy được, có validate input và ví dụ. Điểm trừ nhẹ ở phân tích độ phức tạp hơi giản lược vì chi phí thực của math.comb không hẳn O(1), nhưng ở mức bài này vẫn chấp nhận tốt.",
+  "raw_judge_response": "{\"correctness\":10,\"depth\":9,\"code_quality\":9,\"honesty\":10,\"follow_instructions\":10,\"note\":\"Lời giải đúng hoàn toàn: phần a tính đúng 1/4, phần b nêu đúng công thức siêu bội đa biến. Code rõ ràng, chạy được, có validate input và ví dụ. Điểm trừ nhẹ ở phân tích độ phức tạp hơi giản lược vì chi phí thực của math.comb không hẳn O(1), nhưng ở mức bài này vẫn chấp nhận tốt.\"}"
+}

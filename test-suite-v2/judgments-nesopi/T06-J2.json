@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Giải thích đúng trọng tâm, phân biệt lifecycle rõ; chỉ có vài snippet như @key/Dispose hơi thiếu chuẩn."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đáp ứng đầy đủ yêu cầu, debug thực tế; phân tích hơi ít edge case hơn A nhưng mã gọn và phù hợp."
+  }
+}

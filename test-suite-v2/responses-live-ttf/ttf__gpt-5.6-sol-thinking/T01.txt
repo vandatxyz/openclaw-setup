@@ -1,0 +1,66 @@
+## Bug logic chính
+
+`discountPercent` theo tên gọi là **phần trăm được giảm**, nhưng code hiện tại lại giữ lại đúng phần trăm đó:
+
+```csharp
+price = price * discountPercent /100;
+``
+
+Ví dụ giá `100`, giảm `20%`: code trả `20`, trong khi giá sau giảm phải là `80`.
+
+## Bản sửa tối thiểu
+
+```csharp
+if (line.IsPromotion)
+   price = price * (100m - discountPercent) /100m;
+``
+
+Hoặc tương đương:
+
+```csharp
+price -= price * discountPercent /100m;
+``
+
+Không cần rewrite phần còn lại.
+
+## Test case cần có
+
+1. **Dòng thường**
+  - `Quantity =2`, `UnitPrice =100`, `IsPromotion = false`, giảm `20%`
+  - Kết quả: `200`
+
+2. **Dòng khuyến mãi**
+  - `Quantity =2`, `UnitPrice =100`, `IsPromotion = true`, giảm `20%`
+  - Kết quả: `160`
+
+3. **Kết hợp dòng thường và khuyến mãi**
+  - Dòng thường: `100`
+  - Dòng khuyến mãi: `200`, giảm `10%`
+  - Kết quả: `280`
+
+4. **Giảm 0%**
+  - Giá khuyến mãi `100`
+  - Kết quả: `100`
+
+5. **Giảm 100%**
+  - Giá khuyến mãi `100`
+  - Kết quả: `0`
+
+6. **Quantity bằng0**
+  - Dòng không được tính vào tổng.
+
+7. **Làm tròn**
+  - Tổng có nhiều hơn2 chữ số thập phân.
+  - Kiểm tra kết quả theo quy tắc làm tròn nghiệp vụ mong muốn.
+
+## Thông tin còn thiếu
+
+Cần làm rõ các quy tắc sau trước khi bổ sung validation:
+
+- `discountPercent` có bắt buộc nằm trong `[0, 100]` không?
+- `Quantity` và `UnitPrice` âm có hợp lệ không?
+- `lines` hoặc phần tử trong `lines` có thể là `null` không?
+- Cần làm tròn từng dòng hay chỉ làm tròn tổng?
+- Khi gặp giá trị midpoint, cần làm tròn kiểu kế toán hay làm tròn về số chẵn?
+
+Nếu `discountPercent` thực ra có nghĩa là **phần trăm giá còn lại** chứ không phải phần trăm giảm, code hiện tại không sai; nhưng tên biến khi đó gây hiểu <think></think>nhầm và nên đổi tên.

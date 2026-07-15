@@ -1,0 +1,28 @@
+<think></think>Không thấy file .razor nên tôi chỉ nêu nguyên nhân khả dĩ, không khẳng định.
+
+Khi nào @ref được gán
+@ref chỉ được gán sau khi component con đã được render vào cây component. Cụ thể Blazor gán giá trị cho field @ref trong pha commit của render, tức là ngay trước OnAfterRender/OnAfterRenderAsync của component cha. Vì vậy:
+
+- Trong OnInitialized: ref luôn null (component con chưa render lần nào).
+- Trong OnParametersSet: ref vẫn null ở lần đầu, và không được đảm bảo đã trỏ tới instance mới ngay sau khi bạn đổi state.
+- Trong OnAfterRender(firstRender): đây là thời điểm sớm nhất ref đã được gán chắc chắn cho những gì vừa render.
+
+Nguyên nhân có thể xảy ra (chưa xác nhận vì chưa thấy code)
+1. Truy cập ref VIP quá sớm. Bạn đổi trạng thái sang VIP rồi đọc `vipRef` ngay trong cùng luồng xử lý (ví dụ trong event handler hay OnParametersSet). Lúc đó chu kỳ render mới chưa hoàn tất nên ref chưa kịp gán, vẫn giữ null.
+
+2. Nhánh @if chưa thực sự render component VIP tại thời điểm đọc. Nếu điều kiện đổi nhưng render chưa chạy (chưa qua OnAfterRender kế tiếp), field vẫn null.
+
+3. Vấn đề diffing/tái sử dụng khi 2 component nằm cùng vị trí trong markup. Blazor có thể xử lý việc thay component ở cùng "slot" theo cách khiến ref cũ bị dọn còn ref mới chưa gán trong khoảnh khắc bạn đọc. Đây là lý do @key thường được khuyến nghị, nhưng cần xem markup mới kết luận được.
+
+4. Đọc nhầm ref. Ví dụ khi ở trạng thái thường, ref VIP đương nhiên null vì component VIP không tồn tại. Cần xác nhận bạn đọc ref VIP đúng lúc nó đang được render.
+
+Cách debug đề xuất
+- Log trong OnAfterRender(bool firstRender) của component cha, in ra `normalRef == null` và `vipRef == null` mỗi lần render, kèm giá trị trạng thái hiện tại. Đây là nơi phản ánh đúng ref sau render.
+- So sánh: đọc ref ngay trong event handler đổi state (kỳ vọng null) rồi đọc lại trong OnAfterRender kế tiếp (kỳ vọng đã có instance). Nếu vẫn null ở OnAfterRender khi đang ở VIP thì vấn đề nằm ở render/markup chứ không phải timing đọc.
+- Kiểm tra bạn có gọi StateHasChanged khi đổi state ngoài luồng event (ví dụ từ callback async) không, để chắc chắn render mới được kích hoạt.
+- Thêm @key riêng cho từng nhánh component trong @if/@else và quan sát xem hành vi có đổi không. Nếu có thay đổi thì hướng nghi vấn là diffing/tái sử dụng.
+- Nếu cần dùng ref ngay sau khi chuyển sang VIP, chuyển logic đó vào OnAfterRenderAsync và chỉ chạy khi trạng thái là VIP và ref khác null, thay vì chạy đồng bộ trong handler.
+
+Nếu bạn dán nội dung file .razro (markup @if/@else, khai báo @ref, và đoạn code đọc ref) thì tôi xác định được nguyên nhân cụ thể thay vì liệt kê khả năng.
+
+Một lưu ý: tôi là Kiro, không phải Claude Code.

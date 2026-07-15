@@ -1,0 +1,42 @@
+**1. Liệt kê TẤT CẢ vấn đề so với spec:**
+
+1. **Vi phạm (d)**: Trong `PurchaseRequestService.Submit`, `_audit.Log(...)` (tạo entry "Draft->Submitted") được gọi **trước** `_budget.EnsureWithinBudget(...)`. Nếu vượt budget → vẫn tạo audit entry "Submitted" rồi mới throw `BudgetExceededException`.  
+2. **Vi phạm (c)**: Trong `AuditLogger.Log`, `At = DateTime.Now` (local time) thay vì UtcTimestamp.  
+3. **Vi phạm thứ tự & (d)**: Status được set và audit được ghi **trước** budget check → nếu exceed thì (b) và (c) đã thực hiện một phần, vi phạm yêu cầu "KHÔNG được tạo audit entry 'Submitted'".  
+4. **Rủi ro thứ tự thực thi**: Budget check nằm sau mutation status + audit → không đảm bảo atomicity theo spec (a)+(b)+(c)+(d).  
+5. **Không vi phạm nhưng không tối ưu**: `InvalidOperationException` khi không phải Draft là hợp lý (không bị spec cấm), nhưng không ảnh hưởng đến các điểm trên.
+
+**2. Bản fix (chỉ phần thay đổi quan trọng):**
+
+**PurchaseRequestService.cs** (phần `Submit`):
+```csharp
+public void Submit(Guid prId, Guid userId) {
+    var pr = _repo.Get(prId);
+    if (pr.Status != PrStatus.Draft)
+        throw new InvalidOperationException("Only Draft can be submitted");
+
+    _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);  // check trước
+
+    var oldStatus = pr.Status;
+    pr.Status = PrStatus.Submitted;
+    _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");
+    _repo.Save(pr);
+}
+```
+
+**AuditLogger.cs** (phần `Log`):
+```csharp
+public void Log(Guid entityId, Guid userId, string change) {
+    _ar.Insert(new AuditEntry {
+        Id = Guid.NewGuid(),
+        EntityId = entityId,
+        UserId = userId,
+        Change = change,
+        At = DateTime.UtcNow   // UtcTimestamp
+    });
+}
+```
+
+**BudgetValidator.cs**: Không thay đổi.
+
+**3. Giả định**: Không có giả định nào ngoài những gì đã có trong code/spec (DateTime.UtcNow là cách tự nhiên để đáp ứng "UtcTimestamp"; không thêm method/interface mới).

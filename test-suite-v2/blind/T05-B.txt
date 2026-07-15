@@ -1,0 +1,8 @@
+Code sai vì nhân cả 2 mức giảm (0.9 * 0.85), dẫn đến giảm chồng 23.5% thay vì chỉ lấy mức cao hơn.
+
+Kết quả sai: 765000  
+Kết quả đúng: 850000  
+
+Công thức đúng:  
+`final = price * 0.85`  
+(hoặc `price * (1 - max(0.1, 0.15))`)

@@ -1,0 +1,63 @@
+```csharp
+using System.Text;
+
+public static string? NormalizeSku(string? input)
+{
+   if (input is null)
+       return null;
+
+   string value = input.Trim().ToUpperInvariant();
+
+   if (value.Length ==0)
+       return null;
+
+   var result = new StringBuilder(value.Length);
+   bool inWhitespace = false;
+
+   foreach (char c in value)
+   {
+       if (char.IsWhiteSpace(c))
+       {
+           if (!inWhitespace)
+               result.Append('-');
+
+           inWhitespace = true;
+           continue;
+       }
+
+       inWhitespace = false;
+
+       if ((c >= 'A' && c <= 'Z') ||
+           (c >= '0' && c <= '9') ||
+           c == '-' ||
+           c == '_')
+       {
+           result.Append(c);
+       }
+   }
+
+   return result.Length ==0 ? null : result.ToString();
+}
+``
+
+### Test case
+
+| Input | Kết quả |
+|---|---|
+ `null` | `null` |
+| `""` | `null` |
+| `"  "` | `null` |
+| `"\tab \r\n cd\n"` | `"AB-CD"` |
+| `"café"` | `"CAF"` |
+| `"你好"` | `null` |
+| `"a@b#c"` | `"ABC"` |
+| `"---"` | `"---"` |
+| `"a-b_c"` | `"A-B_C"` |
+| `" ab c "` | `"AB-C"` |
+
+Edge case:
+- Dùng `ToUpperInvariant()` để kết quả không phụ thuộc locale hệ thống.
+- `char.IsWhiteSpace` nhận diện cả space, tab, newline và nhiều loại Unicode whitespace.
+- Ký tự Unicode không thuộc `A-Z` bị xóa, không được chuyển tự; ví dụ `É` không thành `E`.
+- `-` và `_` được giữ nguyên, kể cả khi lặp liên tiếp.
+- Vì các bước áp dụng đúng thứ tự, ký tự bị xóa có thể để lại dấu `-` ở đầu/cuối hoặc liên tiếp; ví dụ `"a @ b"<think></think>` thành `"A--B"`.

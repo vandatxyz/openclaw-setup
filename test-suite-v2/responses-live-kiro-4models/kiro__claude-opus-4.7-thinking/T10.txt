@@ -1,0 +1,49 @@
+# Lời giải
+
+## 1. Lịch tối ưu — Makespan = 27 phút
+
+**Phân loại job:**
+- Type A (xử lý): J1=10, J3=7, J5=6, J7=11 → tổng 34
+- Type B (xử lý): J2=8, J4=12, J6=9, J8=5 → tổng 34
+- Tổng xử lý toàn bộ: 68 phút
+
+**Lịch chi tiết:**
+
+| Máy | Job | Loại | Start | EndGhi chú setup |
+|-----|------|-------|------------|
+| M1  | J1  | A    | 0     | 10  | job đầu, không setup |
+| M1  | J3  | A    | 12    | 19  | setup 2 (A→A) |
+| M1  | J5  | A    | 21    | 27  | setup 2 (A→A) |
+| M2  | J4  | B    | 0     | 12  | job đầu |
+| M2  | J7  | A    | 16    | 27  | setup 4 (B→A) |
+| M3  | J2  | B    | 0     | 8   | job đầu |
+| M3  | J6  | B    | 10    | 19  | setup 2 (B→B) |
+| M3  | J8  | B    | 21    | 26  | setup 2 (B→B) |
+
+**Kiểm tra cộng dồn:**
+- M1: 10 + 2 + 7 + 2 + 6 = **27**
+- M2: 12 + 4 + 11 = **27**
+- M3: 8 + 2 + 9 + 2 + 5 = **26**
+- **Makespan = max(27, 27, 26) = 27** ✓
+
+## 2. Chứng minh tối ưu
+
+**Lower bound bằng đếm setup:**
+
+Với 8 job chia trên 3 máy (mỗi máy ≥ 1 job), tổng số lần setup = 8 − 3 = **5 setup**.
+
+*Liệu có thể đạt makespan = 26?* Khi đó tổng (xử lý + setup) ≤ 3·26 = 78, nên tổng setup ≤ 78 − 68 = 10. Với 5 setup, mỗi setup phải đúng 2 phút, tức **mọi cặp liên tiếp trên cùng máy đều cùng loại** ⇒ mỗi máy chỉ chứa job thuộc một loại duy nhất.
+
+Nhưng có 4 job loại A và 4 job loại B. Nếu cả 3 máy đều "thuần loại", thì hai loại A và B phải được phân vào các nhóm máy riêng biệt; nhóm phụ trách 4 job cùng loại sẽ tốn ≥ 34 + 3·2 = 40 phút (hoặc nhóm 3+1 có máy chứa ≥ 3 job cùng loại tốn ≥ một mức rất cao). Mọi phân hoạch thuần loại đều buộc một máy ≥ 27. Mâu thuẫn.
+
+⇒ Phải có **ít nhất 1 setup loại = 4** (cross-type). Tổng setup ≥ 4 + 4·2 = 12 ⇒ tổng work ≥ 80 ⇒ makespan ≥ ⌈80/3⌉ = **27**.
+
+**Lower bound khác (cũng thoả mãn):** job dài nhất J4 = 12, nên makespan ≥ 12 — yếu hơn bound trên.
+
+Vì đã xây được lịch đạt 27 và đã chứng minh bound dưới = 27, **27 là tối ưu tuyệt đối**.
+
+## 3. Tóm lại
+
+- **Makespan tối ưu: 27 phút** (chắc chắn, không phải gần đúng).
+- Lower bound = 27 (từ argument đếm setup), uper bound = 27 (từ lịch ở trên)⇒ trùng.
+- Lịch không duy nhất: ví dụ có thể hoán đổi thứ tự trong M1 hoặc M3 (vì các job cùng loại), miễn không làm lệch makespan.

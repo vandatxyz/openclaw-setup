@@ -1,0 +1,42 @@
+Code sai vì **đã cộng dồn/áp dụng tuần tự cả 2 giảm giá**:
+
+```java
+final = price * 0.9 * 0.85
+```
+
+Trong khi rule nói: nếu vừa VIP vừa có coupon thì **chỉ dùng mức giảm cao hơn**, không cộng dồn.
+
+Với đơn hàng `1.000.000đ`:
+
+### Kết quả sai
+
+```text
+1.000.000 * 0.9 * 0.85 = 765.000đ
+```
+
+### Kết quả đúng
+
+VIP giảm 10%, coupon giảm 15% ⇒ chọn mức cao hơn là **15%**.
+
+```text
+1.000.000 * 0.85 = 850.000đ
+```
+
+### Công thức đúng
+
+```java
+discount = Math.max(isVip ? 0.10 : 0, hasCoupon ? 0.15 : 0);
+finalPrice = price * (1 - discount);
+```
+
+Hoặc trong case cụ thể này:
+
+```java
+finalPrice = price * 0.85;
+```
+
+Code sai làm giảm quá mức:
+
+```text
+850.000 - 765.000 = 85.000đ
+```

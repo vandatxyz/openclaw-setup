@@ -1,0 +1,70 @@
+Phân tích theo spec. Tôi không bịa thêm interface/method, chỉ dùng những gì có trong code.
+
+## 1. Các vấn đề so với spec
+
+1. Sai thứ tự: audit log được ghi TRƯỚC khi kiểm tra budget. Trong `Submit`, dòng `_audit.Log(...)` chạy trước `_budget.EnsureWithinBudget(...)`. Nếu vượt budget, entry `"Draft->Submitted"` đã được tạo rồi mới throw. Vi phạm trực tiếp điều (d) (vượt budget thì KHÔNG được tạo audit entry "Submitted").
+
+2. Mutate status trước khi check budget: `pr.Status = PrStatus.Submitted` được gán trước `EnsureWithinBudget`. Dù `Save` nằm sau và không chạy khi exception, đối tượng `pr` lấy từ `_repo.Get` đã bị thay đổi trong bộ nhớ. Nếu repo theo dõi entity (ví dụ EF change-tracking), trạng thái bẩn này có thể bị flush ngoài ý muốn. Rủi ro cho (b)/(d).
+
+3. Dùng `DateTime.Now` thay vì `DateTime.UtcNow` trong `AuditLogger.Log`. Spec (c) yêu cầu UtcTimestamp. Vi phạm (c).
+
+4. Không null-check kết quả `_repo.Get(prId)`. Nếu PR không tồn tại và `Get` trả null, `pr.Status` ném `NullReferenceException` thay vì lỗi nghiệp vụ rõ ràng. Rủi ro robustness (không phải điều khoản spec cụ thể).
+
+5. Không có ranh giới transaction giữa `Save` và `Log` (và ở bản gốc, audit ghi trước cả `Save`). Nếu `Save` thất bại sau khi đã ghi audit, hoặc audit thất bại sau khi đã `Save`, dữ liệu lệch nhau. Spec (c) nói "ghi lại mọi thay đổi status" nhưng các interface được cấp không cung cấp cơ chế transaction, nên không thể đảm bảo nguyên tử hoàn toàn. Ghi nhận như giới hạn (xem giả định).
+
+Điểm (a) logic so sánh `amount > remaining` là đúng. Điểm (b) chuyển Draft -> Submitted có thực hiện, chỉ sai thứ tự.
+
+## 2. Bản fix
+
+### PurchaseRequestService.cs
+
+Đưa budget check lên trước mọi mutation và audit; chỉ ghi audit sau khi `Save` thành công.
+
+```csharp
+public void Submit(Guid prId, Guid userId) {
+    var pr = _repo.Get(prId);
+    if (pr == null)                                   // giả định: Get trả null khi không tìm thấy
+        throw new InvalidOperationException("PR not found");
+    if (pr.Status != PrStatus.Draft)
+        throw new InvalidOperationException("Only Draft can be submitted");
+
+    // (a)+(d): kiểm tra budget TRƯỚC khi đổi status / ghi audit.
+    // Nếu vượt -> BudgetExceededException ném ra ở đây, không tạo audit entry nào.
+    _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);
+
+    var oldStatus = pr.Status;
+    pr.Status = PrStatus.Submitted;                   // (b)
+    _repo.Save(pr);
+
+    // (c): chỉ ghi audit sau khi đã persist thành công.
+    _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");
+}
+```
+
+### BudgetValidator.cs
+
+Không cần thay đổi. Logic `amount > remaining` đúng với (a) và đã ném `BudgetExceededException` đúng với (d).
+
+### AuditLogger.cs
+
+Đổi `DateTime.Now` -> `DateTime.UtcNow`.
+
+```csharp
+public void Log(Guid entityId, Guid userId, string change) {
+    _ar.Insert(new AuditEntry {
+        Id = Guid.NewGuid(),
+        EntityId = entityId,
+        UserId = userId,
+        Change = change,
+        At = DateTime.UtcNow            // (c): UtcTimestamp
+    });
+}
+```
+
+## 3. Giả định
+
+- `IPrRepo.Get` trả về `null` khi không tìm thấy PR. Nếu thực tế `Get` tự ném exception, null-check chỉ là vô hại, không gây sai. Tôi thêm vì spec/code không mô tả hành vi khi không tìm thấy.
+- `AuditEntry.At` nhận kiểu `DateTime` (suy ra từ việc bản gốc gán `DateTime.Now`). Tôi giữ nguyên kiểu, chỉ đổi sang UTC.
+- Các interface được cấp (`IPrRepo`, `IBudgetRepo`, `IAuditRepo`) không có API transaction, nên tôi không thể đảm bảo nguyên tử giữa `Save` và `Log`. Đặt `Log` sau `Save` là lựa chọn an toàn nhất với (d) (không ghi audit khi chưa persist). Nếu cần đảm bảo (c) tuyệt đối khi `Log` lỗi sau `Save`, cần một cơ chế transaction/outbox không có trong dữ liệu được cung cấp — đây là dữ liệu còn thiếu.
+
+Tôi chưa biên dịch/chạy được vì chỉ có 3 file trích đoạn, thiếu định nghĩa `IPrRepo`, `IBudgetRepo`, `IAuditRepo`, `PrStatus`, `AuditEntry`, `BudgetExceededException` và `PurchaseRequest`. Các phần này không được cấp nên tôi không xác minh build.

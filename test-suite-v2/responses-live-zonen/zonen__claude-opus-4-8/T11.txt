@@ -1,0 +1,106 @@
+<think></think>## 1. Liệt kê vấn đề
+
+**Performance:**
+1. **N+1 Query Problem**: Với mỗi order, code thực hiện query riêng cho OrderLines, và với mỗi line lại query Product, cùng query Customer. Với M orders và N lines/order, số query có thể lên đến M + M*N + M (Orders, OrderLines, Products, Customers) → chậm nghiêm trọng.
+2. **Unbounded Static Cache**: Dictionary static không có giới hạn (no eviction policy) → rủi ro memory leak khi số lượng order lớn.
+
+**Correctness:**
+3. **Cache Invalidation Missing**: Cache không bao giờ được invalidate khi dữ liệu Order/OrderLine/Product thay đổi → trả về dữ liệu cũ, inconsistency.
+4. **Silent Exception Swallowing**: `try-catch` bỏ qua mọi exception khi cache → lỗi out-of-memory, concurrency có thể bị che giấu.
+5. **Null Handling Inconsistent**: Dùng `product?.Price ?? 0` che giấu lỗi data integrity (productId không tồn tại). `First` trên Customer sẽ throw nếu không tìm thấy → xử lý không đồng nhất.
+
+**Design:**
+6. **Single Responsibility Violation**: OrderService vừa là repository (truy vấn), vừa là service (tính toán), vừa là cache manager → khó test, khó bảo trì.
+7. **Direct DbContext in Endpoint**: Controller `new OrderService(_db)` trực tiếp → vi phạm Dependency Injection, khó mock/test.
+8. **Synchronous I/O**: Dùng `ToList()`, `FirstOrDefault()` blocking → chặn thread pool, không scale tốt.
+
+**Observability:**
+9. **No Logging/Metrics**: Không log số lượng query, thời gian thực thi, cache hit/miss → khó debug performance.
+
+---
+
+## 2. Đề xuất refactor
+
+### Refactor chính (ưu tiên):
+- **Thay N+1 bằng single projection query**:
+  ```csharp
+  public async Task<List<OrderDto>> GetOrdersByCustomerAsync(Guid customerId) {
+      return await _db.Orders
+          .Where(o => o.CustomerId == customerId)
+          .Select(o => new OrderDto {
+              Id = o.Id,
+              CustomerName = o.Customer.Name, // Giả sử Customer không null (FK đảm bảo)
+              Total = o.Lines.Sum(l => l.Product.Price * l.Quantity),
+              LineCount = o.Lines.Count(),
+              CreatedAt = o.CreatedAt
+          })
+          .ToListAsync();
+  }
+  ```
+  **Tradeoff**: 
+  - ✅ Một query duy nhất, EF Core sinh SQL với JOIN và SUM.
+  - ❌ Mất khả năng lazy load navigation properties sau này (nhưng DTO không cần).
+  - ❌ Nếu cần filter product (ví dụ: `Product.IsActive`), phải thêm điều kiện trong projection.
+
+- **Xóa cache hoặc thay bằng `IMemoryCache` có policy**:
+  - Nếu dữ liệu ít thay đổi, cache theo `customerId` với expiration (ví dụ: 5 phút):
+    ```csharp
+    var cacheKey = $"OrdersByCustomer:{customerId}";
+    if (_cache.TryGetValue(cacheKey, out List<OrderDto> cached)) 
+        return cached;
+    
+    var orders = await QueryProjectionAsync(customerId);
+    _cache.Set(cacheKey, orders, TimeSpan.FromMinutes(5));
+    return orders;
+    ```
+  - **Tradeoff**: Cache giảm load DB nhưng có thể lệch dữ liệu trong 5 phút. Cần đánh giá business requirement: real-time hay có thể chấp nhận eventual consistency?
+
+- **Áp dụng DI và async**:
+  ```csharp
+  public interface IOrderService {
+      Task<List<OrderDto>> GetOrdersByCustomerAsync(Guid customerId);
+  }
+  
+  public class OrderService : IOrderService {
+      private readonly AppDbContext _db;
+      private readonly ILogger<OrderService> _logger;
+      private readonly IMemoryCache _cache; // optional
+      
+      public OrderService(AppDbContext db, ILogger<OrderService> logger, IMemoryCache cache) {
+          _db = db;
+          _logger = logger;
+          _cache = cache;
+      }
+      // ... phương thức async với logging
+  }
+  
+  // Controller:
+  [HttpGet("/customers/{id}/orders")]
+  public async Task<IActionResult> Get(Guid id) {
+      var result = await _orderService.GetOrdersByCustomerAsync(id);
+      return Ok(result);
+  }
+  ```
+
+- **Thêm logging và xử lý null rõ ràng**:
+  ```csharp
+  try {
+      var orders = await ... // projection
+      _logger.LogInformation("Fetched {Count} orders for customer {CustomerId} in {Elapsed}ms", 
+          orders.Count, customerId, stopwatch.ElapsedMilliseconds);
+      return orders;
+  } catch (Exception ex) {
+      _logger.LogError(ex, "Failed to fetch orders for customer {CustomerId}", customerId);
+      throw; // hoặc trả về lỗi phù hợp
+  }
+  ```
+
+---
+
+## 3. 2 câu hỏi cho team trước khi merge
+
+1. **Cache strategy**: Chúng ta có thực sự cần cache kết quả `GetOrdersByCustomer` không? Nếu có, nên cache theo `customerId` (toàn bộ list) hay theo từng `orderId`? Expiration time bao lâu? Làm thế nào để invalidate cache khi có thay đổi order (ví dụ: publish domain event `OrderUpdated` để xóa cache)?
+2. **Data integrity**: Projection hiện tại giả định `o.Customer` và `l.Product` không null. Nếu dữ liệu có thể vi phạm (orphaned records), chúng ta nên:
+   - Filter bỏ các order/line có null (business rule cho phép)?
+   - Hay throw exception để phát hiện data corruption sớm?
+   - Có cần thêm validation ở tầng khác không?

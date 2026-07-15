@@ -1,0 +1,32 @@
+Vì chưa thấy code `.razor` cụ thể (cha, con VIP, con thường), tôi chỉ có thể liệt kê các nguyên nhân *có khả năng* xảy ra dựa trên cơ chế Blazor, không khẳng định chắc cái nào đúng cho case của bạn.
+
+## Khi nào `@ref` được gán
+
+`@ref` không được gán ngay khi bạn đổi biến trạng thái (`isVip = true`). Thứ tự thực tế là:
+
+1. Bạn đổi state (thường trong event handler) → Blazor lên lịch render lại (`StateHasChanged` tự động sau event handler đồng bộ).
+2. Blazor build lại render tree → nếu `@if` chuyển sang nhánh true, component VIP mới được **tạo và render**.
+3. Sau khi render xong, field `@ref` mới được gán giá trị instance component.
+4. Ngay sau đó, `OnAfterRender`/`OnAfterRenderAsync` của cha và con được gọi.
+
+Nói cách khác: **ref chỉ có giá trị sau khi render nhánh đó hoàn tất, sớm nhất là đọc được trong `OnAfterRender`, không đọc được trong `OnInitialized` hay `OnParametersSet` của lần render đó.**
+
+## Nguyên nhân có thể
+
+1. **Đọc ref quá sớm** — nếu code truy cập `vipRef` ngay trong dòng lệnh sau `isVip = true` (cùng method, đồng bộ), UI chưa render lại nên ref vẫn null. Đây là nguyên nhân phổ biến nhất.
+2. **Đọc trong `OnInitialized`/`OnParametersSet` của component cha** — hai lifecycle này chạy *trước* khi cây render (bao gồm nhánh `@if`) được dựng, nên component con VIP chưa tồn tại → ref chắc chắn null tại thời điểm đó.
+3. **Đọc trong `OnAfterRender` nhưng sai điều kiện `firstRender`** — nếu bạn chỉ xử lý khi `firstRender == true`, mà lần đổi sang VIP không phải lần render đầu tiên của cha (chỉ là lần đầu của con), logic có thể bỏ qua nhầm.
+4. **Component VIP bị dispose/tạo lại liên tục** — nếu có `@key` không ổn định hoặc điều kiện `@if` đổi qua đổi lại nhanh, ref có thể trỏ tới instance cũ đã bị loại bỏ trước khi bạn đọc.
+5. **Exception bị nuốt trong quá trình render** — nếu component VIP throw exception khi khởi tạo, Blazor có thể không set được ref, và exception không hiển thị rõ nếu không có `ErrorBoundary`.
+
+## Cách debug
+
+- Cho tôi xem đoạn `.razor` của cha (chỗ khai báo `@ref`, chỗ đổi state, chỗ dùng ref) và của component VIP — đây là bước cần thiết để xác định đúng nguyên nhân, không thể suy đoán tiếp nếu thiếu.
+- Thêm log tại các điểm:
+  - Ngay sau khi set `isVip = true`.
+  - Trong `OnAfterRender(bool firstRender)` của cả cha và con VIP.
+  - Ngay tại chỗ bạn đang đọc ref (log giá trị null/not-null + thời điểm).
+- Nếu bạn cần dùng ref ngay sau khi đổi state, thử gọi `StateHasChanged()` rồi `await Task.Yield();` hoặc chuyển logic dùng ref sang `OnAfterRenderAsync` — xem log có đổi hành vi không.
+- Kiểm tra có `@key` trên nhánh `@if` hay không, và có `ErrorBoundary` bọc quanh không để loại trừ khả năng exception bị nuốt.
+
+Cho tôi xem code cụ thể thì tôi mới khẳng định được nguyên nhân chính xác.

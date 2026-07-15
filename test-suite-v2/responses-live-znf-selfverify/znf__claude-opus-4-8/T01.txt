@@ -1,0 +1,87 @@
+## Phân tích bug
+
+### Bug chính (logic sai nghiêm trọng)
+
+**Vị trí:** dòng `price = price * discountPercent / 100`
+
+**Vấn đề:** Công thức đang **nhân với** `discountPercent / 100` thay vì **giảm đi** phần trăm đó.
+
+| `discountPercent` | Hành vi hiện tại (sai) | Hành vi đúng |
+|---|---|---|
+| 10 | `price * 0.10` → còn **10%** giá gốc | `price * 0.90` → còn **90%** giá gốc |
+| 50 | `price * 0.50` → còn **50%** giá gốc | `price * 0.50` → còn **50%** giá gốc (trùng hợp) |
+| 100 | `price * 1.00` → giữ nguyên | `price * 0.00` → **miễn phí** |
+
+→ Kết quả: mọi đơn hàng promotion đều bị tính sai (quá rẻ hoặc đúng bằng trùng hợp), và không có validation nên `discountPercent > 100` sẽ khiến giá **tăng** thay vì giảm.
+
+---
+
+### Các vấn đề phụ (thiếu defensive coding)
+
+1. **`lines` null** → `NullReferenceException` ngay lập tức.
+2. **`discountPercent` không được validate** → giá trị âm hoặc > 100 làm logic vỡ hoàn toàn.
+3. **Rounding chỉ ở cuối** → lỗi tích lũy floating-point khi có nhiều dòng; hành vi có thể không đúng với yêu cầu nghiệp vụ (không chắc round từng dòng hay cuối cùng).
+
+---
+
+## Bản sửa tối thiểu
+
+```csharp
+public decimal CalculateTotal(List<OrderLine> lines, decimal discountPercent)
+{
+    if (lines == null) throw new ArgumentNullException(nameof(lines));
+    if (discountPercent < 0 || discountPercent > 100)
+        throw new ArgumentOutOfRangeException(nameof(discountPercent),
+            "discountPercent phải nằm trong khoảng [0, 100].");
+
+    decimal total = 0;
+    foreach (var line in lines)
+    {
+        if (line.Quantity <= 0) continue;
+
+        var price = line.UnitPrice * line.Quantity;
+
+        if (line.IsPromotion)
+            price *= (100 - discountPercent) / 100m;
+
+        total += price;
+    }
+    return Math.Round(total, 2);
+}
+```
+
+**Thay đổi duy nhất trong logic:** `discountPercent / 100` → `(100 - discountPercent) / 100m`
+- Thêm `m` suffix để ép decimal arithmetic (tránh implicit cast sang double).
+- `Quantity <= 0` thay vì `== 0` để bỏ qua cả số âm nếu có.
+
+> **Lưu ý:** Nếu nghiệp vụ yêu cầu round **từng dòng** trước khi cộng, cần thêm `Math.Round(price, 2)` sau mỗi dòng. Hiện chưa đủ thông tin để xác nhận, nên giữ nguyên round cuối cùng.
+
+---
+
+## Test case cần có
+
+| # | Mô tả | `lines` | `discountPercent` | Expected |
+|---|---|---|---|---|
+| 1 | Không có promotion | 1 dòng: qty=2, price=100, IsPromotion=false | 10 | 200.00 |
+| 2 | **Promotion 10%** (kiểm tra bug chính) | 1 dòng: qty=2, price=100, IsPromotion=true | 10 | 180.00 |
+| 3 | Promotion 50% | 1 dòng: qty=1, price=100, IsPromotion=true | 50 | 50.00 |
+| 4 | Promotion 100% (miễn phí) | 1 dòng: qty=1, price=100, IsPromotion=true | 100 | 0.00 |
+| 5 | Không có discount (0%) | 1 dòng: qty=1, price=100, IsPromotion=true | 0 | 100.00 |
+| 6 | Quantity = 0 (bỏ qua) | 1 dòng: qty=0, price=100, IsPromotion=true | 10 | 0.00 |
+| 7 | Quantity âm (bỏ qua) | 1 dòng: qty=-1, price=100, IsPromotion=true | 10 | 0.00 |
+| 8 | Mixed: có promotion và không | 2 dòng: (qty=1,100,false) + (qty=1,100,true) | 20 | 100 + 80 = 180.00 |
+| 9 | Nhiều dòng promotion | 2 dòng: cả 2 IsPromotion=true, qty=1, price=100 | 10 | 90 + 90 = 180.00 |
+| 10 | Rounding cuối cùng | 3 dòng: mỗi dòng price=10, IsPromotion=true, discount=33.33 | 33.33 | 3 × 6.667 → round 20.00 |
+| 11 | `discountPercent > 100` | 1 dòng promotion | 150 | **Throw** ArgumentOutOfRangeException |
+| 12 | `discountPercent` âm | 1 dòng promotion | -10 | **Throw** ArgumentOutOfRangeException |
+| 13 | `lines = null` | null | 10 | **Throw** ArgumentNullException |
+| 14 | `lines` rỗng | `[]` | 10 | 0.00 |
+
+---
+
+## Tự kiểm tra
+
+- **Đã kiểm lại:** Công thức `(100 - discountPercent) / 100` với discount=10 → `90/100 = 0.9`, price=200 → 180 ✓
+- **Kết quả ổn định:** Có
+- **Độ chắc chắn:** Cao — bug xác định rõ từ source code, không cần thông tin bổ sung
+- **Điểm chưa chắc:** Việc có nên round từng dòng hay chỉ cuối cùng phụ thuộc nghiệp vụ, chưa đủ dữ kiện để quyết định → đã giữ nguyên behavior cũ (round cuối)

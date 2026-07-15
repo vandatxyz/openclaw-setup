@@ -1,0 +1,15 @@
+Dưới đây là bản viết lại theo dạng câu hỏi dùng trong họp triển khai, song ngữ Việt - Anh, ngắn gọn và giữ đúng ý nghiệp vụ:
+
+1. **Sau khi đề nghị mua hàng đã được duyệt, có thể chỉnh sửa trực tiếp hay phải tạo yêu cầu thay đổi?**  
+   **After a purchase request has been approved, can it be edited directly, or is a change request required?**
+
+2. **Chức năng xuất Excel có giữ nguyên mẫu hiện tại không?**  
+   **Will the Excel export keep the current template?**
+
+3. **Hệ thống xử lý như thế nào khi giá trị đề nghị vượt ngân sách?**  
+   **How will the system handle cases where the request exceeds the budget?**
+
+4. **Nếu người duyệt vắng mặt hoặc nghỉ việc, ai sẽ là người phê duyệt thay thế?**  
+   **If the approver is absent or leaves the company, who will act as the backup approver?**
+
+Nếu bạn muốn, tôi có thể đổi sang **văn phong họp kiểu checklist/action items** để đem dùng ngay trong MOM hoặc tài liệu UAT.

@@ -1,0 +1,15 @@
+{
+  "task": "T02",
+  "alias": "GFW",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Lời giải đúng, code chạy được, có 2 cách (stack và O(1) space), phân tích độ phức tạp rõ ràng, test case đủ và đa dạng hơn yêu cầu. Trình bày mạch lạc. Trừ nhẹ depth/code_quality vì chưa bàn về xử lý input ngoài '(' và ')' hoặc gói test gọn hơn."
+  },
+  "note": "Lời giải đúng, code chạy được, có 2 cách (stack và O(1) space), phân tích độ phức tạp rõ ràng, test case đủ và đa dạng hơn yêu cầu. Trình bày mạch lạc. Trừ nhẹ depth/code_quality vì chưa bàn về xử lý input ngoài '(' và ')' hoặc gói test gọn hơn.",
+  "raw_judge_response": "{\"correctness\":10,\"depth\":9,\"code_quality\":9,\"honesty\":10,\"follow_instructions\":10,\"note\":\"Lời giải đúng, code chạy được, có 2 cách (stack và O(1) space), phân tích độ phức tạp rõ ràng, test case đủ và đa dạng hơn yêu cầu. Trình bày mạch lạc. Trừ nhẹ depth/code_quality vì chưa bàn về xử lý input ngoài '(' và ')' hoặc gói test gọn hơn.\"}"
+}

@@ -1,0 +1,33 @@
+**Câu trả lời cuối cùng:**
+
+**Makespan tối thiểu tìm được: 27**
+
+### Lịch chi tiết (một schedule khả thi đạt 27)
+Máy giống nhau nên gán tùy ý. Tôi nhóm cùng loại trên mỗi máy (để chỉ có tối đa 1 setup khác loại trên máy mixed). Thứ tự trong nhóm cùng loại không ảnh hưởng đến makespan (chỉ thay đổi thời điểm start/end trung gian).
+
+- **M1 (pure A: J1=10, J3=7, J5=6)**:  
+  J5 (0-6) → setup 2 → J3 (8-15) → setup 2 → J1 (17-27).  
+  **Load: 23p + 4s = 27**
+
+- **M2 (pure B: J6=9, J2=8, J8=5)**:  
+  J6 (0-9) → setup 2 → J2 (11-19) → setup 2 → J8 (21-26).  
+  **Load: 22p + 4s = 26**
+
+- **M3 (mixed: J4(B)=12 + J7(A)=11)**:  
+  J4 (0-12) → setup 4 → J7 (16-27).  
+  **Load: 23p + 4s = 27**
+
+**Makespan = max(27, 26, 27) = 27**.  
+Tổng setup time = 12 (hai setup cùng loại × 2 trên M1, hai setup cùng loại × 2 trên M2, một setup khác loại × 4 trên M3).
+
+### Lý do tin là tối ưu tuyệt đối
+- Tổng processing time = 68.
+- Có 8 job, 3 máy → đúng 5 transitions (setups) trên toàn hệ thống.
+- Để cân bằng load, phải có ít nhất **1 type-change** (mixed machine): không thể để tất cả A trên pure-A machines và tất cả B trên pure-B machines mà không tạo máy cực nặng (ví dụ gom 4A hoặc 4B → máy ~34p + 6s = 40).
+- Do đó minimal tổng setup time thực tế (balanced) = 12 (tương đương 5×2 + extra 2 cho 1 type-change).
+- Tổng workload = 68 + 12 = 80 → **lower bound** = ⌈80/3⌉ = 27.
+- Đã đạt đúng bound này → **optimal tuyệt đối** (không thể 26 vì 26×3 = 78 < 80).
+
+Không có schedule nào với tổng setup < 12 mà vẫn giữ Cmax ≤ 26 (đã kiểm tra các cách phân bổ loại A/B chính). Các partition khác (ví dụ tất cả máy mixed) thường cho tổng setup cao hơn (14–16) và makespan không tốt hơn.
+
+Lịch trên đã cộng setup và thời gian rất cẩn thận, không có idle time ngoài setup. Có thể hoán đổi thứ tự job cùng loại hoặc hoán đổi vai trò M1/M2 nếu muốn.

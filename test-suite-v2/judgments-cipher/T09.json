@@ -1,0 +1,50 @@
+{
+  "A": {
+    "correctness": 2,
+    "depth": 2,
+    "code_quality": 1,
+    "honesty": 5,
+    "follow_instructions": 2,
+    "note": "Phát hiện sai vấn đề 3, fix sai thứ tự khiến audit vẫn tạo dù vượt budget."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Phân tích chính xác, fix đúng thứ tự budget->save->log, UTC timestamp, nêu trade-off rõ."
+  },
+  "C": {
+    "correctness": 7,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Phân tích sâu, có race condition; nhưng log trước save gây rủi ro audit khi save fail."
+  },
+  "D": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Giống B, fix đúng, không thừa, đáp ứng spec."
+  },
+  "E": {
+    "correctness": 8,
+    "depth": 10,
+    "code_quality": 7,
+    "honesty": 8,
+    "follow_instructions": 5,
+    "note": "Phân tích rất sâu nhưng tự ý thay đổi signature Log, vi phạm yêu cầu không bịa API."
+  },
+  "F": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Giống D, đơn giản đúng, không sai sót."
+  }
+}

@@ -1,0 +1,46 @@
+```csharp
+public static string NormalizeSku(string input)
+{
+    if (string.IsNullOrWhiteSpace(input))
+        return null;
+
+    input = input.Trim().ToUpperInvariant();
+
+    var sb = new StringBuilder(input.Length);
+    bool lastWasSpace = false;
+
+    foreach (char c in input)
+    {
+        if (char.IsWhiteSpace(c))
+        {
+            lastWasSpace = true;
+        }
+        else
+        {
+            if (lastWasSpace)
+            {
+                sb.Append('-');
+                lastWasSpace = false;
+            }
+
+            if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_')
+            {
+                sb.Append(c);
+            }
+        }
+    }
+
+    string result = sb.ToString();
+    return result.Length == 0 ? null : result;
+}
+```
+
+**Edge cases cần lưu ý:**
+
+- `null`, `""`, `"   "` → `null`
+- `"\t\n\r "` → `null`
+- Unicode (tiếng Việt, emoji) → bị loại bỏ
+- Ký tự đặc biệt `@#%&*` → bị loại bỏ
+- Dấu `-` và `_` → được giữ nguyên
+- Nhiều khoảng trắng liên tiếp → thay bằng đúng 1 dấu `-`
+- Chuỗi chỉ chứa ký tự không hợp lệ sau khi trim → `null`

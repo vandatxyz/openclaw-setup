@@ -1,0 +1,39 @@
+BENCHMARK SUMMARY
+=================
+Model: nesv/claude-opus-4-6-antigravity
+Date: 2026-06-23T04:16:56.102124+00:00
+Endpoint: http://127.0.0.1:20132 (green 9router)
+
+Results: 0/11 success, 11/11 failed
+
+Average response length: 0 chars
+Average duration: 0.0s
+
+Per-task detail:
+Task  Status       Chars     Duration(s)  Tokens(prompt/compl/total)  Attempt
+T01  all_attempts_failed      0         0.0       0/    0/    0     3
+T02  all_attempts_failed      0         0.1       0/    0/    0     3
+T03  all_attempts_failed      0         1.0       0/    0/    0     3
+T04  all_attempts_failed      0         0.0       0/    0/    0     3
+T05  all_attempts_failed      0         0.0       0/    0/    0     3
+T06  all_attempts_failed      0         0.0       0/    0/    0     3
+T07  all_attempts_failed      0         1.1       0/    0/    0     3
+T08  all_attempts_failed      0         0.0       0/    0/    0     3
+T09  all_attempts_failed      0         0.0       0/    0/    0     3
+T10  all_attempts_failed      0         0.0       0/    0/    0     3
+T11  all_attempts_failed      0         0.9       0/    0/    0     3
+
+Failures:
+  T01: all_attempts_failed
+  T02: all_attempts_failed
+  T03: all_attempts_failed
+  T04: all_attempts_failed
+  T05: all_attempts_failed
+  T06: all_attempts_failed
+  T07: all_attempts_failed
+  T08: all_attempts_failed
+  T09: all_attempts_failed
+  T10: all_attempts_failed
+  T11: all_attempts_failed
+
+Total: 0 success, 11 failed

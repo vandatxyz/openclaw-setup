@@ -1,0 +1,79 @@
+## 1. Liệt kê vấn đề
+
+| # | Vấn đề | Đi khoản spec bị vi phạm / Rủi ro | Vị trí |
+|---|--------|-----------------------------------|--------|
+| **1** | **Budget check xảy ra SAU khi đã đổi status và tạo audit entry.** Thứ tự thực thi hiện tại: đổi status → ghi audit → check budget → save. Nếu budget vượt, `BudgetExceededException` được throw nhưng status đã đổi thành `Submitted` và audit entry "Draft→Submitted" đã tồn tại. | Vi phạm **(a)**: PR có thể vượt budget vì không được kiểm tra trước. Vi phạm **(b)**: status đổi thành Submitted dù budget không đủ. Vi phạm **(d)**: audit entry "Submitted" vẫn được tạo dù budget vượt. | `PurchaseRequestService.Submit()` — dòng đổi status và dòng `_audit.Log` chạy trước `_budget.EnsureWithinBudget` |
+| **2** | **Audit timestamp dùng `DateTime.Now` (local time) thay vì `DateTime.UtcNow`.** | Vi phạm **(c)**: spec yêu cầu `UtcTimestamp`. `DateTime.Now` phụ thuộc timezone của server, không nhất quán giữa các máy. | `AuditLogger.Log()` — trường `At = DateTime.Now` |
+| **3** | **Không có cơ chế đảm bảo atomicity.** Nếu `_repo.Save(pr)` fail sau khi status đã đổi và audit đã ghi, hệ thống rơi vào trạng thái không nhất quán (PR chưa lưu nhưng audit đã ghi). | Rủi ro production: partial failure dẫn to data inconsistency. Spec không yêu cầu transaction rõ ràng, nhưng đây là điểm yếu trong flow hiện tại. | `PurchaseRequestService.Submit()` — toàn bộ sequence mutation → audit → save |
+
+**Giả định chưa kiểm chứng:**
+- `_repo.Get(prId)` không trả về `null` (spec không đề cập). Nếu null, `pr.Status` sẽ NRE.
+- `pr.Amount` đã được validate hợp lệ (> 0) trước khi vào `Submit` (spec không đề cập).
+- `IBudgetRepo.GetRemaining` trả về số dư còn lại đúng nghĩa (đã trừ các PR đã committed) — đây là implementation của repo, không có bằng chứng trong code được cung cấp.
+
+---
+
+## 2. Bản fix
+
+### File 1: `PurchaseRequestService.cs`
+
+```csharp
+public void Submit(Guid prId, Guid userId)
+{
+    var pr = _repo.Get(prId);
+    if (pr.Status != PrStatus.Draft)
+        throw new InvalidOperationException("Only Draft can be submitted");
+
+    // [FIX #1] Check budget TRƯỚC khi bất kỳ mutation nào xảy ra
+    // Nếu vượt → throw BudgetExceededException, status giữ nguyên Draft, không có audit entry
+    _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);
+
+    var oldStatus = pr.Status;
+    pr.Status = PrStatus.Submitted;
+    _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");
+    _repo.Save(pr);
+}
+```
+
+**Thay đổi:** Dòng `_budget.EnsureWithinBudget(...)` được di chuyển lên đầu, trước `pr.Status = PrStatus.Submitted` và trước `_audit.Log(...)`. Đảm bảo:
+- Nếu budget vượt → exception được throw, status vẫn là `Draft`, **không có audit entry** nào được tạo → thỏa (a), (b), (d).
+- Chỉ khi budget đủ → status đổi → audit ghi → save.
+
+### File 2: `BudgetValidator.cs`
+
+**Không cần thay đổi.** Logic kiểm tra `amount > remaining` và throw `BudgetExceededException` đã đúng theo spec (a).
+
+### File 3: `AuditLogger.cs`
+
+```csharp
+public void Log(Guid entityId, Guid userId, string change)
+{
+    _ar.Insert(new AuditEntry
+    {
+        Id = Guid.NewGuid(),
+        EntityId = entityId,
+        UserId = userId,
+        Change = change,
+        At = DateTime.UtcNow   // [FIX #2] Đổi từ DateTime.Now → DateTime.UtcNow
+    });
+}
+```
+
+**Thay đổi:** `DateTime.Now` → `DateTime.UtcNow` để đảm bảo timestamp theo UTC như spec (c) yêu cầu.
+
+---
+
+## 3. Tóm tắt kiểm tra sau fix
+
+| Spec | Cách đáp ứng |
+|------|-------------|
+| **(a)** Budget không vượt | `EnsureWithinBudget` chạy **trước** mọi thay đổi, throw nếu vượt |
+| **(b)** Draft → Submitted | Status chỉ đổi sau khi budget đã pass |
+| **(c)** Audit ghi UserId + UtcTimestamp | `userId` được truyền vào, `At` dùng `DateTime.UtcNow` |
+| **(d)** Vượt budget → throw + **không** audit "Submitted" | Budget check ở đầu → nếu throw thì code sau không chạy → không có audit entry |
+
+**[Tự kiểm tra]**
+- Đã kiểm lại: Thứ tự thực thi trong `Submit` (budget first → status → audit → save); timestamp UTC trong `AuditLogger`; BudgetValidator không cần đổi.
+- Kết quả ổn định: Có — thứ tự đúng, không còn case budget vượt mà vẫn tạo audit.
+- Độ chắc chắn: Cao — các vi phạm đều rõ ràng, fix tối thiểu không đổi signature hay thêm dependency.
+- Điểm chưa chắc còn lại: Rủi ro partial failure (save fail sau audit) — spec không yêu cầu transaction, có thể cần thêm nếu business yêu cầu atomicity tuyệt đối.

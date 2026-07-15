@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 8,
+    "follow_instructions": 10,
+    "note": "Rất đầy đủ và refactor hợp lý; chỉ hơi quyết liệt ở vài giả định domain/chính sách API."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Đúng và cân bằng, có nêu thiếu thông tin; độ sâu kém A một chút ở phân tích tradeoff/vận hành."
+  }
+}

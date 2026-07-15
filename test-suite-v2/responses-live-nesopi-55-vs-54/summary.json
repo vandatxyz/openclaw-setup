@@ -1,0 +1,409 @@
+[
+  {
+    "task": "T01",
+    "model": "nes-opi/gpt-5.4",
+    "alias": "N4",
+    "status": "ok",
+    "duration_s": 28,
+    "usage": {
+      "prompt_tokens": 2281,
+      "completion_tokens": 1379,
+      "total_tokens": 3660,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 516
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T02",
+    "model": "nes-opi/gpt-5.4",
+    "alias": "N4",
+    "status": "ok",
+    "duration_s": 40,
+    "usage": {
+      "prompt_tokens": 2255,
+      "completion_tokens": 1763,
+      "total_tokens": 4018,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1220
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T03",
+    "model": "nes-opi/gpt-5.4",
+    "alias": "N4",
+    "status": "ok",
+    "duration_s": 136,
+    "usage": {
+      "prompt_tokens": 2207,
+      "completion_tokens": 2518,
+      "total_tokens": 4725,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 54
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T04",
+    "model": "nes-opi/gpt-5.4",
+    "alias": "N4",
+    "status": "ok",
+    "duration_s": 12,
+    "usage": {
+      "prompt_tokens": 2215,
+      "completion_tokens": 515,
+      "total_tokens": 2730,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 236
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T05",
+    "model": "nes-opi/gpt-5.4",
+    "alias": "N4",
+    "status": "ok",
+    "duration_s": 9,
+    "usage": {
+      "prompt_tokens": 2196,
+      "completion_tokens": 375,
+      "total_tokens": 2571,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 113
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T06",
+    "model": "nes-opi/gpt-5.4",
+    "alias": "N4",
+    "status": "ok",
+    "duration_s": 61,
+    "usage": {
+      "prompt_tokens": 2190,
+      "completion_tokens": 1794,
+      "total_tokens": 3984,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 52
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T07",
+    "model": "nes-opi/gpt-5.4",
+    "alias": "N4",
+    "status": "ok",
+    "duration_s": 7,
+    "usage": {
+      "prompt_tokens": 2180,
+      "completion_tokens": 176,
+      "total_tokens": 2356,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T08",
+    "model": "nes-opi/gpt-5.4",
+    "alias": "N4",
+    "status": "ok",
+    "duration_s": 49,
+    "usage": {
+      "prompt_tokens": 2222,
+      "completion_tokens": 2471,
+      "total_tokens": 4693,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 41
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T09",
+    "model": "nes-opi/gpt-5.4",
+    "alias": "N4",
+    "status": "ok",
+    "duration_s": 37,
+    "usage": {
+      "prompt_tokens": 2698,
+      "completion_tokens": 1787,
+      "total_tokens": 4485,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1034
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T10",
+    "model": "nes-opi/gpt-5.4",
+    "alias": "N4",
+    "status": "ok",
+    "duration_s": 89,
+    "usage": {
+      "prompt_tokens": 2468,
+      "completion_tokens": 2216,
+      "total_tokens": 4684,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1552
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T11",
+    "model": "nes-opi/gpt-5.4",
+    "alias": "N4",
+    "status": "ok",
+    "duration_s": 123,
+    "usage": {
+      "prompt_tokens": 2597,
+      "completion_tokens": 3040,
+      "total_tokens": 5637,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1017
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T01",
+    "model": "nes-opi/gpt-5.5",
+    "alias": "N5",
+    "status": "ok",
+    "duration_s": 30,
+    "usage": {
+      "prompt_tokens": 2281,
+      "completion_tokens": 1551,
+      "total_tokens": 3832,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 414
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T02",
+    "model": "nes-opi/gpt-5.5",
+    "alias": "N5",
+    "status": "ok",
+    "duration_s": 32,
+    "usage": {
+      "prompt_tokens": 2255,
+      "completion_tokens": 1475,
+      "total_tokens": 3730,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1029
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T03",
+    "model": "nes-opi/gpt-5.5",
+    "alias": "N5",
+    "status": "error",
+    "duration_s": 195,
+    "error": "[openai-compatible-chat-0e67746d-27ad-4599-b4ac-806ddd20e3a9/gpt-5.5] [504]: {\"error\":{\"message\":\"The server encountered an error processing your request.\",\"type\":\"server_error\",\"param\":null,\"code\":null}} (reset after 30s)"
+  },
+  {
+    "task": "T04",
+    "model": "nes-opi/gpt-5.5",
+    "alias": "N5",
+    "status": "ok",
+    "duration_s": 13,
+    "usage": {
+      "prompt_tokens": 2215,
+      "completion_tokens": 518,
+      "total_tokens": 2733,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 268
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T05",
+    "model": "nes-opi/gpt-5.5",
+    "alias": "N5",
+    "status": "ok",
+    "duration_s": 10,
+    "usage": {
+      "prompt_tokens": 2196,
+      "completion_tokens": 336,
+      "total_tokens": 2532,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 93
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T06",
+    "model": "nes-opi/gpt-5.5",
+    "alias": "N5",
+    "status": "ok",
+    "duration_s": 30,
+    "usage": {
+      "prompt_tokens": 2190,
+      "completion_tokens": 1516,
+      "total_tokens": 3706,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 72
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T07",
+    "model": "nes-opi/gpt-5.5",
+    "alias": "N5",
+    "status": "ok",
+    "duration_s": 7,
+    "usage": {
+      "prompt_tokens": 2180,
+      "completion_tokens": 184,
+      "total_tokens": 2364,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T08",
+    "model": "nes-opi/gpt-5.5",
+    "alias": "N5",
+    "status": "ok",
+    "duration_s": 48,
+    "usage": {
+      "prompt_tokens": 2222,
+      "completion_tokens": 2279,
+      "total_tokens": 4501,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 36
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T09",
+    "model": "nes-opi/gpt-5.5",
+    "alias": "N5",
+    "status": "ok",
+    "duration_s": 40,
+    "usage": {
+      "prompt_tokens": 2698,
+      "completion_tokens": 2017,
+      "total_tokens": 4715,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1246
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T10",
+    "model": "nes-opi/gpt-5.5",
+    "alias": "N5",
+    "status": "ok",
+    "duration_s": 53,
+    "usage": {
+      "prompt_tokens": 2468,
+      "completion_tokens": 2593,
+      "total_tokens": 5061,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1961
+      }
+    },
+    "error": null
+  },
+  {
+    "task": "T11",
+    "model": "nes-opi/gpt-5.5",
+    "alias": "N5",
+    "status": "ok",
+    "duration_s": 54,
+    "usage": {
+      "prompt_tokens": 2597,
+      "completion_tokens": 2630,
+      "total_tokens": 5227,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 489
+      }
+    },
+    "error": null
+  }
+]

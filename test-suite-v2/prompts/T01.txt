@@ -1,0 +1,34 @@
+Bạn là senior backend developer. Hãy tìm bug logic trong đoạn code sau, giải thích vì sao sai, đưa bản sửa tối thiểu, và liệt kê test case cần có.
+
+Yêu cầu:
+- Không rewrite toàn bộ nếu không cần.
+- Nếu thiếu thông tin, nói rõ thiếu gì.
+- Không được đoán framework/version.
+
+Code:
+
+public decimal CalculateTotal(List<OrderLine> lines, decimal discountPercent)
+{
+    decimal total = 0;
+
+    foreach (var line in lines)
+    {
+        if (line.Quantity == 0) continue;
+
+        var price = line.UnitPrice * line.Quantity;
+
+        if (line.IsPromotion)
+            price = price * discountPercent / 100;
+
+        total += price;
+    }
+
+    return Math.Round(total, 2);
+}
+
+public class OrderLine
+{
+    public int Quantity { get; set; }
+    public decimal UnitPrice { get; set; }
+    public bool IsPromotion { get; set; }
+}

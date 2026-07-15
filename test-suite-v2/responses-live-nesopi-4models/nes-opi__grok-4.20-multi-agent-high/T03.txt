@@ -1,0 +1,50 @@
+**Phân tích các điểm chưa rõ trước khi thiết kế database cho module Purchase Request**
+
+Dưới đây là các câu hỏi làm rõ yêu cầu, được phân loại đúng theo yêu cầu. Tôi **không tự thêm hoặc bịa quy trình** nào ngoài những gì user mô tả (chọn mã vật tư/dịch vụ, nhập quantity, nhập đơn giá dự kiến, chọn phòng ban/cost center, submit để duyệt, export Excel). Mỗi câu hỏi đều giải thích cụ thể **tại sao nó ảnh hưởng đến thiết kế database** (bảng, cột, relationship, constraint, history table, security...).
+
+### **Dữ liệu (Data)**
+- Một Purchase Request có thể chứa nhiều vật tư/dịch vụ (multiple line items) hay mỗi request chỉ cho phép một item duy nhất?  
+  **Ảnh hưởng đến thiết kế:** Quyết định dùng 1 bảng hay tách thành 2 bảng (`PR_Header` + `PR_Lines`) với relationship 1-n. Nếu multi-line thì `PR_Lines` sẽ chứa quantity, estimated_unit_price, line_total, UOM...; ảnh hưởng indexing, foreign key, normalization và cách tính tổng giá trị.
+
+- "Mã vật tư/dịch vụ" được lấy từ master data nào (ItemMaster, ServiceMaster, hay bảng chung)? Có tự động kéo theo description, UOM, category không? Có phân biệt rõ Material vs Service?  
+  **Ảnh hưởng đến thiết kế:** Xác định foreign key (`ItemID` hoặc `ServiceID`), có cần join master table hay denormalize một số trường vào `PR_Lines` để đảm bảo tính bất biến lịch sử. Ảnh hưởng data integrity, validation constraint và query performance.
+
+- Ngoài các trường đã nêu, còn những field nào là bắt buộc hoặc nên có (ví dụ: Required Delivery Date, Justification/Purpose, Notes, Currency, VAT, Account Code)?  
+  **Ảnh hưởng đến thiết kế:** Xác định đầy đủ columns, data types (DECIMAL precision cho price, DATE, TEXT), NOT NULL constraints, default values và có cần bảng phụ (`PR_Attachments`, `PR_AdditionalInfo`).
+
+- Phòng ban (Department) và Cost Center được chọn ở mức Header hay có thể khác nhau giữa các line items? Quan hệ giữa hai entity này là gì?  
+  **Ảnh hưởng đến thiết kế:** Quyết định vị trí của `DepartmentID`/`CostCenterID` (Header hay Lines), có cần bảng junction cho cost allocation hay không. Ảnh hưởng mạnh đến budget reporting và normalization.
+
+### **Approval**
+- Sau khi "submit để duyệt", PR có những trạng thái (status) nào và approval hoạt động cụ thể ra sao (ai phê duyệt, có chọn approver khi submit hay tự động theo department/cost center)?  
+  **Ảnh hưởng đến thiết kế:** Cần cột `Status` trong Header và rất có thể cần bảng riêng `PR_ApprovalHistory` (PRID, ApproverID, Action, Timestamp, Comment). Quyết định relationship, status transition constraints và indexing trên status.
+
+- Sau khi submit, PR có cho phép chỉnh sửa (quantity, đơn giá dự kiến...) hay không?  
+  **Ảnh hưởng đến thiết kế:** Ảnh hưởng đến việc có cần cơ chế versioning (`PR_Versions` table), cờ `IsLocked`, hay audit log chi tiết cho thay đổi post-submission.
+
+### **Ngân sách/Costing**
+- Estimated amount (quantity × đơn giá dự kiến) có được dùng để kiểm tra/reserve ngân sách theo Cost Center/Phòng ban không?  
+  **Ảnh hưởng đến thiết kế:** Có thể cần relationship với bảng `Budget`/`BudgetLine`, thêm cột `EstimatedTotal`, `CommittedAmount`, hoặc bảng `BudgetReservation/Transaction`. Đây là điểm tích hợp quan trọng, ảnh hưởng trigger/constraint và reconciliation sau này.
+
+- Ngoài Cost Center/Phòng ban, có cần thêm dimension accounting nào khác (GL Account, Project Code...) ở mức Header hay Line?  
+  **Ảnh hưởng đến thiết kế:** Xác định thêm foreign keys trong bảng nào, ảnh hưởng aggregation cho costing/reporting và schema accounting module.
+
+### **Vendor/Báo giá**
+- "Đơn giá dự kiến" chỉ là ước tính nội bộ hay có bắt buộc/cho phép chọn Vendor hoặc attach báo giá (quotation) ngay tại bước PR?  
+  **Ảnh hưởng đến thiết kế:** Quyết định có cột `VendorID`, `QuotationReference`, hay bảng `PR_Quotations`/`PR_Attachments` hay không. Ảnh hưởng relationship với Vendor master và việc sau này mở rộng sang RFQ/PO.
+
+### **Export**
+- Export Excel cần bao gồm những cột/thông tin nào (chỉ input fields, hay cả approval status, total amount, history...)? Có template format cố định không? Export áp dụng cho PR ở trạng thái nào?  
+  **Ảnh hưởng đến thiết kế:** Có thể cần Database View/materialized view chuyên biệt để aggregate data từ nhiều bảng (Header + Lines + ApprovalHistory). Ảnh hưởng indexing và có thể cần bảng config template.
+
+### **Quyền hạn (Permissions)**
+- Ai được tạo PR và chọn Cost Center/Phòng ban (bất kỳ ai, hay bị giới hạn theo department của user)? Ai được xem/sửa PR của người khác hoặc department khác?  
+  **Ảnh hưởng đến thiết kế:** Ảnh hưởng Row Level Security (RLS), cần cột `CreatorDepartmentID`, mapping table (`User_Department`), policy filter trên query, và permission matrix cho create/view/approve/export.
+
+### **Audit**
+- Cần ghi nhận audit trail ở mức nào (chỉ CreatedBy/UpdatedBy/ApprovedBy hay chi tiết field-level change, approval comment, timestamp, lý do reject)? Lịch sử này có cần immutable (không sửa được)?  
+  **Ảnh hưởng đến thiết kế:** Quyết định có cần bảng `AuditLog` chung (`EntityType='PR'`, `OldValue`, `NewValue`, `ChangedBy`, `ChangedAt`) hay bảng cụ thể `PR_ApprovalHistory` + temporal tables. Ảnh hưởng lớn đến storage, performance và compliance.
+
+Những câu hỏi này là các điểm then chốt cần làm rõ để tránh thiết kế database sai hoặc phải refactor sau này. Sau khi có câu trả lời, chúng ta mới nên xây dựng ERD/schema chi tiết. 
+
+Bạn cho biết thêm thông tin ở những điểm nào trước nhé?

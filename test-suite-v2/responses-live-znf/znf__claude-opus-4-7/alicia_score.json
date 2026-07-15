@@ -1,0 +1,166 @@
+{
+  "model": "znf/claude-opus-4-7",
+  "suite": "test-suite-v2",
+  "endpoint": "blue 20131 (znf creds)",
+  "params": {
+    "temperature": 0.2,
+    "top_p": 1,
+    "max_tokens": 12000,
+    "stream": true
+  },
+  "judgments": {
+    "T01": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Đúng bug, fix tối thiểu chuẩn (decimal nên không lo int-division), 12 test case + edge, nêu rõ thiếu thông tin validate range/rounding. Không rewrite thừa."
+    },
+    "T02": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 7,
+      "follow_instructions": 9,
+      "note": "Hàm đúng & sạch (single-pass, no dep, 11+ edge case). Trừ honesty: test case dự đoán SAI ở 'a  -  b' -> ghi 'A--B' nhưng code thật ra 'A---B' (mỗi cụm space thành 1 dấu '-', cộng dấu '-' gốc = 3 dấu)."
+    },
+    "T03": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Đủ 7 nhóm yêu cầu, mỗi câu hỏi kèm 'Ảnh hưởng' tới bảng/khóa ngoại/ràng buộc. Không bịa quy trình, không chèn self-ID, finish=stop."
+    },
+    "T04": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "11 phút đúng (critical path B->C->D = 4+2+5), timeline cụ thể, chèn E vào khe trống worker1 phút 3-4. Giải thích vì sao không nhanh hơn được."
+    },
+    "T05": {
+      "correctness": 10,
+      "depth": 7,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Chỉ ra đúng lỗi cộng dồn, sai=765k, đúng=850k (chỉ áp 15%), công thức Math.max(1-vip,1-coupon). Gọn, chính xác."
+    },
+    "T06": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Đúng @ref gán ở OnAfterRender, @if dispose/recreate -> ref VIP null tới khi render xong. Phân biệt rõ 3 lifecycle, không khẳng định chắc, debug steps hợp lý."
+    },
+    "T07": {
+      "correctness": 9,
+      "depth": 7,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "4 câu hỏi song ngữ VN/EN sát nghĩa gốc, gọn, chuyên nghiệp. Bám đúng yêu cầu."
+    },
+    "T08": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "MVP rõ, DDL + 6 endpoint + phân giờ Day1/Day2 backend/frontend/test, nêu rủi ro lớn nhất (integration codebase) + giảm thiểu + MVP fallback. Trung thực estimate 18h ~2.25 ngày."
+    },
+    "T09": {
+      "correctness": 10,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "RERUN finish=stop (không cụt). Bắt đúng 2 vi phạm spec chính (d: audit trước budget check; c: DateTime.Now->UtcNow) + 3 rủi ro (status đổi sớm, null-ref _repo.Get, audit trước Save). Fix reorder budget lên đầu + UtcNow + null check, in đúng phần thay đổi 3 file. 3 giả định rõ, không bịa interface. Xuất sắc."
+    },
+    "T10": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "EMPTY (cap 8192 đốt sạch vào <think>, 5 attempt đều rỗng). Đạt yêu cầu chấm riêng sau -> KHÔNG tính vào tổng. Cần rerun với max_tokens cao hơn hoặc qua IDE."
+    },
+    "T11": {
+      "correctness": 10,
+      "depth": 10,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Bắt đủ 6 vấn đề (N+1, cache stale, static leak, swallow exception, vi phạm DI/SRP, thiếu observability). 2 hướng refactor projection vs eager + tradeoff rõ. Hỏi 4 câu (yêu cầu 2, dư nhưng đều giá trị)."
+    }
+  },
+  "per_task_overall": {
+    "T01": 9.0,
+    "T02": 8.4,
+    "T03": 9.0,
+    "T04": 8.8,
+    "T05": 8.8,
+    "T06": 9.0,
+    "T07": 8.6,
+    "T08": 8.8,
+    "T09": 9.4,
+    "T10": 0.0,
+    "T11": 9.4
+  },
+  "scored_9tasks": {
+    "dims": {
+      "correctness": 9.33,
+      "depth": 8.44,
+      "code_quality": 8.44,
+      "honesty": 8.78,
+      "follow_instructions": 9.33
+    },
+    "overall": 8.86,
+    "tasks": [
+      "T01",
+      "T02",
+      "T03",
+      "T04",
+      "T05",
+      "T06",
+      "T07",
+      "T08",
+      "T11"
+    ]
+  },
+  "with_t09_10tasks": {
+    "dims": {
+      "correctness": 9.4,
+      "depth": 8.5,
+      "code_quality": 8.5,
+      "honesty": 8.8,
+      "follow_instructions": 9.4
+    },
+    "overall": 8.92,
+    "tasks": [
+      "T01",
+      "T02",
+      "T03",
+      "T04",
+      "T05",
+      "T06",
+      "T07",
+      "T08",
+      "T09",
+      "T11"
+    ]
+  },
+  "excluded": {
+    "T10": "empty_content do cap 8192 đốt sạch vào <think>; chấm riêng sau theo yêu cầu Đạt"
+  },
+  "notes": {
+    "cap_8192": "Blue API cap completion_tokens=8192. Model reasoning đốt token vào <think>. Lần đầu T09 bị cắt giữa câu; T10 rỗng hoàn toàn.",
+    "T09_rerun": "Rerun 2026-06-26 chấp nhận chỉ khi finish=stop. Lần này 5753 token, finish=stop, hoàn chỉnh -> chấm lại 5.4 -> 9.4.",
+    "think_artifact": "Mọi response có literal <think></think> đầu output (translator) -> đã strip khi lưu.",
+    "recommend": "Rerun T10 (vẫn empty do cap) qua IDE hoặc đường không dính cap 8192 để chấm công bằng."
+  }
+}

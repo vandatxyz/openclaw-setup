@@ -1,0 +1,8 @@
+{
+  "task": "T04",
+  "alias": "K48",
+  "model": "kiro/claude-opus-4.8",
+  "duration_s": 0,
+  "error_raw": "{\"error\":{\"message\":\"[anthropic-compatible-fdce3ed1-8f1d-46c1-ac12-e28703ef2527/claude-opus-4.8] Unavailable (reset after 14s)\"}}",
+  "attempt": 3
+}

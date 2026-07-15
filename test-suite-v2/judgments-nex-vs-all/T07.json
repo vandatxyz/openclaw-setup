@@ -1,0 +1,42 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 7,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Song ngữ rõ, sát ý, trình bày tốt."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Chuyên nghiệp, có tiêu đề, thuật ngữ chuẩn."
+  },
+  "C": {
+    "correctness": 8,
+    "depth": 6,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Ngắn gọn, dễ hiểu nhưng hơi giản lược."
+  },
+  "D": {
+    "correctness": 9,
+    "depth": 7,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Diễn đạt mượt, sát nghiệp vụ, cân đối."
+  },
+  "E": {
+    "correctness": 9,
+    "depth": 7,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 7,
+    "note": "Tách hai khối ngôn ngữ, không song hành từng câu."
+  }
+}

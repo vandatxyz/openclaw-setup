@@ -1,0 +1,1 @@
+{ "task": "T08", "model": "kr/claude-sonnet-5", "status": "ok", "duration_s": 49.313945120, "usage": {"prompt_tokens": 2102, "completion_tokens": 962, "total_tokens": 3064}, "attempt": 1, "content_length": 3851, "total_wait_s": 0, "timestamp": "2026-07-01 17:42:05 +0700" }

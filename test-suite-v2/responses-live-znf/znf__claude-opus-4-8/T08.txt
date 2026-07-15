@@ -1,0 +1,53 @@
+## Giả định Tech Stack (MVP)
+- **Backend**: Node.js + Express + Sequelize/Prisma + PostgreSQL
+- **Frontend**: React + Ant Design (hoặc Vue + Element Plus)
+- **Auth**: JWT + RBAC middleware đơn giản
+- **Export**: SheetJS (xlsx) cho Excel
+
+---
+
+## Plan 2 Ngày
+
+### Ngày 1 — Core Flow & UI
+
+| Thời gian | Backend | Frontend | Test |
+|-----------|---------|----------|------|
+| **Sáng (4h)** | - Tạo bảng `purchase_requests` (id, status, version, created_by, approved_by, approved_at, parent_id cho Change Request)<br>- Tạo bảng `audit_logs` (entity_type, entity_id, action, old_value, new_value, user_id, timestamp)<br>- API CRUD cơ bản: create, list, get detail<br>- API submit (Draft → PendingApproval) | - Trang danh sách PR (bộ lọc theo status)<br>- Form tạo PR mới (Draft)<br>- Hiển thị chi tiết PR | - Unit test API CRUD<br>- Test luồng Draft → PendingApproval |
+| **Chiều (4h)** | - API approve/reject (PendingApproval → Approved/Rejected)<br>- Middleware chặn edit khi status = Approved<br>- API tạo Change Request (tạo PR mới, liên kết parent_id) | - Nút Submit (Draft → PendingApproval)<br>- Nút Approve/Reject (chỉ approver thấy)<br>- Disable form edit khi Approved<br>- Nút "Tạo Change Request" khi Approved | - Test approve/reject<br>- Test chặn edit Approved<br>- Test Change Request tạo được |
+
+**Đầu ngày 1 phải có**: PR tạo được → submit → approve → reject → không edit được.
+
+---
+
+### Ngày 2 — Audit, Export, Phân Quyền & Polish
+
+| Thời gian | Backend | Frontend | Test |
+|-----------|---------|----------|------|
+| **Sáng (4h)** | - Hook audit log vào mọi thay đổi status (trigger hoặc service layer)<br>- API export Excel (SheetJS, stream ra file)<br>- RBAC middleware: requester / approver / purchasing / admin | - Trang Audit Log (lịch sử thay đổi của 1 PR)<br>- Nút Export Excel trên danh sách<br>- Hiển thị badge phân quyền, ẩn/hiện nút theo role | - Test audit log ghi đủ thay đổi<br>- Test export Excel đúng data<br>- Test phân quyền từng role |
+| **Chiều (4h)** | - API list Change Requests của 1 PR<br>- Soft delete cho Cancelled (hoặc xóa cứng nếu đơn giản)<br>- Validation: không cho cancel khi PendingApproval | - Hiển thị tab "Change Requests" trong chi tiết PR<br>- Nút Cancel (chỉ Draft)<br>- Toast notification rõ ràng | - Integration test end-to-end<br>- Test edge case: reject rồi edit lại được không? (được, về Draft hoặc giữ nguyên) |
+
+**Cuối ngày 2 phải có**: Toàn bộ flow chạy được, audit log đầy đủ, export ra được Excel, phân quyền đúng.
+
+---
+
+## Rủi Ro Lớn Nhất
+
+1. **Approval flow thiếu case đặc biệt**: PR Approved rồi người ta muốn hủy/sửa số lượng nhỏ → không xử lý được. **Giải pháp MVP**: Chỉ cho phép Change Request (tạo PR mới liên kết), không cho edit trực tiếp. Nếu cần hủy Approved, phải có thêm luồng "Request Cancel" → approver duyệt hủy. *Ngày 1 phải quyết định có làm luồng hủy Approved hay không, nếu không thì báo giới hạn rõ với user.*
+
+2. **Audit log thiếu sót**: Quên ghi log thay đổi field khác ngoài status (số lượng, giá, vendor). **Giải pháp**: Dùng ORM hook (beforeUpdate/afterUpdate) để tự động ghi log mọi thay đổi, không chỉ status.
+
+3. **Phân quyền lỗi ở frontend**: Chỉ ẩn nút bên frontend, backend không check → user gọi API trực tiếp bypass. **Giải pháp**: Backend middleware check role + status ở mọi API nhạy cảm, frontend chỉ ẩn UI.
+
+4. **Export Excel với data lớn**: Nếu có 10k+ PR, export treo server. **Giải pháp MVP**: Giới hạn export 1000 bản ghi/lần, hoặc dùng streaming. Nếu data nhỏ (<500 PR) thì bỏ qua.
+
+---
+
+## Checklist "Đủ MVP" trước khi bàn giao
+- [ ] Tạo PR → Draft → Submit → PendingApproval → Approve → Không edit được
+- [ ] Tạo Change Request từ PR Approved được
+- [ ] Audit log hiển thị đầy đủ lịch sử thay đổi
+- [ ] Export Excel ra được file .xlsx
+- [ ] 4 role thấy đúng nút, gọi đúng API
+- [ ] Reject rồi có thể edit lại và resubmit
+
+**Lưu ý**: Nếu ngày 1 kịp sớm, thêm luồng "Request Cancel Approved" vào ngày 2. Nếu không, báo rõ limitation với stakeholder.

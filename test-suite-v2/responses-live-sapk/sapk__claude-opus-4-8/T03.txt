@@ -1,0 +1,39 @@
+Chào bạn, tôi là trợ lý AI của dịch vụ phanmemvip.shop. Để thiết kế module Purchase Request (PR) đảm bảo tính chính xác và khả năng mở rộng, tôi cần làm rõ các điểm sau trước khi tiến hành thiết kế database:
+
+### 1. Dữ liệu (Data)
+*   **Danh mục vật tư/dịch vụ:** Mã vật tư có phân loại (hàng hóa/dịch vụ) không? Có cần quản lý đơn vị tính (UOM) quy đổi không?
+    *   *Ảnh hưởng:* Quyết định cấu trúc bảng `Items` và cách lưu trữ đơn vị tính trong bảng `PR_Details`.
+*   **Đơn vị tiền tệ:** PR có hỗ trợ đa tiền tệ (multi-currency) không? Nếu có, tỷ giá được áp dụng tại thời điểm tạo hay thời điểm duyệt?
+    *   *Ảnh hưởng:* Quyết định việc thêm cột `currency_code` và `exchange_rate` vào bảng `PR_Header`.
+
+### 2. Approval (Phê duyệt)
+*   **Cấu trúc phê duyệt:** Quy trình phê duyệt là cố định (theo chức danh) hay linh hoạt (theo giá trị PR, theo phòng ban, hoặc theo dự án)?
+    *   *Ảnh hưởng:* Quyết định thiết kế bảng `Approval_Workflow` và `Approval_Log` (cần lưu trạng thái duyệt theo từng cấp).
+*   **Hành động khi duyệt:** Người duyệt có quyền sửa đổi số lượng/đơn giá của PR không?
+    *   *Ảnh hưởng:* Quyết định việc lưu lịch sử thay đổi (Audit log) và trạng thái của PR sau khi bị chỉnh sửa.
+
+### 3. Ngân sách/Costing
+*   **Kiểm soát ngân sách:** Hệ thống có cần kiểm tra ngân sách (Budget Checking) ngay khi tạo PR không? Nếu vượt ngân sách, hệ thống chặn hay chỉ cảnh báo?
+    *   *Ảnh hưởng:* Quyết định việc kết nối với bảng `Budget_Master` và logic trigger/validation trong database.
+*   **Phân bổ chi phí:** Một PR có được phép phân bổ chi phí cho nhiều Cost Center khác nhau không?
+    *   *Ảnh hưởng:* Quyết định việc tách bảng `PR_Details` hay tạo bảng trung gian `PR_Cost_Allocation`.
+
+### 4. Vendor/Báo giá
+*   **Thông tin nhà cung cấp:** PR có yêu cầu đính kèm báo giá (Quotation) từ nhà cung cấp ngay tại bước tạo không?
+    *   *Ảnh hưởng:* Quyết định việc tạo bảng `PR_Attachments` và liên kết với bảng `Vendors`.
+*   **Chọn nhà cung cấp:** Người tạo PR có được phép chỉ định nhà cung cấp hay chỉ chọn vật tư, còn việc chọn nhà cung cấp sẽ do bộ phận Mua hàng (Purchasing) thực hiện sau đó?
+    *   *Ảnh hưởng:* Quyết định cột `vendor_id` nằm ở `PR_Header` hay `PR_Details`.
+
+### 5. Export (Excel)
+*   **Định dạng:** Yêu cầu export là xuất dữ liệu thô (raw data) hay theo mẫu biểu (template) có sẵn của công ty?
+    *   *Ảnh hưởng:* Quyết định việc lưu trữ các template file hoặc cấu trúc query phục vụ báo cáo.
+
+### 6. Quyền hạn (Permissions)
+*   **Phạm vi dữ liệu:** Người dùng chỉ được thấy PR của phòng ban mình hay có thể thấy toàn bộ?
+    *   *Ảnh hưởng:* Quyết định thiết kế bảng `User_Roles` và các chính sách bảo mật dữ liệu (Row-level security).
+
+### 7. Audit (Kiểm soát)
+*   **Lịch sử thay đổi:** Có cần lưu vết (versioning) cho mỗi lần chỉnh sửa PR sau khi đã submit không?
+    *   *Ảnh hưởng:* Quyết định việc tạo bảng `PR_Audit_Trail` để lưu lại giá trị cũ/mới của các trường quan trọng.
+
+Vui lòng cung cấp thông tin cho các câu hỏi trên để tôi có thể hỗ trợ bạn thiết kế database chính xác nhất.

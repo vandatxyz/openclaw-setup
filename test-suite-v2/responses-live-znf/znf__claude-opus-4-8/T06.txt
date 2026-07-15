@@ -1,0 +1,104 @@
+## Khi nào `@ref` được gán
+
+`@ref` được gán **sau khi component đã render xong lần đầu**, tức là trong hoặc sau `OnAfterRender` của component con. Trước thời điểm đó (trong `OnInitialized`, `OnParametersSet` của component cha/con), biến `@ref` vẫn là `null`.
+
+---
+
+## Phân biệt lifecycle liên quan
+
+| Lifecycle method | Thời điểm chạy | `@ref` đã được gán? |
+|---|---|---|
+| `OnInitialized` (cha/con) | Trước khi render lần đầu | **Chưa** |
+| `OnParametersSet` (cha/con) | Mỗi lần parameters thay đổi, trước render | **Chưa** |
+| `OnAfterRender` (cha/con) | **Sau** khi render hoàn tất, DOM đã cập nhật | **Đã** |
+
+---
+
+## Các nguyên nhân có thể (không khẳng định chắc chắn khi chưa thấy file .razor)
+
+### 1. Component VIP bị hủy và tạo lại do `@if`
+Khi bạn dùng `@if` trong component cha để chuyển đổi giữa 2 component con, Blazor sẽ **hủy (dispose) component cũ** và **tạo instance mới** của component mới. Nếu bạn đang giữ tham chiếu đến component cũ (ví dụ: component thường), sau khi chuyển sang VIP, component cũ bị hủy → `@ref` của nó trở thành `null`. Component VIP mới được tạo, nhưng nếu bạn đang kiểm tra `@ref` ở một thời điểm chưa đúng, nó có thể chưa được gán.
+
+### 2. `@ref` được truy cập quá sớm trong lifecycle
+Nếu trong component cha bạn truy cập `refVip` trong `OnParametersSet` hoặc `OnInitialized`, thì component VIP chưa kịp render → `@ref` chưa được gán → giá trị là `null`.
+
+### 3. Điều kiện `@if` chưa đúng
+Nếu điều kiện `@if` trong component cha không đúng để render component VIP (ví dụ: biến trạng thái chưa được cập nhật đúng lúc), component VIP sẽ không được render → `@ref` VIP không bao giờ được gán.
+
+### 4. Component VIP tự dispose hoặc không render đủ
+Nếu component VIP có logic tự dispose hoặc không render nội dung (ví dụ: `@if` bên trong component VIP thất bại), `@ref` có thể không được gán.
+
+---
+
+## Đề xuất cách debug
+
+### Bước 1: Thêm logging vào lifecycle của component VIP
+```razor
+@code {
+    [Parameter] public bool IsVip { get; set; }
+    
+    protected override void OnInitialized()
+    {
+        Console.WriteLine($"VIP OnInitialized - IsVip: {IsVip}");
+    }
+    
+    protected override void OnParametersSet()
+    {
+        Console.WriteLine($"VIP OnParametersSet - IsVip: {IsVip}");
+    }
+    
+    protected override void OnAfterRender(bool firstRender)
+    {
+        Console.WriteLine($"VIP OnAfterRender - firstRender: {firstRender}");
+    }
+}
+```
+
+### Bước 2: Kiểm tra `@ref` trong `OnAfterRender` của component cha
+```razor
+@code {
+    private ComponentVip? refVip;
+    private ComponentThuong? refThuong;
+    
+    protected override void OnAfterRender(bool firstRender)
+    {
+        Console.WriteLine($"Cha OnAfterRender - refVip is null: {refVip == null}, refThuong is null: {refThuong == null}");
+    }
+}
+```
+
+### Bước 3: Kiểm tra điều kiện `@if` trong component cha
+Thêm logging để xác định điều kiện `@if` có đúng lúc chuyển sang VIP không:
+```razor
+@code {
+    private bool isVip;
+    
+    private void ChuyenSangVip()
+    {
+        isVip = true;
+        Console.WriteLine($"Đã chuyển sang VIP - isVip: {isVip}");
+    }
+}
+```
+
+### Bước 4: Kiểm tra xem component VIP có được dispose không
+Nếu cần, bạn có thể override `Dispose` hoặc implement `IDisposable` trong component VIP để xem nó có bị hủy đột ngột không.
+
+### Bước 5: Sử dụng `@key` để giữ instance (nếu cần)
+Nếu bạn muốn Blazor không hủy component cũ mà chỉ cập nhật parameters, thêm `@key`:
+```razor
+@if (isVip)
+{
+    <ComponentVip @key="isVip" @ref="refVip" />
+}
+else
+{
+    <ComponentThuong @key="isVip" @ref="refThuong" />
+}
+```
+
+---
+
+## Tóm tắt
+
+Vấn đề phổ biến nhất là **`@ref` được truy cập trước khi component render xong** (trong `OnParametersSet` hoặc `OnInitialized` của component cha) hoặc **component VIP không được render do điều kiện `@if` chưa đúng**. Bạn cần kiểm tra lifecycle và điều kiện render trước khi kết luận chính xác.

@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 10,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Lịch hợp lệ, cộng setup đúng và chứng minh tối ưu 27 khá chặt chẽ."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Lịch đúng và lập luận tối ưu hợp lý, nhưng phần chứng minh bất khả thi 26 hơi ngắn hơn A."
+  }
+}

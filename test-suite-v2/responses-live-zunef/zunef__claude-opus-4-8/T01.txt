@@ -1,0 +1,24 @@
+<think></think>**Bug logic:**  
+Khi `IsPromotion == true`, code tính `price = price * discountPercent / 100`. Điều này làm giảm giá xuống còn `discountPercent%` (ví dụ discountPercent=20 → giá chỉ còn 20%), trong khi ý định thông thường là giảm `discountPercent%` → giá còn `(100 - discountPercent)%`.
+
+**Giải thích:**  
+Nếu `discountPercent` là phần trăm giảm giá (ví dụ 20% giảm), giá sau giảm phải là `price * (1 - discountPercent/100)`. Code hiện tại nhầm lẫn giữa "tỷ lệ còn lại" và "tỷ lệ giảm".
+
+**Bản sửa tối thiểu:**
+```csharp
+if (line.IsPromotion)
+    price = price * (1 - discountPercent / 100);
+```
+
+**Test cases cần có:**
+1. Danh sách rỗng → total = 0.
+2. OrderLine có `Quantity = 0` → bỏ qua, không tính.
+3. OrderLine không promotion → `UnitPrice * Quantity`.
+4. OrderLine promotion với `discountPercent = 20` → giá phải là `UnitPrice * Quantity * 0.8`.
+5. OrderLine promotion với `discountPercent = 0` → giá không đổi.
+6. OrderLine promotion với `discountPercent = 100` → giá = 0.
+7. Nhiều OrderLine pha promotion và không promotion → tổng chính xác.
+8. Làm tròn: tổng có nhiều số thập phân → kiểm tra `Math.Round(total, 2)` đúng (ví dụ 10.125 → 10.13, 10.124 → 10.12).
+
+**Thông tin thiếu:**  
+Không rõ `discountPercent` có thể âm hoặc >100 không? Nếu có, cần xác định rõ business rule (ví dụ: giảm tối đa 100%). Code hiện tại không validate, có thể dẫn đến giá âm nếu `discountPercent > 100`.

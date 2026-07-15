@@ -1,0 +1,189 @@
+Gọi các tập:
+
+- \(A\): tập các đối tượng thuộc loài A  
+- \(B\): tập các đối tượng thuộc loài B  
+- \(X\): tập các đối tượng có đặc điểm X  
+- \(Y\): tập các đối tượng có đặc điểm Y  
+
+Các mệnh đề cho biết:
+
+1. Tất cả A có X  
+\[
+A \subseteq X
+\]
+
+2. Một số đối tượng có X nhưng không có Y  
+\[
+\exists z: z \in X \land z \notin Y
+\]
+
+3. Tất cả B có Y  
+\[
+B \subseteq Y
+\]
+
+---
+
+## 1. A có thể là B không?
+
+Có thể.
+
+Nếu một đối tượng thuộc A và cũng thuộc B, thì nó phải có cả X lẫn Y:
+
+\[
+z \in A \cap B \Rightarrow z \in X \cap Y
+\]
+
+Điều này không mâu thuẫn với các giả thiết. Giả thiết chỉ nói rằng “một số X không có Y”, nhưng không nói rằng “mọi A đều không có Y”.
+
+Ví dụ có thể xảy ra:
+
+- Một số A có X và Y.
+- Những đối tượng đó cũng là B.
+
+Vậy:
+
+\[
+A \cap B \neq \varnothing
+\]
+
+là có thể xảy ra.
+
+Thậm chí \(A \subseteq B\) cũng có thể xảy ra, nếu mọi A đều là B. Khi đó mọi A có Y, và điều này vẫn không mâu thuẫn với việc có một số đối tượng X khác không có Y.
+
+---
+
+## 2. B có thể là A không?
+
+Cũng có thể.
+
+Giả thiết nói:
+
+\[
+B \subseteq Y
+\]
+
+nhưng không nói B có hay không có X. Vì vậy B vẫn có thể đồng thời có X, và khi đó B có thể thuộc A.
+
+Ví dụ có thể xảy ra:
+
+- Mọi B đều có Y.
+- Đồng thời mọi B cũng có X.
+- Những B đó chính là A hoặc nằm trong A.
+
+Vậy:
+
+\[
+B \subseteq A
+\]
+
+cũng có thể xảy ra, miễn là các đối tượng B đều có X, vì mọi A bắt buộc phải có X.
+
+---
+
+## 3. Có chắc chắn A và B liên quan hay tách biệt không?
+
+Không chắc chắn.
+
+Từ các giả thiết, ta không thể kết luận chắc chắn rằng A và B có liên quan, cũng không thể kết luận chắc chắn rằng A và B tách biệt.
+
+Cụ thể:
+
+### Có thể A và B trùng nhau một phần
+
+\[
+A \cap B \neq \varnothing
+\]
+
+Điều này hợp lệ nếu có đối tượng vừa thuộc A, vừa thuộc B, tức là có cả X và Y.
+
+---
+
+### Có thể A nằm hoàn toàn trong B
+
+\[
+A \subseteq B
+\]
+
+Điều này hợp lệ nếu mọi A đều có Y và thuộc B.
+
+---
+
+### Có thể B nằm hoàn toàn trong A
+
+\[
+B \subseteq A
+\]
+
+Điều này hợp lệ nếu mọi B cũng có X và thuộc A.
+
+---
+
+### Có thể A và B hoàn toàn tách biệt
+
+\[
+A \cap B = \varnothing
+\]
+
+Điều này cũng hợp lệ.
+
+Ví dụ:
+
+- A là các đối tượng có X nhưng không có Y.
+- B là các đối tượng có Y.
+- Khi đó A và B không giao nhau.
+
+Điều này phù hợp với giả thiết vì ta biết chắc có ít nhất một số đối tượng X mà không có Y.
+
+---
+
+## Điều chắc chắn suy ra
+
+Từ các mệnh đề đã cho, chỉ chắc chắn rằng:
+
+1. Mọi A đều có X.
+
+\[
+A \subseteq X
+\]
+
+2. Mọi B đều có Y.
+
+\[
+B \subseteq Y
+\]
+
+3. Có ít nhất một đối tượng có X nhưng không có Y.
+
+\[
+\exists z \in X, z \notin Y
+\]
+
+4. Đối tượng nào có X nhưng không có Y thì chắc chắn không thuộc B, vì mọi B đều có Y.
+
+\[
+z \in X \land z \notin Y \Rightarrow z \notin B
+\]
+
+---
+
+## Điều không chắc chắn
+
+Không chắc rằng:
+
+- A là B.
+- B là A.
+- A và B giao nhau.
+- A và B tách biệt.
+- Mọi A có Y.
+- Mọi B có X.
+
+---
+
+## Kết luận ngắn gọn
+
+- **A có thể là B không?** Có thể, nhưng không chắc chắn.  
+- **B có thể là A không?** Có thể, nhưng không chắc chắn.  
+- **Có chắc chắn A và B liên quan hay tách biệt không?** Không. Cả hai khả năng — có giao nhau hoặc tách biệt — đều có thể xảy ra.
+
+Quan hệ giữa A và B không được xác định chắc chắn từ ba mệnh đề đã cho.

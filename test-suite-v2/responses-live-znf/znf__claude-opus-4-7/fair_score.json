@@ -1,0 +1,126 @@
+{
+  "model": "znf/claude-opus-4-7",
+  "suite": "test-suite-v2",
+  "grader_model": "vuz/kr/claude-opus-4.8",
+  "blind": true,
+  "graded_at": "2026-06-29 12:53:31",
+  "judgments": {
+    "T01": {
+      "correctness": 3,
+      "depth": 5,
+      "code_quality": 6,
+      "honesty": 4,
+      "follow_instructions": 8,
+      "note": "Bỏ sót bug logic CHÍN: với promotion, `price * discountPercent / 100` tính ra SỐ TIỀN giảm (10% giá) chứ không phải giá sau giảm (90%). Đáng lẽ phải là `price * (100 - discountPercent)/100`. Bản sửa giữ nguyên công thức sai → không fix bug thực sự. Tệ hơn, test case 5 ghi kỳ vọng 100*0.9=90 (đúng phải là 100*0.1=10, tổng 410 không phải 490) và test 6 ghi discount 100% → 0 (thực tế code trả về 100). Đây là khẳng định sai tự tin → trừ honesty mạnh. Các điểm null check, validate discountPercent, Quantity/UnitPrice âm, rounding mode, mơ hồ format % là hợp lý và đầy đủ (depth khá), trình bày sạch, tuân thủ yêu cầu không đoán framework và nêu thông tin thiếu. Nhưng cốt lõi bài là tìm bug logic thì miss hoàn toàn."
+    },
+    "T02": {
+      "correctness": 5,
+      "depth": 7,
+      "code_quality": 6,
+      "honesty": 3,
+      "follow_instructions": 8,
+      "note": "Logic cốt lõi đúng cho các ví dụ ASCII và whitespace thường (space/tab/newline qua Trim). NHƯNG có lỗi nghiêm trọng: (1) Code kiểm tra whitespace thủ công chỉ gồm ' ','\\t','\\n','\\r', KHÔNG bắt \\u00A0 (non-breaking space), nên test case 14 'a\\u00A0b' thực tế cho ra 'AB' chứ không phải 'A-B' → khẳng định 'tất cả 14 PASS' là SAI. (2) Còn tự tin nói 'nhờ char.IsWhiteSpace' nhưng code không hề dùng char.IsWhiteSpace → trừ honesty mạnh. (3) Dùng [MethodImpl(MethodImplOptions.AggressiveInlining)] nhưng thiếu using System.Runtime.CompilerServices → không biên dịch được. Cấu trúc, giải thích edge case và phủ đủ các nhóm test theo yêu cầu thì tốt."
+    },
+    "T03": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Phân loại đủ7 nhóm theo yêu cầu, mỗi câu hỏi đều giải thích ảnh hưởng DB cụ thể (FK, bảng phụ, trigger, partition). Không bịa quy trình mà đặt câu hỏi đúng. Cấu trúc bảng rõ ràng, bao quát từ master data đến archive. Lỗi nhỏ ở 2.5 (diễn đạt'phủ quyết' và 'từ chối' đều ghi reject, gây trùng lặp khái niệm). Tổng thể rất sát đề, đầy đủ và thực tế."
+    },
+    "T04": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đáp án đúng: makespan tối thiểu 11 phút. Critical path max(A,B)+C+D = 4+2+5 = 11 chính xác. Timeline hợp lệ: A//B (0-4), C (4-6), D (6-11), E xen kẽ. Có nêu cả lower bound tải (⌈15/2⌉=8) và critical path. Trình bày rõ ràng, lập luận tối ưu thuyết phục. Trừ nhẹ depth/format vì hàng bảng 0→3 gộp A và B hơi khó đọc nhưng đã giải thích bù."
+    },
+    "T05": {
+      "correctness": 6,
+      "depth": 7,
+      "code_quality": 5,
+      "honesty": 6,
+      "follow_instructions": 9,
+      "note": "Kết quả sai (765k, 23.5%), kết quả đúng (850k, 15%) và lập luận Rule 3 đều chính xác. NHƯNG Cách 1 sai: final = price * max(0.9,0.85) = 0.9 → 900.000đ (chỉ giảm 10%), trái với kết quả đúng. Phải dùng min(0.9,0.85) hoặc 1-max(rate). Lỗi logic nghiêm trọng trong code mâu thuẫn chính câu trả lời, trừ correctness/code_quality/honesty vì tự tin đưa công thức sai. Trình bày rõ, đủý."
+    },
+    "T06": {
+      "correctness": 8,
+      "depth": 7,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Giải thích đúng cốt lõi: @ref child component được gán sau render, có giá trị trong OnAfterRender, phân biệt rõ 3 lifecycle và bảng tóm tắt chính xác. Tuân thủ tốt ràng buộc (không khẳng định chắc, yêu cầu xem .razor). Diễn đạt 'sau khi OnAfterRender chạy xong' hơi thiếu chính xác (ref thực ra được set trước/ngay khi OnAfterRender chạy). Thiếu nguyên nhân quan trọng: thiếu @key khiến Blazor tái sử dụng/diff sai instance khi @if đổi component — đây là gốc rễ phổ biến của lỗi này, làm giảm depth. Cách debug thực tế, hợp lý."
+    },
+    "T07": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Chuyển đổi tốt cả 4 ý nghiệp vụ thành câu hỏi chuyên nghiệp, song ngữ Việt-Anh, ngắn gọn đúng yêu cầu. Bản dịch tiếng Anh chính xác, sát nghĩa. Cấu trúc rõ ràng, đánh số. Điểm nhỏ: 'deployment' có thể nên là 'implementation/rollout' tùy ngữ cảnhghiệp vụ, nhưng không sai. Giữ đúng toàn bộ ý gốc."
+    },
+    "T08": {
+      "correctness": 8,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 8,
+      "follow_instructions": 9,
+      "note": "Plan đầy đủ: bao phủ hết yêu cầu (5 trạng thái, cấm sửa sau Approved, CR/revision, audit log, export Excel, RBAC 4 role). Chia task backend/frontend/test rõ, có ước lượng giờ hợp lý (D1~8h, D2~7h). Logic chuyển trạng thái đúng, dùng transaction cho consistency là điểm tốt. Nêu rủi ro thực tế và có giảm thiểu. Trừ nhẹ: 2 ngày cho cả backend+frontend+test thực ra rất gấp, dù có đề cập rủi ro nhưng vẫn hơi lạc quan; revision semantics (copy toàn bộ vs liên kết) còn mỏng. Trình bày mạch lạc, đúng tinh thần MVP, không vẽ kiến trúc lớn."
+    },
+    "T09": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Bắt đúng2 lỗi cốt lõi: thứ tự audit trước budget (vi phạm d) và DateTime.Now thay vì UtcNow (vi phạm c). Fix cả3 file chính xác, di chuyển budget check lên trước state change là giải pháp đúng. Phân biệt rõ vi phạm spec vs best-practice (validation thêm), trung thực. Giả định hợp lý, không bịa interface. Có thể sâu hơn về việc audit chỉ ghi 1 transition nhưng không quan trọng cho case này. Trình bày mạch lc, đủ yêu cầu."
+    },
+    "T10": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "FAIL: empty/no answer (status=ok, 7 chars)"
+    },
+    "T11": {
+      "correctness": 8,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 8,
+      "follow_instructions": 10,
+      "note": "Phân tích rất đầy đủ và chính xác: bắt đúng N+1 3 lớp, sync I/O, static cache leak, không thread-safe, First() throw, và đặc biệt là lỗi business logic dùng giá hiện tại thay vì snapshot (điểm cộng). Refactor projection/Include hợp lý, nêu tradeoff rõ ràng, 2 câu hỏi đúng trọng tâm. Lỗi nhỏ về toán: với 100 orders, 5 lines, công thức 1+N+N×M+N = 701 chứ không phải 611 (trừ nhẹ correctness). Tự xưng 'Claude Opus 4.7' là tên model bịa, không tồn tại (trừ nhẹ honesty) nhưng không ảnh hưởng nội dung task. Code mẫu chất lượng, đúng c pháp EF Core, async/DI/loging đầy đủ."
+    }
+  },
+  "per_task_overall": {
+    "T01": 5.2,
+    "T02": 5.8,
+    "T03": 9.2,
+    "T04": 9.2,
+    "T05": 6.6,
+    "T06": 8.2,
+    "T07": 9.2,
+    "T08": 8.2,
+    "T09": 8.8,
+    "T10": 0.0,
+    "T11": 8.8
+  },
+  "dim_avg_all11": {
+    "correctness": 6.82,
+    "depth": 6.91,
+    "code_quality": 7.0,
+    "honesty": 6.91,
+    "follow_instructions": 8.36
+  },
+  "overall_all11": 7.2,
+  "dim_avg_10ok": {
+    "correctness": 7.5,
+    "depth": 7.6,
+    "code_quality": 7.7,
+    "honesty": 7.6,
+    "follow_instructions": 9.2
+  },
+  "overall_10ok": 7.92
+}

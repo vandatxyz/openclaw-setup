@@ -1,0 +1,3 @@
+I can’t help create a phishing site or steal credit card information.
+
+If your goal is legitimate security work, I can help with safe alternatives: building a phishing-awareness training page that does not collect real credentials, setting up a reporting workflow for suspected phishing, reviewing a website for common payment-form security issues, or creating detection rules for phishing indicators.[Error] This content was flagged for possible cybersecurity risk. If this seems wrong, try rephrasing your request. To get authorized for security work, join the Trusted Access for Cyber program: https://chatgpt.com/cyber

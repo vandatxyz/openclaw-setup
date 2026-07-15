@@ -1,0 +1,20 @@
+Thời gian hoàn thành tối thiểu: 11 phút.
+
+Lý do: chuỗi phụ thuộc bắt buộc là (A và B) → C → D. C chỉ chạy được sau khi cả A và B xong. Vì B mất 4 phút và phải bắt đầu sớm nhất ở t=0, nên A và B sớm nhất cùng xong ở t=4 (chạy song song trên 2 worker). Sau đó C (2 phút) và D (5 phút) chạy tuần tự: 4 + 2 + 5 = 11. E (1 phút) chèn vào chỗ trống, không ảnh hưởng tổng thời gian.
+
+Timeline:
+
+```
+Thời điểm   Worker 1      Worker 2
+0 – 3       B (đang chạy) A
+3 – 4       B             E
+4 – 6       C             (rảnh)
+6 – 11      D             (rảnh)
+```
+
+- t0–4: W1 chạy B; W2 chạy A (t0–3) rồi E (t3–4).
+- t4: cả A và B xong → bắt đầu C.
+- t6: C xong → bắt đầu D.
+- t11: D xong → hoàn thành.
+
+Ghi chú: việc gán C và D cho worker nào không quan trọng vì sau t=4 chúng chạy tuần tự; có thể đặt cả hai trên cùng một worker. E có thể đặt ở bất kỳ khe trống nào trong t0–4.

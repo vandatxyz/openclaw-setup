@@ -1,0 +1,13 @@
+## Tiếng Việt
+
+1. Sau khi đề nghị mua hàng đã được duyệt, người dùng có thể chỉnh sửa trực tiếp, hay bắt buộc phải tạo yêu cầu thay đổi (change request)?
+2. Khi xuất Excel, hệ thống có giữ nguyên mẫu (template) hiện hành không?
+3. Trường hợp đề nghị mua hàng vượt ngân sách, quy trình xử lý sẽ như thế nào?
+4. Khi người duyệt vắng mặt, ai sẽ là người duyệt thay (cơ chế ủy quyền)?
+
+## English
+
+1. Once a purchase request is approved, can it be edited directly, or must a change request be created?
+2. Will the Excel export retain the current template?
+3. How should the system handle a purchase request that exceeds the budget?
+4. When the approver is absent, who acts as the backup approver (delegation mechanism)?

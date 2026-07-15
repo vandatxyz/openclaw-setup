@@ -1,0 +1,30 @@
+**Bug logic chính:**
+
+Dòng `price = price * discountPercent / 100;` khi `IsPromotion == true` là sai.
+
+**Lý do sai:**  
+Công thức này thay thế toàn bộ giá trị `price` bằng `discountPercent%` của giá gốc (ví dụ discountPercent=10 → price chỉ còn 10% giá gốc).  
+Thực tế cần tính **giá sau khi giảm** (thường là `(100 - discountPercent)%` của giá gốc). Kết quả là total bị tính sai hoàn toàn cho các line promotion (thêm discount amount thay vì discounted price).
+
+**Bản sửa tối thiểu (chỉ thay 1 dòng):**
+
+```csharp
+if (line.IsPromotion)
+    price = price * (100m - discountPercent) / 100m;
+```
+
+(hoặc `price *= (1m - discountPercent / 100m);` – cùng ý nghĩa).
+
+**Test case cần có (ít nhất):**
+
+- lines = [] → 0
+- 1 line: Quantity=0 → 0 (bị skip)
+- 1 line non-promo: UnitPrice=100, Quantity=2, IsPromotion=false, discountPercent=10 → 200
+- 1 line promo: UnitPrice=100, Quantity=2, IsPromotion=true, discountPercent=10 → 180
+- 1 line promo: discountPercent=0 → vẫn full price (200)
+- 1 line promo: discountPercent=100 → 0
+- Mix promo + non-promo
+- Giá lẻ + rounding: UnitPrice=10.555, Quantity=3, promo discount=15 → kiểm tra Math.Round(...,2)
+- Nhiều line, tổng > 2 chữ số thập phân
+
+Không cần rewrite toàn bộ. Không có thông tin về validation (null, negative Quantity/UnitPrice, discountPercent <0 hoặc >100) nên không xử lý thêm.

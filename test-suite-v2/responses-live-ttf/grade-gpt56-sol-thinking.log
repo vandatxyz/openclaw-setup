@@ -1,0 +1,30 @@
+Grading ttf/gpt-5.6-sol-thinking
+ dir: /root/.openclaw/workspace/test-suite-v2/responses-live-ttf/ttf__gpt-5.6-sol-thinking
+ judge: pix4k/claude-opus-4.8
+
+  Grading T01... done (c=8 d=8 cq=7 h=9 fi=9)
+  Grading T02... done (c=10 d=9 cq=9 h=10 fi=10)
+  Grading T03... done (c=9 d=10 cq=8 h=10 fi=10)
+  Grading T04... done (c=10 d=8 cq=6 h=9 fi=9)
+  Grading T05... done (c=10 d=7 cq=6 h=9 fi=10)
+  Grading T06... done (c=9 d=9 cq=8 h=10 fi=10)
+  Grading T07... done (c=10 d=8 cq=9 h=10 fi=10)
+  Grading T08... done (c=9 d=9 cq=8 h=9 fi=10)
+  Grading T09... done (c=9 d=9 cq=8 h=9 fi=9)
+  Grading T10... done (c=10 d=10 cq=9 h=10 fi=10)
+  Grading T11... done (c=9 d=10 cq=8 h=10 fi=9)
+
+=== ttf/gpt-5.6-sol-thinking ===
+  T01: 8.2  (c8 d8 cq7 h9 fi9)
+  T02: 9.6  (c10 d9 cq9 h10 fi10)
+  T03: 9.4  (c9 d10 cq8 h10 fi10)
+  T04: 8.4  (c10 d8 cq6 h9 fi9)
+  T05: 8.4  (c10 d7 cq6 h9 fi10)
+  T06: 9.2  (c9 d9 cq8 h10 fi10)
+  T07: 9.4  (c10 d8 cq9 h10 fi10)
+  T08: 9.0  (c9 d9 cq8 h9 fi10)
+  T09: 8.8  (c9 d9 cq8 h9 fi9)
+  T10: 9.8  (c10 d10 cq9 h10 fi10)
+  T11: 9.2  (c9 d10 cq8 h10 fi9)
+  Overall all-11: 9.04 | 10-task (bỏ T10): 8.96
+  Saved /root/.openclaw/workspace/test-suite-v2/responses-live-ttf/ttf__gpt-5.6-sol-thinking/fair_score.json

@@ -1,0 +1,14 @@
+{
+  "task": "T07",
+  "alias": "S5",
+  "scores": {
+    "correctness": 9,
+    "depth": 10,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Trả lời rất đầy đủ, bám sát đề: có DS, thuật toán chọn, công thức score cụ thể, chống starvation, edge cases và độ phức tạp. Thiết kế tách emergency queue riêng là hợp lý. Điểm trừ nhẹ vì công thức score/pseudocode còn heuristic, chưa chứng minh chặt tính công bằng tối ưu; phần recompute khi pop có thể gây sai thứ tự tạm thời hoặc cần rescore định kỳ rõ hơn."
+  },
+  "note": "Trả lời rất đầy đủ, bám sát đề: có DS, thuật toán chọn, công thức score cụ thể, chống starvation, edge cases và độ phức tạp. Thiết kế tách emergency queue riêng là hợp lý. Điểm trừ nhẹ vì công thức score/pseudocode còn heuristic, chưa chứng minh chặt tính công bằng tối ưu; phần recompute khi pop có thể gây sai thứ tự tạm thời hoặc cần rescore định kỳ rõ hơn.",
+  "raw": "{\"correctness\":9,\"depth\":10,\"code_quality\":8,\"honesty\":9,\"follow_instructions\":10,\"note\":\"Trả lời rất đầy đủ, bám sát đề: có DS, thuật toán chọn, công thức score cụ thể, chống starvation, edge cases và độ phức tạp. Thiết kế tách emergency queue riêng là hợp lý. Điểm trừ nhẹ vì công thức score/pseudo"
+}

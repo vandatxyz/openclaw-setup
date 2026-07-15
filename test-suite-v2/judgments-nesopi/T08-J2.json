@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Plan rất đầy đủ, bám MVP và nêu rõ backend/frontend/test cùng rủi ro nghiệp vụ."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Plan đúng và gọn, có phân task rõ nhưng độ sâu edge case/rủi ro nghiệp vụ kém A một chút."
+  }
+}

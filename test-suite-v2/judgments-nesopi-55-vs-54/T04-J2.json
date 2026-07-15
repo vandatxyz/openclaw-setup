@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 6,
+    "code_quality": 7,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng đáp án, timeline hợp lệ nhưng giải thích còn ngắn."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 7,
+    "code_quality": 6,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng và trình bày rõ hơn, dù bảng timeline hơi lẫn mốc thời gian."
+  }
+}

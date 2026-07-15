@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Rất đầy đủ, đúng trọng tâm, nêu rõ tradeoff và rủi ro."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Tốt và thực dụng, nhưng thiếu vài ý sâu so với A."
+  }
+}

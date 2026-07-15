@@ -1,0 +1,11 @@
+{
+  "task": "T03",
+  "alias": "O8",
+  "model": "kr/claude-opus-4.8",
+  "duration_s": 65,
+  "usage": {
+    "prompt_tokens": 3958,
+    "completion_tokens": 1271,
+    "total_tokens": 5229
+  }
+}

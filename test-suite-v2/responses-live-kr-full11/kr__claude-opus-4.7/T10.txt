@@ -1,0 +1,50 @@
+## Đáp án: Makespan tối ưu = **27 phút**
+
+### Phân loại job
+- **Loại A** (4 job): J1=10, J3=7, J5=6, J7=11 (tổng 34)
+- **Loại B** (4 job): J2=8, J4=12, J6=9, J8=5 (tổng 34)
+- Tổng processing = 68 phút.
+
+### Lịch chi tiết
+
+**Máy M1** — toàn loại A (J1 → J3 → J5):
+
+| Giai đoạn | Bắt đầu | Kết thúc |
+|---|---|---|
+| J1 (10) | 0 | 10 |
+| setup A→A (2) | 10 | 12 |
+| J3 (7) | 12 | 19 |
+| setup A→A (2) | 19 | 21 |
+| J5 (6) | 21 | 27 |
+
+**Máy M2** — toàn loại B (J2 → J6 → J8):
+
+| Giai đoạn | Bắt đầu | Kết thúc |
+|---|---|---|
+| J2 (8) | 0 | 8 |
+| setup B→B (2) | 8 | 10 |
+| J6 (9) | 10 | 19 |
+| setup B→B (2) | 19 | 21 |
+| J8 (5) | 21 | 26 |
+
+**Máy M3** — hỗn hợp (J7 → J4):
+
+| Giai đoạn | Bắt đầu | Kết thúc |
+|---|---|---|
+| J7 (11) | 0 | 11 |
+| setup A→B (4) | 11 | 15 |
+| J4 (12) | 15 | 27 |
+
+**Makespan = max(27, 26, 27) = 27.**
+
+### Chứng minh tối ưu (lower bound = 27)
+
+1. **Số setup tối thiểu**: 8 job trên 3 máy ⇒ tối thiểu 8 − 3 = 5 lần setup. Mỗi setup ≥ 2 phút ⇒ tổng setup ≥ 10 phút ⇒ tổng "công việc + setup" ≥ 78. Bound thô: ⌈78/3⌉ = 26.
+
+2. **Nâng bound lên 27**: Để tổng setup đúng = 10, cần cả 5 setup đều là 2 phút (cùng loại) ⇒ mỗi máy chỉ chứa job cùng một loại. Với 4 A và 4 B mà chỉ có 3 máy, ít nhất một máy phải chứa ≥ 4 job cùng loại, hoặc chỉ dùng 2 máy. Cả hai trường hợp đều cho makespan ≥ 40. Mâu thuẫn.
+
+   Vậy bắt buộc ít nhất 1 setup = 4 phút ⇒ tổng setup ≥ 12 ⇒ tổng ≥ 80 ⇒ makespan ≥ ⌈80/3⌉ = **27**.
+
+3. **Đạt được 27**: Cấu hình AAA / BBB / AB ở trên cho đúng 12 phút setup và phân bổ khít: M1=27, M2=26, M3=27.
+
+⇒ Makespan **27 phút là tối ưu tuyệt đối**, không phải gần đúng.

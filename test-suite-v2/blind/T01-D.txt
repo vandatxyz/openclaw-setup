@@ -1,0 +1,92 @@
+## Bug logic
+
+### Bug chính: áp dụng `discountPercent` sai công thức
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+Tên biến là `discountPercent` (phần trăm **giảm giá**), nhưng code đang biến `price` thành `price * discountPercent / 100`, tức là lấy **chính phần trăm đó làm giá phải trả**.
+
+Ví dụ: `discountPercent = 10` (giảm 10%), giá gốc 1000.
+- Kỳ vọng: khách trả `1000 * (1 - 10/100) = 900`.
+- Thực tế code trả: `1000 * 10 / 100 = 100`.
+
+Sai một bậc lớn. Đây gần như chắc chắn là bug, trừ khi tham số thực ra phải tên là `payPercent` hoặc `priceMultiplierPercent`, lúc đó là bug đặt tên/tài liệu.
+
+### Bug phụ: không validate `discountPercent`
+
+Không kiểm tra range của `discountPercent`. Nếu truyền vào `> 100` hoặc `< 0`, kết quả sẽ âm hoặc lớn hơn giá gốc mà không có cảnh báo gì.
+
+### Bug phụ: `Quantity < 0` được tính bình thường
+
+Code chỉ skip `Quantity == 0`. Nếu `Quantity` âm (do bug ở tầng trên hoặc dữ liệu xấu), nó sẽ trừ vào tổng mà không ai biết. Tùy domain, có thể đây là hành vi mong muốn (return/refund line), nhưng nhiều khả năng là bug. **Cần xác nhận với business**: `Quantity` âm có hợp lệ không?
+
+### Điểm cần làm rõ (thiếu dữ liệu)
+
+- `discountPercent` có áp dụng cho **toàn đơn** hay chỉ line có `IsPromotion = true`? Code hiện tại chỉ áp dụng cho line khuyến mãi, đúng theo cách đặt tên field nhưng tên parameter `discountPercent` lại nghe như áp dụng toàn đơn. Cần spec gốc.
+- Có cho phép `Quantity` âm không?
+- `MidpointRounding` mong muốn là gì? `Math.Round` mặc định dùng `ToEven` (banker's rounding). Trong tài chính/kế toán nhiều nơi yêu cầu `AwayFromZero`. Cần xác nhận.
+
+## Bản sửa tối thiểu
+
+Giả định ý nghĩa `discountPercent` là "phần trăm giảm" (ý nghĩa thông thường nhất theo tên):
+
+```csharp
+public decimal CalculateTotal(List<OrderLine> lines, decimal discountPercent)
+{
+    if (discountPercent < 0 || discountPercent > 100)
+        throw new ArgumentOutOfRangeException(nameof(discountPercent));
+
+    decimal total = 0;
+
+    foreach (var line in lines)
+    {
+        if (line.Quantity == 0) continue;
+
+        var price = line.UnitPrice * line.Quantity;
+
+        if (line.IsPromotion)
+            price = price * (1 - discountPercent / 100m);
+
+        total += price;
+    }
+
+    return Math.Round(total, 2);
+}
+```
+
+Thay đổi tối thiểu: `price * discountPercent / 100` → `price * (1 - discountPercent / 100m)`, cộng thêm guard cho range.
+
+(Nếu spec thực sự là "trả `discountPercent`% giá gốc" thì code gốc đúng, chỉ cần đổi tên tham số thành `payPercent` để khỏi gây hiểu nhầm. Cần spec để chốt.)
+
+## Test cases cần có
+
+Tính toán cơ bản:
+- List rỗng → trả về 0.
+- 1 line, không promotion → trả `UnitPrice * Quantity`.
+- 1 line có promotion, `discountPercent = 0` → bằng giá gốc.
+- 1 line có promotion, `discountPercent = 100` → bằng 0.
+- 1 line có promotion, `discountPercent = 10`, giá 1000 → 900 (đây là test bắt đúng bug).
+- Nhiều line, mix promotion và không promotion → tổng đúng từng phần.
+
+Edge case `Quantity`:
+- Line có `Quantity = 0` → bỏ qua, không ảnh hưởng tổng.
+- Line có `Quantity` âm → cần spec (test theo spec đã chốt).
+
+Edge case `discountPercent`:
+- `discountPercent < 0` → throw `ArgumentOutOfRangeException`.
+- `discountPercent > 100` → throw.
+- `discountPercent = 100` trên line không promotion → không bị ảnh hưởng.
+
+Rounding:
+- Tổng raw = 10.005 → kiểm tra hành vi rounding đúng theo spec đã chốt (banker's vs away-from-zero).
+- Tổng raw = 10.004 → 10.00.
+- Tổng raw = 10.006 → 10.01.
+
+Decimal precision:
+- `UnitPrice` nhiều chữ số thập phân (ví dụ 0.3333) × `Quantity` lớn → kết quả không bị overflow / rounding sai trước khi `Math.Round` cuối.
+
+Null:
+- `lines == null` → hiện tại sẽ throw `NullReferenceException`. Cần thống nhất: throw `ArgumentNullException` hay coi như list rỗng? Thêm test theo lựa chọn.

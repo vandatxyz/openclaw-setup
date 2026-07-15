@@ -1,0 +1,12 @@
+{
+  "task": "T09",
+  "model": "atms/cipher",
+  "status": "failed",
+  "duration_s": 31.91,
+  "usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0
+  },
+  "attempt": 3
+}

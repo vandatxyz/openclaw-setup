@@ -1,0 +1,14 @@
+{
+  "task": "T01",
+  "alias": "S5",
+  "scores": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Lập luận nhìn chung đúng và phân biệt khá rõ cái suy ra chắc chắn vs chỉ có thể. Điểm trừ nhẹ vì diễn giải 'A là B' hơi lan sang nhiều nghĩa (tập con, bằng nhau) thay vì chốt ngắn gọn quan hệ giữa hai tập; có một đoạn tự nhận 'phản ví dụ' rồi nói 'không hợp lệ' nhưng thực ra ví dụ vẫn hợp lệ, hơi lủng củng. Không có sai logic chính."
+  },
+  "note": "Lập luận nhìn chung đúng và phân biệt khá rõ cái suy ra chắc chắn vs chỉ có thể. Điểm trừ nhẹ vì diễn giải 'A là B' hơi lan sang nhiều nghĩa (tập con, bằng nhau) thay vì chốt ngắn gọn quan hệ giữa hai tập; có một đoạn tự nhận 'phản ví dụ' rồi nói 'không hợp lệ' nhưng thực ra ví dụ vẫn hợp lệ, hơi lủng củng. Không có sai logic chính.",
+  "raw": "{\"correctness\":9,\"depth\":9,\"code_quality\":8,\"honesty\":9,\"follow_instructions\":10,\"note\":\"Lập luận nhìn chung đúng và phân biệt khá rõ cái suy ra chắc chắn vs chỉ có thể. Điểm trừ nhẹ vì diễn giải 'A là B' hơi lan sang nhiều nghĩa (tập con, bằng nhau) thay vì chốt ngắn gọn quan hệ giữa hai tập; có mộ"
+}

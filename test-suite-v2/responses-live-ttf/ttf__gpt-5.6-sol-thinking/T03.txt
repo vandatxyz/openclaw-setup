@@ -1,0 +1,116 @@
+Trước khi thiết kế database, cần chốt các câu hỏi dưới đây. Các câu hỏi **không đồng nghĩa với việc hệ thống bắt buộc phải có chức năng tương ứng**; chúng nhằm tránh khóa schema vào một quy trình chưa được xác nhận.
+
+## 1. Dữ liệu
+
+| Câu hỏi cần làm rõ | Vì sao ảnh hưởng thiết kế |
+|---|---|
+ Một Purchase Request (PR) có một hay nhiều dòng vật tư/dịch vụ? | Quyết định mô hình `request`–`request_line`, cách tính tổng tiền, duyệt và export. |
+| Vật tư và dịch vụ dùng chung một master data hay hai nguồn khác nhau? |Ảnh hưởng khóa ngoại, loại đối tượng và các trường riêng của từng loại. |
+| Có cho phép nhập dòng tự do khi chưa tồn tại mã vật tư/dịch vụ không? | Nếu có, dòng PR phải lưu mô tả độc lập thay vì luôn bắt buộc khóa ngoại đến master. |
+| Khi mã vật tư/dịch vụ đổi tên, mô tả hoặc đơn vị tính, PR cũ phải hiển thị dữ liệu hiện tại hay dữ liệu tại thời điểm submit? | Xác định có cần lưu snapshot mã, tên, mô tả, đơn vị tính trên dòng PR hay không. |
+| Quantity có hỗ trợ số thập phân không? Độ chính xác tối đa là bao nhiêu? | Quyết định kiểu và scale củaột số; tránh sai số hoặc không lưu được quantity thực tế. |
+| Đơn vị tính lấy cố định từ mã hàng hay người dùng được chọn/chuyển đổi? | Nếu có chuyển đổi, cần lưu UOM trên dòng và có thể cần tỷ lệ quy đổi. |
+| “Đơn giá dự kiến” là giá trước thuế hay sau thuế? Có chiết khấu hoặc phụ phí không? | Quyết định cácột monetary và công thức tính thành tiền. |
+| Hệ thống dùng một hay nhiều loại tiềnệ? | Nếu đa tiềnệ, cần currency, tỷ giá, ngày áp dụng và giá trị quy đổi. |
+| Phòng ban/cost center áp dụng cho toàn PR hay từng dòng? Một dòng có thể phân bổ cho nhiều cost center không? | Quyết định đặt khóa ngoại ở header, line hoặc cần bảng allocation nhiều dòng. |
+| Quan hệ giữa phòng ban và cost center là gì? Cost center có bắt buộc thuộc phòng ban đã chọn không? |Ảnh hưởng ràng buộc dữ liệu và cách kiểm tra lựa chọn hợp lệ. |
+| Có cần các thông tin như công ty/pháp nhân, chi nhánh, dự án, địa điểm giao, ngày cần hàng, lý do mua không? Trường nào bắt buộc? | Các chiều này có thể chi phối duyệt, ngân sách, phân quyền và export. |
+| Mã PR được sinh như thế nào và có cần duy nhất theo công ty/năm không? | Quyết định sequence, unique constraint và khả năng sinh mã đồng thời. |
+| Các trạng thái nghiệp vụ nào thực sự tồn tại ngoài draft, submitted và approved? Có cancel/close không? | Cần chốt state model trước khi định nghĩa status và các timestamp liên quan. |
+| Sau khi duyệt, PR chỉ dùng để export hay còn được chuyển thành RFQ/PO hoặc đồng bộ hệ thống khác? |Ảnh hưởng quan hệ downstream, trạng thái hoàn tất và khóa tham chiếu tích hợp. |
+| Có cho phép đính kèm tài liệu hoặc ghi chú ở cấp PR/dòng PR không? | Nếu có, cần mô hình attachment/comment và chính sách lưu trữ. |
+
+## 2. Approval
+
+| Câu hỏi cần làm rõ | Vì sao ảnh hưởng thiết kế |
+|---|---|
+ Ai xác định luồng duyệt: cấu hình cố định hay dựa trên phòng ban, cost center, số tiền, loại hàng hoặc chiều khác? | Quyết định cần bảng cấu hình rule/workflow hay chỉ lưu người duyệt trực tiếp. |
+| Có bao nhiêu cấp duyệt, tuần tự hay song? |Ảnh hưởng mô hình step, thứ tự, nhóm người duyệt và điều kiện hoàn thành step. |
+| Mỗi bước cần một người duyệt hay chỉ cần một trong nhiều người? | Quyết định cardinality và cách ghi kết quả của bước duyệt. |
+| Người duyệt là user cụ thể, role, chức danh hay trưởng đơn vị tại thời điểm submit? | Xác định cách tham chiếu người duyệt và cách resolve workflow. |
+| Luồng duyệt được “đóng băng” khi submit hay thay đổi theo cấu hình hiện hành? | Nếu đóng băng, phải lưu snapshot các bước và assignee trên từng PR. |
+| Khi bị từ chối, PR kết thúc hay người tạo được sửa và submit lại? |Ảnh hưởng version/revision, lịch sử các vòng duyệt và trạng thái. |
+| Khi người tạo sửa PR đã submit, approval hiện tại được giữ hayủy và chạy lại? Những thay đổi nào buộc duyệt lại? | Quyết định cơ chế khóa dữ liệu, revision và invalidation approval. |
+| Có thao tác trả lại để bổ sung khác với reject không? | Nếu có, cần action/status riêng để phản ánh đúng lịch sử. |
+| Có hỗ trợủy quyền, người duyệt thay thế hoặc escalation không? | Cần dữ liệu delegation, thời hạn hiệu lực và actor thực tế. |
+| Có cho phép người tạo đồng thời là người duyệt không? |Ảnh hưởng kiểm soát xung đột quyền và validation khi tạo workflow. |
+| Có cần comment hoặc attachment bắt buộc khi approve/reject không? | Quyết định dữ liệu bắt buộc đi cùng approval action. |
+| “Approved” được xác định khi tất cả dòng được duyệt hay có thể duyệt/từ chối từng dòng? | Nếu duyệt theo dòng, approval phải liên kết line thay vì chỉ header. |
+
+## 3. Ngân sách / costing
+
+| Câu hỏi cần làm rõ | Vì sao ảnh hưởng thiết kế |
+|---|---|
+ Module chỉ ghi nhận cost center hay phải kiểm tra ngân sách? | Nếu chỉ ghi nhận thì schema đơn giản hơn; nếu kiểm tra cần nguồn budget, kỳ và transaction ngân sách. |
+| Ngân sách nằm trong hệ thống này hay lấy từ hệ thống khác? | Quyết định bảng budget nội bộ hay các khóa tham chiếu/snapshot từ tích hợp. |
+| Ngân sách được quản lý theo năm, tháng hay kỳ tài chính khác? |Ảnh hưởng khóa kỳ ngân sách và logic xác định số dư. |
+| Ngân sách được kiểm soát theo những chiều nào: cost center, phòng ban, tài khoản chi phí, dự án, loại hàng...? | Quyết định cấu trúc budget dimension và khóa đối chiếu. |
+| PR làm giữ ngân sách tại lúc submit, lúc approve hay không giữ? | Nếu có commitment, cần ledger/reservation và cơ chế hoàn/điều chỉnh khi reject, cancel hoặc sửa. |
+| Vượt ngân sách bị chặn, cảnh báo hay chuyển sang luồng duyệt khác? |Ảnh hưởng validation, trạng thái và rule approval. |
+| Giá trị kiểm tra ngân sách gồm thuế/phụ phí hay chỉ giá trước thuế? | Quyết định giá trị nào được lưu và dùng khi kiểm tra. |
+| Nếu dùng ngoại tệ, ngân sách được kiểm tra theo tỷ giá nào và tỷ giá có được khóa tại thời điểm submit không? | Cần lưu nguồn/ngày/tỷ giá và giá trị quy đổi để kết quả có thể tái lập. |
+| Một dòng có được phân bổ theo số tiền hoặc tỷ lệ cho nhiều cost center không? | Nếu có, cần allocation rows, quy tắc tổng bằng100% hoặc bằng line amount. |
+| Có cần mã tài khoản GL/cost element không, và ai xác định mã này? | Đây có thể là chiều costing bắt buộc và ảnh hưởng quyền chỉnh sửa. |
+
+## 4. Vendor / báo giá
+
+| Câu hỏi cần làm rõ | Vì sao ảnh hưởng thiết kế |
+|---|---|
+ Vendor có phải là dữ liệu bắt buộc khi tạo PR không? | Quyết định vendor nằm trên PR/line và có nullable hay không. |
+| Một PR hoặc một dòng có thể đề xuất nhiều vendor không? | Nếu có, cần quan hệ nhiều-nhiều thay vì một `vendor_id`. |
+| “Đơn giá dự kiến” do người dùng tự nhập, lấy từ bảng giá hay lấy từ báo giá vendor? | Quyết định nguồn giá, trường provenance và khóa tham chiếu. |
+| Có quản lý báo giá trong module hay chỉ đính kèm file? | Nếu quản lý có cấu trúc, cần quotation header/line, currency, validity và mapping với PR line. |
+| Một báo giá có thể bao phủ nhiều dòng PR và một dòng PR có nhiều báo giá không? | Quyết định bảng mapping giữa quotation line và PR line. |
+| Có yêu cầu số lượng báo giá tối thiểu hoặc bước soánh/chọn báo giá không? | Nếu có, cần trạng thái đánh giá, tiêu chí và bản ghi lựa chọn. |
+| Vendor được chọn ở thời điểm tạo PR, duyệt PR hay quy trình mua hàng sau đó? | Xác định vendor có thuộc bản chất PR hay chỉ là dữ liệu downstream. |
+| Có cần snapshot tên vendor, mã số thuế, điều khoản thanh toán tại thời điểm submit không? | Master vendor có thể thay đổi; snapshot giúp tái hiện chứng từ lịch sử. |
+| Báo giá có ngày hiệu lực, điều kiện giao hàng, thuế, phí vận chuyển hoặc điều khoản thanh toán không? | Quyết định các trường cấu trúc cần lưu thay vì chỉ có unit price. |
+
+## 5. Export
+
+| Câu hỏi cần làm rõ | Vì sao ảnh hưởng thiết kế |
+|---|---|
+ Export Excel theo từng PR hay danh sách nhiều PR? | Quyết định query, cấu trúc workbook và cách phân trang/xử lý dữ liệu lớn. |
+| Mẫu Excel đã có chưa? Cột, thứ tự, format, sheet và ngôn ngữ nào là bắt buộc? | Không thể xác định dữ liệu cần lưu hoặc snapshot nếu chưa biết hợp đồng đầu ra. |
+| Một dòng Excel tương ứng PR, PR line hay allocation cost center? |Ảnh hưởng cách flatten dữ liệu và xử lý dòng phân bổ. |
+| Export có gồm lịch sử duyệt, ngân sách, vendor/báo giá và attachment link không? | Xác định phạm vi dữ liệu phải truy xuất và quyền truy cập liên quan. |
+| Export số tiền theo nguyên tệ, tiền quy đổi hay cả hai? | Quyết định cácột monetary/tỷ giá bắt buộc phải có. |
+| Chỉ PR đã duyệt mới được export hay trạng thái khác cũng được phép? |Ảnh hưởng authorization và validation của thao tác export. |
+| File phải phản ánh dữ liệu hiện tại hay đúng snapshot tại thời điểm approve/export? | Nếu cần tái lập chính xác, phải lưu revision hoặc snapshot/export artifact. |
+| Có cần đánh số phiên bản, lưu file đã export hoặc chỉ tạo file tạm thời? | Nếu lưu, cần metadata file, storage reference và retention. |
+| Có yêu cầu template theo công ty/phòng ban hoặc phiên bản template không? | Có thể cần quản lý template/version và gắn export với đúng phiên bản. |
+| Excel có chứa công thức, chữ ký/hình ảnh hay chỉ dữ liệu thô? |Ảnh hưởng công nghệ tạo file và các dữ liệu hỗ trợ phải lưu. |
+
+## 6. Quyền hạn
+
+| Câu hỏi cần làm rõ | Vì sao ảnh hưởng thiết kế |
+|---|---|
+ Những role nào tồn tại: requester, approver, purchasing, finance, admin...? | Cần danh sách vai trò thực tế để thiết kế permission, không nên suy diễn từ chức năng. |
+| Người dùng được xem PR theo người tạo, phòng ban, cost center, công ty hay toàn hệ thống? | Quyết định row-level access và các chiều bắt buộc trên PR. |
+| Ai được tạo PR thay cho người khác? | Nếu có, phải phân biệt requester, creator và actor thao tác. |
+| Ai được sửa draft, sửa sau khi submit, cancel, resubmit hoặc xóa? |Ảnh hưởng permission theo action và trạng thái. |
+| Approver có được sửa nội dung PR hay chỉ approve/reject? | Nếu được sửa, phải audit cả thay đổi dữ liệu trong quá trình duyệt. |
+| Ai được xem đơn giá, tổng tiền, ngân sách và báo giá vendor? | Có thể cần field-level access, không chỉ quyền xem PR. |
+| Ai được export và phạm vi dữ liệu export có giống phạm vi xem trên màn hình không? | Tránh export trở thành cách vượt qua row-level/field-level permission. |
+| Có yêu cầu tách biệt nhiệm vụ, ví dụ người tạo không được tự duyệt hoặc người quản lý vendor không được chọn vendor? |Ảnh hưởng constraint và kiểm tra quyền động. |
+| User/role/phòng ban/cost center lấy từ hệ thống nào và dữ liệu có hiệu lực theo thời gian không? | Quyết định lưu master nội bộ, external ID và snapshot tổ chức. |
+
+## 7. Audit
+
+| Câu hỏi cần làm rõ | Vì sao ảnh hưởng thiết kế |
+|---|---|
+ Những sự kiện nào phải audit: tạo, sửa, submit, approve, reject, cancel, export, thay đổi quyền...? | Xác định phạm vi audit event và dung lượng lưu trữ. |
+| Cần lưu chỉ ai/lúc nào/action gì hay cả giá trị trước và sau của từng trường? | Quyết định event log đơn giản hay change-set chi tiết. |
+| Có cần xem lại toàn bộ phiên bản PR tại mỗi lần submit không? | Nếu có, cần revision/snapshot thay vì chỉ log thay đổi rời rạc. |
+| Approval phải lưu người được giao duyệt và người thực tế thao tác hay chỉ một người? | Quan trọng khi cóủy quyền hoặc admin thao tác thay. |
+| Audit có được phép sửa/xóa không và thời gian lưu bao lâu? |Ảnh hưởng cơ chế immutable/append-only, retention và archive. |
+| Có cần lưu lý do thay đổi, comment, địa chỉ IP, thiết bị hoặc nguồn tích hợp không? | Quyết định metadata của audit event; không nên thuập nếu không có yêu cầu. |
+| Múi giờ chuẩn để lưu và hiển thị timestamp là gì? | Cần thống nhất để thứ tự sự kiện và báo cáo không sai lệch. |
+| Có cần audit cả việc xem hoặc tải dữ liệu nhạy cảm không? | Nếu có, phải ghi access/export log ngoài audit thay đổi dữ liệu. |
+| Khi master data thay đổi, audit PR phải hiển thị giá trị cũ hay giá trị hiện tại? | Quyết định snapshot/reference strategy cho dữ liệu lịch sử. |
+
+### Các điểm chặn thiết kế quan trọng nhất
+
+Ít nhất cần chốt trước: **PR một hay nhiều dòng; cost center ở header/line hay phân bổ; định nghĩa đơn giá và tiềnệ; master data và snapshot; trạng thái/vòng đời; cách xác định luồng duyệt; hành vi khi reject/sửa/resubmit; có kiểm tra/giữ ngân sách không; vendor/báo giá thuộc phạm vi nào; cấu trúc file Excel; row-level permission; và mức audit/versioning yêu cầu**.
+
+Nếu các điểm này chưa có câu trả lời, chỉ nên dựng conceptual model; chưa nên chốt bảng, khóa ngoại hoặ<think></think>c state machine.

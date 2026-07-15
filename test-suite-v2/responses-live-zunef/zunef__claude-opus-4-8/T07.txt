@@ -1,0 +1,13 @@
+<think></think>**Câu hỏi về quy trình duyệt mua hàng / Questions on the purchase approval process:**
+
+1. Sau khi đề nghị mua hàng được duyệt, có thể chỉnh sửa trực tiếp hay cần tạo yêu cầu thay đổi?  
+   / After a purchase request is approved, can it be edited directly or must a change request be created?
+
+2. File Excel xuất ra có giữ nguyên mẫu (template) cũ không?  
+   / Does the Excel export retain the original template?
+
+3. Nếu vượt ngân sách, quy trình xử lý như thế nào?  
+   / How is it handled if the budget is exceeded?
+
+4. Nếu người duyệt nghỉ phép, ai sẽ thay thế trong quy trình duyệt?  
+   / If the approver is on leave, who takes over the approval process?

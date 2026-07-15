@@ -1,0 +1,157 @@
+# Phân tích Code: OrderService + API Endpoint
+
+## 1. Danh sách vấn đề
+
+| # | Vấn đề | Loại | Mức độ |
+|---|--------|------|--------|
+| **1** | **N+1 query nghiêm trọng**: Với N orders, M lines/order → ~1 + N (OrderLines) + N×M (Products) + N (Customers) lần query DB. Với 100 orders × 5 lines = 601 queries. | **Performance** | 🔴 Critical |
+| **2** | **Static cache không giới hạn**: Dictionary tăng vô hạn, không TTL, không eviction → memory leak khi hệ thống chạy lâu. | **Performance** | 🔴 Critical |
+| **3** | **Cache không bao giờ invalidate**: Khi Order/OrderLine/Product/Customer thay đổi → trả dữ liệu cũ. Không có strategy xóa/sync cache. | **Correctness** | 🔴 Critical |
+| **4** | **Thread safety**: `Dictionary<Guid, OrderDto>` không thread-safe cho concurrent writes. Race condition giữa `TryGetValue` và `_cache[o.Id] = dto`. | **Correctness** | 🟠 High |
+| **5** | **Swallow exception**: `catch { /* ignore */ }` nuốt mọi lỗi (OutOfMemoryException, etc.) → không thể debug khi cache write fail. | **Correctness / Observability** | 🟠 High |
+| **6** | **`First()` thay vì `FirstOrDefault()`**: Nếu customer bị xóa nhưng order còn → `InvalidOperationException`, endpoint trả 500. | **Correctness** | 🟠 High |
+| **7** | **Sync EF Core trong async context**: `.ToList()`, `.First()`, `.FirstOrDefault()` đều blocking → thread pool starvation dưới load cao. API nên là async end-to-end. | **Performance** | 🟡 Medium |
+| **8** | **Không có pagination**: `GetOrdersByCustomer` trả `List<OrderDto>` toàn bộ → risk OOM hoặc slow response với customer có 10k+ orders. | **Performance / Design** | 🟡 Medium |
+| **9** | **Service instantiated per-request nhưng cache static**: Mỗi request `new OrderService(_db)` nhưng `_cache` là static → lifecycle không nhất quán, khó test, khó quản lý. | **Design** | 🟡 Medium |
+| **10** | **Không có authorization**: Endpoint `/customers/{id}/orders` không kiểm tra quyền → user A có thể xem orders của user B. | **Security / Design** | 🟡 Medium |
+| **11** | **Không có logging/metrics**: Không biết cache hit rate, số queries thực tế, latency, lỗi nào xảy ra. | **Observability** | 🟡 Medium |
+| **12** | **Business logic (total calculation) nằm trong service**: `total += (product?.Price ?? 0) * l.Quantity` nên ở domain model hoặc projection, không phải service orchestration. | **Design** | 🟢 Low |
+
+---
+
+## 2. Đề xuất Refactor
+
+### 2.1. Thay thế toàn bộ bằng single query với projection
+
+```csharp
+public async Task<PagedResult<OrderDto>> GetOrdersByCustomerAsync(
+    Guid customerId, 
+    int page = 1, 
+    int pageSize = 20,
+    CancellationToken ct = default)
+{
+    // Một query duy nhất, JOIN sẵn, projection trực tiếp vào DTO
+    var query = _db.Orders
+        .Where(o => o.CustomerId == customerId)
+        .OrderByDescending(o => o.CreatedAt)
+        .Select(o => new OrderDto
+        {
+            Id = o.Id,
+            CustomerName = o.Customer.Name,
+            Total = o.Lines.Sum(l => l.Product.Price * l.Quantity),
+            LineCount = o.Lines.Count,
+            CreatedAt = o.CreatedAt
+        })
+        .AsNoTracking(); // Read-only, không track entity
+
+    var total = await query.CountAsync(ct);
+    var items = await query
+        .Skip((page - 1) * pageSize)
+        .Take(pageSize)
+        .ToListAsync(ct);
+
+    return new PagedResult<OrderDto>(items, total, page, pageSize);
+}
+```
+
+**Tradeoff**: 
+- ✅ **Được**: 1 query thay vì O(N×M), không cần Include, EF Core tự generate JOIN.
+- ⚠️ **Mất**: Không có navigation properties sau khi projection (nhưng DTO không cần).
+- ⚠️ **Lưu ý**: Nếu cần `Product.Price` tại thời điểm order (không phải giá hiện tại), cần thêm cột `UnitPrice` trong `OrderLine` (snapshot). Hiện tại code dùng giá hiện tại → có thể là bug business logic.
+
+### 2.2. Cache: từ static Dictionary → IMemoryCache với eviction
+
+```csharp
+// Đăng ký trong Program.cs
+builder.Services.AddMemoryCache(options =>
+{
+    options.SizeLimit = 1000; // Giới hạn số entry
+    options.CompactionPercentage = 0.2;
+});
+
+// Trong service
+public class OrderService
+{
+    private readonly IMemoryCache _cache;
+    private readonly AppDbContext _db;
+    private readonly ILogger<OrderService> _logger;
+
+    public OrderService(AppDbContext db, IMemoryCache cache, ILogger<OrderService> logger)
+    {
+        _db = db;
+        _cache = cache;
+        _logger = logger;
+    }
+
+    public async Task<PagedResult<OrderDto>> GetOrdersByCustomerAsync(...)
+    {
+        // Cache key theo customer + page
+        var cacheKey = $"orders:{customerId}:{page}:{pageSize}";
+        
+        if (_cache.TryGetValue(cacheKey, out PagedResult<OrderDto> cached))
+        {
+            _logger.LogInformation("Cache HIT for customer {CustomerId}", customerId);
+            return cached;
+        }
+
+        // ... query DB ...
+        
+        // Cache với expiration
+        _cache.Set(cacheKey, result, new MemoryCacheEntryOptions()
+            .SetSize(1)
+            .SetSlidingExpiration(TimeSpan.FromMinutes(5))
+            .SetAbsoluteExpiration(TimeSpan.FromHours(1)));
+        
+        return result;
+    }
+}
+```
+
+**Tradeoff**:
+- ✅ **Được**: Thread-safe, có eviction, có size limit, có logging.
+- ⚠️ **Lệch dữ liệu**: Cache 5-60 phút → user có thể thấy order cũ. Nếu cần consistency cao → không cache hoặc cache ngắn hơn.
+- ⚠️ **Lựa chọn khác**: Dùng `IMemoryCache` (in-process, nhanh nhưng không share giữa các instance) hoặc `IDistributedCache` (Redis, share được nhưng latency cao hơn).
+
+### 2.3. API Endpoint refactor
+
+```csharp
+[HttpGet("/customers/{id}/orders")]
+[Authorize] // Thêm authorization
+public async Task<IActionResult> Get(Guid id, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+{
+    // Authorization: kiểm tra user hiện tại có quyền xem orders của customer `id` không
+    // if (!await _authService.CanViewCustomerOrdersAsync(User, id))
+    //     return Forbid();
+    
+    // Validate input
+    if (page < 1 || pageSize < 1 || pageSize > 100)
+        return BadRequest("Invalid pagination parameters");
+    
+    var result = await _orderService.GetOrdersByCustomerAsync(id, page, pageSize);
+    return Ok(result);
+}
+```
+
+### 2.4. Tổng hợp các thay đổi chính
+
+| Thay đổi | Lý do |
+|-----------|-------|
+| Single query với `Select` projection | Xóa N+1, 1 round-trip thay vì O(N×M) |
+| `AsNoTracking()` | Read-only query, tiết kiệm memory + performance |
+| `async/await` + `ToListAsync()` | Non-blocking, scale tốt hơn |
+| `IMemoryCache` thay static Dictionary | Thread-safe, có eviction, có logging |
+| Pagination (`Skip`/`Take`) | Giới hạn result set, tránh OOM |
+| `FirstOrDefault()` + null check | Tránh crash khi customer không tồn tại |
+| Remove empty catch → log + rethrow hoặc fallback | Có thể debug khi có lỗi |
+| `[Authorize]` + permission check | Bảo mật |
+| Structured logging | Trace execution, monitor cache hit rate |
+
+---
+
+## 3. Câu hỏi cho team trước khi merge
+
+**Câu 1 — Business logic về giá sản phẩm:**
+> Hiện tại code tính `Total = product.Price * quantity` dùng **giá hiện tại** của Product. Nếu admin đổi giá sản phẩm sau khi order đã được tạo, `Total` của order cũ sẽ thay đổi theo. Team có chắc đây là behavior đúng không? Nếu cần lưu giá tại thời điểm order, có nên thêm cột `UnitPrice` vào `OrderLine` (price snapshot) không?
+
+**Câu 2 — Cache invalidation strategy:**
+> Khi nào cache bị xóa/invalidate? Khi có order mới? Khi admin sửa product price? Khi có order line mới? Team có event (domain event, DB trigger, message queue) nào để invalidate cache không, hay chỉ dựa vào TTL? Nếu chỉ dùng TTL, thời gian hết hạn nào là acceptable cho business?

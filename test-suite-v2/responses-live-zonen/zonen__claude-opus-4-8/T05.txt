@@ -1,0 +1,15 @@
+<think></think>Code sai vì đã cộng dồn cả hai mức giảm (10% và 15%) thay vì chỉ áp dụng mức giảm cao hơn theo rule 3.
+
+**Kết quả tính từ code sai:**  
+1.000.000 × 0.9 × 0.85 = 765.000đ
+
+**Kết quả đúng:**  
+Chỉ áp dụng giảm 15% (cao hơn 10%):  
+1.000.000 × 0,85 = 850.000đ
+
+**Công thức đúng:**  
+```java
+final = price * (1 - Math.max(vipDiscount, couponDiscount));
+```
+Trong đó `vipDiscount = 0.1`, `couponDiscount = 0.15`.  
+Hoặc trực tiếp trong trường hợp này: `final = price * 0.85`.

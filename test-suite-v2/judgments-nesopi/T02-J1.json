@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Đúng và gọn, test/edge case khá đầy đủ; ví dụ unicode hơi bất ngờ nhưng vẫn theo rule."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 8,
+    "note": "Đúng và sạch, có lưu ý nullable hữu ích; hơi thêm cấu trúc/class ngoài yêu cầu."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "task": "T08",
+  "alias": "CB",
+  "model": "cx/gpt-5.5",
+  "duration_s": 44,
+  "usage": {
+    "prompt_tokens": 222,
+    "completion_tokens": 2234,
+    "total_tokens": 2456
+  }
+}

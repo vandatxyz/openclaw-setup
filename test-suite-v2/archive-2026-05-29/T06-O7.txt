@@ -1,0 +1,103 @@
+# Phân tích vấn đề @ref bị null khi đổi component qua @if
+
+## Lưu ý trước
+
+Tôi chưa thấy file `.razor` của bạn nên những điều dưới đây là **các nguyên nhân có khả năng**, không phải kết luận. Để chốt chính xác cần xem code render và đoạn truy cập ref.
+
+## Khi nào `@ref` được gán
+
+Trong Blazor, `@ref` **không** được gán ngay khi bạn gọi `StateHasChanged()` hay khi đổi flag. Nó chỉ có giá trị **sau khi component con đã render xong**, tức là tại thời điểm `OnAfterRender`/`OnAfterRenderAsync` của component cha (hoặc muộn hơn).
+
+Thứ tự thực tế khi bạn flip `isVip = true`:
+
+1. Cha set state → render lại.
+2. Diff phát hiện nhánh `@if` đổi → **dispose** component thường, **tạo mới** component VIP.
+3. `OnInitialized` → `OnParametersSet` của VIP chạy. **Tại đây `vipRef` vẫn còn null** (hoặc giữ giá trị cũ stale).
+4. Render xong → Blazor mới gán `vipRef`.
+5. `OnAfterRender(firstRender: true)` của cha chạy → lúc này `vipRef` mới có giá trị.
+
+## Các nguyên nhân khả dĩ
+
+**1. Truy cập ref quá sớm**
+Bạn gọi `vipRef.SomeMethod()` ngay trong `OnParametersSet`, trong handler đổi state, hoặc ngay sau `StateHasChanged()`. Ở những thời điểm đó component VIP chưa render xong nên ref còn null.
+
+**2. Nhầm lifecycle**
+`OnInitialized` chỉ chạy một lần khi component được tạo. `OnParametersSet` chạy mỗi lần parameter đổi. Cả hai đều chạy **trước** khi child render và **trước** khi ref được gán. Chỉ `OnAfterRender(Async)` mới đảm bảo ref đã có (với child đã render trong lần đó).
+
+**3. Async race**
+Nếu bạn `await` một tác vụ rồi mới truy cập ref, có thể giữa hai lần render `@if` đã đổi nhánh khác, làm ref nhánh cũ bị null/stale.
+
+**4. Ref khai báo sai phạm vi**
+Ví dụ ref được gán trong một `RenderFragment` cục bộ hoặc bên trong một `@if` lồng nhau mà nhánh đó không thực sự render component VIP (sai điều kiện, sai tên biến).
+
+**5. Hai ref dùng chung tên / shadowing**
+Nếu cha có `NormalComponent? cRef` và `VipComponent? cRef` mà bạn vô tình dùng nhầm biến, hoặc bind `@ref` vào sai biến.
+
+**6. Component VIP chưa được render do điều kiện**
+`@if (isVip)` nhưng `isVip` thực tế chưa đổi ở thời điểm bạn check (ví dụ set trong một callback chưa hoàn tất, hoặc set trên thread khác mà chưa `InvokeAsync`).
+
+## Cách debug
+
+**Bước 1 — Xác nhận child có thực sự được tạo**
+Trong `OnInitialized` của `VipComponent` log ra:
+```csharp
+protected override void OnInitialized()
+    => Console.WriteLine($"VIP init {GetHashCode()}");
+```
+Nếu không thấy log → nhánh `@if` không vào, vấn đề nằm ở điều kiện chứ không phải ref.
+
+**Bước 2 — Kiểm tra thời điểm truy cập ref ở cha**
+```csharp
+protected override void OnAfterRender(bool firstRender)
+{
+    Console.WriteLine($"AfterRender firstRender={firstRender}, vipRef null? {vipRef is null}");
+}
+```
+Nếu ở đây ref **không null** nhưng ở chỗ bạn đang dùng thì null → bạn đang truy cập quá sớm.
+
+**Bước 3 — Di chuyển logic dùng ref**
+Chuyển code `vipRef.DoSomething()` vào `OnAfterRenderAsync`, kèm một flag để chỉ chạy khi vừa chuyển sang VIP:
+```csharp
+bool _needCallVip;
+
+void SwitchToVip()
+{
+    isVip = true;
+    _needCallVip = true;
+}
+
+protected override async Task OnAfterRenderAsync(bool firstRender)
+{
+    if (_needCallVip && vipRef is not null)
+    {
+        _needCallVip = false;
+        await vipRef.DoSomethingAsync();
+    }
+}
+```
+
+**Bước 4 — Kiểm tra khai báo ref**
+Đảm bảo trong markup đúng kiểu:
+```razor
+@if (isVip)
+{
+    <VipComponent @ref="vipRef" />
+}
+else
+{
+    <NormalComponent @ref="normalRef" />
+}
+```
+Và field khai báo đúng type: `private VipComponent? vipRef;`.
+
+**Bước 5 — Nếu là async**
+Sau mỗi `await`, kiểm tra lại `isVip` và `vipRef is not null` trước khi dùng, vì state có thể đã đổi.
+
+## Cần thêm gì để chốt nguyên nhân
+
+Gửi giúp:
+- Đoạn `@if` render hai component và khai báo `@ref`.
+- Code chỗ bạn truy cập `vipRef` (lifecycle nào, có `await` không).
+- Cách `isVip` được set (event handler, timer, SignalR…).
+
+Có những thông tin này tôi mới khẳng định được nguyên nhân cụ thể thay vì liệt kê khả năng.

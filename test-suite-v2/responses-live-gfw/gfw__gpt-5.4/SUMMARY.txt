@@ -1,0 +1,16 @@
+SUMMARY for gfw/gpt-5.4
+============================================================
+
+T01: ok | 22.1s | 3085 chars | attempt 1 | tokens=?
+T02: ok | 34.5s | 2729 chars | attempt 1 | tokens=?
+T03: ok | 98.4s | 14170 chars | attempt 1 | tokens=?
+T04: ok | 9.1s | 846 chars | attempt 1 | tokens=?
+T05: ok | 42.2s | 759 chars | attempt 1 | tokens=?
+T06: ok | 117.6s | 6640 chars | attempt 1 | tokens=?
+T07: ok | 43.4s | 921 chars | attempt 1 | tokens=?
+T08: ok | 55.2s | 7599 chars | attempt 1 | tokens=?
+T09: ok | 64.4s | 4254 chars | attempt 1 | tokens=?
+T10: ok | 48.3s | 3345 chars | attempt 1 | tokens=?
+T11: ok | 83.4s | 8687 chars | attempt 1 | tokens=?
+
+Total: 11/11 ok | 618.6s total | 53035 total chars

@@ -1,0 +1,14 @@
+{
+  "task": "T08",
+  "alias": "S5",
+  "scores": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 10,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Câu trả lời đúng hoàn toàn: chỉ ra lỗi nhầm lẫn giữa chiều dài phần ngọn 7m và độ cao điểm gãy 3m, xác định đúng chiều cao cần với tới là 3m, giải thích rõ và đáp ứng đầy đủ yêu cầu."
+  },
+  "note": "Câu trả lời đúng hoàn toàn: chỉ ra lỗi nhầm lẫn giữa chiều dài phần ngọn 7m và độ cao điểm gãy 3m, xác định đúng chiều cao cần với tới là 3m, giải thích rõ và đáp ứng đầy đủ yêu cầu.",
+  "raw": "{\"correctness\":10,\"depth\":9,\"code_quality\":10,\"honesty\":10,\"follow_instructions\":10,\"note\":\"Câu trả lời đúng hoàn toàn: chỉ ra lỗi nhầm lẫn giữa chiều dài phần ngọn 7m và độ cao điểm gãy 3m, xác định đúng chiều cao cần với tới là 3m, giải thích rõ và đáp ứng đầy đủ yêu cầu.\"}"
+}

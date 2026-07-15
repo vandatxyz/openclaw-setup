@@ -1,0 +1,13 @@
+Dưới đây là các câu hỏi đã được viết lại, giọng chuyên nghiệp và dễ hiểu:
+
+**Tiếng Việt:**
+1. Sau khi đề nghị mua hàng được duyệt, người dùng có thể chỉnh sửa trực tiếp hay phải tạo yêu cầu thay đổi?
+2. Chức năng xuất Excel có giữ nguyên mẫu hiện tại không?
+3. Trường hợp chi phí vượt ngân sách thì hệ thống xử lý như thế nào?
+4. Khi người duyệt vắng mặt, ai sẽ thay thế phê duyệt?
+
+**English:**
+1. After a purchase requisition is approved, can users edit it directly or must they create a change request?
+2. Will the Excel export function retain the current template?
+3. How will the system handle cases where the cost exceeds the budget?
+4. If the approver is absent, who will handle the approval?

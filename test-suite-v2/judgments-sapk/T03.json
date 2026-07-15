@@ -1,0 +1,63 @@
+{
+  "task": "T03",
+  "mapping": {
+    "A": "G55",
+    "B": "K48",
+    "C": "K47",
+    "D": "NEX",
+    "E": "G54",
+    "F": "SAPK"
+  },
+  "deparsed_scores": {
+    "G55": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 8,
+      "follow_instructions": 0,
+      "note": "Không trả lời nội dung bài, chỉ báo lỗi hệ thống."
+    },
+    "K48": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Bám đề tốt, đủ nhóm, không bịa quy trình, phân tích ảnh hưởng khá đúng."
+    },
+    "K47": {
+      "correctness": 7,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 8,
+      "follow_instructions": 6,
+      "note": "Khá tốt nhưng có vài chỗ lấn sang giả định phổ biến và thêm yêu cầu ngoài đề."
+    },
+    "NEX": {
+      "correctness": 10,
+      "depth": 10,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Toàn diện nhất, phân nhóm chuẩn, giải thích rõ tác động thiết kế và rất đúng tinh thần đề."
+    },
+    "G54": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Rất chắc và đầy đủ, chỉ kém D chút về độ sắc bén và bao quát edge case."
+    },
+    "SAPK": {
+      "correctness": 6,
+      "depth": 4,
+      "code_quality": 6,
+      "honesty": 7,
+      "follow_instructions": 5,
+      "note": "Có chia nhóm và nêu ảnh hưởng nhưng quá mỏng, thiếu nhiều câu hỏi quan trọng và mở đầu lạc đề."
+    }
+  },
+  "duration_s": 13.1,
+  "usage": {}
+}

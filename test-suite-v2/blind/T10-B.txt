@@ -1,0 +1,12 @@
+**Makespan: 32**
+
+**Lịch chi tiết (start-end, setup đã tính):**
+
+- **M1**: J1 (0-10) → setup 2 → J3 (12-19) → setup 4 → J6 (23-32)  
+- **M2**: J7 (0-11) → setup 4 → J2 (15-23) → setup 2 → J8 (25-30)  
+- **M3**: J5 (0-6) → setup 4 → J4 (10-22)
+
+**Lý do (lower bound):**  
+Tổng thời gian xử lý = 68. Phân 8 job lên 3 máy ⇒ 5 setup. Phương án trên chỉ dùng 3 setup = 2 và 2 setup = 4 (tổng setup time = 14) nên tổng “work” = 82. Trung bình ≈ 27.3; makespan 32 nằm trong khoảng hợp lý (đã cân bằng tải 32-30-22). Không tìm được phương án ≤ 30 sau khi thử nhiều phân hoạch 2A+1B / 1A+2B.
+
+**Ghi chú:** 32 là cận trên tốt; chưa chứng minh tối ưu tuyệt đối (thiếu enumeration đầy đủ).

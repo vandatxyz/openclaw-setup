@@ -1,0 +1,85 @@
+## Bug logic
+
+### Bug chính: Áp dụng discount sai công thức
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+Nếu `discountPercent = 10` (giảm 10%), code này biến `price` thành **10% của giá gốc** (tức giảm 90%), thay vì giảm 10% (còn 90%).
+
+Đúng ngữ nghĩa "discount percent" phải là:
+```csharp
+price = price * (100 - discountPercent) / 100;
+```
+
+**Lưu ý**: nếu ý định ban đầu của tham số là "phần trăm còn lại phải trả" (chứ không phải phần trăm được giảm), thì code hiện tại đúng nhưng tên biến `discountPercent` đang gây hiểu nhầm. → **Thiếu thông tin**: cần spec/PO xác nhận semantics của `discountPercent`. Phần dưới giả định nó là "% được giảm" theo cách đặt tên thông thường.
+
+### Bug phụ
+
+1. **Không validate `discountPercent`**: nếu < 0 hoặc > 100 sẽ ra giá âm hoặc tăng giá. Không có guard.
+2. **Discount áp lên từng line thay vì toàn đơn**: tham số `discountPercent` là đối số của `CalculateTotal` (cấp đơn hàng) nhưng lại chỉ áp khi `IsPromotion=true` cho từng line. Logic này khả nghi — thường discount toàn đơn sẽ áp cho `total`, còn flag `IsPromotion` của line thường đi kèm `LinePromotionPercent` riêng. → **Thiếu thông tin**: cần spec rõ "discount này là của đơn hay của line, và quan hệ với `IsPromotion` ra sao".
+3. **`Quantity < 0` không bị chặn**: chỉ skip khi `== 0`. Nếu domain không cho phép số âm, nên reject; nếu cho phép (ví dụ refund line) thì cần spec xác nhận.
+4. **`Math.Round` mặc định dùng Banker's Rounding** (`MidpointRounding.ToEven`). Với tiền tệ, thường yêu cầu `AwayFromZero`. → **Thiếu thông tin**: chuẩn rounding của hệ thống là gì.
+5. **Không check `lines == null`** → `NullReferenceException`.
+
+## Bản sửa tối thiểu
+
+Chỉ sửa bug logic chính (giả định `discountPercent` là "% được giảm"):
+
+```csharp
+public decimal CalculateTotal(List<OrderLine> lines, decimal discountPercent)
+{
+    if (lines == null) throw new ArgumentNullException(nameof(lines));
+    if (discountPercent < 0 || discountPercent > 100)
+        throw new ArgumentOutOfRangeException(nameof(discountPercent));
+
+    decimal total = 0;
+
+    foreach (var line in lines)
+    {
+        if (line.Quantity == 0) continue;
+
+        var price = line.UnitPrice * line.Quantity;
+
+        if (line.IsPromotion)
+            price = price * (100 - discountPercent) / 100;   // FIX
+
+        total += price;
+    }
+
+    return Math.Round(total, 2, MidpointRounding.AwayFromZero);
+}
+```
+
+(Nếu spec xác nhận `discountPercent` là "% còn phải trả" thì giữ nguyên công thức cũ, chỉ cần đổi tên tham số thành `payablePercent` để khỏi gây hiểu nhầm — đây là fix tối thiểu hơn nữa.)
+
+## Test cases cần có
+
+Functional:
+1. `lines` rỗng → trả `0`.
+2. 1 line, `IsPromotion=false` → `total = UnitPrice * Quantity`.
+3. 1 line, `IsPromotion=true`, `discountPercent=10` → `price * 0.9` (kiểm tra đúng bug đã fix).
+4. 1 line, `IsPromotion=true`, `discountPercent=0` → bằng giá gốc.
+5. 1 line, `IsPromotion=true`, `discountPercent=100` → `0`.
+6. Nhiều line mix promotion / non-promotion → tổng cộng đúng.
+7. `Quantity=0` → line bị bỏ qua (không cộng, không lỗi chia).
+
+Edge / validation:
+8. `discountPercent=-1` và `=101` → ném `ArgumentOutOfRangeException`.
+9. `lines=null` → ném `ArgumentNullException`.
+10. `Quantity < 0` → behavior theo spec (cần xác nhận); test bám theo quyết định cuối.
+
+Numerical:
+11. Rounding: `UnitPrice=0.005`, `Quantity=1` → kiểm tra rounding mode (1 case Banker vs AwayFromZero để khoá hành vi).
+12. Giá trị lớn: `UnitPrice=decimal.MaxValue / 2`, `Quantity=2` → đảm bảo không overflow ngoài ý muốn (hoặc throw rõ ràng).
+13. Nhiều line promotion với `discountPercent` lẻ (vd 7.5%) để chắc công thức không integer-truncate (decimal nên không bị, nhưng test khoá hành vi).
+
+## Thiếu thông tin (đã liệt kê, tóm lại)
+
+- Semantics chính xác của `discountPercent`: "% giảm" hay "% phải trả".
+- Discount áp ở cấp line hay cấp order, và quan hệ với `IsPromotion`.
+- Chuẩn làm tròn tiền tệ (số chữ số, midpoint mode).
+- Có cho phép `Quantity < 0` không.
+- `UnitPrice < 0` có hợp lệ không.

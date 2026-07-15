@@ -1,0 +1,42 @@
+Thời gian hoàn thành tối thiểu là **11 phút**.
+
+## Lý do
+Ràng buộc phụ thuộc tạo thành chuỗi quan trọng:
+
+- A: 3 phút
+- B: 4 phút
+- C: 2 phút, chỉ chạy sau **A và B**
+- D: 5 phút, chỉ chạy sau **C**
+
+Vì C phải đợi cả A và B, nên sớm nhất C bắt đầu là sau **4 phút**.
+Sau đó:
+
+- C chạy từ phút 4 đến 6
+- D chạy từ phút 6 đến 11
+
+Nên chỉ riêng chuỗi này đã mất tối thiểu:
+
+**4 + 2 + 5 = 11 phút**
+
+Vậy không thể ít hơn 11 phút.
+
+## Timeline tối ưu
+
+### Worker 1
+- **A**: 0 → 3
+- **E**: 3 → 4
+- **C**: 4 → 6
+- **D**: 6 → 11
+
+### Worker 2
+- **B**: 0 → 4
+- rảnh: 4 → 11
+
+## Gantt ngắn
+- **0–3**: A, B
+- **3–4**: E, B
+- **4–6**: C
+- **6–11**: D
+
+## Kết luận
+**Makespan tối thiểu = 11 phút.**

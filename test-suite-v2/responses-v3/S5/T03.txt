@@ -1,0 +1,226 @@
+Lỗi nằm ở **giá trị trả về** khi phát hiện phần tử trùng.
+
+## 1. Tìm lỗi
+
+Code hiện tại:
+
+```python
+def first_duplicate(lst):
+    seen = {}
+    for item in lst:
+        if item in seen:
+            return seen[item]
+        seen[item] = 1
+    return None
+```
+
+Dòng sai là:
+
+```python
+return seen[item]
+```
+
+Vì `seen[item]` luôn là `1`, nên hàm sẽ trả về `1` thay vì trả về **phần tử bị lặp**.
+
+---
+
+## 2. Giải thích nguyên nhân
+
+Mục tiêu bài toán là:
+
+- duyệt danh sách từ trái sang phải
+- khi gặp một phần tử đã từng xuất hiện trước đó, trả về **chính phần tử đó**
+
+Nhưng trong code:
+
+```python
+seen[item] = 1
+```
+
+`seen` đang được dùng như một tập các phần tử đã thấy, chỉ để đánh dấu `"đã xuất hiện"`.
+
+Ví dụ:
+
+```python
+lst = [3, 5, 2, 5]
+```
+
+Quá trình:
+- gặp `3` → `seen = {3: 1}`
+- gặp `5` → `seen = {3: 1, 5: 1}`
+- gặp `2` → `seen = {3: 1, 5: 1, 2: 1}`
+- gặp lại `5` → `if item in seen` đúng
+- code trả về `seen[5]` tức là `1`
+
+Trong khi kết quả đúng phải là `5`.
+
+Nói cách khác:
+- `item in seen` là kiểm tra đúng
+- nhưng `return seen[item]` là trả về **giá trị đánh dấu**, không phải **phần tử trùng**
+
+---
+
+## 3. Sửa lại code
+
+### Cách sửa đơn giản nhất
+
+```python
+def first_duplicate(lst):
+    seen = set()
+    for item in lst:
+        if item in seen:
+            return item
+        seen.add(item)
+    return None
+```
+
+### Vì sao dùng `set` tốt hơn `dict`
+Ở đây ta chỉ cần biết phần tử đã xuất hiện hay chưa, không cần lưu giá trị kèm theo.  
+Dùng `set` sẽ rõ nghĩa hơn `dict`.
+
+---
+
+## 4. Nếu vẫn muốn giữ `dict`
+
+Cũng có thể sửa tối thiểu như sau:
+
+```python
+def first_duplicate(lst):
+    seen = {}
+    for item in lst:
+        if item in seen:
+            return item
+        seen[item] = 1
+    return None
+```
+
+Code này vẫn đúng, chỉ là `set` tự nhiên hơn.
+
+---
+
+## 5. Edge case mà code cũ hành động sai
+
+## Edge case 1: Có phần tử trùng là số khác 1
+```python
+lst = [2, 4, 2]
+```
+
+- Kết quả mong đợi: `2`
+- Code cũ trả về: `1`
+
+Sai vì trả về `seen[item]`.
+
+---
+
+## Edge case 2: Phần tử trùng là chuỗi
+```python
+lst = ["a", "b", "a"]
+```
+
+- Kết quả mong đợi: `"a"`
+- Code cũ trả về: `1`
+
+---
+
+## Edge case 3: Phần tử trùng là `None`
+```python
+lst = [None, 3, None]
+```
+
+- Kết quả mong đợi: `None` vì `None` là phần tử đầu tiên bị lặp
+- Code cũ cũng trả về: `1`
+
+Trường hợp này đặc biệt dễ gây nhầm:
+- Nếu hàm trả về `None`, có thể là “không có phần tử trùng”
+- Nhưng ở đây phần tử bị trùng thật sự lại là `None`
+
+Code cũ tránh được nhầm lẫn này một cách tình cờ vì nó trả về `1`, nhưng đó vẫn là sai logic.
+
+---
+
+## Edge case 4: Có nhiều phần tử trùng, cần phần tử lặp đầu tiên theo thứ tự duyệt
+```python
+lst = [1, 2, 3, 2, 1]
+```
+
+- Phần tử lặp đầu tiên gặp khi duyệt là `2`
+- Code cũ trả về `1`
+
+Sai hoàn toàn về giá trị.
+
+---
+
+## Edge case 5: Danh sách chỉ có một phần tử trùng ngay đầu
+```python
+lst = [7, 7]
+```
+
+- Kết quả mong đợi: `7`
+- Code cũ trả về: `1`
+
+---
+
+## 6. Các trường hợp code cũ vẫn đúng
+
+Có vài trường hợp code cũ vô tình cho kết quả đúng:
+
+### Không có phần tử trùng
+```python
+lst = [1, 2, 3]
+```
+
+- Kết quả mong đợi: `None`
+- Code cũ trả về: `None`
+
+### Danh sách rỗng
+```python
+lst = []
+```
+
+- Kết quả mong đợi: `None`
+- Code cũ trả về: `None`
+
+Tức là lỗi chỉ lộ ra khi thực sự có phần tử lặp.
+
+---
+
+## 7. Độ phức tạp
+
+Với bản sửa dùng `set`:
+
+```python
+def first_duplicate(lst):
+    seen = set()
+    for item in lst:
+        if item in seen:
+            return item
+        seen.add(item)
+    return None
+```
+
+- **Thời gian:** `O(n)` trung bình
+- **Bộ nhớ:** `O(n)`
+
+---
+
+## 8. Kết luận
+
+### Lỗi
+Hàm trả về `seen[item]` thay vì `item`.
+
+### Code đúng
+```python
+def first_duplicate(lst):
+    seen = set()
+    for item in lst:
+        if item in seen:
+            return item
+        seen.add(item)
+    return None
+```
+
+### Ý chính
+- `seen` chỉ dùng để ghi nhớ phần tử đã gặp
+- khi gặp lại, phải trả về **phần tử đó**, không phải giá trị đánh dấu
+
+Nếu bạn muốn, mình có thể viết thêm **test cases** ngắn để kiểm chứng hàm đã sửa.

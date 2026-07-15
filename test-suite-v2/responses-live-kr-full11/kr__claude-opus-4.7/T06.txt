@@ -1,0 +1,63 @@
+# Phân tích vấn đề @ref null trong Blazor
+
+Vì tôi chưa thấy file `.razor` của bạn nên những gì dưới đây là **các nguyên nhân khả dĩ**, không phải kết luận.
+
+## Khi nào @ref được gán
+
+Trong Blazor, `@ref` **không được gán lúc khai báo hay lúc component được "quyết định render"**. Nó được gán **sau khi renderer thực sự build xong cây component con**, ngay **trước khi `OnAfterRender(firstRender)` của component cha được gọi**.
+
+Hệ quả:
+- Trong `OnInitialized` / `OnInitializedAsync` của cha: ref con **luôn null** (component con còn chưa render lần nào).
+- Trong `OnParametersSet` / `OnParametersSetAsync` của cha: ref con **vẫn có thể null** nếu đây là lần đầu con đó xuất hiện, vì render chưa chạy xong.
+- Trong `OnAfterRender` / `OnAfterRenderAsync`: ref con **đã được gán**, với điều kiện nhánh `@if` đó thực sự render ra component con tương ứng ở lượt render vừa rồi.
+
+## Các nguyên nhân khả dĩ khiến ref VIP null
+
+1. **Truy cập ref ngay sau khi đổi state, trong cùng một synchronous path.**  
+   Ví dụ: trong handler bạn set `isVip = true;` rồi gọi `vipRef.DoSomething()` ngay. Tại thời điểm đó render chưa chạy, ref VIP chưa được gán. Cần đợi tới `OnAfterRenderAsync` kế tiếp.
+
+2. **Nhánh `@if` không thực sự render component VIP.**  
+   Có thể điều kiện sai, hoặc có `@if/@else` lồng nhau che mất nhánh VIP. Khi đó render diễn ra nhưng VIP component không nằm trong cây → ref vẫn null.
+
+3. **Hai ref dùng chung một field, hoặc field bị ghi đè.**  
+   Nếu vô tình cả hai component cùng `@ref="childRef"` (cùng tên field), khi switch sẽ thấy "ref null/sai kiểu" tùy nhánh nào render.
+
+4. **Component bị dispose nhưng code vẫn giữ tham chiếu cũ.**  
+   Khi `@if` đổi nhánh, component cũ bị dispose. Nếu logic của bạn cache lại ref ở đâu đó và đọc lại sau, dễ thấy null hoặc reference tới object đã dispose.
+
+5. **Render bất đồng bộ chưa hoàn tất.**  
+   Nếu bạn `await` một task sau khi đổi state rồi đọc ref, có thể bạn đọc đúng tick nhưng cũng có thể đọc trước khi render kế xảy ra, tùy thứ tự `StateHasChanged`.
+
+6. **Dùng `@key` không đúng.**  
+   Nếu có `@key` ép Blazor reuse instance giữa hai nhánh, hành vi diff/render có thể khác kỳ vọng.
+
+## Cách debug
+
+Tôi đề xuất theo thứ tự, ít xâm lấn trước:
+
+1. **Xác nhận nhánh VIP có render hay không.** Đặt một dòng log/markup tạm trong component VIP ở `OnAfterRenderAsync(firstRender)`:
+   ```csharp
+   protected override void OnAfterRender(bool firstRender)
+   {
+       if (firstRender) Console.WriteLine("VIP rendered");
+   }
+   ```
+   Nếu không thấy log → vấn đề là điều kiện `@if`, không phải ref.
+
+2. **Kiểm tra thời điểm bạn đọc ref.** Tạm thời chuyển code đang dùng `vipRef` sang `OnAfterRenderAsync` của cha:
+   ```csharp
+   protected override void OnAfterRenderAsync(bool firstRender)
+   {
+       Console.WriteLine($"vipRef is null? {vipRef is null}");
+       return Task.CompletedTask;
+   }
+   ```
+   Nếu ở đây không null nhưng ở chỗ khác null → bạn đang đọc quá sớm.
+
+3. **Xem hai field ref có thực sự tách biệt** (khác tên, khác kiểu, không bị shadow).
+
+4. **Nếu cần dùng ref ngay sau khi đổi state**, pattern an toàn là: set state → set một flag `pendingVipAction = true` → trong `OnAfterRenderAsync` kiểm tra flag và gọi method qua `vipRef`, rồi clear flag.
+
+5. **Kiểm tra dispose**: implement `IDisposable` trên component con và log để xác nhận thứ tự dispose/khởi tạo khớp với suy nghĩ của bạn.
+
+Nếu bạn paste đoạn `.razor` của cha (phần `@if` và chỗ đang đọc ref) cùng đoạn code-behind chứa handler đổi state, tôi có thể chỉ chính xác nguyên nhân thay vì liệt kê khả năng.

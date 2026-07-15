@@ -1,0 +1,17 @@
+Dưới đây là bản viết lại dạng câu hỏi họp triển khai, song ngữ Việt - Anh:
+
+---
+
+**Câu hỏi cần làm rõ:**
+
+1. Sau khi đề nghị mua hàng được duyệt, người dùng có thể chỉnh sửa trực tiếp hay phải tạo yêu cầu thay đổi?  
+   After a purchase request is approved, can users edit it directly or must they submit a change request?
+
+2. Chức năng xuất Excel có giữ nguyên mẫu hiện tại hay sẽ thay đổi?  
+   Will the Excel export retain the current template or use a new one?
+
+3. Trường hợp chi phí vượt ngân sách thì hệ thống xử lý như thế nào?  
+   How will the system handle cases where the cost exceeds the approved budget?
+
+4. Khi người duyệt vắng mặt, ai sẽ thay thế phê duyệt?  
+   If the approver is absent, who will handle the approval?

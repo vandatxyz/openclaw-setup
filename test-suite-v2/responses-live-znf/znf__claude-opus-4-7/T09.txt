@@ -1,0 +1,92 @@
+## 1. Danh sách vấn đề
+
+| # | Vấn đề | Vi phạm / Rủi ro |
+|---|--------|------------------|
+| **1** | **Thứ tự thực hiện sai nghiêm trọng**: `_audit.Log()` được gọi **trước** `_budget.EnsureWithinBudget()`. Nếu budget vượt, exception `BudgetExceededException` được throw **SAU** khi audit entry "Submitted" đã được insert. | Vi phạm trực tiếp spec **(d)**: *"nếu vượt budget phải throw `BudgetExceededException` và KHÔNG được tạo audit entry 'Submitted'"* |
+| **2** | **`DateTime.Now` thay vì `DateTime.UtcNow`**: `AuditLogger` ghi timestamp local time, không phải UTC. | Vi phạm spec **(c)**: yêu cầu ghi rõ *"UtcTimestamp"* |
+| **3** | **Thiếu validation đầu vào**: Không kiểm tra `pr == null` sau `_repo.Get()`, không kiểm tra `userId == Guid.Empty`, không kiểm tra `pr.Amount >= 0`. | Rủi ro NullReferenceException / logic lỗi; spec không yêu cầu nhưng là best practice |
+| **4** | **Thiếu cơ chế atomicity**: Nếu `_audit.Log()` thành công nhưng `_repo.Save(pr)` fail (hoặc ngược lại), hệ thống rơi vào trạng thái không nhất quán. | Rủi ro data integrity; spec không đề cập transaction nên không phải vi phạm trực tiếp, nhưng đáng lưu ý |
+| **5** | **Budget validator không validate input**: `EnsureWithinBudget` không kiểm tra `deptId` rỗng, `fy` hợp lệ, `amount` âm. | Rủi ro logic; không vi phạm spec trực tiếp |
+
+---
+
+## 2. Code đã sửa
+
+### File 1: PurchaseRequestService.cs
+```csharp
+public void Submit(Guid prId, Guid userId) {
+    // Validate inputs
+    if (userId == Guid.Empty) 
+        throw new ArgumentException("UserId cannot be empty", nameof(userId));
+    
+    var pr = _repo.Get(prId) 
+             ?? throw new InvalidOperationException($"PurchaseRequest {prId} not found");
+    
+    if (pr.Status != PrStatus.Draft) 
+        throw new InvalidOperationException("Only Draft can be submitted");
+    
+    // [FIX #1] Check budget FIRST - before any state changes
+    _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);
+    
+    // Only after budget passes: change status, log, save
+    var oldStatus = pr.Status;
+    pr.Status = PrStatus.Submitted;
+    _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");  // Now safe: budget already validated
+    _repo.Save(pr);
+}
+```
+
+**Thay đổi chính:**
+- Di chuyển `_budget.EnsureWithinBudget()` lên **trước** khi thay đổi status và tạo audit log
+- Thêm null check cho `pr` và validation cho `userId`
+- Nếu budget vượt → exception được throw **trước** khi có bất kỳ thay đổi nào → không có audit entry (đáp ứng spec d)
+
+### File 2: BudgetValidator.cs
+```csharp
+public void EnsureWithinBudget(Guid deptId, int fy, decimal amount) {
+    if (deptId == Guid.Empty) 
+        throw new ArgumentException("DepartmentId cannot be empty", nameof(deptId));
+    if (fy <= 0) 
+        throw new ArgumentOutOfRangeException(nameof(fy), "FiscalYear must be positive");
+    if (amount < 0) 
+        throw new ArgumentOutOfRangeException(nameof(amount), "Amount cannot be negative");
+    
+    var remaining = _b.GetRemaining(deptId, fy);
+    if (amount > remaining) 
+        throw new BudgetExceededException($"Need {amount}, remaining {remaining}");
+}
+```
+
+**Thay đổi chính:** Thêm input validation (issue #3, #5).
+
+### File 3: AuditLogger.cs
+```csharp
+public void Log(Guid entityId, Guid userId, string change) {
+    if (userId == Guid.Empty) 
+        throw new ArgumentException("UserId cannot be empty", nameof(userId));
+    
+    _ar.Insert(new AuditEntry { 
+        Id = Guid.NewGuid(), 
+        EntityId = entityId, 
+        UserId = userId, 
+        Change = change, 
+        At = DateTime.UtcNow  // [FIX #2] Changed from DateTime.Now
+    });
+}
+```
+
+**Thay đổi chính:** `DateTime.Now` → `DateTime.UtcNow` (đáp ứng spec c).
+
+---
+
+## 3. Giả định
+
+1. **`_repo.Save(pr)` chỉ được gọi sau khi tất cả validation pass** - code sửa đảm bảo điều này.
+2. **`IBudgetRepo.GetRemaining()` trả về số tiền còn lại sau khi đã trừ đi các PR đã submitted/approved** - nếu logic này sai thì spec (a) không thể đáp ứng, nhưng đây là trách nhiệm của `IBudgetRepo` implementation, không phải module này.
+3. **Spec không yêu cầu transaction/rollback** nên tôi không thêm `TransactionScope` hay tương tự. Nếu cần đảm bảo atomicity giữa audit log và PR save, cần thêm cơ chế transaction ở tầng infrastructure.
+4. **`PrStatus` có ít nhất 2 giá trị: `Draft` và `Submitted`** - giả định từ code hiện tại.
+5. **`BudgetExceededException` là custom exception đã được định nghĩa** trong codebase (không phải do module này định nghĩa).
+
+---
+
+**Tóm tắt:** Vấn đề nghiêm trọng nhất là **#1** (thứ tự thực hiện) - nó trực tiếp vi phạm spec (d) vì audit entry "Submitted" sẽ được tạo ngay cả khi budget vượt. Vấn đề thứ hai là **#2** (timestamp) - vi phạm spec (c). Các vấn đề còn lại là rủi ro hoặc thiếu validation.

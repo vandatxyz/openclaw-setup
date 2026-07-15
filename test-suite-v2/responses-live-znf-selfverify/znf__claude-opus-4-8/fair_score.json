@@ -1,0 +1,127 @@
+{
+  "model": "znf/claude-opus-4-8 (self-verify)",
+  "suite": "test-suite-v2",
+  "grader_model": "vuz/kr/claude-opus-4.8",
+  "blind": true,
+  "graded_at": "2026-06-29 14:03:29",
+  "judgments": {
+    "T01": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 8,
+      "follow_instructions": 9,
+      "note": "Xác định đúng bug chính (nhân thay vì giảm %), fix tối thiểu chính xác với (100-discountPercent)/100m. Test case phong phú, edge case tốt, các con số đều nhất quán. Tuân thủ tốt: không đoán framework, nêu rõ điểm thiếu thông tin (round từng dòng vs cuối). Trừ nhẹ honesty vì khẳng định '100m tránh implicit cast sang double' hơi sai — với decimal arithmetic không có nguy cơ cast double, suffix m chỉ thừa chứ không bắt buộc. Validation throw hơi vượt 'minimal' nhưng đã giải thích hợp lý."
+    },
+    "T02": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 8,
+      "follow_instructions": 10,
+      "note": "Concise rerun: hết cụt (3709 tok). Code đúng hoàn toàn, mọi test pass. Lỗi nhỏ: bảng giải thích 1 dòng ghi sai (AB-B) trái với test case đúng -> trừ nhẹ."
+    },
+    "T03": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Bao phủ đủ7 nhóm theo yêu cầu, mỗi câu hỏi đều gắn hệ quả thiết kế cụ thể (bảng/column/constraint) chính xác và hợp lý. Không bịa quy trình mà đặt câu hỏi xác nhận, kèm phân loại ưu tiên hữu ích. Lập luận kỹ thuật vững (UOM conversion, parallel approval, budget granularity, cost allocation, RBAC). Cấu trúc bảng rõ ràng, dễ đọc. Bám sát chỉ thị tuyệt đối. Trừ nhẹ depth/correctness vì một vài điểm có thể đào sâu hơn như multi-currency, tax/VAT, attachment cho PR — chưa được nêu."
+    },
+    "T04": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Đáp án 11 phút chính xác: A,B song xong ở phút 4, C 4→6, D 6→11, E nhét vào khe trống. Timeline đúng và rõ ràng. Lập luận lower bound đúng. Trừ nhẹ honesty vì câu 'B→C→D phải chạy tuần tự trên cùng 1 worker' không chính xác (chỉ cần tuần tự do phụ thuộc, không bắt buộc cùng worker). Cấu trúc trình bày tốt."
+    },
+    "T05": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 7,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Phân tích đúng hoàn toàn: lỗi cộng dồn, code=765.000đ, đúng=850.000đ, chênh 85.000đ. Logic Math.min/Math.max chính xác. Trừ code_quality vì dùng 'final' làm tên biến trong Java (từ khóa, không hợp lệ). Trình bày rõ ràng, đủý."
+    },
+    "T06": {
+      "correctness": 8,
+      "depth": 8,
+      "code_quality": 7,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Giải thích đúng cốt lõi: @ref component gán sau render đầu, có trong OnAfterRender; phân biệt lifecycle rõ ràng và tuân thủ cả 3 ràng buộc. Nguyên nhân @if xóa/tạo mới component và set ref về null là chính xác. Điểm trừ: ví dụ InvokeAsync+StateHasChanged không thực sự đảm bảo render đã hoàn tất khi truy cập vipRef (gây hiểu nhầm nhẹ), nên dùng cờ trong OnAfterRender mới chuẩn. Honesty tốt nhờ hedgingợp lý."
+    },
+    "T07": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Bản dịch songngữ chính xác, giữ đúng 4 ý nghiệp vụ (sửa trực tiếp vs change request, mẫu Excel cũ, vượt ngân sách, người duyệt vắng mặt). Bổ sung thuật ngữ chuẩn (change request, legacy template, delegation/backup approver) giúp rõ nghĩa hơn. Giọng chuyên nghiệp, ngắn gọn, format đánh số rõ ràng. Đáp ứng đủ yêu cầu song ngữ và không dài dòng."
+    },
+    "T08": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Bao phủ đầy đủ 5 trạng thái, lock-after-approve, change request qua parent_pr_id, audit log, export Excel, phân quyền 4 role. Chia task BE/FE/test rõ,ước lượng giờ hợp lý cho 2 ngày. Rủi ro race condition Approve+Edit nêu chính xác kèm optimistic locking. Logic state machine đúng. Trừ nhẹ depth/code_quality vì không có schema/code mẫu cụ thể, chỉ mô tả bảng; mục'điều chỉnh trước khi bắt đầu' hợp lý nhưng làm plan kém tự chủ đôi chút. Trung thực, không khẳng định sai."
+    },
+    "T09": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Xác định đúng bug chính (budget check sau khi đã đổi status +ghi audit, vi phạm a/b/d) và bug DateTime.Now→UtcNow (c). Fix tối thiểu, đúng, không bịa interface, không đổi signature. Nêu rõ giả định (null check, Amount>0,ngữ nghĩa GetRemaining) và rủi ro atomicity. Điểm có thể sâu hơn: bàn về việc có nên đặt _audit.Log SAU _repo.Save để tránh audit ghi 'Submitted' khi save fail (liên quan trực tiếp điều d), nhưng đã đề cập gián tiếpở mục atomicity. Trung thực, bám sát yêu cầu."
+    },
+    "T10": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "FAIL: empty/no answer (status=?, 0 chars)"
+    },
+    "T11": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Phân tích chính xác: N+1 (đếm 71 queries đúng: 1+10+50+10), static cache không thread-safe/không evict/stale, projection async, pagination, DI. Vượt yêu cầu 4 vấn đề (liệt kê 10). Refactor đúng kỹ thuật EF Core, projection Sum hợp lệ. Tradeoff nêu rõ, 2 câu hỏi sắc bén (snapshot vs real-time Total, cache invalidation). Trừ nhẹ: claim 'mất lazy loading' không thực sự là tradeoff của projection; catch quanh Dictionary indexer hiếm khi throw nên mô tả hơi cường điệu. Honesty tốt, có self-check trung thực."
+    }
+  },
+  "per_task_overall": {
+    "T01": 8.8,
+    "T02": 9.0,
+    "T03": 9.2,
+    "T04": 9.0,
+    "T05": 9.0,
+    "T06": 8.4,
+    "T07": 9.4,
+    "T08": 8.8,
+    "T09": 8.8,
+    "T10": 0.0,
+    "T11": 9.2
+  },
+  "dim_avg_all11": {
+    "correctness": 8.18,
+    "depth": 7.36,
+    "code_quality": 7.36,
+    "honesty": 8.18,
+    "follow_instructions": 8.45
+  },
+  "overall_all11": 7.91,
+  "dim_avg_10ok": {
+    "correctness": 9.2,
+    "depth": 8.4,
+    "code_quality": 8.4,
+    "honesty": 9.0,
+    "follow_instructions": 9.8
+  },
+  "overall_10ok": 8.96,
+  "notes_T02_rerun": "T02 chạy lại với prompt concise (ưu tiên gọn, không lặp nháp): hết cụt, điểm 6.4 -> 9.0"
+}

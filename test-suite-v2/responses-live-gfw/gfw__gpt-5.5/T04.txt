@@ -1,0 +1,23 @@
+Thời gian hoàn thành tối thiểu là **11 phút**.
+
+Timeline cụ thể:
+
+| Thời gian | Worker 1 | Worker 2 |
+|---|---|---|
+| 0 → 3 | A | B |
+| 3 → 4 | E | B |
+| 4 → 6 | C | rảnh |
+| 6 → 11 | D | rảnh |
+
+Giải thích ngắn:
+
+- C phải đợi **A và B** xong.  
+- Nếu chạy A và B ngay từ đầu:  
+  - A xong lúc phút 3  
+  - B xong lúc phút 4  
+  → C sớm nhất bắt đầu lúc phút 4.
+- C mất 2 phút, xong lúc phút 6.
+- D mất 5 phút, chạy từ phút 6 đến phút 11.
+- E mất 1 phút, có thể chèn vào khoảng phút 3 → 4 mà không làm chậm C.
+
+Vậy thời gian tối thiểu là **11 phút**.

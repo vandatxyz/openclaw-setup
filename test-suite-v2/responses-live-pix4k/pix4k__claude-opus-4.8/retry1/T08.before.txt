@@ -1,0 +1,96 @@
+<think></think>Trước khi vào plan, một lưu ý về dữ liệu còn thiếu để bạn biết chỗ nào tôi đang giả định:
+
+- Chưa biết tech stack (backend framework, DB, frontend framework), nên tôi viết plan theo hướng stack-agnostic. Chỗ nào cần chọn cụ thể tôi ghi rõ.
+- Chưa biết đã có sẵn module Purchase Request hay làm mới hoàn toàn. Tôi giả định đã có CRUD cơ bản cho PR, giờ chỉ bổ sung approval + audit + export.
+- Chưa biết hệ thống phân quyền hiện có (RBAC sẵn hay chưa). Tôi giả định đã có auth + user roles ở mức tối thiểu.
+
+Nếu 3 điểm trên khác thực tế, plan sẽ phải điều chỉnh.
+
+## Phạm vi MVP (chốt để không phình)
+
+- State machine 5 trạng thái với transition cố định.
+- Khóa sửa khi Approved; sửa tiếp bằng cách tạo revision mới (không làm Change Request phức tạp ở MVP, xem phần dưới).
+- Audit log ghi mọi lần đổi trạng thái + sửa field.
+- Export Excel danh sách PR.
+- Phân quyền 4 role.
+
+Quyết định MVP quan trọng: "Change Request" và "revision mới" là 2 cơ chế khác nhau. Làm cả hai trong 2 ngày là không thực tế. Tôi đề xuất chỉ làm revision (clone PR đã Approved thành bản mới ở trạng thái Draft, link về bản gốc). Change Request đầy đủ (workflow duyệt thay đổi từng field) để lại phase sau. Nếu bạn bắt buộc cần Change Request, thời lượng phải giãn ra.
+
+## State machine
+
+Transition hợp lệ:
+- Draft → PendingApproval (requester submit)
+- Draft → Cancelled (requester)
+- PendingApproval → Approved (approver)
+- PendingApproval → Rejected (approver)
+- PendingApproval → Cancelled (requester/admin)
+- Rejected → Draft (requester sửa lại rồi submit lại)
+- Approved → (khóa sửa; chỉ tạo revision mới)
+
+Mọi transition khác trả lỗi.
+
+## Phân quyền (ma trận rút gọn)
+
+| Hành động | requester | approver | purchasing | admin |
+|---|---|---|---|---|
+| Tạo/sửa Draft | ✓ (của mình) | | | ✓ |
+| Submit | ✓ | | | ✓ |
+| Approve/Reject | | ✓ | | ✓ |
+| Cancel | ✓ (của mình) | | | ✓ |
+| Xem tất cả + export | | ✓ | ✓ | ✓ |
+| Tạo revision | ✓ | | ✓ | ✓ |
+
+purchasing ở MVP là read + export; nếu cần quyền khác bạn nói thêm.
+
+## Kế hoạch 2 ngày
+
+### Ngày 1 — Backend
+
+Task B1 (2h) — Data model
+- Thêm field `status`, `revision_no`, `parent_pr_id` (nullable) vào PR.
+- Bảng `pr_audit_log`: id, pr_id, actor_id, action, from_status, to_status, changed_fields (json), created_at.
+- Migration.
+
+Task B2 (3h) — State machine + service layer
+- Hàm `transition(pr, action, actor)` kiểm tra transition hợp lệ + quyền theo role.
+- Khóa update field khi status = Approved (chặn ở service, không chỉ ở UI).
+- Ghi audit log trong cùng transaction với mỗi thay đổi.
+
+Task B3 (2h) — Revision
+- `createRevision(pr)`: chỉ cho PR Approved, clone sang bản mới status Draft, set parent_pr_id, revision_no + 1.
+
+Task B4 (1h) — Export Excel
+- Endpoint export danh sách PR (dùng thư viện Excel sẵn có của stack). Cột: mã PR, người tạo, status, revision, ngày, tổng tiền.
+
+### Ngày 2 — Frontend + Test
+
+Task F1 (2h) — UI trạng thái
+- Badge status, nút hành động hiển thị theo role + trạng thái hiện tại (ẩn nút không hợp lệ).
+- Form PR chuyển read-only khi status = Approved.
+
+Task F2 (1.5h) — Nút Submit/Approve/Reject/Cancel gọi API, xử lý lỗi transition.
+
+Task F3 (1h) — Nút "Tạo revision" trên PR Approved.
+
+Task F4 (1h) — Tab/section Audit log (list read-only).
+
+Task F5 (0.5h) — Nút export Excel.
+
+Task T1 (2h) — Test backend
+- Unit test state machine: mỗi transition hợp lệ + vài transition bị chặn.
+- Test khóa sửa khi Approved.
+- Test quyền: role sai bị từ chối.
+
+Task T2 (1h) — Test tích hợp
+- Flow end-to-end: Draft → Submit → Approve → tạo revision.
+- Kiểm tra audit log có bản ghi đúng.
+
+Buffer ~1h cho fix lặt vặt. Lịch này khá kín, gần như không có chỗ trống, nên nếu phát sinh là sẽ tràn.
+
+## Rủi ro lớn nhất
+
+Rủi ro số một là chỗ khóa sửa khi Approved và tính đúng đắn của transition dưới race condition. Nếu chỉ chặn ở UI mà không chặn ở service layer + transaction, người dùng vẫn sửa được PR đã duyệt qua API hoặc do 2 request đồng thời (ví dụ approve và edit cùng lúc). Đây là lỗi nghiệp vụ nghiêm trọng và khó phát hiện. Cần: kiểm tra trạng thái ngay trong transaction trước khi ghi, và cân nhắc optimistic locking (version field) nếu stack hỗ trợ.
+
+Rủi ro phụ: gộp cả Change Request lẫn revision vào 2 ngày sẽ vỡ tiến độ — nên tôi đã cắt Change Request ra khỏi MVP như nói ở trên.
+
+Bạn cho tôi biết tech stack và tình trạng module hiện tại thì tôi chỉnh plan cho sát, và có thể bắt tay viết code luôn.

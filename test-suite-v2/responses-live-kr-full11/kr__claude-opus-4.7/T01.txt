@@ -1,0 +1,54 @@
+## Bug logic chính
+
+**Dòng:** `price = price * discountPercent / 100;`
+
+Đây là bug rõ ràng nhất. Code đang **gán giá bằng phần discount**, chứ không phải trừ discount khỏi giá.
+
+Ví dụ: `UnitPrice = 100`, `Quantity = 1`, `discountPercent = 10` (giảm 10%)
+- Kết quả hiện tại: `100 * 10 / 100 = 10` → khách trả 10 (sai)
+- Kết quả đúng kỳ vọng: khách trả 90
+
+## Bản sửa tối thiểu
+
+```csharp
+if (line.IsPromotion)
+    price = price * (100 - discountPercent) / 100;
+```
+
+Hoặc tương đương:
+```csharp
+if (line.IsPromotion)
+    price -= price * discountPercent / 100;
+```
+
+## Giả định cần xác nhận (thiếu dữ liệu)
+
+Bản sửa trên dựa trên giả định **`discountPercent` là phần trăm được giảm** (ví dụ 10 = giảm 10%). Nếu spec thực tế quy ước `discountPercent` là **phần trăm còn phải trả** (ví dụ 90 = trả 90%) thì code gốc lại đúng. Cần xác nhận semantics của tham số này trước khi merge.
+
+## Vấn đề phụ đáng lưu ý (không bắt buộc sửa nếu ngoài scope)
+
+- Không validate `discountPercent` (âm, > 100, NaN-equivalent).
+- Không null-check `lines` → `NullReferenceException`.
+- Chỉ skip khi `Quantity == 0`; `Quantity < 0` vẫn được tính (có thể là chủ ý cho return/refund, cần xác nhận).
+- `Math.Round(total, 2)` mặc định dùng banker's rounding (`ToEven`). Với tiền tệ thường yêu cầu `MidpointRounding.AwayFromZero` — cần check theo yêu cầu nghiệp vụ.
+
+## Test cases cần có
+
+Logic chính:
+1. Line không promotion → tính `UnitPrice * Quantity` không discount.
+2. Line có promotion với `discountPercent = 10` → trả 90% giá gốc.
+3. Line có promotion với `discountPercent = 0` → giá không đổi.
+4. Line có promotion với `discountPercent = 100` → giá = 0.
+5. Mix nhiều line: có promotion + không promotion → tổng đúng.
+6. `Quantity == 0` → line bị bỏ qua, không cộng vào total.
+7. `lines` rỗng → trả về 0.
+
+Edge & rounding:
+8. Kết quả cần làm tròn: ví dụ `UnitPrice = 9.999`, `Quantity = 1` → kiểm tra cách round.
+9. Trường hợp midpoint (ví dụ `2.125`) để verify rule rounding (banker's vs away-from-zero).
+10. Nhiều line có giá trị thập phân tích lũy → kiểm tra sai số decimal.
+
+Cần làm rõ trước khi viết test (đang thiếu spec):
+11. `Quantity < 0` — hợp lệ hay không?
+12. `discountPercent` âm hoặc > 100 — throw hay clamp?
+13. `lines == null` — throw `ArgumentNullException` hay coi như rỗng?

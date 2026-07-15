@@ -1,0 +1,12 @@
+**Thời gian hoàn thành tối thiểu: 11 phút.**
+
+Timeline cụ thể:
+
+| Thời gian | Worker1 | Worker2 |
+|---|---|---|
+ 0–3 | A | B (0–4) |
+| 3–4 | E | B |
+| 4–6 | C | Rảnh |
+| 6–11 | D | Rảnh |
+
+Giải thích: Chuỗi phụ thuộc `B → C → D` mất ít nhất `4 +2 +5 =11` phút, nên không thể hoàn thành sớm hơn. Timelin<think></think>e trên đạt đúng11 phút và thỏa mãn mọi điều kiện.

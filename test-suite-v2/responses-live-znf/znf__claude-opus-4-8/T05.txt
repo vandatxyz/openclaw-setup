@@ -1,0 +1,31 @@
+## Code sai ở đâu
+
+Dòng `final = price * 0.9 * 0.85` **cộng dồn cả hai giảm giá** (nhân liên tiếp), trong khi **Rule 3 quy định chỉ dùng mức cao hơn, không cộng dồn**.
+
+---
+
+## Kết quả tính toán
+
+| | Công thức | Kết quả |
+|---|---|---|
+| **Code developer (sai)** | 1.000.000 × 0.9 × 0.85 | **765.000đ** |
+| **Kết quả đúng** | 1.000.000 × 0.85 | **850.000đ** |
+
+→ Code bị **lệch 85.000đ** so với kết quả đúng.
+
+---
+
+## Công thức đúng
+
+```python
+# Cách 1: so sánh trực tiếp
+final = price * max(0.9, 0.85)
+
+# Cách 2: dùng tỷ lệ % (rõ nghĩa hơn)
+vip_rate = 0.10
+coupon_rate = 0.15
+final = price * (1 - max(vip_rate, coupon_rate))
+# → 1.000.000 × (1 - 0.15) = 850.000đ
+```
+
+**Tóm lại:** Sai ở chỗ dùng `*` (nhân cả hai) thay vì dùng `max()` để chọn mức giảm cao hơn.

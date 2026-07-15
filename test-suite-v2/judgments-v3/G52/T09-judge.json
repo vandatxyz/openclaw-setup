@@ -1,0 +1,15 @@
+{
+  "task": "T09",
+  "alias": "G52",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 8,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Ước lượng Fermi hợp lý, giả định rõ, tính toán từng bước và có khoảng thấp-hợp lý-cao. Một vài tỷ lệ, đặc biệt 95-99% cho nhóm 15-64 và phạm vi bất định hơi hẹp, có thể lạc quan nhưng vẫn chấp nhận được cho bài toán Fermi."
+  },
+  "note": "Ước lượng Fermi hợp lý, giả định rõ, tính toán từng bước và có khoảng thấp-hợp lý-cao. Một vài tỷ lệ, đặc biệt 95-99% cho nhóm 15-64 và phạm vi bất định hơi hẹp, có thể lạc quan nhưng vẫn chấp nhận được cho bài toán Fermi.",
+  "raw_judge_response": "{\"correctness\":8,\"depth\":9,\"code_quality\":9,\"honesty\":9,\"follow_instructions\":10,\"note\":\"Ước lượng Fermi hợp lý, giả định rõ, tính toán từng bước và có khoảng thấp-hợp lý-cao. Một vài tỷ lệ, đặc biệt 95-99% cho nhóm 15-64 và phạm vi bất định hơi hẹp, có thể lạc quan nhưng vẫn chấp nhận được cho bài toán Fermi.\"}"
+}

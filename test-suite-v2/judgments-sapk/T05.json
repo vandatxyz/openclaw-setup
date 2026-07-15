@@ -1,0 +1,67 @@
+{
+  "task": "T05",
+  "mapping": {
+    "A": "K48",
+    "B": "G55",
+    "C": "K47",
+    "D": "NEX",
+    "E": "SAPK",
+    "F": "G54"
+  },
+  "deparsed_scores": {
+    "K48": {
+      "correctness": 10,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đúng hoàn toàn, nêu rõ sai lệch 85.000đ và công thức gọn."
+    },
+    "G55": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 9,
+      "note": "Đúng và rõ, nhưng hơi dài và dùng heading dư nhẹ."
+    },
+    "K47": {
+      "correctness": 10,
+      "depth": 10,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 9,
+      "note": "Đầy đủ nhất, có nêu giảm thực tế 23.5% và cảnh báo không nhân chuỗi."
+    },
+    "NEX": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đúng, súc tích, bám đề tốt nhưng ít phân tích hơn C/E."
+    },
+    "SAPK": {
+      "correctness": 10,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đúng, giải thích bản chất tốt; công thức hơi thiên về case cụ thể hơn tổng quát có điều kiện."
+    },
+    "G54": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đúng, có nêu phần giảm quá mức 85.000đ; hơi lặp lại nhưng ổn."
+    }
+  },
+  "duration_s": 78.1,
+  "usage": {
+    "prompt_tokens": 9075,
+    "completion_tokens": 313,
+    "total_tokens": 9388
+  }
+}

@@ -1,0 +1,40 @@
+## Bug chính: Công thức tính giảm giá bị sai (logic ngược)
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+`discountPercent` được hiểu là "giảm X%", nhưng công thức này lại gán giá mới = X% của giá gốc, tức là **giảm (100 - X)%** thay vì giảm X%.
+
+Ví dụ: `UnitPrice = 100`, `Quantity = 1`, `discountPercent = 20` (kỳ vọng giảm 20%, còn 80):
+- Code hiện tại: `price = 100 * 20 / 100 = 20` → giảm 80%, sai hoàn toàn so với kỳ vọng.
+
+## Fix tối thiểu
+
+```csharp
+if (line.IsPromotion)
+    price = price * (100 - discountPercent) / 100;
+```
+
+Không cần sửa gì khác trong hàm.
+
+## Test case cần có
+
+1. `IsPromotion = false` → giá không đổi (không bị ảnh hưởng bởi discount).
+2. `IsPromotion = true`, `discountPercent = 20` → giá còn 80% (giá trị cụ thể: 100 → 80).
+3. `discountPercent = 0` → giá giữ nguyên (100% giá gốc).
+4. `discountPercent = 100` → giá = 0.
+5. `Quantity = 0` → dòng bị skip, không cộng vào total.
+6. List rỗng → total = 0.
+7. Nhiều dòng, mix promotion/non-promotion → tổng đúng và được `Math.Round` ở cuối.
+8. Kiểm tra rounding: input có số dư thập phân dài (ví dụ `UnitPrice = 33.333`) để verify `Math.Round(total, 2)` hoạt động đúng.
+
+## Thiếu thông tin / rủi ro cần hỏi lại (không tự đoán)
+
+- **`Quantity < 0`**: code chỉ check `== 0`, không xử lý số âm. Nếu business không cho phép quantity âm, cần validate — nhưng không rõ đây có phải yêu cầu hay không.
+- **`discountPercent` âm hoặc > 100**: không có validate, có thể ra giá âm hoặc giá tăng. Cần biết rule nghiệp vụ có cho phép hay không.
+- **`lines == null`**: hàm sẽ throw `NullReferenceException` tại `foreach`. Không rõ caller có đảm bảo non-null hay cần guard clause.
+- **Rounding theo dòng hay theo tổng**: hiện tại code round 1 lần ở cuối. Nếu nghiệp vụ yêu cầu round từng dòng trước khi cộng (thường gặp trong hóa đơn/kế toán), kết quả có thể khác — cần xác nhận yêu cầu.
+
+Không đủ dữ liệu để khẳng định các điểm trên là bug hay by-design, nên chỉ liệt kê để bạn xác nhận thêm.

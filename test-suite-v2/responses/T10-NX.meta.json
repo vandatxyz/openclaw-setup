@@ -1,0 +1,17 @@
+{
+  "task": "T10",
+  "alias": "NX",
+  "model": "nes-opi/gpt-5.5",
+  "duration_s": 49,
+  "usage": {
+    "prompt_tokens": 2468,
+    "completion_tokens": 2079,
+    "total_tokens": 4547,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1552
+    }
+  }
+}

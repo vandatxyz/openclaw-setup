@@ -1,0 +1,59 @@
+Vì chưa thấy file `.razor`, tôi chỉ nêu các nguyên nhân khả dĩ chứ không khẳng định chắc nguyên nhân nào đúng với code của bạn.
+
+Điểm cốt lõi: thời điểm `@ref` được gán
+
+Trong Blazor, `@ref` (component reference) chỉ được gán sau khi component con đã được render xong, không phải khi bạn set biến state. Cụ thể về lifecycle của component cha:
+
+- `OnInitialized` / `OnInitializedAsync`: chạy một lần khi component được tạo. Tại đây `@ref` của con luôn null, vì con chưa render.
+- `OnParametersSet` / `OnParametersSetAsync`: chạy mỗi khi parameter thay đổi, vẫn xảy ra trước khi render con. `@ref` chưa chắc đã có giá trị (đặc biệt với con vừa mới xuất hiện).
+- `OnAfterRender(firstRender)` / `OnAfterRenderAsync`: chạy sau khi render hoàn tất. Đây là chỗ đầu tiên `@ref` của các con vừa render được đảm bảo đã gán.
+
+Nguyên nhân khả dĩ với case `@if` thường ↔ VIP
+
+1. Truy cập ref quá sớm. Nếu bạn đổi state (thường → VIP) rồi đọc ref VIP ngay trong cùng event handler đó (trước khi chu kỳ render kế tiếp chạy), ref sẽ null vì component VIP chưa được render. Đây là nguyên nhân phổ biến nhất.
+
+2. Nhánh `@if` chưa thực sự render component VIP. Nếu điều kiện chưa đúng tại thời điểm render, instance VIP không tồn tại nên ref vẫn null.
+
+3. Component cũ bị dispose khi `@if` đổi nhánh. Khi chuyển nhánh, Blazor hủy component thường và tạo mới component VIP. Ref VIP chỉ có sau render mới, không có ngay tại thời điểm chuyển.
+
+4. Có thể (cần xem code mới rõ) việc gán biến ref bị ghi đè, sai tên field, hoặc hai nhánh dùng chung một biến ref khác kiểu.
+
+Cách debug đề xuất
+
+- Kiểm tra ref trong `OnAfterRenderAsync`, không phải trong event handler đổi state:
+
+```csharp
+protected override void OnAfterRender(bool firstRender)
+{
+    Console.WriteLine($"vipRef null? {vipRef is null}");
+}
+```
+
+Nếu ở đây ref vẫn null, vấn đề là nhánh `@if` không render VIP (nguyên nhân 2). Nếu ở đây có giá trị nhưng trong handler là null, thì là vấn đề thời điểm (nguyên nhân 1).
+
+- Tách thao tác cần dùng ref ra khỏi handler đổi state. Set một cờ rồi xử lý trong `OnAfterRender`:
+
+```csharp
+private bool _needVipInit;
+
+void SwitchToVip()
+{
+    isVip = true;
+    _needVipInit = true;   // chưa đọc vipRef ở đây
+}
+
+protected override async Task OnAfterRenderAsync(bool firstRender)
+{
+    if (_needVipInit && vipRef is not null)
+    {
+        _needVipInit = false;
+        // dùng vipRef an toàn tại đây
+    }
+}
+```
+
+- Log ngay tại điều kiện render để xác nhận nhánh nào đang chạy (đặt log trong khối `@if` hoặc kiểm tra giá trị biến điều kiện).
+
+- Xác nhận kiểu của ref khớp đúng loại component VIP, và mỗi nhánh có `@ref` trỏ tới đúng biến.
+
+Để chẩn đoán chính xác, tôi cần xem nội dung file `.razor` của component cha (đoạn `@if`, khai báo `@ref`) và đoạn code bạn đang đọc ref VIP. Bạn gửi giúp thì tôi xác định được nguyên nhân cụ thể.

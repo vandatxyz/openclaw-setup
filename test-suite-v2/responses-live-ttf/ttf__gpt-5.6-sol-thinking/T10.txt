@@ -1,0 +1,63 @@
+## Makespan tối ưu: **27 phút**
+
+Một lịch tối ưu:
+
+| Máy | Công việc / Setup | Thời gian |
+|---|---|---:|
+ **M1** | J1 |0–10 |
+| | Setup J1→J3 (cùng loại A) |10–12 |
+| | J3 |12–19 |
+| | Setup J3→J5 (cùng loại A) |19–21 |
+| | J5 |21–27 |
+| **M2** | J2 |0–8 |
+| | Setup J2→J6 (cùng loại B) |8–10 |
+| | J6 |10–19 |
+| | Setup J6→J8 (cùng loại B) |19–21 |
+| | J8 |21–26 |
+| **M3** | J7 |0–11 |
+| | Setup J7→J4 (khác loại A→B) |11–15 |
+| | J4 |15–27 |
+
+Tải của từng máy:
+
+- M1: \(10+2+7+2+6=27\)
+- M2: \(8+2+9+2+5=26\)
+- M3: \(11+4+12=27\)
+
+Do đó makespan là \(\max(27,26,27)=\mathbf{27}\).
+
+## Chứng minh tối ưu
+
+Tổng thời gian xử lý:
+
+\[
+10+8+7+12+6+9+11+5=68.
+\]
+
+Với 8 job trên tối đa3 máy, có ít nhất \(8-3=5\) lần setup. Mỗi setup ít nhất2 phút, nên tổng tải ít nhất:
+
+\[
+68+5\cdot2=78.
+\]
+
+Suy ra lower bound ban đầu:
+
+\[
+C_{\max}\ge \left\lceil\frac{78}{3}\right\rceil=26.
+\]
+
+Tuy nhiên, makespan 26 là không thể. Nếu \(C_{\max}=26\), tổng sức chứa của3 máy đúng bằng \(3\cdot26=78\), nên:
+
+- tất cả setup đều phải chỉ mất2 phút;
+- không được có setup khác loại;
+- mỗi máy chỉ có thể chứa job loại A hoặc chỉ chứa job loại B.
+
+Nhưng tổng processing của mỗi loại đều là34 phút:
+
+\[
+\sum A=10+7+6+11=34,\qquad \sum B=8+12+9+5=34.
+\]
+
+Vì \(34>26\), mỗi loại phải được chia lên ít nhất2 máy. Như vậy cần ít nhất4 máy đơn loại, trong khi chỉ có3 máy — mâu thuẫn.
+
+Do đó \(C_{\max}\ge27\). Lịch trên đạt<think></think>27, nên **makespan tối ưu tuyệt đối là27 phút**.

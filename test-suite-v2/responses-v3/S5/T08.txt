@@ -1,0 +1,90 @@
+Câu nói đó **sai vì đã nhầm giữa “độ dài của đoạn cây bị gãy” và “độ cao của điểm gãy”**.
+
+## 1) Lỗi suy luận ở đâu?
+
+Người đó lập luận:
+
+- Cây cao 10m
+- Gãy tại điểm cách mặt đất 3m
+- Phần trên dài 7m
+- Nên cần thang 7m để chạm tới điểm gãy
+
+Sai ở bước cuối.
+
+Vì:
+
+- **7m** là **chiều dài phần ngọn cây** sau khi gãy.
+- Nhưng **điểm gãy** nằm ở vị trí **cao 3m so với mặt đất**, không phải 7m.
+
+Nói cách khác, họ đã lấy:
+- chiều dài đoạn cây nằm nghiêng sau khi gãy
+để thay cho
+- độ cao thẳng đứng của vị trí gãy.
+
+Đây là hai đại lượng khác nhau.
+
+---
+
+## 2) Chiều cao cần với tới là bao nhiêu?
+
+Điểm gãy ở **cách mặt đất 3m**.
+
+Vậy nếu cần chạm tới **điểm gãy**, thì chiều cao cần với tới là:
+
+\[
+\boxed{3\text{ m}}
+\]
+
+Không phải 7m.
+
+---
+
+## 3) Phân biệt hai khái niệm
+
+### a) Chiều dài phần ngọn cây
+Đây là độ dài của đoạn cây từ chỗ gãy đến ngọn.
+
+Vì cây ban đầu cao 10m, gãy tại 3m:
+
+\[
+10 - 3 = 7\text{ m}
+\]
+
+Nên phần ngọn cây dài **7m**.
+
+### b) Độ cao điểm gãy so với mặt đất
+Đây là khoảng cách **theo phương thẳng đứng** từ mặt đất lên chỗ gãy.
+
+Đề bài cho trực tiếp là:
+
+\[
+\boxed{3\text{ m}}
+\]
+
+---
+
+## 4) Hình dung trực quan
+
+Trước khi gãy:
+
+- gốc đến điểm gãy: 3m
+- điểm gãy đến ngọn: 7m
+
+Sau khi gãy:
+
+- đoạn 7m đổ xuống đất, có thể nằm nghiêng
+- nhưng **chỗ gãy vẫn ở trên thân cây còn đứng**, tức vẫn cao **3m** so với đất
+
+Vì thế, muốn chạm đến **điểm gãy**, chỉ cần với tới **3m**.
+
+---
+
+## 5) Kết luận
+
+- **Lỗi suy luận:** nhầm **chiều dài phần ngọn cây (7m)** với **độ cao điểm gãy (3m)**.
+- **Chiều cao cần với tới điểm gãy:** \(\boxed{3\text{ m}}\).
+- **Phân biệt:**
+  - phần ngọn cây dài: \(\boxed{7\text{ m}}\)
+  - điểm gãy cao so với mặt đất: \(\boxed{3\text{ m}}\)
+
+Nếu muốn, tôi có thể vẽ thêm sơ đồ tam giác đơn giản để minh họa vì sao đoạn 7m chạm đất nhưng điểm gãy vẫn chỉ cao 3m.

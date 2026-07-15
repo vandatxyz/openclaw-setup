@@ -1,0 +1,50 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Giải thích đúng, công thức chính xác."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 7,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Giải thích đúng, công thức chính xác, hơi ngắn."
+  },
+  "C": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Phân tích tốt, đưa nhiều cách hiện thực."
+  },
+  "D": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Phân tích tốt, có tính toán sai lệch."
+  },
+  "E": {
+    "correctness": 2,
+    "depth": 5,
+    "code_quality": 2,
+    "honesty": 10,
+    "follow_instructions": 3,
+    "note": "Công thức sai: dùng max(0.9, 0.85) thay vì (1 - max(0.1,0.15))."
+  },
+  "F": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Giải thích đúng, công thức chính xác, thêm tính sai lệch."
+  }
+}

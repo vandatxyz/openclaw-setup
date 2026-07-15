@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 7,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng và có timeline rõ; phân tích đủ nhưng chưa bàn thêm phương án khác."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 7,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng và mạch lạc; hơi ngắn, chưa nêu thêm edge case hay chứng minh sâu hơn."
+  }
+}

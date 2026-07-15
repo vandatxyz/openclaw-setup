@@ -1,0 +1,35 @@
+## Phân tích
+
+**Tổng thời gian xử lý:** 3+4+2+5+1 = **15 phút**
+**Với 2 worker lý thuyết tối thiểu:** ⌈15/2⌉ = **8 phút**
+
+**Critical path (chuỗi phụ thuộc dài nhất):**
+A(3) → C(2) → D(5) = **10 phút**
+
+→ Không thể dưới **10 phút** vì A, C, D phải chạy tuần tự do phụ thuộc.
+
+---
+
+## Timeline tối ưu (10 phút)
+
+```
+Thời gian    Worker 1              Worker 2
+─────────────────────────────────────────────────
+0 – 3 min   ████████ A            ██████████ B
+3 – 5 min   ██████ C              ░░░░ E (chạy ngay)
+5 –10 min   ████████████ D        ██ (rảnh)
+─────────────────────────────────────────────────
+Kết thúc:   Worker 1: 10 phút     Worker 2: 4 phút
+```
+
+**Giải thích:**
+- **E** chạy ngay từ đầu (t=0→1) trên Worker 2, không phụ thuộc ai
+- **A** và **B** chạy song song (t=0→3 và t=0→4)
+- **C** bắt đầu lúc t=3 (sau cả A và B xong) → chạy t=3→5
+- **D** bắt đầu lúc t=5 (sau C xong) → chạy t=5→10
+
+---
+
+## ✅ Kết luận: **10 phút** là thời gian tối thiểu.
+
+*(Bằng chứng: critical path A→C→D = 10 phút là dài nhất, không thể rút ngắn hơn.)*

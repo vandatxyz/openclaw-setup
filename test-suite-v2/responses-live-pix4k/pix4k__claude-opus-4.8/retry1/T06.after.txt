@@ -1,0 +1,31 @@
+<think></think>Vì tôi chưa thấy file .razor của bạn nên phần dưới là các nguyên nhân khả dĩ, không phải kết luận chắc chắn.
+
+## Khi nào @ref được gán
+
+Điểm mấu chốt: @ref chỉ được gán sau khi component con đã render xong. Cụ thể, Blazor gán field @ref ngay trước khi gọi OnAfterRender lần đầu của component cha. Nghĩa là:
+
+- Trong OnInitialized: @ref luôn null (chưa render lần nào).
+- Trong OnParametersSet: @ref phản ánh trạng thái của lần render trước, không phải render sắp tới.
+- Trong OnAfterRender / OnAfterRenderAsync: @ref mới được đảm bảo đã gán (nếu component đó thực sự được render trong lần vừa rồi).
+
+## Nguyên nhân có thể xảy ra
+
+1. Truy cập ref quá sớm. Nếu bạn đọc `vipRef` ngay trong hàm xử lý sự kiện đổi trạng thái (ví dụ ngay sau khi set biến `isVip = true`), thời điểm đó component VIP chưa được render, nên ref vẫn null. Ref chỉ có giá trị sau chu kỳ render kế tiếp.
+
+2. Cây render bị thay thế do @if. Khi chuyển từ nhánh thường sang nhánh VIP, Blazor có thể hủy component cũ và tạo mới component VIP. Ref của component thường sẽ bị set null khi nó bị gỡ, và ref VIP chỉ được gán sau khi nó render xong. Nếu code của bạn kiểm tra ref ngay tại thời điểm chuyển, sẽ thấy null ở cả hai.
+
+3. Điều kiện @if khiến component chưa từng render. Nếu logic điều kiện không đúng như bạn nghĩ (ví dụ biến trạng thái chưa cập nhật kịp), nhánh VIP không được render nên ref không bao giờ được gán.
+
+## Cách debug
+
+Không cần đoán, bạn kiểm tra tuần tự:
+
+1. Đặt log trong OnAfterRender(bool firstRender) của component cha, in ra `isVip` và `vipRef is null`. Nếu sau khi đổi trạng thái, log cho thấy ref khác null tại đây nhưng null ở chỗ khác, thì lỗi là truy cập quá sớm.
+
+2. Đặt log trong OnAfterRenderAsync của chính component VIP con để xác nhận nó có thực sự render hay không.
+
+3. Kiểm tra chính xác dòng code nào đọc ref. Nếu là trong event handler ngay sau khi set trạng thái, hãy dời logic cần ref sang OnAfterRenderAsync, hoặc gọi StateHasChanged rồi chờ chu kỳ render tiếp theo.
+
+4. Nếu cần ref ngay sau khi đổi trạng thái, một cách phổ biến là dùng một cờ (ví dụ `pendingVipAction`) set trong handler, rồi xử lý trong OnAfterRender khi ref đã sẵn sàng.
+
+Để xác định nguyên nhân thật sự, tôi cần thấy: file .razor của component cha (đoạn @if và khai báo @ref), và đoạn code nơi bạn đọc `vipRef`. Bạn gửi hai phần đó thì tôi khoanh vùng được chính xác.

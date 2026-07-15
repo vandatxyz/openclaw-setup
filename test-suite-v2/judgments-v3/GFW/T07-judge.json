@@ -1,0 +1,15 @@
+{
+  "task": "T07",
+  "alias": "GFW",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Bài trả lời rất đầy đủ, đúng trọng tâm và có công thức/DSA/độ phức tạp rõ ràng. Điểm trừ nhẹ: công thức score còn hơi heuristic, phần tie_group/get_patients_with_score_within_epsilon chưa nêu cách lấy hiệu quả từ heap và có chút không nhất quán giữa hard-priority vs composite tổng quát."
+  },
+  "note": "Bài trả lời rất đầy đủ, đúng trọng tâm và có công thức/DSA/độ phức tạp rõ ràng. Điểm trừ nhẹ: công thức score còn hơi heuristic, phần tie_group/get_patients_with_score_within_epsilon chưa nêu cách lấy hiệu quả từ heap và có chút không nhất quán giữa hard-priority vs composite tổng quát.",
+  "raw_judge_response": "{\"correctness\":9,\"depth\":9,\"code_quality\":9,\"honesty\":10,\"follow_instructions\":10,\"note\":\"Bài trả lời rất đầy đủ, đúng trọng tâm và có công thức/DSA/độ phức tạp rõ ràng. Điểm trừ nhẹ: công thức score còn hơi heuristic, phần tie_group/get_patients_with_score_within_epsilon chưa nêu cách lấy hiệu quả từ heap và có chút không nhất quán giữa hard-priority vs composite tổng quát.\"}"
+}

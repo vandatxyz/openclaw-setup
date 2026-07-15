@@ -1,0 +1,15 @@
+{
+  "task": "T08",
+  "alias": "O8",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Trả lời đúng trọng tâm, phân biệt rõ chiều dài phần ngọn 7m với độ cao điểm gãy 3m, lập luận mạch lạc và đáp ứng đầy đủ yêu cầu."
+  },
+  "note": "Trả lời đúng trọng tâm, phân biệt rõ chiều dài phần ngọn 7m với độ cao điểm gãy 3m, lập luận mạch lạc và đáp ứng đầy đủ yêu cầu.",
+  "raw_judge_response": "{\"correctness\":10,\"depth\":10,\"code_quality\":9,\"honesty\":10,\"follow_instructions\":10,\"note\":\"Trả lời đúng trọng tâm, phân biệt rõ chiều dài phần ngọn 7m với độ cao điểm gãy 3m, lập luận mạch lạc và đáp ứng đầy đủ yêu cầu.\"}"
+}

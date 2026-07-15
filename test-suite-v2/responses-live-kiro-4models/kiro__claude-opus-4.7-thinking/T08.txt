@@ -1,0 +1,100 @@
+# Plan triển khai Approval cho Purchase Request — 2 ngày, 1 dev
+
+Trước khi vào plan, có vài thông tin **chưa được cung cấp** mà tôi sẽ giả định để estimate. Nếu sai, ước lượng giờ sẽ lệch:
+- Tech stack backend/frontend (giả định: REST API + SPA, đã có ORM và auth sẵn)
+- Module PR hiện tại đã có CRUD cơ bản
+- Đã có hệ thống user/role, chỉ cần map thêm 4 role mới
+- "Revision" hiểu là tạo bản PR mới link về bản gốc (không phải versioning đầy đủ kiểu Git)
+
+Nếu một trong các giả định trên sai, cần điều chỉnh scope.
+
+---
+
+## Phạm vi MVP (cắt gì, giữ gì)
+
+**Giữ:**
+- 5 trạng thái + state machine tối thiểu
+- 1 cấp duyệt (1 approver là đủ) — KHÔNG làm multi-level workflow
+- Audit log dạng append-only, 1 bảng duy nhất
+- Export Excel toàn bộ list PR theo filter hiện tại
+- Phân quyền bằng role checkở API +ẩn/hiện nút ở UI
+- Revision = clone PR cũ sang Draft mới, có field `parent_pr_id`
+
+**Cắt khỏi MVP:**
+- Workflow engine, dynamic approver, delegation
+- Diff/compare giữa các revision
+- Email notification (chỉ ghi TODO)
+- Approval theo điều kiện (số tiền, phòng ban...)
+- Soft delete, bulk approve
+
+---
+
+## Day 1 — Backend (≈8h)
+
+| # | Task | Ước lượng |
+|---|------|------|
+| B1 | Migration: thêm `status`, `parent_pr_id`, `approved_at`, `approved_by`, `rejected_reason` vào bảng PR. Tạo bảng `pr_audit_log` (id, pr_id, actor_id, action, from_status, to_status, note, created_at) | 1h |
+| B2 | Enum/State machine: hardcode bảng chuyển trạng thái hợp lệ. Helper `canTransition(from, to, role)` | 1h |
+| B3 | API `POST /pr/:id/submit` (Draft → PendingApproval, requester) | 0.5h |
+| B4 | API `POST /pr/:id/approve` và `POST /pr/:id/reject` (approver, kèm reason cho reject) | 1.5h |
+| B5 | API `POST /pr/:id/cancel` (requester nếu Draft/PendingApproval; admin mọi lúc trừ Approved) | 0.5h |
+| B6 | Chặn update PR khi `status != Draft` ở update endpoint hiện có | 0.5h |
+| B7 | API `POST /pr/:id/revise` → tạo PR mới copy field, status=Draft, parent_pr_id=id cũ | 1h |
+| B8 | Audit log: viết 1 service `logAction()` và gọi ở mọi transition + revise | 0.5h |
+| B9 | Role guard middleware/decorator áp cho các endpoint trên | 1h |
+| B10 | Smoke test bằng Postman/curl, fix bug | 0.5h |
+
+**Ma trận quyền tối thiểu:**
+
+| Action | Requester | Approver | Purchasing | Admin |
+|--------|-----------|----------|------------|------|
+| Create/Edit Draft | own | – | all |
+| Submit | own | – | – | all |
+| Approve/Reject | – | ✓ | – | ✓ |
+| Cancel | own (nếu chưa Approved) | – | – |✓ |
+| Revise (từ Approved/Rejected) | own | – | ✓ | ✓ |
+| View | own | all | all |
+| Export Excel | – | ✓ | ✓ |
+
+---
+
+## Day 2 — Frontend + Excel + Test (≈8h)
+
+| # | Task | Ước lượng |
+|---|------|-----------|
+| F1 | Status badge component + map màu | 0.5h |
+| F2 | Detail page: render nút action theo `(status, currentUserRole)` — submit/approve/reject/cancel/revise | 1.5h |
+| F3 | Modal Reject (bắt buộc nhập reason) và confirm cho các action khác | 1h |
+| F4 | Disable form edit khi `status != Draft`. Hiển thị link tới parent_pr nếu là revision | 0.5h |
+| F5 | Tab/section "Audit log" ở detail page (gọi `GET /pr/:id/audit`) | 1h |
+| F6 | Export Excel: nút ở list page, gọi backend trả file (dùng thư viện sẵn có của project, vd SheetJS/EPPlus/openpyxl tùy stack) | 1.5h |
+| T1 | Unit test backend: state machine `canTransition`, role guard | 1h |
+| T2 | Integration test: happy path Draft → Submit → Approve; reject path; chặn edit kh Approved; revise tạo bản mới | 1h |
+| T3 | Manual QA checklist 4 role × các action chính | 0.5h |
+| T4 | Buffer/ix bug | 0.5h |
+
+---
+
+## Rủi ro lớn nhất
+
+**1. Ngữ nghĩa "Revision / Change Request" chưa rõ — đây là rủi ro số 1.**
+Nếu stakeholder thực ra muốn:
+- So sánh diff giữa các bản,
+- Giữ lịch sử tất cả bản trong cùng 1 ID PR,
+- Hay cần workflow duyệt riêng cho Change Request,
+
+thì scope sẽ phình gấp 2–3 lần và 2 ngày không đủ. **Cần chốt định nghĩa với PO trước khi code dòng đầu tiên.** MVP của tôi đang giả định "revise = clone sang PR mới có link parent", đơn giản nhất.
+
+**Rủi ro phụ cần biết:**
+- Dữ liệu PR cũ chưa có `status` → cần default migration (gợi ý: set hết về `Approved` hoặc `Draft` tùy nghiệp vụ, hỏi PO).
+- Race condition khi 2 approver bấm cùng lúc → MVP dùng optimistic check `WHERE status = 'PendingApproval'` trong UPDATE là đủ, không cần lock.
+- Excel export với data lớn có thể timeout — MVP giới hạn export theo filter/khoảng ngày thay vì toàn bộ.
+
+---
+
+## Cần bạn confirm trước khi bắt đầu
+
+1. Định nghĩa "Revision" có khớp giả định trên không?
+2. Một PR cần mấy cp duyệt? (MVP đang là 1)
+3. PR cũ trong DB nên default về status nào?
+4. Tech stack cụ thể để tôi điều chỉnh estimate và chọn lib Excel phù hợp?

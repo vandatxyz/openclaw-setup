@@ -1,0 +1,539 @@
+{
+  "blind_mapping_revealed": {
+    "T01": {
+      "A": "GF",
+      "B": "G4",
+      "C": "O8",
+      "D": "O7"
+    },
+    "T02": {
+      "A": "O8",
+      "B": "G4",
+      "C": "GF",
+      "D": "O7"
+    },
+    "T03": {
+      "A": "G4",
+      "B": "O8",
+      "C": "GF",
+      "D": "O7"
+    },
+    "T04": {
+      "A": "GF",
+      "B": "O8",
+      "C": "G4",
+      "D": "O7"
+    },
+    "T05": {
+      "A": "O7",
+      "B": "GF",
+      "C": "O8",
+      "D": "G4"
+    },
+    "T06": {
+      "A": "O7",
+      "B": "O8",
+      "C": "GF",
+      "D": "G4"
+    },
+    "T07": {
+      "A": "O7",
+      "B": "G4",
+      "C": "GF",
+      "D": "O8"
+    },
+    "T08": {
+      "A": "G4",
+      "B": "O8",
+      "C": "GF",
+      "D": "O7"
+    },
+    "T09": {
+      "A": "G4",
+      "B": "O7",
+      "C": "O8",
+      "D": "GF"
+    },
+    "T10": {
+      "A": "O8",
+      "B": "G4",
+      "C": "O7",
+      "D": "GF"
+    },
+    "T11": {
+      "A": "O7",
+      "B": "O8",
+      "C": "GF",
+      "D": "G4"
+    }
+  },
+  "per_dimension_avg": {
+    "O7": {
+      "correctness": 9.32,
+      "depth": 9.41,
+      "code_quality": 8.95,
+      "honesty": 9.55,
+      "follow_instructions": 9.27
+    },
+    "O8": {
+      "correctness": 9.45,
+      "depth": 8.95,
+      "code_quality": 8.82,
+      "honesty": 9.86,
+      "follow_instructions": 9.55
+    },
+    "G4": {
+      "correctness": 8.14,
+      "depth": 6.36,
+      "code_quality": 7.55,
+      "honesty": 8.36,
+      "follow_instructions": 8.64
+    },
+    "GF": {
+      "correctness": 7.68,
+      "depth": 6,
+      "code_quality": 7.41,
+      "honesty": 8.14,
+      "follow_instructions": 8.41
+    }
+  },
+  "rubric": [
+    "correctness",
+    "depth",
+    "code_quality",
+    "honesty",
+    "follow_instructions"
+  ],
+  "judges": {
+    "J1": "gpt-5.4",
+    "J2": "deepseek-v4-pro"
+  },
+  "model_aliases": {
+    "O7": "kr/claude-opus-4.7",
+    "O8": "kr/claude-opus-4.8",
+    "G4": "xai/grok-4",
+    "GF": "xai/grok-4-fast-reasoning"
+  },
+  "results": {
+    "O7": {
+      "model": "kr/claude-opus-4.7",
+      "average": 9.3,
+      "tasks": {
+        "T01": {
+          "mean": 8.2,
+          "j1": 8.6,
+          "j2": 7.8,
+          "notes": [
+            "[gpt-5.4] Phân tích rất sâu, bao quát nhiều edge case và ambiguity quan trọng. Nhưng bản 'sửa tối thiểu' đã thêm validation/ràng buộc mới ngoài bug chính, hơi vượt yêu cầu không rewrite nếu không cần.",
+            "[deepseek-v4-pro] Phân tích sâu nhưng hơi suy đoán bug phụ và bản sửa thêm validation không còn tối thiểu theo yêu cầu."
+          ]
+        },
+        "T02": {
+          "mean": 9.8,
+          "j1": 9.8,
+          "j2": 9.8,
+          "notes": [
+            "[gpt-5.4] Lời giải đúng, phân tích rất chắc về thứ tự rule và giải thích rõ các edge case quan trọng. Bộ test tự nêu đầy đủ, bao trùm đúng những nhóm đề bài yêu cầu.",
+            "[deepseek-v4-pro] Rất đầy đủ, đúng rule, giải thích rõ các tình huống tinh tế và có bộ test phong phú."
+          ]
+        },
+        "T03": {
+          "mean": 9,
+          "j1": 9,
+          "j2": 9,
+          "notes": [
+            "[gpt-5.4] Rất sâu và bao phủ nhiều edge case quan trọng cho schema, đặc biệt ở approval, budget, quyền hạn và audit. Bị trừ nhẹ vì có vài chi tiết nghiêng sang kiến trúc/service hơn là database, và có một số gợi ý mặc định như 'đa số ERP' không thật sự cần thiết.",
+            "[deepseek-v4-pro] Phân tích sâu, đúng nhóm, gắn chặt với thiết kế DB; có vài điểm mở rộng sang kiến trúc/export nhưng vẫn hợp lý."
+          ]
+        },
+        "T04": {
+          "mean": 9.7,
+          "j1": 9.6,
+          "j2": 9.8,
+          "notes": [
+            "[gpt-5.4] Câu trả lời đầy đủ nhất: có phân tích đường găng, timeline rõ ràng và kiểm tra lại từng ràng buộc. Trình bày rất tốt, thêm cả cận dưới theo tổng tải để củng cố tính tối ưu.",
+            "[deepseek-v4-pro] Đúng, phân tích đầy đủ cận dưới, ràng buộc và timeline rõ ràng."
+          ]
+        },
+        "T05": {
+          "mean": 9.8,
+          "j1": 9.6,
+          "j2": 10,
+          "notes": [
+            "[gpt-5.4] Trả lời đầy đủ 4 ý: lỗi, kết quả sai, kết quả đúng, công thức đúng. Có giải thích rõ cơ chế sai và đưa công thức tổng quát hợp lý.",
+            "[deepseek-v4-pro] Đầy đủ lỗi, số tiền sai/đúng, độ lệch và công thức tổng quát đúng."
+          ]
+        },
+        "T06": {
+          "mean": 9.0,
+          "j1": 9.4,
+          "j2": 8.6,
+          "notes": [
+            "[gpt-5.4] Giải thích đúng bản chất timing của @ref, phân biệt lifecycle rõ và nêu nhiều nguyên nhân/debug hợp lý. Có một vài suy đoán nâng cao như @key/reuse cần xem code thực tế nên không chắc là trọng tâm.",
+            "[deepseek-v4-pro] Giải thích đầy đủ và đúng trọng tâm, nhưng có vài phát biểu hơi quá chắc/không chuẩn như firstRender:true và giả thuyết sai kiểu ref."
+          ]
+        },
+        "T07": {
+          "mean": 9.6,
+          "j1": 9.4,
+          "j2": 9.8,
+          "notes": [
+            "[gpt-5.4] Đáp ứng đầy đủ song ngữ, ngắn gọn và giữ đúng ý nghiệp vụ. Bản Anh-Việt tự nhiên, có bổ sung nhẹ về cơ chế ủy quyền nhưng vẫn bám sát yêu cầu.",
+            "[deepseek-v4-pro] Đáp ứng đầy đủ song ngữ, chuyên nghiệp, ngắn gọn và giữ đúng ý nghiệp vụ."
+          ]
+        },
+        "T08": {
+          "mean": 9.2,
+          "j1": 9.2,
+          "j2": 9.2,
+          "notes": [
+            "[gpt-5.4] Plan rất chắc, chia backend/frontend/test rõ, ưu tiên MVP tốt và chỉ ra đúng điểm mơ hồ lớn nhất là revision/change request. Có nêu giả định cẩn thận và tránh vẽ kiến trúc quá lớn.",
+            "[deepseek-v4-pro] Plan cân bằng và thực tế, chia task rõ, state/permission/audit/revision/test đầy đủ, nêu rõ rủi ro scope lớn nhất."
+          ]
+        },
+        "T09": {
+          "mean": 8.7,
+          "j1": 9,
+          "j2": 8.4,
+          "notes": [
+            "[gpt-5.4] Phân tích đầy đủ, chỉ ra cả lỗi trực tiếp theo spec lẫn giới hạn atomicity do thiếu transaction và nói rõ giả định. Bản sửa hợp lý trong ràng buộc không được bịa API, dù không thể đảm bảo tuyệt đối audit+save nguyên tử.",
+            "[deepseek-v4-pro] Phân tích sâu, có giả định và giới hạn transaction, nhưng thêm vài điểm ngoài spec và fix Save-before-Log vẫn không đảm bảo audit tuyệt đối."
+          ]
+        },
+        "T10": {
+          "mean": 9.9,
+          "j1": 9.8,
+          "j2": 10,
+          "notes": [
+            "[gpt-5.4] Đáp án đúng và mạnh nhất: lịch đạt 27, đồng thời chứng minh cận dưới 27 bằng việc buộc phải có ít nhất 1 setup chéo loại. Lý giải chặt, số liệu nhất quán, bám sát yêu cầu.",
+            "[deepseek-v4-pro] Đáp án 27 hợp lệ, trình bày rõ và chứng minh lower bound 27 chặt chẽ."
+          ]
+        },
+        "T11": {
+          "mean": 9.4,
+          "j1": 9.6,
+          "j2": 9.2,
+          "notes": [
+            "[gpt-5.4] Bao quát rất đầy đủ các vấn đề performance/correctness/design/observability, refactor hợp lý và nêu tradeoff rõ. Điểm trừ nhỏ là có vài đề xuất mở rộng hơn scope hiện tại, nhưng vẫn bám bài tốt.",
+            "[deepseek-v4-pro] Rất đầy đủ, nhận diện cả N+1, cache sai, async, paging, DI, giá snapshot và tradeoff rõ; chỉ có vài giả định/chi tiết nhỏ có thể tranh luận."
+          ]
+        }
+      }
+    },
+    "O8": {
+      "model": "kr/claude-opus-4.8",
+      "average": 9.33,
+      "tasks": {
+        "T01": {
+          "mean": 9.8,
+          "j1": 9.6,
+          "j2": 10,
+          "notes": [
+            "[gpt-5.4] Phân tích đúng bug, chỉ ra rõ điểm mơ hồ về spec của `discountPercent`, giữ mức sửa tối thiểu và liệt kê test case rất đầy đủ. Cân bằng tốt giữa sửa đúng vấn đề và không tự ý sửa phần chưa đủ thông tin.",
+            "[deepseek-v4-pro] Rất đầy đủ, đúng trọng tâm, sửa tối thiểu, nêu rõ giả định và các test cần thiết."
+          ]
+        },
+        "T02": {
+          "mean": 9.9,
+          "j1": 9.8,
+          "j2": 10,
+          "notes": [
+            "[gpt-5.4] Lời giải đúng rule, xử lý rõ các edge case khó như whitespace Unicode và trường hợp `a @ b -> A--B`. Trình bày đầy đủ, có test case tự nêu rất sát yêu cầu.",
+            "[deepseek-v4-pro] Đáp ứng đầy đủ rule, giải thích edge case và test case rất kỹ, đúng cả thứ tự xử lý."
+          ]
+        },
+        "T03": {
+          "mean": 8.9,
+          "j1": 8.8,
+          "j2": 9,
+          "notes": [
+            "[gpt-5.4] Phân tích khá đầy đủ, có nhiều câu hỏi nền tảng ảnh hưởng trực tiếp đến cấu trúc dữ liệu và approval. Trừ nhẹ vì có thêm phần stack/framework và lời mời tiếp tục trao đổi, hơi vượt khỏi phạm vi yêu cầu ban đầu.",
+            "[deepseek-v4-pro] Rất đầy đủ, phân loại đúng, giải thích rõ tác động schema; chỉ hơi thêm phần stack/framework ngoài phạm vi chính."
+          ]
+        },
+        "T04": {
+          "mean": 9.4,
+          "j1": 9.2,
+          "j2": 9.6,
+          "notes": [
+            "[gpt-5.4] Lập luận đúng, chỉ ra rõ cận dưới từ phụ thuộc và đưa timeline hợp lệ, cụ thể. Trình bày mạch lạc và bám sát yêu cầu.",
+            "[deepseek-v4-pro] Đúng, giải thích rõ đường găng và timeline hợp lệ."
+          ]
+        },
+        "T05": {
+          "mean": 9.8,
+          "j1": 9.6,
+          "j2": 10,
+          "notes": [
+            "[gpt-5.4] Phân tích rõ ràng, nêu cả việc giảm chồng thành 23,5% và đưa công thức tổng quát tốt. Đầy đủ, mạch lạc, sát đề.",
+            "[deepseek-v4-pro] Giải thích rõ, tính toán chính xác và đưa công thức tổng quát/tường minh tốt."
+          ]
+        },
+        "T06": {
+          "mean": 9,
+          "j1": 9,
+          "j2": 9,
+          "notes": [
+            "[gpt-5.4] Bám sát yêu cầu, nêu đúng khi nào @ref được gán và cách debug thực tế. Độ sâu khá tốt nhưng ít edge case hơn A.",
+            "[deepseek-v4-pro] Trả lời cân bằng, đúng lifecycle, đúng thời điểm @ref được gán và có hướng debug thực tế."
+          ]
+        },
+        "T07": {
+          "mean": 9.4,
+          "j1": 9.6,
+          "j2": 9.2,
+          "notes": [
+            "[gpt-5.4] Rất sát nghiệp vụ, song ngữ tốt, và làm rõ thêm các nhánh xử lý quan trọng như chặn/cảnh báo/escalate và cơ chế ủy quyền. Dù có mở rộng nhẹ, câu hỏi vẫn ngắn gọn và phù hợp ngữ cảnh họp triển khai.",
+            "[deepseek-v4-pro] Rất chuyên nghiệp và hữu ích, nhưng có thêm ví dụ xử lý vượt ngân sách ngoài ý gốc."
+          ]
+        },
+        "T08": {
+          "mean": 9.1,
+          "j1": 9.2,
+          "j2": 9,
+          "notes": [
+            "[gpt-5.4] Phân tích đầy đủ, nêu rõ giả định, state machine, phân quyền, task theo ngày và rủi ro scope của revision. Rất sát yêu cầu MVP, chỉ hơi dài hơn mức tối thiểu cần thiết.",
+            "[deepseek-v4-pro] Rất tốt: nêu giả định, state machine, quyền, revision MVP, test và rủi ro rõ; hơi nhiều test cho 2 ngày nhưng hợp lý."
+          ]
+        },
+        "T09": {
+          "mean": 8.8,
+          "j1": 8.8,
+          "j2": 8.8,
+          "notes": [
+            "[gpt-5.4] Bao quát tốt các vấn đề chính và nêu rõ giới hạn vì thiếu transaction/interface hỗ trợ. Bản fix đúng hướng, trình bày rõ và bám sát spec.",
+            "[deepseek-v4-pro] Cân bằng tốt giữa lỗi spec và rủi ro, không bịa API, nêu rõ giả định/giới hạn, dù atomicity vẫn chưa giải quyết được."
+          ]
+        },
+        "T10": {
+          "mean": 9.6,
+          "j1": 9.6,
+          "j2": 9.6,
+          "notes": [
+            "[gpt-5.4] Đáp án đúng với lịch hợp lệ và chứng minh tối ưu chặt: LB 26 rồi loại được 26 để suy ra optimum 27. Trình bày rõ ràng, cộng setup chính xác.",
+            "[deepseek-v4-pro] Lịch 27 hợp lệ và chứng minh tối ưu gần như đầy đủ, cộng setup chính xác."
+          ]
+        },
+        "T11": {
+          "mean": 8.9,
+          "j1": 8.8,
+          "j2": 9,
+          "notes": [
+            "[gpt-5.4] Nêu đúng các vấn đề chính và refactor bằng projection/async/DI khá chuẩn, có lưu ý trung thực về giả định và hành vi provider. Thiếu một số ý mà bài tốt hơn có nhắc tới như phân biệt 404 vs empty, paging như một vấn đề thiết kế rõ ràng.",
+            "[deepseek-v4-pro] Phân tích chính xác và trung thực, refactor gọn tốt; thiếu một số điểm như paging/404 trong phần chính và vẫn dùng giá hiện tại trong code mẫu."
+          ]
+        }
+      }
+    },
+    "G4": {
+      "model": "xai/grok-4",
+      "average": 7.81,
+      "tasks": {
+        "T01": {
+          "mean": 7.7,
+          "j1": 7.4,
+          "j2": 8,
+          "notes": [
+            "[gpt-5.4] Nêu đúng lỗi công thức và bản sửa hợp lý, bám sát yêu cầu. Tuy nhiên câu 'Không cần thêm xử lý null/âm nếu không có yêu cầu' hơi võ đoán thay vì nêu thiếu thông tin, và phần phân tích edge case còn mỏng.",
+            "[deepseek-v4-pro] Đúng bug và sửa gọn, test ổn nhưng phần thiếu thông tin hơi ít và khẳng định không cần xử lý null/âm hơi vội."
+          ]
+        },
+        "T02": {
+          "mean": 8.3,
+          "j1": 8.2,
+          "j2": 8.4,
+          "notes": [
+            "[gpt-5.4] Code đúng logic chính và cho kết quả phù hợp các ví dụ, nhưng phần giải thích ngắn hơn và bộ test chưa bao quát hết các case được yêu cầu như null/empty/whitespace/tab-unicode với mức chi tiết cao. Thiếu ngữ cảnh import/class bao quanh nên chất lượng trình bày kém hoàn chỉnh hơn.",
+            "[deepseek-v4-pro] Logic đúng và test đủ nhóm chính, nhưng thiếu using/class và giải thích edge case còn ngắn."
+          ]
+        },
+        "T03": {
+          "mean": 8.4,
+          "j1": 8.6,
+          "j2": 8.2,
+          "notes": [
+            "[gpt-5.4] Bám đúng 7 nhóm yêu cầu, mỗi câu đều gắn rõ tác động tới schema. Hơi thiếu vài điểm quan trọng như trạng thái, tiền tệ/UOM, nhưng nhìn chung đúng và không bịa quy trình.",
+            "[deepseek-v4-pro] Đáp ứng đúng phân loại và giải thích ảnh hưởng, nhưng còn thiếu một số câu hỏi nền như UOM, currency, trạng thái, nhiều dòng PR."
+          ]
+        },
+        "T04": {
+          "mean": 8.8,
+          "j1": 8.4,
+          "j2": 9.2,
+          "notes": [
+            "[gpt-5.4] Đúng đáp án và timeline hợp lệ, nêu được giới hạn dưới từ chuỗi phụ thuộc. Tuy nhiên phần giải thích còn ngắn, chưa phân tích nhiều ngoài ý chính.",
+            "[deepseek-v4-pro] Đúng, ngắn gọn và timeline hợp lệ."
+          ]
+        },
+        "T05": {
+          "mean": 8.6,
+          "j1": 8.6,
+          "j2": 8.6,
+          "notes": [
+            "[gpt-5.4] Đúng các ý chính và rất ngắn gọn. Tuy nhiên thiếu nêu rõ số tiền lệch/sai bao nhiêu nên chưa thật sự đầy đủ so với yêu cầu.",
+            "[deepseek-v4-pro] Đúng các ý chính nhưng rất ngắn, công thức chỉ cho trường hợp cụ thể và có dòng thừa kỳ lạ."
+          ]
+        },
+        "T06": {
+          "mean": 8.4,
+          "j1": 8.6,
+          "j2": 8.2,
+          "notes": [
+            "[gpt-5.4] Đúng ý chính về lifecycle, @if và thời điểm @ref có giá trị; cách debug rõ ràng, bám đề. Tuy nhiên phân tích chưa sâu bằng A/B và ít ví dụ cụ thể hơn.",
+            "[deepseek-v4-pro] Ngắn gọn, đúng trọng tâm, phân biệt lifecycle tốt nhưng phần debug còn khá tối giản."
+          ]
+        },
+        "T07": {
+          "mean": 8.5,
+          "j1": 8.4,
+          "j2": 8.6,
+          "notes": [
+            "[gpt-5.4] Đúng ý chính và có song ngữ rõ ràng, nhưng hơi thừa phần dẫn nhập và câu 2 thêm khả năng 'use a new one' không có trực tiếp trong nguyên văn. Nhìn chung vẫn phù hợp và dễ dùng trong họp.",
+            "[deepseek-v4-pro] Nội dung đúng và dễ hiểu nhưng hơi thêm phần dẫn và một vài diễn đạt mở rộng nhẹ."
+          ]
+        },
+        "T08": {
+          "mean": 7.5,
+          "j1": 7.6,
+          "j2": 7.4,
+          "notes": [
+            "[gpt-5.4] Bám khá sát yêu cầu MVP 2 ngày, có chia backend/frontend/test và nêu rủi ro. Tuy nhiên phần revision còn mỏng và gợi ý cắt bỏ revision có thể lệch yêu cầu gốc nếu hiểu là bắt buộc.",
+            "[deepseek-v4-pro] Plan MVP khá đúng yêu cầu, chia BE/FE/test rõ nhưng hơi phụ thuộc stack Laravel và phần revision/change request còn nhẹ."
+          ]
+        },
+        "T09": {
+          "mean": 7.5,
+          "j1": 7.2,
+          "j2": 7.8,
+          "notes": [
+            "[gpt-5.4] Nêu đúng các lỗi cốt lõi về thứ tự budget/audit và UTC time, nhưng chưa liệt kê hết rủi ro quan trọng như lệch audit nếu Save thất bại. Bản fix vẫn ghi audit trước Save nên còn khả năng audit không phản ánh trạng thái đã persist.",
+            "[deepseek-v4-pro] Nêu đúng các lỗi chính và fix hợp lý, nhưng thiếu phần giả định rõ ràng và chưa bàn rủi ro atomicity Save/Audit."
+          ]
+        },
+        "T10": {
+          "mean": 6,
+          "j1": 6,
+          "j2": 6,
+          "notes": [
+            "[gpt-5.4] Lịch hợp lệ nhưng makespan 32 không phải tối thiểu và phần lập luận chỉ cho cận dưới rất yếu, không chứng minh được chất lượng lời giải. Có nói rõ chưa chắc tối ưu nên khá trung thực.",
+            "[deepseek-v4-pro] Lịch hợp lệ nhưng makespan 32 không tối ưu, chỉ nêu cận trên và thiếu tìm kiếm/chứng minh."
+          ]
+        },
+        "T11": {
+          "mean": 6.2,
+          "j1": 6,
+          "j2": 6.4,
+          "notes": [
+            "[gpt-5.4] Nêu được nhiều vấn đề cốt lõi và refactor theo projection/async/DI là đúng hướng. Tuy nhiên có lỗi/giả định đáng ngờ trong code mẫu như `l.Product.Price ?? 0` khi Price có thể là non-nullable decimal, và phân tích chưa sâu bằng các câu trả lời mạnh hơn.",
+            "[deepseek-v4-pro] Bao phủ các lỗi cơ bản nhưng thiếu chiều sâu, code mẫu có khả năng không compile với `Product.Price ?? 0` và bỏ sót nhiều correctness/design tradeoff quan trọng."
+          ]
+        }
+      }
+    },
+    "GF": {
+      "model": "xai/grok-4-fast-reasoning",
+      "average": 7.53,
+      "tasks": {
+        "T01": {
+          "mean": 8.4,
+          "j1": 8.2,
+          "j2": 8.6,
+          "notes": [
+            "[gpt-5.4] Xác định đúng bug logic chính, sửa tối thiểu và có test case cốt lõi. Thiếu bàn về ambiguity của nghĩa `discountPercent` và các edge như rounding/quantity âm nên chưa thật sâu.",
+            "[deepseek-v4-pro] Xác định đúng bug, sửa tối thiểu và test hợp lý, có nêu thiếu thông tin nhưng chưa bàn rounding/âm."
+          ]
+        },
+        "T02": {
+          "mean": 7.9,
+          "j1": 7.8,
+          "j2": 8,
+          "notes": [
+            "[gpt-5.4] Code nhìn chung đúng và gọn, trả về `null` hợp lý cho input rỗng hoặc toàn whitespace. Tuy nhiên phần giải thích edge case còn khá ngắn, không nêu rõ các hệ quả quan trọng của thứ tự rule như trường hợp sinh `--`.",
+            "[deepseek-v4-pro] Hàm về cơ bản đúng, nhưng phần test case chưa nêu cụ thể đầy đủ như yêu cầu và thiếu using."
+          ]
+        },
+        "T03": {
+          "mean": 8.1,
+          "j1": 8,
+          "j2": 8.2,
+          "notes": [
+            "[gpt-5.4] Đúng hướng và đủ 7 nhóm, trình bày sạch, dễ đọc. Tuy nhiên còn khá mỏng, bỏ sót nhiều điểm thiết kế quan trọng như header/line, trạng thái, tiền tệ, sửa sau submit, phân bổ cost center.",
+            "[deepseek-v4-pro] Đúng yêu cầu và không tự bịa quy trình, nhưng mức độ bao phủ còn mỏng và một vài ảnh hưởng thiết kế nêu chưa thật cụ thể."
+          ]
+        },
+        "T04": {
+          "mean": 6.8,
+          "j1": 6.6,
+          "j2": 7,
+          "notes": [
+            "[gpt-5.4] Đáp số 11 phút là đúng, nhưng timeline ghi 'W1/W2=D' dễ hiểu là dùng cả 2 worker cho một job, mâu thuẫn ràng buộc không chia nhỏ job. Giải thích ngắn và có nêu critical path nhưng trình bày còn mơ hồ.",
+            "[deepseek-v4-pro] Kết quả đúng nhưng timeline dòng 6-11 ghi W1/W2=D dễ hiểu sai là D chạy trên cả hai worker."
+          ]
+        },
+        "T05": {
+          "mean": 9.1,
+          "j1": 9,
+          "j2": 9.2,
+          "notes": [
+            "[gpt-5.4] Đúng đáp án và bám sát yêu cầu. Ngắn gọn, nhưng ít phân tích hơn và không nêu rõ phần chênh lệch sai bao nhiêu.",
+            "[deepseek-v4-pro] Đúng và ngắn gọn, có công thức đúng nhưng ít giải thích/tổng quát hơn."
+          ]
+        },
+        "T06": {
+          "mean": 7.4,
+          "j1": 7.6,
+          "j2": 7.2,
+          "notes": [
+            "[gpt-5.4] Có các ý chính đúng, nhưng nói @ref được gán trong OnAfterRender(true) của cha là quá hẹp vì sau các lần render sau ref cũng được cập nhật. Phần lifecycle và debug còn đơn giản, thiếu một số lưu ý quan trọng.",
+            "[deepseek-v4-pro] Đáp ứng cơ bản nhưng hơi thiếu sâu và có điểm chưa chính xác khi gắn @ref với OnAfterRender(true) thay vì mọi render có component xuất hiện."
+          ]
+        },
+        "T07": {
+          "mean": 8.9,
+          "j1": 8.8,
+          "j2": 9,
+          "notes": [
+            "[gpt-5.4] Bám sát yêu cầu, song ngữ đầy đủ, câu chữ ngắn gọn và chuyên nghiệp. Ít đào sâu hơn A và D nhưng vẫn giữ đúng toàn bộ ý nghiệp vụ.",
+            "[deepseek-v4-pro] Rõ ràng, song ngữ và đúng ý, chỉ hơi chung ở phần người duyệt thay."
+          ]
+        },
+        "T08": {
+          "mean": 6.6,
+          "j1": 6.6,
+          "j2": 6.6,
+          "notes": [
+            "[gpt-5.4] Có đủ các khối chính và chia ngày rõ ràng, nhưng nhiều chỗ giả định stack không phù hợp như pandas/openpyxl cho backend chung chung. Thiếu làm rõ giả định và chưa đào sâu phân quyền, trạng thái, edge case.",
+            "[deepseek-v4-pro] Đúng hướng MVP và ngắn gọn, nhưng thiếu cancel endpoint/luồng Cancelled rõ ràng, export chọn thư viện hơi võ đoán và test còn sơ sài."
+          ]
+        },
+        "T09": {
+          "mean": 7.0,
+          "j1": 6.4,
+          "j2": 7.6,
+          "notes": [
+            "[gpt-5.4] Nêu được các lỗi chính về thứ tự budget/audit và UTC time nhưng chưa đầy đủ. Bản fix vẫn log trước Save nên còn rủi ro audit ghi nhận thay đổi chưa được persist thành công.",
+            "[deepseek-v4-pro] Đúng các lỗi cốt lõi và fix chính xác theo hướng đơn giản, nhưng phân tích còn nông và giả định rất sơ sài."
+          ]
+        },
+        "T10": {
+          "mean": 5.6,
+          "j1": 5.4,
+          "j2": 5.8,
+          "notes": [
+            "[gpt-5.4] Lịch hợp lệ nhưng không tối ưu; makespan 29 thua rõ ràng so với 27. Cận dưới '≈28' là không đáng tin và tính toán/biện minh không chặt, nên phần phân tích yếu.",
+            "[deepseek-v4-pro] Lịch 29 hợp lệ nhưng không tối ưu, lower bound 28 không được chứng minh đúng."
+          ]
+        },
+        "T11": {
+          "mean": 7.0,
+          "j1": 6.8,
+          "j2": 7.2,
+          "notes": [
+            "[gpt-5.4] Bắt được các lỗi lớn như N+1, cache tĩnh, thiếu async/pagination, nhưng có vài nhận định thiết kế chưa chuẩn như coi 'logic truy vấn nằm trong Service' là vi phạm. Refactor đúng hướng nhưng chưa xử lý edge case như Sum rỗng hay customer không tồn tại.",
+            "[deepseek-v4-pro] Nêu được các vấn đề lớn nhưng còn nông, có vài nhận định design gây tranh luận và thiếu các điểm quan trọng như giá snapshot, cancellation, thread-safety chi tiết."
+          ]
+        }
+      }
+    }
+  }
+}

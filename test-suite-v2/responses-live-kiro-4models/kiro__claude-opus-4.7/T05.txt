@@ -1,0 +1,30 @@
+## Phân tích lỗi
+
+Code `price * 0.9 * 0.85` đang **cộng dồn** cả hai mức giảm (giảm 10% rồi giảm tiếp 15% trên phần còn lại), trong khi rule số 3 yêu cầu **chỉ dùng mức giảm cao hơn**, không cộng dồn.
+
+## Kết quả
+
+- **Kết quả sai (code hiện tại):** `1.000.000 × 0.9 × 0.85 = 765.000đ`
+- **Kết quả đúng:** Vừa VIP vừa có coupon → dùng mức cao hơn là 15% → `1.000.000 × 0.85 = 850.000đ`
+
+Code sai làm khách hàng được giảm thêm 85.000đ so với rule.
+
+## Công thức đúng
+
+```python
+discount = 0
+if is_vip:
+    discount = max(discount, 0.10)
+if has_coupon:
+    discount = max(discount, 0.15)
+
+final = price * (1 - discount)
+```
+
+Hoặc viết gọn:
+
+```python
+final = price * (1 - max(0.10 if is_vip else 0, 0.15 if has_coupon else 0))
+```
+
+Ý chính: lấy `max` của các mức giảm áp dụng được, rồi mới nhân vào giá, thay vì nhân liên tiếp các hệ số.

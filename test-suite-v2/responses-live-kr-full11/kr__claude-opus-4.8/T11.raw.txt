@@ -1,0 +1,1 @@
+{"error":{"message":"[kiro/claude-opus-4.8] [403]: HTTP 403 (reset after 1m 58s)"}}

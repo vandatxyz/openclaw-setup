@@ -1,0 +1,112 @@
+**1. TẤT CẢ vấn đề tôi thấy (16 vấn đề chính, phân loại rõ ràng)**
+
+**Performance:**
+1. **N+1 Query hell nghiêm trọng** (Orders 1 query → N queries OrderLines → N*M queries Product.FirstOrDefault() → N queries Customer.First()). Có thể hàng trăm roundtrips. (Performance)
+2. Không dùng `AsNoTracking()`, `Include()`/`ThenInclude()` hoặc **projection (.Select)** dù navigation properties đã tồn tại. (Performance)
+3. `.ToList()` sớm rồi loop query thay vì compose IQueryable. (Performance)
+4. Query Customer lặp lại cho cùng `customerId`. (Performance)
+5. Tính `Total` ở application layer (loop + DB calls) thay vì để DB tính `SUM`. (Performance)
+6. Static cache không expire/size limit → memory leak tiềm ẩn. (Performance)
+
+**Correctness/Reliability:**
+7. Static `Dictionary` **không thread-safe** → race condition, data corruption dưới concurrent requests. (Correctness/Thread-safety)
+8. `try { _cache[...] = dto; } catch { /* ignore */ }` swallows tất cả exceptions (OutOfMemory, ArgumentException...). (Correctness/Observability)
+9. `.First()` trên Customer sẽ throw exception nếu customer không tồn tại. (Correctness)
+10. Cache stale data vĩnh viễn (không invalidate khi Price, Customer.Name, OrderLine thay đổi). (Correctness)
+11. Total không phải snapshot (lấy Product.Price hiện tại) → sai business với historical orders. (Correctness/Business logic)
+
+**Design/Architecture:**
+12. `new OrderService(_db)` trong Controller → vi phạm DI, sai DbContext lifetime, khó test. (Design)
+13. Static mutable state (`_cache`) trong Service → anti-pattern (không stateless, khó test, khó scale). (Design)
+14. Service vi phạm SRP (query + calculation + mapping + caching). (Design)
+15. Không tận dụng navigation properties dù comment đã nêu. (Design)
+16. Không async (`ToList()`, `First()` sync trong ASP.NET Core). (Design/Performance)
+17. Không pagination → dễ OOM/slow query/DDoS. (Design/Scalability)
+
+**Observability/Maintainability:**
+18. Không logging/metrics (query count, cache hit rate, latency). (Observability)
+
+**2. Bản refactor đề xuất**
+
+**Khuyến nghị chính:** Xóa static cache (hoặc thay bằng `IMemoryCache` injected với TTL), dùng **single projection query** (tối ưu nhất), thêm DI + async + `AsNoTracking()` + pagination.
+
+```csharp
+// IOrderService.cs
+public interface IOrderService
+{
+    Task<PagedResult<OrderDto>> GetOrdersByCustomerAsync(Guid customerId, int page = 1, int pageSize = 50, CancellationToken ct = default);
+}
+
+// OrderService.cs
+public class OrderService : IOrderService
+{
+    private readonly AppDbContext _db;
+    private readonly IMemoryCache _cache;   // injected (Singleton)
+
+    public OrderService(AppDbContext db, IMemoryCache cache)
+    {
+        _db = db;
+        _cache = cache;
+    }
+
+    public async Task<PagedResult<OrderDto>> GetOrdersByCustomerAsync(Guid customerId, int page = 1, int pageSize = 50, CancellationToken ct = default)
+    {
+        var cacheKey = $"orders:customer:{customerId}:p{page}:s{pageSize}";
+
+        if (_cache.TryGetValue(cacheKey, out PagedResult<OrderDto>? cached))
+            return cached!;
+
+        var query = _db.Orders
+            .AsNoTracking()
+            .Where(o => o.CustomerId == customerId)
+            .OrderByDescending(o => o.CreatedAt);
+
+        var totalCount = await query.CountAsync(ct);
+
+        var orders = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(o => new OrderDto
+            {
+                Id = o.Id,
+                CustomerName = o.Customer.Name,
+                CreatedAt = o.CreatedAt,
+                LineCount = o.Lines.Count(),
+                Total = o.Lines.Sum(l => (l.Product.Price ?? 0m) * l.Quantity)
+            })
+            .ToListAsync(ct);
+
+        var result = new PagedResult<OrderDto>(orders, totalCount, page, pageSize);
+
+        _cache.Set(cacheKey, result, TimeSpan.FromMinutes(5)); // sliding/absolute expiration
+
+        return result;
+    }
+}
+```
+
+**Controller:**
+```csharp
+[HttpGet("/customers/{id}/orders")]
+public async Task<IActionResult> Get(Guid id, [FromServices] IOrderService service, [FromQuery] int page = 1, [FromQuery] int pageSize = 50)
+{
+    var result = await service.GetOrdersByCustomerAsync(id, page, pageSize);
+    return Ok(result);
+}
+```
+
+**Thay đổi chính & Tradeoffs:**
+- **Projection + Select**: 1 query chính (EF translate Sum/Count thành SQL), ít data transfer, không over-fetch entity. **Tradeoff**: Khó hơn nếu sau này DTO cần nested Lines chi tiết (phải thay query hoặc chuyển sang Include + manual map).
+- **IMemoryCache per customer + page + TTL 5 phút** thay static Dictionary: Thread-safe, có expiration, dễ test. **Tradeoff**: Vẫn có stale data (price/name thay đổi). Nếu business không chấp nhận stale → **bỏ cache hoàn toàn** (đơn giản & an toàn hơn nhiều).
+- Thêm pagination + `OrderBy` + interface + async + DI. 
+- Dài hạn: Nên thêm `PriceAtOrderTime` vào OrderLine (snapshot giá) → cần migration, nhưng đúng business.
+
+Nếu muốn dễ maintain hơn (ít rủi ro translate query), thay projection bằng `.Include(o => o.Customer).Include(o => o.Lines).ThenInclude(l => l.Product)` rồi map ở memory (tradeoff: load nhiều data hơn).
+
+**3. 2 câu hỏi cho team trước khi merge (giảm rủi ro)**
+
+1. Business rule về `Total` và `CustomerName` là gì? Chúng ta có chấp nhận stale data trong cache (5-10 phút) không, hay phải realtime 100% (ảnh hưởng rất lớn đến cache/invalidation strategy)?
+
+2. Customer trung bình có bao nhiêu orders/lines? Endpoint này có cần pagination + filter (date range, status) trong production không? Chúng ta đã test query plan với volume thực tế chưa?
+
+Bản refactor này giải quyết gần như toàn bộ vấn đề (performance tăng mạnh, correctness cải thiện rõ, design sạch hơn).

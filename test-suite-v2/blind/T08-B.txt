@@ -1,0 +1,70 @@
+Trước khi vào plan, vài dữ liệu bị thiếu mà tôi sẽ giả định (bạn xác nhận lại để tôi không đi sai):
+
+- Stack backend/frontend, DB và ORM hiện tại — chưa biết. Tôi viết plan ở dạng trung lập, không gọi tên API/method/library cụ thể để tránh bịa.
+- Module Purchase Request đã tồn tại hay làm mới — tôi giả định đã có entity PR cơ bản (header + line items) và giờ chỉ bổ sung approval.
+- Hệ thống auth/role đã có sẵn — tôi giả định đã có cơ chế đăng nhập và gán role, chỉ cần thêm 4 role và check quyền.
+- Thư viện export Excel — chưa biết. Tôi để task ở mức "dùng thư viện Excel có sẵn trong stack".
+
+Nếu các giả định này sai, khối lượng có thể lệch đáng kể.
+
+Đánh giá nhanh về phạm vi: 2 ngày cho 1 dev là chật so với toàn bộ yêu cầu. Phần "Change Request / revision mới" là phần dễ phình nhất. Tôi đề xuất MVP cắt phần này xuống mức tối thiểu (xem mục Rủi ro).
+
+State machine (chốt trước, mọi thứ bám theo đây)
+
+```
+Draft ──submit──► PendingApproval ──approve──► Approved
+  │                     │                         │
+  │                     └──reject──► Rejected      │ (locked)
+  │                                                ▼
+  └──cancel──► Cancelled              create revision ──► Draft (PR mới, link về bản gốc)
+
+PendingApproval ──cancel──► Cancelled
+```
+
+Quy tắc lock: PR ở Approved/Rejected/Cancelled không cho sửa field nghiệp vụ. Muốn đổi nội dung của bản Approved thì "tạo revision": clone sang một PR mới ở Draft, giữ link `originalPrId` + `revisionNo`. Đây là cách rẻ nhất thay cho workflow Change Request đầy đủ.
+
+Phân quyền (MVP)
+
+| Hành động | requester | approver | purchasing | admin |
+|---|---|---|---|---|
+| Tạo/sửa Draft, submit | own | - | - | yes |
+| Cancel | own (Draft/Pending) | - | - | yes |
+| Approve/Reject | - | yes | - | yes |
+| Xem Approved, export | own | yes | yes | yes |
+| Tạo revision | own | - | yes | yes |
+
+Day 1 — Backend
+
+1. Thêm enum `Status` và cột status + index vào bảng PR. Migration. (~1h)
+2. Thêm bảng `pr_audit_log`: id, pr_id, action, from_status, to_status, actor_id, note, created_at. (~1h)
+3. Service chuyển trạng thái: 1 hàm duy nhất `changeStatus(prId, action, actor)` validate transition hợp lệ theo state machine, chặn transition sai, ghi audit log trong cùng transaction. (~3h)
+4. Lock-on-edit: ở update PR, chặn nếu status không phải Draft, trả lỗi rõ ràng. (~1h)
+5. Endpoint tạo revision: clone header + lines từ PR Approved sang PR mới Draft, set `originalPrId`/`revisionNo`, ghi audit. (~2h)
+6. Check phân quyền ở từng endpoint theo bảng trên. (~1h)
+
+Day 2 — Frontend + Export + Test
+
+Frontend (~4h)
+1. Hiển thị badge trạng thái + disable form khi không phải Draft.
+2. Nút hành động theo role và theo status (Submit / Approve / Reject + ô nhập note / Cancel / Create Revision). Ẩn nút nếu không đủ quyền.
+3. Tab/timeline audit log (read-only, gọi endpoint list audit).
+
+Export Excel (~1.5h)
+4. Endpoint export danh sách PR (kèm filter status) ra Excel bằng thư viện có sẵn. Cột: mã PR, người tạo, status, tổng tiền, ngày, revisionNo.
+
+Test (~2.5h)
+5. Unit test cho `changeStatus`: mọi transition hợp lệ pass, transition sai bị chặn, audit log được ghi.
+6. Test lock: update PR non-Draft bị từ chối.
+7. Test phân quyền: approver không tạo được PR, requester không approve được.
+8. Test export trả về file đúng định dạng, đúng số dòng theo filter.
+9. 1 integration test happy path: Draft → submit → approve → lock → create revision.
+
+Rủi ro lớn nhất
+
+Phần Change Request / revision. Làm "đúng nghĩa" (workflow sửa đổi có duyệt riêng, diff giữa các bản, re-approval từng dòng) sẽ ăn hết quỹ 2 ngày một mình nó. MVP ở đây chỉ là "clone sang revision Draft mới + link bản gốc". Nếu nghiệp vụ thực sự cần Change Request đầy đủ, 2 ngày không đủ và cần tách thành phase riêng.
+
+Rủi ro phụ đáng lưu ý:
+- Audit log và chuyển trạng thái phải nằm trong cùng transaction, nếu không sẽ có log lệch với trạng thái thực.
+- Nếu hệ thống role hiện tại không tách sẵn 4 vai trò này, riêng phần phân quyền có thể đội thời gian.
+
+Bạn cho tôi biết stack và tình trạng module PR hiện tại thì tôi chỉnh plan cho khớp và bắt tay code được luôn.

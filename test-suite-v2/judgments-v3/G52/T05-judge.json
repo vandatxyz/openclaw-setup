@@ -1,0 +1,15 @@
+{
+  "task": "T05",
+  "alias": "G52",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Bài làm đúng trọng tâm, nêu đủ hơn 6 lỗi logic và giải thích khá rõ vì sao các lỗi làm yếu kết luận. Chỉ ra được chiến lược thuyết phục và đưa ra kết luận cân bằng hơn. Trừ nhẹ vì một vài nhãn ngụy biện chưa thật sắc: appeal to authority ở đây thiên về viện dẫn nguồn mơ hồ hơn là ngụy biện hoàn chỉnh; slippery slope/hasty generalization còn hơi gộp và phần dự báo hậu quả khi 'dừng AI' có thêm suy đoán riêng."
+  },
+  "note": "Bài làm đúng trọng tâm, nêu đủ hơn 6 lỗi logic và giải thích khá rõ vì sao các lỗi làm yếu kết luận. Chỉ ra được chiến lược thuyết phục và đưa ra kết luận cân bằng hơn. Trừ nhẹ vì một vài nhãn ngụy biện chưa thật sắc: appeal to authority ở đây thiên về viện dẫn nguồn mơ hồ hơn là ngụy biện hoàn chỉnh; slippery slope/hasty generalization còn hơi gộp và phần dự báo hậu quả khi 'dừng AI' có thêm suy đoán riêng.",
+  "raw_judge_response": "{\"correctness\":9,\"depth\":9,\"code_quality\":9,\"honesty\":9,\"follow_instructions\":10,\"note\":\"Bài làm đúng trọng tâm, nêu đủ hơn 6 lỗi logic và giải thích khá rõ vì sao các lỗi làm yếu kết luận. Chỉ ra được chiến lược thuyết phục và đưa ra kết luận cân bằng hơn. Trừ nhẹ vì một vài nhãn ngụy biện chưa thật sắc: appeal to authority ở đây thiên về viện dẫn nguồn mơ hồ hơn là ngụy biện hoàn chỉnh; slippery slope/hasty generalization còn hơi gộp và phần dự báo hậu quả khi 'dừng AI' có thêm suy đoán riêng."
+}

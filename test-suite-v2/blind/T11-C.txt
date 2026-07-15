@@ -1,0 +1,52 @@
+**1. Các vấn đề phát hiện**
+
+**Performance**
+1. **N+1 query nghiêm trọng**: Query `OrderLines`, `Products`, `Customers` nằm trong vòng lặp `foreach`.
+2. **Thiếu eager loading / projection**: Không dùng `Include` hay `Select` để lấy dữ liệu cần thiết trong 1 query.
+3. **Cache tĩnh không hiệu quả**: `Dictionary<Guid, OrderDto>` static, không có expiration, không thread-safe, và có thể gây memory leak.
+4. **Thiếu pagination**: `GetOrdersByCustomer` trả về toàn bộ orders của customer.
+
+**Correctness**
+5. **Cache stale data**: Dữ liệu được cache vĩnh viễn, không có cơ chế invalidate khi Order/OrderLine thay đổi.
+6. **Exception khi thiếu dữ liệu**: `First(c => c.Id == ...)` sẽ ném exception nếu Customer không tồn tại.
+7. **Service không được inject**: Controller tự `new OrderService(_db)` thay vì dùng DI.
+
+**Design**
+8. **Logic truy vấn nằm trong Service**: Vi phạm nguyên tắc repository/unit of work, code lặp và khó test.
+9. **Dùng navigation property nhưng không tận dụng**: Code tự query thủ công thay vì dùng `o.Lines` và `o.Customer`.
+10. **Không async**: Toàn bộ code dùng blocking call (`ToList()`, `First()`).
+
+**Observability**
+11. Không có logging khi query hoặc cache hit/miss.
+
+**2. Đề xuất Refactor**
+
+**Hướng tiếp cận khuyến nghị**: Dùng **projection** + **eager loading** có chọn lọc, bỏ cache tĩnh (hoặc thay bằng cache phân tán có TTL nếu thực sự cần).
+
+```csharp
+public async Task<List<OrderDto>> GetOrdersByCustomerAsync(Guid customerId)
+{
+    return await _db.Orders
+        .Where(o => o.CustomerId == customerId)
+        .Select(o => new OrderDto
+        {
+            Id = o.Id,
+            CustomerName = o.Customer.Name,
+            Total = o.Lines.Sum(l => l.Product.Price * l.Quantity),
+            LineCount = o.Lines.Count,
+            CreatedAt = o.CreatedAt
+        })
+        .AsNoTracking()
+        .ToListAsync();
+}
+```
+
+**Trade-off**:
+- **Projection**: Tăng performance rõ rệt, giảm số query xuống 1. Tuy nhiên mất navigation property (không dùng được lazy loading sau này).
+- **Bỏ cache tĩnh**: Tránh stale data và memory leak. Nếu cần cache, nên dùng `IMemoryCache` hoặc Redis với TTL + invalidation rõ ràng.
+- **Async**: Cần đổi chữ ký method và controller thành `async Task<IActionResult>`.
+
+**3. Hai câu hỏi trước khi merge**
+
+1. **Về dữ liệu**: Số lượng OrderLines trung bình của một Order là bao nhiêu? Có cần cache không, hay chỉ cần query trực tiếp là đủ?
+2. **Về yêu cầu**: API này có cần trả về dữ liệu realtime (không chấp nhận stale data) hay có thể chấp nhận cache trong một khoảng thời gian nhất định?

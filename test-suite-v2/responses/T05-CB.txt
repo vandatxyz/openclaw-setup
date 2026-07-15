@@ -1,0 +1,38 @@
+Code sai vì đã **cộng dồn giảm giá** bằng cách nhân liên tiếp:
+
+```java
+final = price * 0.9 * 0.85
+```
+
+Điều này áp dụng cả giảm 10% VIP và giảm 15% coupon, tương đương giảm tổng:
+
+```text
+1 - 0.9 * 0.85 = 23.5%
+```
+
+Với đơn hàng `1.000.000đ`, kết quả sai là:
+
+```text
+1.000.000 * 0.9 * 0.85 = 765.000đ
+```
+
+Theo rule 3, nếu vừa VIP vừa có coupon thì **chỉ dùng mức giảm cao hơn**, tức là giảm 15%, không cộng dồn.
+
+Kết quả đúng là:
+
+```text
+1.000.000 * 0.85 = 850.000đ
+```
+
+Công thức đúng:
+
+```java
+discount = max(isVip ? 0.10 : 0, hasCoupon ? 0.15 : 0);
+final = price * (1 - discount);
+```
+
+Hoặc với trường hợp cụ thể này:
+
+```java
+final = price * 0.85;
+```

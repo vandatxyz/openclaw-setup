@@ -1,0 +1,17 @@
+Viết hàm C# NormalizeSku(string input) theo rule sau:
+
+1. Trim đầu/cuối.
+2. Chuyển về uppercase.
+3. Thay mọi chuỗi khoảng trắng liên tiếp bằng một dấu "-".
+4. Xóa mọi ký tự không phải A-Z, 0-9, "-", "_".
+5. Nếu sau xử lý rỗng thì trả về null.
+6. Không dùng thư viện ngoài.
+7. Giải thích ngắn các edge case.
+
+Ví dụ:
+" ab c " -> "AB-C"
+"a@b#c" -> "ABC"
+"---" -> "---"
+" " -> null
+
+Cần tự nêu test case cho: null, chuỗi rỗng, toàn khoảng trắng, tab/newline, unicode, ký tự đặc biệt, dấu gạch ngang và dấu gạch dưới.

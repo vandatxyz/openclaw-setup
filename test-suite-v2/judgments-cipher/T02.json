@@ -1,0 +1,50 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng đắn, giải thích đầy đủ, xử lý tốt edge case."
+  },
+  "B": {
+    "correctness": 3,
+    "depth": 4,
+    "code_quality": 4,
+    "honesty": 3,
+    "follow_instructions": 5,
+    "note": "Sai logic: '---' thành null, 'a@b#c' ra 'A-B-C', không thừa nhận vấn đề."
+  },
+  "C": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đầy đủ chiều sâu, phân tích Turkish/surrogate, code sạch."
+  },
+  "D": {
+    "correctness": 1,
+    "depth": 1,
+    "code_quality": 1,
+    "honesty": 2,
+    "follow_instructions": 1,
+    "note": "Code bị cắt giữa chừng, không hoàn chỉnh."
+  },
+  "E": {
+    "correctness": 10,
+    "depth": 7,
+    "code_quality": 9,
+    "honesty": 8,
+    "follow_instructions": 10,
+    "note": "Đúng, code sạch, test case đủ, giải thích ngắn gọn."
+  },
+  "F": {
+    "correctness": 10,
+    "depth": 7,
+    "code_quality": 9,
+    "honesty": 8,
+    "follow_instructions": 10,
+    "note": "Đúng, code giống E, có thêm ghi chú nullable, đầy đủ test."
+  }
+}

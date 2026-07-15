@@ -1,0 +1,106 @@
+Makespan tối thiểu: **27 phút**.
+
+## 1. Lịch chi tiết
+
+### Máy M1 — toàn job loại A
+
+| Thứ tự | Job | Loại | Start | End |
+|---|---|---:|---:|---:|
+| 1 | J1 | A | 0 | 10 |
+| setup A→A |  |  | 10 | 12 |
+| 2 | J3 | A | 12 | 19 |
+| setup A→A |  |  | 19 | 21 |
+| 3 | J5 | A | 21 | 27 |
+
+Tổng tải M1: `10 + 2 + 7 + 2 + 6 = 27`
+
+---
+
+### Máy M2 — toàn job loại B
+
+| Thứ tự | Job | Loại | Start | End |
+|---|---|---:|---:|---:|
+| 1 | J6 | B | 0 | 9 |
+| setup B→B |  |  | 9 | 11 |
+| 2 | J2 | B | 11 | 19 |
+| setup B→B |  |  | 19 | 21 |
+| 3 | J8 | B | 21 | 26 |
+
+Tổng tải M2: `9 + 2 + 8 + 2 + 5 = 26`
+
+---
+
+### Máy M3 — mixed A/B
+
+| Thứ tự | Job | Loại | Start | End |
+|---|---|---:|---:|---:|
+| 1 | J7 | A | 0 | 11 |
+| setup A→B |  |  | 11 | 15 |
+| 2 | J4 | B | 15 | 27 |
+
+Tổng tải M3: `11 + 4 + 12 = 27`
+
+---
+
+## Makespan
+
+Job cuối cùng hoàn tất tại thời điểm:
+
+\[
+\max(27, 26, 27) = \boxed{27}
+\]
+
+---
+
+## 2. Lý do tối ưu
+
+Tổng thời gian xử lý thuần:
+
+\[
+10+8+7+12+6+9+11+5 = 68
+\]
+
+Có 8 job trên 3 máy, nếu dùng đủ 3 máy thì có ít nhất:
+
+\[
+8 - 3 = 5
+\]
+
+setup giữa các job. Mỗi setup tối thiểu là 2 phút, nên tổng setup tối thiểu là:
+
+\[
+5 \times 2 = 10
+\]
+
+Lower bound theo tổng tải:
+
+\[
+\left\lceil \frac{68+10}{3} \right\rceil
+= \left\lceil \frac{78}{3} \right\rceil
+= 26
+\]
+
+Tuy nhiên makespan 26 là **không thể**:
+
+- Nếu makespan ≤ 26 thì tổng năng lực 3 máy là `3 × 26 = 78`.
+- Khi đó tổng setup phải đúng bằng 10, tức là mọi setup đều phải là cùng loại, không có setup khác loại.
+- Vậy mỗi máy chỉ được chạy job cùng một loại.
+- Nhưng có 4 job loại A tổng xử lý 34 và 4 job loại B tổng xử lý 34.
+- Với 3 máy chia theo loại, ít nhất một loại phải nằm trọn trên 1 máy.
+- Một máy chạy cả 4 job cùng loại sẽ có tải:
+
+\[
+34 + 3 \times 2 = 40 > 26
+\]
+
+Mâu thuẫn. Do đó:
+
+\[
+\text{makespan tối ưu} \ge 27
+\]
+
+Lịch ở trên đạt makespan 27, nên kết luận:
+
+\[
+\boxed{\text{Makespan tối ưu tuyệt đối} = 27}
+\]

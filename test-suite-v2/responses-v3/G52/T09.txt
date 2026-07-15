@@ -1,0 +1,53 @@
+Đây là một bài toán ước lượng Fermi. Để giải quyết, chúng ta sẽ chia nhỏ vấn đề thành các thành phần có thể ước lượng được dựa trên các giả định hợp lý về nhân khẩu học và hành vi sử dụng công nghệ tại Việt Nam.
+
+### 1. Nêu giả định rõ ràng
+
+*   **Tổng dân số Việt Nam năm 2025:** Khoảng 101 triệu người (dựa trên xu hướng tăng trưởng dân số chậm lại, hiện tại đang ở mức ~100 triệu).
+*   **Cơ cấu độ tuổi (ước lượng sơ bộ):**
+    *   Nhóm 0 - 9 tuổi: ~15% (khoảng 15.15 triệu) - Trẻ em, chủ yếu dùng máy của người lớn.
+    *   Nhóm 10 - 14 tuổi: ~7% (khoảng 7.07 triệu) - Học sinh cấp 2, bắt đầu có máy riêng hoặc dùng chung.
+    *   Nhóm 15 - 64 tuổi: ~68% (khoảng 68.68 triệu) - Độ tuổi lao động và học tập, tỷ lệ sở hữu và sử dụng cực kỳ cao.
+    *   Nhóm 65+ tuổi: ~10% (khoảng 10.1 triệu) - Người cao tuổi, tỷ lệ sử dụng smartphone thấp hơn.
+*   **Tỷ lệ sử dụng smartphone ít nhất 1 lần/ngày theo nhóm tuổi (ước lượng hợp lý nhất):**
+    *   Chú ý: Yêu cầu là "dùng" (use), không phải "sở hữu" (own). Trẻ em có thể dùng máy của bố mẹ để xem video, người già có thể dùng máy của con cái. Do đó tỷ lệ sử dụng sẽ cao hơn tỷ lệ sở hữu.
+    *   Nhóm 0-9 tuổi: 20% (chủ yếu là xem Youtube/Tiktok trên máy của người lớn).
+    *   Nhóm 10-14 tuổi: 80% (hầu hết đều có tiếp xúc hàng ngày cho học tập và giải trí).
+    *   Nhóm 15-64 tuổi: 95% (gần như tuyệt đối, trừ một số rất ít người không dùng công nghệ hoặc vùng quá thiếu thốn).
+    *   Nhóm 65+ tuổi: 40% (nhiều người dùng Zalo/gọi điện, nhưng vẫn một tỷ lệ lớn chỉ dùng điện thoại cục gạch hoặc không dùng).
+
+### 2. Tính từng bước (Kịch bản Hợp lý nhất)
+
+*   **Nhóm 0-9 tuổi:** 15.15 triệu × 20% = **3.03 triệu người**
+*   **Nhóm 10-14 tuổi:** 7.07 triệu × 80% = **5.66 triệu người**
+*   **Nhóm 15-64 tuổi:** 68.68 triệu × 95% = **65.25 triệu người**
+*   **Nhóm 65+ tuổi:** 10.1 triệu × 40% = **4.04 triệu người**
+
+**Tổng số người dùng smartphone ít nhất 1 lần/ngày (Hợp lý nhất):**
+3.03 + 5.66 + 65.25 + 4.04 = **77.98 triệu người** (Làm tròn thành **78 triệu người**)
+
+---
+
+### 3. Khoảng tin cậy (Thấp nhất — Hợp lý nhất — Cao nhất)
+
+Để tạo ra khoảng tin cậy, chúng ta điều chỉnh các giả định về tỷ lệ sử dụng theo hướng bi quan (thấp nhất) và lạc quan (cao nhất), trong khi giữ nguyên cơ cấu dân số.
+
+*   **Kịch bản Thấp nhất (Bi quan):**
+    *   Giả định tỷ lệ dùng thấp hơn: 0-9 tuổi (10%), 10-14 tuổi (70%), 15-64 tuổi (90%), 65+ tuổi (25%).
+    *   Tính toán: (15.15×0.1) + (7.07×0.7) + (68.68×0.9) + (10.1×0.25) = 1.5 + 4.95 + 61.8 + 2.5 = **70.75 triệu người** (Làm tròn: **71 triệu**).
+
+*   **Kịch bản Hợp lý nhất:** Như đã tính ở bước 2 = **78 triệu người**.
+
+*   **Kịch bản Cao nhất (Lạc quan):**
+    *   Giả định smartphone đã len lỏi sâu hơn: 0-9 tuổi (30%), 10-14 tuổi (95%), 15-64 tuổi (99%), 65+ tuổi (55%).
+    *   Tính toán: (15.15×0.3) + (7.07×0.95) + (68.68×0.99) + (10.1×0.55) = 4.5 + 6.7 + 68.0 + 5.6 = **84.8 triệu người** (Làm tròn: **85 triệu**).
+
+**Khoảng tin cậy: 71 triệu — 78 triệu — 85 triệu người**
+
+---
+
+### 4. Giải thích các yếu tố làm kết quả không chắc chắn
+
+*   **Sự khác biệt giữa "Sở hữu" (Ownership) và "Sử dụng" (Usage):** Thống kê thường dễ tìm thấy số lượng thiết bị bán ra hoặc số thuê bao active, nhưng rất khó đo lường chính xác "sử dụng ít nhất 1 lần/ngày". Một người có thể có 2 sim/2 máy (tính là 2 thiết bị nhưng chỉ 1 người dùng), hoặc trẻ em dùng máy của bố mẹ (1 thiết bị nhưng 2 người dùng). Ước lượng này phụ thuộc rất lớn vào phán đoán hành vi chia sẻ thiết bị trong gia đình.
+*   **Nhóm người cao tuổi (65+):** Đây là nhóm có độ không chắc chắn lớn nhất. Sự chuyển đổi số đang diễn ra nhanh chóng, nhưng thói quen từ chối công nghệ ở người lớn tuổi ở nông thôn vẫn còn rất cao. Tỷ lệ 25% đến 55% là một khoảng cách rất lớn.
+*   **Nhóm trẻ em (0-9 tuổi):** Trẻ em hiện nay tiếp xúc với màn hình rất sớm (qua YouTube Kids, TikTok), nhưng việc liệu đó có được tính là "dùng smartphone" hay chỉ là "xem người lớn dùng/mở hộp đồ chơi" là một ranh giới mập mờ.
+*   **Khoảng cách vùng miền (Urban vs. Rural):** Ở thành phố, smartphone là thứ không thể thiếu ngay cả với người bán vé số hay nhặt rác. Tuy nhiên, ở các vùng sâu vùng xa, điện thoại phổ thông (cục gạch) vẫn còn tồn tại do điều kiện kinh tế và sóng mạng yếu, làm giảm tỷ lệ sử dụng smartphone thực tế.

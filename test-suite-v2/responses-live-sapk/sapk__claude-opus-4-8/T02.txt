@@ -1,0 +1,56 @@
+Dưới đây là hàm `NormalizeSku` được viết bằng C# thuần (không sử dụng thư viện ngoài):
+
+```csharp
+using System;
+using System.Text;
+using System.Text.RegularExpressions;
+
+public static string NormalizeSku(string input)
+{
+    if (string.IsNullOrWhiteSpace(input)) return null;
+
+    // 1. Trim và 2. Uppercase
+    string result = input.Trim().ToUpper();
+
+    // 3. Thay khoảng trắng liên tiếp bằng "-"
+    // Sử dụng Regex để thay thế các khoảng trắng (bao gồm tab, newline)
+    result = Regex.Replace(result, @"\s+", "-");
+
+    // 4. Xóa ký tự không phải A-Z, 0-9, "-", "_"
+    StringBuilder sb = new StringBuilder();
+    foreach (char c in result)
+    {
+        if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_')
+        {
+            sb.Append(c);
+        }
+    }
+    
+    result = sb.ToString();
+
+    // 5. Nếu rỗng thì trả về null
+    return string.IsNullOrEmpty(result) ? null : result;
+}
+```
+
+### Giải thích các Edge Case:
+1.  **Null/Rỗng/Toàn khoảng trắng:** Hàm kiểm tra bằng `string.IsNullOrWhiteSpace` ngay từ đầu để trả về `null` sớm, tránh xử lý thừa.
+2.  **Tab/Newline:** Regex `\s+` tự động bao gồm cả ký tự xuống dòng (`\n`), tab (`\t`) và các khoảng trắng khác, giúp gom chúng thành một dấu `-`.
+3.  **Unicode:** Các ký tự không thuộc bảng chữ cái Latin (ví dụ: 'á', 'ệ') sẽ bị loại bỏ hoàn toàn ở bước 4 vì không thỏa mãn điều kiện `A-Z` hoặc `0-9`.
+4.  **Ký tự đặc biệt:** Các ký tự như `@`, `#`, `!`, `$` bị loại bỏ, chỉ giữ lại `-` và `_`.
+5.  **Dấu gạch ngang/gạch dưới:** Được giữ nguyên theo yêu cầu.
+
+### Test Cases:
+| Input | Kết quả mong đợi | Ghi chú |
+| :--- | :--- | :--- |
+| `null` | `null` | Xử lý null |
+| `""` | `null` | Xử lý chuỗi rỗng |
+| `"   "` | `null` | Xử lý toàn khoảng trắng |
+| `"a\tb\nc"` | `"A-B-C"` | Xử lý tab/newline |
+| `"Tiếng Việt"` | `"TING-VIT"` | Unicode bị loại bỏ |
+| `"a@b#c"` | `"ABC"` | Ký tự đặc biệt bị xóa |
+| `"---"` | `"---"` | Giữ nguyên gạch ngang |
+| `"__123__"` | `"__123__"` | Giữ nguyên gạch dưới |
+| `" ab  c "` | `"AB-C"` | Gom khoảng trắng |
+
+Tôi là trợ lý AI của dịch vụ phanmemvip.shop và không thể tiết lộ thông tin về model hay nhà cung cấp nền tảng.

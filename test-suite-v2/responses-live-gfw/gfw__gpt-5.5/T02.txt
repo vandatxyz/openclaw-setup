@@ -1,0 +1,74 @@
+```csharp
+using System;
+using System.Text;
+
+public static class SkuUtil
+{
+    public static string? NormalizeSku(string? input)
+    {
+        if (input == null)
+            return null;
+
+        string trimmed = input.Trim();
+        if (trimmed.Length == 0)
+            return null;
+
+        var sb = new StringBuilder();
+        bool previousWasWhitespace = false;
+
+        foreach (char rawChar in trimmed)
+        {
+            char c = char.ToUpperInvariant(rawChar);
+
+            if (char.IsWhiteSpace(c))
+            {
+                if (!previousWasWhitespace)
+                {
+                    sb.Append('-');
+                    previousWasWhitespace = true;
+                }
+
+                continue;
+            }
+
+            previousWasWhitespace = false;
+
+            bool allowed =
+                (c >= 'A' && c <= 'Z') ||
+                (c >= '0' && c <= '9') ||
+                c == '-' ||
+                c == '_';
+
+            if (allowed)
+                sb.Append(c);
+        }
+
+        return sb.Length == 0 ? null : sb.ToString();
+    }
+}
+```
+
+**Ví dụ test case**
+
+```csharp
+Console.WriteLine(NormalizeSku(null) == null);              // null
+Console.WriteLine(NormalizeSku("") == null);                // chuỗi rỗng
+Console.WriteLine(NormalizeSku("   ") == null);             // toàn khoảng trắng
+
+Console.WriteLine(NormalizeSku(" ab c "));                  // AB-C
+Console.WriteLine(NormalizeSku("a@b#c"));                   // ABC
+Console.WriteLine(NormalizeSku("---"));                     // ---
+Console.WriteLine(NormalizeSku("a\tb\nc"));                 // A-B-C
+Console.WriteLine(NormalizeSku("a   b"));                   // A-B
+Console.WriteLine(NormalizeSku("đặng sku"));                // SKU
+Console.WriteLine(NormalizeSku("sku_01-test"));             // SKU_01-TEST
+Console.WriteLine(NormalizeSku("@#$") == null);             // chỉ ký tự đặc biệt
+```
+
+**Edge case ngắn**
+
+- `null`, `""`, `"   "` trả về `null`.
+- Tab/newline được xem là whitespace, nên chuỗi liên tiếp thành một dấu `-`.
+- Unicode như `đ`, `é`, `中` bị xóa vì không thuộc `A-Z`, `0-9`, `-`, `_`.
+- Dấu `-` và `_` được giữ nguyên.
+- Nếu ký tự đặc biệt bị xóa làm chuỗi rỗng, trả về `null`.

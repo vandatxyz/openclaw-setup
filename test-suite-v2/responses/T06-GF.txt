@@ -1,0 +1,32 @@
+**Nguyên nhân có thể xảy ra (không khẳng định chắc chắn):**
+
+Khi dùng `@if` để render có điều kiện 2 component con, Blazor sẽ **thêm/xóa** component khỏi render tree mỗi khi điều kiện thay đổi. `@ref` chỉ được gán **sau khi component con đã hoàn tất render**, tức là trong giai đoạn `OnAfterRender` (của cả cha và con). 
+
+Nếu bạn đọc `@ref` ngay sau khi gọi `StateHasChanged()` (hoặc trong cùng một sự kiện), lúc đó component mới chưa được render nên ref vẫn còn `null`.
+
+Phân biệt lifecycle liên quan:
+
+- `OnInitialized`: Chỉ chạy 1 lần khi component được tạo lần đầu. Không liên quan đến việc gán `@ref`.
+- `OnParametersSet`: Chạy khi parameter thay đổi, nhưng lúc này component con chưa chắc đã render xong.
+- `OnAfterRender`: Chạy **sau khi DOM đã được cập nhật**. Đây là thời điểm `@ref` mới được gán giá trị (không null).
+
+**Khi nào @ref được gán:**
+- `@ref` được gán **sau** khi Blazor render xong component con, tức là trong callback `OnAfterRender(true)` của component cha (lần render đầu tiên của component đó).
+
+**Cách debug đề xuất:**
+
+1. Thêm `OnAfterRender` ở component cha:
+   ```razor
+   protected override void OnAfterRender(bool firstRender)
+   {
+       Console.WriteLine($"VIP ref is null? {vipRef == null}");
+   }
+   ```
+
+2. Kiểm tra thời điểm đọc ref: Đọc ref ngay sau khi đổi trạng thái thường sẽ bị null. Phải đợi render hoàn tất (ví dụ dùng `StateHasChanged()` + đọc trong `OnAfterRender`).
+
+3. Kiểm tra xem component VIP có thực sự được render không (thêm log trong `OnInitialized`/`OnAfterRender` của chính component VIP).
+
+4. Nếu dùng `RenderFragment` hoặc template động, cần kiểm tra thêm cách render tree được xây dựng.
+
+Bạn cần cung cấp đoạn code `.razor` liên quan (phần `@if`, khai báo `@ref`, và nơi đọc ref) để phân tích chính xác hơn.

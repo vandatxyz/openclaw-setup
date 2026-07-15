@@ -1,0 +1,44 @@
+## Phân tích
+
+### Sai ở đâu
+
+Developer áp dụng **cộng dồn** cả hai giảm giá (`* 0.9 * 0.85`), trong khi **Rule 3** quy định rõ: nếu vừa VIP vừa có coupon → **chỉ dùng mức cao hơn**, không cộng dồn.
+
+---
+
+### Tính toán cụ thể
+
+| | Công thức | Kết quả |
+|---|---|---|
+| **Code developer** | 1.000.000 × 0.9 × 0.85 | **765.000đ** |
+| **Đúng (theo rule 3)** | 1.000.000 × 0.85 | **850.000đ** |
+
+→ Code bị **lệch 85.000đ** so với kết quả đúng.
+
+---
+
+### Công thức đúng
+
+```java
+// Cách 1: So sánh trực tiếp — đơn giản, dễ đọc
+double vipPrice    = price * 0.90;  // giảm 10%
+double couponPrice = price * 0.85;  // giảm 15%
+double final = Math.min(vipPrice, couponPrice);
+
+// Cách 2: Dùng max discount rate — gọn hơn khi có nhiều rule
+double discountRate = Math.max(0.10, 0.15);  // chọn mức cao nhất
+double final = price * (1 - discountRate);
+```
+
+**Kết quả đúng: 850.000đ** (giảm 15%, coupon thắng vì cao hơn 10% của VIP).
+
+---
+
+### Tóm tắt lỗi
+
+| Tiêu chí | Giá trị |
+|---|---|
+| Lỗi logic | Cộng dồn 2 giảm giá thay vì chọn mức cao nhất |
+| Kết quả code | 765.000đ |
+| Kết quả đúng | 850.000đ |
+| Chênh lệch | **85.000đ** (bán hàng lỗ 8,5%) |

@@ -1,0 +1,27 @@
+**Makespan tối thiểu: 27 phút.**
+
+**Lịch chi tiết (mỗi máy chỉ chạy 1 job tại 1 thời điểm, job không bị ngắt):**
+
+- **Máy 1** (jobs A: J5, J3, J1):  
+  J5: 0–6  
+  Setup 2 → J3: 8–15  
+  Setup 2 → J1: 17–27  
+  (Hoàn tất 27. Thứ tự trong nhóm A có thể hoán đổi, thời gian tổng không đổi.)
+
+- **Máy 2** (jobs B: J8, J2, J6):  
+  J8: 0–5  
+  Setup 2 → J2: 7–15  
+  Setup 2 → J6: 17–26  
+  (Hoàn tất 26. Thứ tự trong nhóm B có thể hoán đổi.)
+
+- **Máy 3** (J7 A + J4 B):  
+  J7: 0–11  
+  Setup 4 → J4: 15–27  
+  (Hoàn tất 27. Có thể đảo thứ tự A trước/B sau, thời gian tổng vẫn 27.)
+
+Makespan = 27 (do Máy 1 và Máy 3).
+
+**Lý do tin là tối ưu tuyệt đối:**  
+Tổng processing time = 68. Có 8 jobs → 3 máy → đúng 5 setup. Mỗi setup ≥ 2, nhưng không thể tất cả setup = 2 (vì 4A + 4B không thể phân pure-type hoàn toàn lên 3 máy mà không để 1 máy nhận 4 jobs cùng loại → thời gian ≥ 40). Do đó setup tối thiểu = 12 (4 setup × 2 + 1 setup × 4). Tổng “work” ≥ 80 → lower bound makespan ≥ ⌈80/3⌉ = 27.  
+
+Phân hoạch trên đạt đúng 27 (Máy 1: 23 + 4 = 27; Máy 2: 22 + 4 = 26; Máy 3: 23 + 4 = 27), nên tối ưu tuyệt đối.

@@ -1,0 +1,98 @@
+Dưới đây là các điểm chưa rõ cần làm rõ trước khi chốt schema. Tôi nhóm theo 7 loại bạn yêu cầu, mỗi câu kèm lý do ảnh hưởng thiết kế.
+
+## 1. Dữ liệu (master data & dòng chi tiết)
+
+- Mã vật tư/dịch vụ lấy từ danh mục có sẵn hay cho phép nhập tự do (free-text)?
+  → Quyết định có FK sang bảng `item_master` hay phải lưu thêm cột text. Free-text kéo theo nhu cầu chuẩn hóa/duyệt item mới.
+- Một PR có nhiều dòng (line items) không, hay 1 PR = 1 item?
+  → Quyết định tách bảng `purchase_request` (header) và `purchase_request_line` (detail), hay gộp một bảng.
+- Đơn vị tính (UOM) cố định theo item hay nhập theo dòng? Có quy đổi UOM không?
+  → Ảnh hưởng cột `uom`, và cóần bảng quy đổi không.
+- Đơn giá dự kiến và quantity dùng kiểu số nào (số lẻ, độ chính xác)?
+  → Quyết định kiểu `DECIMAL(p,s)`. Tiền tệ không được dùng float.
+- Có đa tiền tệ không? Nếu có, lưu currency theo dòng hay theo header, có tỷ giá tại thời điểm to không?
+  → Thêm cột `currency`, `exchange_rate`, và quy tắc tính tổng.
+- Cần ngày yêu cầu giao (need-by date), địa điểm giao hàng, ghi chú/lý do mua không?
+  → Các cột này thường bắt buộc cho quy trình duyệt, cần xác định để không thiếu.
+
+## 2. Approval (luồng duyệt)
+
+- Luồng duyệt có mấy cấp, cố định hay động (theo giá trị, theo phòng ban, theo loại item)?
+  → Quyết định giữa trạng thái phẳng (`status`) đơn giản hay cần bảng `approval_step`/`approval_rule` cấu hình động.
+- Ai là người duyệt được xác định lúc nào: tĩnh theo cấu hình, hay tính tại thời điểm submit?
+  → Ảnh hưởng việc snapshot người duyệt vào bảng instance hay tra cứu runtime.
+- Có ngưỡng theo số tiền (ví dụ > X cần thêm cấp) không?
+  → Cần lưu tổng tiền PR và quy tắc ngưỡng; ảnh hưởng costing.
+- Có các trạng thái nào: draft, submitted, approved, rejected, returned-for-edit, cancelled?
+  → Định nghĩa enum `status` và các transition hợp lệ. Đây là phần dễ bị "bịa" nhất, cần bạn xác nhận.
+- Khi reject/return, người tạo sửa lại rồi submit lại — có tạo version mới hay sửa tại chỗ?
+  → Quyết định có cần versioning/lịch sử thay đổi trên cùng record.
+- Có ủy quyền (delegation) khi người duyệt vắng mặt không?
+  → Có thể cần bảng mapping delegation, ảnh hưởng logic xác định approver.
+
+## 3. Ngân sách / Costing
+
+- Cost center / phòng ban có gắn ngân sách (budget) cần kiểm tra khi submit không?
+  → Nếu có, cần bảng `budget` và logic so sánh; PR phải lưu kỳ ngân sách áp dụng.
+- Kiểm tra budget là chặn cứng (hard block) hay chỉ cảnh báo (soft)?
+  → Ảnh hưởng có lưu trạng thái "vượt ngân sách" và có cần commit/reserve số tiền không.
+- Có khái niệm "commitment/reservation" (giữ chỗ ngân sách khi PR được duyệt) không?
+  → Đây là feature lớn, cần bảng theo dõi cam kết; cần xác nhận trước.
+- Cost center và phòng ban là cùng một thứ hay hai chiều phân loại khác nhau?
+  → Bạn mô tả "phòng ban/cost center" như một lựa chọn — cần rõ là 1 trường hay 2 trường FK riêng.
+- Một PR chỉ thuộc 1 cost center, hay mỗi dòng có thể khác cost center?
+  → Quyết định đặt FK cost center ở header hay line.
+
+## 4. Vendor / Báo giá
+
+- "Đơn giá dự kiến" có gắn với một nhà cung cấp cụ thể không, hay chỉ là ước tính nội bộ?
+  → Quyết định có FK `vendor` trên dòng PR hay không. Bạn chưa nhắc vendor nên cần xác nhận.
+- PR có cần đính kèm báo giá (quotation) hay cần nhiều báo giá để so sánh không?
+  →Ảnh hưởng bảng attachment và/hoặc bảng quotation.
+- PR này có chuyển tiếp thành Purchase Order (PO) sau khi duyệt không?
+  → Nếu có, cần thiết kế để PR liên kết được với PO sau này (tránh phải refactor). Cần xác nhận phạm vi module.
+
+## 5. Export Excel
+
+- Exportở cấp nào: từng PR, danh sách nhiều PR, hay cả header + lines?
+  → Ảnh hưởng cấu trúc truy vấn và cách join header–line.
+- Có template/định dạng cố định (cột, thứ tự, tiêu đề, logo) do nghiệp vụ quy định không?
+  → Quyết định dùng thư viện export với template hay generate động. (Chưa biết stack của bạn nên chưa đề xuất thư viện cụ thể.)
+- Export có cần thể hiện trạng thái duyệt, người duyệt, thời điểm duyệt không?
+  → Nếu có, dữ liệu approval phải truy vấn được kèm PR — ảnh hưởng cách lưu lịch sử.
+- Export theo bộ lọc nào (theo phòng ban, theo khoảng thời gian, theo trạng thái)?
+  → Ảnh hưởng các cột nên đánh index.
+
+## 6. Quyền hạn (authorization)
+
+- Người dùng chỉ tạo/xem PR của mình, của phòng ban mình, hay tùy role?
+  → Quyết định mô hình phân quyền: theo owner, theo phòng ban, hay RBAC đầy đủ.
+- Ai được sửa PR sau khi đã submit? Người duyệt có sửa được nội dung không?
+  → Ảnh hưởng quy tắc edit theo trạng thái và việc ghi audit.
+- Ai được phép export? Export có giới hạn theo phạm vi dữ liệu người dùng thấy không?
+  → Tránh rò rỉ dữ liệu PR phòng ban khác qua export.
+- Hệ thống đã có sẵn bảng user/role/phòng ban chưa, hay module này phải tự định nghĩa?
+  → Quyết định tái dùng FK sang hệ thống hiện có hay tạo mới. Cần bạn cho biết.
+
+## 7. Audit
+
+- Cần log những thao tác nào: tạo, sửa, submit, duyệt, từ chối, hủy?
+  → Quyết định bảng `audit_log` chung hay cột timestamp (`created_by/at`, `updated_by/at`, `approved_by/at`) trên record.
+- Cần lưu lịch sử thay đổi nội dung (field-level history) không, hay chỉ lịch sử chuyển trạng thái?
+  → Field-level history tốn kém hơn, cần bảng history riêng. Cần xác nhận yêu cầu compliance.
+- Có yêu cầu bất biến (không cho xóa cứng, chỉ soft-delete) không?
+  → Ảnh hưởng có thêm cột `is_deleted`/`deleted_at` và chính sách xóa.
+- Thời gian lưu trữ và truy vết có yêu cầu tuân thủ cụ thể (ví dụ kiểm toán nội bộ) không?
+  → Ảnh hưởng chiến lược lưu trữ/archiving.
+
+---
+
+Những điểm tôi đánh giá là chặn (blocker) cần trả lời trước khi thiết kế bảng:
+1. PR header–line (nhiều dòng hay không).
+2. Luồng duyệt: cố định hay động, danh sách trạng thái chính thức.
+3. Có kiểm tra ngân sách không và là hard/soft.
+4. Cost center vs phòng ban: 1 trường hay 2.
+5. Vendor có thuộc phạm vi không, PR có lên PO không.
+6. Hệ thống user/role/phòng ban đã có sẵn chưa.
+
+Bạn trả lời được nhóm blocker này thì tôi có thể dựng schema chuẩn mà không phải đoán.

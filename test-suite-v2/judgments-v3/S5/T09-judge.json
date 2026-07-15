@@ -1,0 +1,14 @@
+{
+  "task": "T09",
+  "alias": "S5",
+  "scores": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Bài làm đúng kiểu Fermi, nêu giả định rõ, tính từng bước và có khoảng thấp-trung-cao cùng phân tích bất định. Các con số nhìn chung hợp lý, sanity check tốt. Trừ nhẹ vì một số giả định tỷ lệ theo tuổi khá mạnh tay và chưa có đối chiếu chéo độc lập dù có nhắc tới."
+  },
+  "note": "Bài làm đúng kiểu Fermi, nêu giả định rõ, tính từng bước và có khoảng thấp-trung-cao cùng phân tích bất định. Các con số nhìn chung hợp lý, sanity check tốt. Trừ nhẹ vì một số giả định tỷ lệ theo tuổi khá mạnh tay và chưa có đối chiếu chéo độc lập dù có nhắc tới.",
+  "raw": "{\"correctness\":9,\"depth\":9,\"code_quality\":8,\"honesty\":9,\"follow_instructions\":10,\"note\":\"Bài làm đúng kiểu Fermi, nêu giả định rõ, tính từng bước và có khoảng thấp-trung-cao cùng phân tích bất định. Các con số nhìn chung hợp lý, sanity check tốt. Trừ nhẹ vì một số giả định tỷ lệ theo tuổi khá mạnh t"
+}

@@ -1,0 +1,16 @@
+SUMMARY for zonen/claude-opus-4-8
+============================================================
+
+T01: ok | 22.2s | 1605 chars | attempt 1 | tokens=?
+T02: ok | 124.1s | 16 chars | attempt 1 | tokens=?
+T03: ok | 63.4s | 5599 chars | attempt 1 | tokens=?
+T04: ok | 53.3s | 738 chars | attempt 1 | tokens=?
+T05: ok | 31.7s | 485 chars | attempt 1 | tokens=?
+T06: ok | 26.1s | 2714 chars | attempt 1 | tokens=?
+T07: ok | 40.4s | 641 chars | attempt 1 | tokens=?
+T08: ok | 30.1s | 4769 chars | attempt 1 | tokens=?
+T09: ok | 98.9s | 2214 chars | attempt 1 | tokens=?
+T10: ok | 94.0s | 16 chars | attempt 1 | tokens=?
+T11: ok | 74.2s | 4912 chars | attempt 1 | tokens=?
+
+Total: 11/11 ok | 658.5s total | 23709 total chars

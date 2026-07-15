@@ -1,0 +1,24 @@
+**Bug:**  
+Dòng `price = price * discountPercent / 100` đang **thay thế** giá trị bằng một phần của giá gốc thay vì **giảm** giá theo phần trăm.  
+Ví dụ: `discountPercent = 20` → giá chỉ còn 20% thay vì giảm 20%.
+
+**Nguyên nhân:**  
+Sai công thức áp dụng giảm giá. Biến tên là `discountPercent` nhưng code lại đang nhân trực tiếp.
+
+**Bản sửa tối thiểu:**
+
+```csharp
+if (line.IsPromotion)
+    price -= price * discountPercent / 100;   // hoặc: price *= (100 - discountPercent) / 100;
+```
+
+**Test case cần có:**
+
+- `IsPromotion = true`, `discountPercent = 20` → giá giảm đúng 20%
+- `IsPromotion = false` → không bị giảm
+- `discountPercent = 0` và `discountPercent = 100`
+- `Quantity = 0`
+- Nhiều dòng (có lẫn promotion và không)
+- Kiểm tra `Math.Round(total, 2)` với kết quả lẻ
+
+Không cần thêm xử lý null/âm nếu không có yêu cầu.

@@ -1,0 +1,37 @@
+1. **Vấn đề 1 (vi phạm d)**: Audit log được gọi trước `_budget.EnsureWithinBudget`, nên khi exception xảy ra vẫn tạo entry "Submitted".
+2. **Vấn đề 2 (vi phạm c)**: `AuditLogger.Log` dùng `DateTime.Now` (local time) thay vì UTC timestamp.
+3. **Vấn đề 3 (vi phạm a + d)**: Budget check nằm sau khi đã thay đổi status và log, vi phạm thứ tự bắt buộc (phải check budget trước khi commit status + log).
+4. **Vấn đề 4 (rủi ro)**: `pr.Status` bị mutate trước khi đảm bảo thành công, có thể để lại trạng thái không nhất quán nếu sau này thêm code.
+
+**Bản sửa:**
+
+```csharp
+// PurchaseRequestService.cs
+public void Submit(Guid prId, Guid userId) {
+    var pr = _repo.Get(prId);
+    if (pr.Status != PrStatus.Draft)
+        throw new InvalidOperationException("Only Draft can be submitted");
+
+    _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);
+
+    var oldStatus = pr.Status;
+    pr.Status = PrStatus.Submitted;
+    _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");
+    _repo.Save(pr);
+}
+```
+
+```csharp
+// AuditLogger.cs
+public void Log(Guid entityId, Guid userId, string change) {
+    _ar.Insert(new AuditEntry {
+        Id = Guid.NewGuid(),
+        EntityId = entityId,
+        UserId = userId,
+        Change = change,
+        At = DateTime.UtcNow
+    });
+}
+```
+
+Giả định: không thêm method/interface mới ngoài những gì đã có trong code.

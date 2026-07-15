@@ -1,0 +1,63 @@
+{
+  "task": "T07",
+  "mapping": {
+    "A": "SAPK",
+    "B": "K48",
+    "C": "G55",
+    "D": "NEX",
+    "E": "K47",
+    "F": "G54"
+  },
+  "deparsed_scores": {
+    "SAPK": {
+      "correctness": 8,
+      "depth": 8,
+      "code_quality": 7,
+      "honesty": 9,
+      "follow_instructions": 7,
+      "note": "Đủ ý và chuyên nghiệp, nhưng hơi dài và thêm nhãn/phân loại không cần thiết."
+    },
+    "K48": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Sát yêu cầu nhất: ngắn, song ngữ, rõ ý nghiệp vụ, tự nhiên cho họp triển khai."
+    },
+    "G55": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 9,
+      "note": "Rất tốt và gọn, chỉ hơi đổi sắc thái ở câu Excel với chữ 'có cần'."
+    },
+    "NEX": {
+      "correctness": 6,
+      "depth": 7,
+      "code_quality": 8,
+      "honesty": 8,
+      "follow_instructions": 7,
+      "note": "Câu ngân sách bị lệch nghĩa do thêm điều kiện 'được duyệt/approved budget' không có trong đề."
+    },
+    "K47": {
+      "correctness": 9,
+      "depth": 7,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 7,
+      "note": "Đúng ý và rõ, nhưng hơi dài dòng do tiêu đề/thuật ngữ chèn thêm."
+    },
+    "G54": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 9,
+      "note": "Tốt, ngắn gọn và đúng ý; chỉ hơi đổi sắc thái ở câu Excel với 'có cần'."
+    }
+  },
+  "duration_s": 26.9,
+  "usage": {}
+}

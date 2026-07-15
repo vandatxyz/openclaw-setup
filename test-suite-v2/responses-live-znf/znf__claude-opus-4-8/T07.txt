@@ -1,0 +1,13 @@
+**Câu hỏi họp triển khai phần mềm / Software Deployment Meeting Questions:**
+
+1. Sau khi đề nghị mua hàng được duyệt, hệ thống có cho phép chỉnh sửa trực tiếp không, hay bắt buộc phải tạo yêu cầu thay đổi?
+   *After a purchase request is approved, can it be edited directly, or is a change request required?*
+
+2. Chức năng xuất Excel có giữ nguyên mẫu báo cáo hiện tại không?
+   *Does the Excel export retain the current report template?*
+
+3. Nếu đơn hàng vượt ngân sách được phê duyệt, hệ thống xử lý như thế nào?
+   *How does the system handle orders that exceed the approved budget?*
+
+4. Khi người duyệt nghỉ phép, có cơ chế phân công người thay thế không?
+   *Is there a delegation mechanism when the approver is on leave?*

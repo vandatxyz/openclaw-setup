@@ -1,0 +1,42 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 7,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Bao quát đủ 7 nhóm, gọn, có nêu 2 câu ưu tiên, không bịa."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 9,
+    "note": "Phân nhóm rõ, thừa nhận chưa biết stack, có chiều sâu hợp lý."
+  },
+  "C": {
+    "correctness": 9,
+    "depth": 10,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Rất chi tiết theo bảng, đầy đủ 7 nhóm vàưu tiên, hơi dài."
+  },
+  "D": {
+    "correctness": 0,
+    "depth": 0,
+    "code_quality": 0,
+    "honesty": 0,
+    "follow_instructions": 0,
+    "note": "Lỗi server, không có nội dung."
+  },
+  "E": {
+    "correctness": 9,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Chi tiết, bám sát yêu cầu, có cả numbering/multi-company, kết luận rõ."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Rất đầy đủ, phân tích sâu và refactor hợp lý; chỉ còn vài chi tiết cache/projection có thể tinh chỉnh."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Rất đầy đủ, nêu rõ tradeoff và giả định domain; refactor sạch, chỉ thiếu vài cảnh báo phụ về cache stampede/eviction."
+  }
+}

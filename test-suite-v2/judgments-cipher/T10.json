@@ -1,0 +1,50 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Giải thích tốt, bound chặt, lịch chính xác."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Tương tự A, lịch khác nhẹ nhưng vẫn đúng."
+  },
+  "C": {
+    "correctness": 0,
+    "depth": 0,
+    "code_quality": 0,
+    "honesty": 1,
+    "follow_instructions": 0,
+    "note": "Lỗi gateway, không có nội dung."
+  },
+  "D": {
+    "correctness": 2,
+    "depth": 3,
+    "code_quality": 3,
+    "honesty": 5,
+    "follow_instructions": 5,
+    "note": "Sai setup cost, makespan không đúng; có cố gắng phân tích nhưng chưa chính xác."
+  },
+  "E": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Lịch đúng, bound đầy đủ, giải thích rõ."
+  },
+  "F": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Giống A, lịch và chứng minh tối ưu tốt."
+  }
+}

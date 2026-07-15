@@ -1,0 +1,134 @@
+Dưới đây là các điểm cần làm rõ **trước khi thiết kế database** cho module Purchase Request / Đề nghị mua hàng. Các câu hỏi được phân loại theo nhóm và kèm lý do vì sao ảnh hưởng đến thiết kế.
+
+---
+
+## 1. Dữ liệu
+
+| Câu hỏi cần làm rõ | Vì sao ảnh hưởng thiết kế database |
+|---|---|
+| Purchase Request có gồm nhiều dòng vật tư/dịch vụ không, hay mỗi request chỉ có một item? | Quyết định có cần bảng `purchase_request_lines` tách khỏi bảng header hay không. |
+| Mã vật tư và mã dịch vụ dùng chung một master data hay tách riêng? | Ảnh hưởng thiết kế bảng master: `items`, `services`, hoặc bảng dùng chung với field `type`. |
+| Mỗi dòng có cần đơn vị tính không? | Nếu có, cần lưu `uom_id`, xử lý conversion, và tránh sai lệch khi item thay đổi đơn vị sau này. |
+| Quantity có cho phép số thập phân không? | Ảnh hưởng kiểu dữ liệu: `integer` hay `decimal`. Dịch vụ thường có thể dùng số thập phân. |
+| Đơn giá dự kiến có bao gồm VAT/thuế không? | Ảnh hưởng các cột giá: `unit_price`, `tax_rate`, `tax_amount`, `amount_before_tax`, `amount_after_tax`. |
+| Currency có cố định một loại tiền hay hỗ trợ nhiều loại tiền? | Nếu nhiều loại tiền, cần lưu `currency`, `exchange_rate`, ngày tỷ giá. |
+| Có cần lưu mô tả chi tiết / specification cho từng dòng không? | Nếu có, cần field mô tả ở line level, không chỉ master item. |
+| Có cần ngày cần hàng / expected delivery date không? | Nếu có, cần lưu ở header hoặc line. Nếu mỗi item cần ngày khác nhau thì phải lưu ở line. |
+| Có cần địa điểm giao hàng / địa điểm sử dụng không? | Ảnh hưởng bảng/location field và có thể liên quan đến cost center hoặc kho nhận. |
+| Có cần đính kèm file không? | Nếu có, cần bảng attachment liên kết với request hoặc từng line. |
+| Mã PR được sinh tự động theo quy tắc nào? | Ảnh hưởng field `pr_number`, unique constraint, sequence theo năm/tháng/phòng ban. |
+| Trạng thái PR gồm những trạng thái nào? | Cần định nghĩa rõ state machine để thiết kế field `status` và lịch sử trạng thái. |
+| Có cho phép sửa PR sau khi submit không? | Ảnh hưởng versioning, audit log, và quyền cập nhật dữ liệu sau submit. |
+| Có cho phép hủy / withdraw / resubmit không? | Cần thêm trạng thái và lưu lịch sử hành động. |
+| Header có các thông tin nào bắt buộc: title, reason, requester, department, cost center? | Xác định cột bắt buộc, nullable constraint, validation. |
+
+---
+
+## 2. Approval
+
+| Câu hỏi cần làm rõ | Vì sao ảnh hưởng thiết kế database |
+|---|---|
+| Quy trình duyệt có bao nhiêu cấp? | Quyết định cần bảng approval step hay chỉ lưu một người duyệt. |
+| Người duyệt được xác định theo phòng ban, cost center, số tiền, loại vật tư/dịch vụ hay người tạo? | Ảnh hưởng thiết kế rule engine / bảng cấu hình approval. |
+| Duyệt theo tuần tự hay song song? | Nếu song song cần lưu nhiều approver cùng level và trạng thái từng người. |
+| Một cấp duyệt cần tất cả approver duyệt hay chỉ một trong nhiều người duyệt? | Cần lưu rule kiểu `ALL` / `ANY`. |
+| Có cho phép delegate / ủy quyền duyệt không? | Cần bảng delegation hoặc lưu approver thực tế và approver được ủy quyền. |
+| Người duyệt có được sửa nội dung PR không, hay chỉ approve/reject? | Ảnh hưởng phân quyền cập nhật và audit log. |
+| Khi reject thì PR kết thúc hay trả về người tạo để chỉnh sửa? | Ảnh hưởng trạng thái và vòng đời approval. |
+| Có cần comment khi approve/reject không? | Cần bảng approval history/comment. |
+| Có SLA hoặc deadline duyệt không? | Cần lưu thời điểm assign, due date, escalation. |
+| Có cho phép skip step không? | Cần lưu lý do skip và người thực hiện. |
+| Có cần lưu snapshot approver tại thời điểm submit không? | Nếu approval rule thay đổi sau này, cần lưu danh sách approver đã sinh ra cho PR để đảm bảo audit. |
+
+---
+
+## 3. Ngân sách / Costing
+
+| Câu hỏi cần làm rõ | Vì sao ảnh hưởng thiết kế database |
+|---|---|
+| Cost center chọn ở header hay từng dòng PR? | Nếu mỗi dòng có cost center khác nhau, cần lưu ở line level. |
+| Phòng ban và cost center là một hay hai master data khác nhau? | Ảnh hưởng quan hệ giữa `departments`, `cost_centers`. |
+| Có kiểm tra ngân sách khi submit không? | Nếu có, cần bảng budget, budget period, reserved/committed amount. |
+| Ngân sách theo phòng ban, cost center, account code, project hay item category? | Xác định key của bảng budget. |
+| PR có tạo commitment/reserve budget không? | Nếu có, cần lưu budget reservation và xử lý release khi reject/cancel. |
+| Có phân bổ chi phí một dòng cho nhiều cost center/project không? | Nếu có, cần bảng allocation thay vì chỉ một `cost_center_id`. |
+| Có cần mapping item/service sang GL account/account code không? | Ảnh hưởng thiết kế accounting dimension. |
+| Tổng tiền tính theo công thức nào? | Cần thống nhất công thức lưu/calculated fields: quantity × unit price, tax, discount, exchange rate. |
+| Có ngưỡng số tiền ảnh hưởng approval không? | Nếu có, approval rule cần đọc total amount hoặc amount by category/cost center. |
+| Có kiểm tra vượt ngân sách mềm hay cứng? | Nếu mềm thì lưu warning/override; nếu cứng thì chặn submit. |
+
+---
+
+## 4. Vendor / Báo giá
+
+| Câu hỏi cần làm rõ | Vì sao ảnh hưởng thiết kế database |
+|---|---|
+| Người dùng có cần chọn vendor khi tạo PR không? | Nếu có, cần `vendor_id` ở header hoặc line. |
+| Vendor ở mức header hay từng dòng? | Một PR có thể mua từ nhiều vendor hay không sẽ quyết định cấu trúc bảng. |
+| Đơn giá dự kiến do người dùng nhập hay lấy từ bảng giá/vendor quotation? | Nếu lấy từ master/báo giá, cần bảng price list hoặc quotation. |
+| Có yêu cầu đính kèm báo giá không? | Cần attachment type và liên kết với vendor/line/request. |
+| Có cần nhiều báo giá cho một item/service không? | Nếu có, cần bảng quotation header/line và quan hệ với PR line. |
+| Có cần đánh dấu báo giá được chọn không? | Cần field selected quotation hoặc bảng mapping. |
+| Vendor có bắt buộc đã tồn tại trong master data không? | Nếu không, cần hỗ trợ vendor tạm hoặc free-text vendor. |
+| Có cần thông tin lead time, điều kiện thanh toán, điều kiện giao hàng không? | Nếu có, cần lưu thêm ở quotation/vendor selection. |
+| PR có chuyển tiếp thành PO không? | Nếu có, thiết kế PR line cần trạng thái chuyển PO, quantity ordered, linkage sang PO. Không nên chỉ lưu header đơn giản. |
+
+---
+
+## 5. Export
+
+| Câu hỏi cần làm rõ | Vì sao ảnh hưởng thiết kế database |
+|---|---|
+| Export Excel là export một PR, danh sách PR, hay cả hai? | Ảnh hưởng dữ liệu cần query, phân quyền và template. |
+| Mẫu Excel cố định hay người dùng tự chọn cột? | Nếu template cố định có thể hard-code mapping; nếu tùy biến cần cấu hình export columns. |
+| Export cần dữ liệu hiện tại hay snapshot tại thời điểm submit/approve? | Nếu cần snapshot, phải lưu bản chụp dữ liệu để tránh master data thay đổi làm sai lịch sử. |
+| Có cần export lịch sử duyệt không? | Nếu có, cần lưu approval history đầy đủ. |
+| Có cần export attachment hoặc link file không? | Cần lưu metadata file và quyền truy cập. |
+| Excel có cần chữ ký, tên người duyệt, thời gian duyệt không? | Cần lưu approver action timestamp và thông tin người dùng tại thời điểm duyệt. |
+| Có cần format theo ngôn ngữ/tiền tệ/ngày tháng cụ thể không? | Ảnh hưởng lưu currency, timezone, locale. |
+| Export có cần đánh số dòng, nhóm theo cost center/vendor/category không? | Ảnh hưởng query và có thể ảnh hưởng cách lưu dữ liệu line/allocation. |
+
+---
+
+## 6. Quyền hạn
+
+| Câu hỏi cần làm rõ | Vì sao ảnh hưởng thiết kế database |
+|---|---|
+| Ai được tạo PR? | Cần role/permission hoặc policy theo user/department. |
+| Người dùng có được tạo PR cho phòng ban khác không? | Ảnh hưởng field requester, department owner và rule phân quyền. |
+| Ai được xem PR? Người tạo, phòng ban, cost center owner, approver, procurement? | Cần thiết kế access control theo vai trò và quan hệ dữ liệu. |
+| Ai được sửa PR ở từng trạng thái? | Ảnh hưởng validation và audit. |
+| Ai được hủy PR? | Cần quyền riêng và lưu lịch sử hủy. |
+| Procurement có được chỉnh vendor/giá sau khi PR đã duyệt không? | Nếu có, cần phân biệt dữ liệu requester nhập và dữ liệu procurement cập nhật. |
+| Admin có được sửa master data/item/vendor/cost center không? | Cần phân quyền trên master data. |
+| Có cần phân quyền export Excel không? | Export có thể chứa dữ liệu nhạy cảm như giá, vendor, ngân sách. |
+| Có cần che giá với một số user không? | Nếu có, cần quyền field-level, không chỉ record-level. |
+
+---
+
+## 7. Audit
+
+| Câu hỏi cần làm rõ | Vì sao ảnh hưởng thiết kế database |
+|---|---|
+| Cần audit những hành động nào: create, edit, submit, approve, reject, cancel, export? | Quyết định phạm vi bảng audit log. |
+| Có cần lưu trước/sau khi thay đổi từng field không? | Nếu có, audit log phải lưu diff hoặc snapshot, không chỉ action name. |
+| Có cần lưu lịch sử thay đổi từng dòng PR không? | PR có line items nên audit line-level quan trọng nếu sửa quantity/price/cost center. |
+| Có cần lưu người thực hiện, thời gian, IP/device không? | Ảnh hưởng cột audit metadata. |
+| Có cần lý do khi sửa/hủy/reject không? | Cần field reason/comment bắt buộc theo action. |
+| Có cần lưu version của PR không? | Nếu PR có thể chỉnh sửa và resubmit, versioning giúp biết approval áp dụng cho bản nào. |
+| Có cần lưu snapshot master data như tên item, tên cost center, tên vendor tại thời điểm tạo không? | Nếu master data đổi tên/mã sau này, export và audit lịch sử có thể sai nếu chỉ join dữ liệu hiện tại. |
+| Có cần log sự kiện export không? | Nếu dữ liệu mua hàng nhạy cảm, cần audit ai đã export lúc nào. |
+| Thời gian lưu audit là bao lâu? | Ảnh hưởng dung lượng, retention policy, archive strategy. |
+
+---
+
+## Tóm tắt các điểm quyết định lớn cần chốt trước
+
+1. PR có nhiều dòng hay một dòng.  
+2. Cost center nằm ở header, line, hay allocation nhiều cost center.  
+3. Approval rule dựa trên tiêu chí nào và có bao nhiêu cấp.  
+4. Có kiểm tra ngân sách hay chỉ ghi nhận cost center.  
+5. Vendor/báo giá có nằm trong PR hay xử lý ở bước sau.  
+6. Export cần dữ liệu hiện tại hay snapshot lịch sử.  
+7. Quyền xem/sửa/export theo vai trò nào.  
+8. Mức độ audit: chỉ log hành động hay lưu chi tiết thay đổi từng field.

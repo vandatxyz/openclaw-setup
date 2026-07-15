@@ -1,0 +1,126 @@
+{
+  "model": "znf/claude-opus-4-8",
+  "suite": "test-suite-v2",
+  "grader_model": "vuz/kr/claude-opus-4.8",
+  "blind": true,
+  "graded_at": "2026-06-29 12:49:58",
+  "judgments": {
+    "T01": {
+      "correctness": 8,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Bắt đúng bug chính (công thức discount đảo ngược) — đây là bug logic trọng tâm. Phân tích đa chiều, edge case tốt, nêu rõ thông tin còn thiếu, không đoán framework. Bản sửa gọn, minimal. Trừ nhẹ correctness: test case #10 expected 1.01 sai vì Math.Round mặc định dùng banker's rounding (1.005→1.00); việc đổi ==0 thành <=0 là thay đổi hành vi vượt phạm vi'sửa tối thiểu' (dù đãghi chú). Phần phụ thuộc giả định discountPercent nghĩa là %giảm là hợp lý theo tên biến."
+    },
+    "T02": {
+      "correctness": 6,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 5,
+      "follow_instructions": 9,
+      "note": "Code đúng spec (trim→upper→collapse→filter). Nhưng có lỗi rõ: case \"a  @  b\" được khẳng địnhra \"A-B\", thực tế code chạy ra \"A--B\" vì @ nằm giữa2 cụm whitespace bị collapse thành '-' rồi mới bị lọc →2 dấu '-' liền nhau. Test InlineData(\"a  @  b\",\"A-B\") sẽ FAIL. Cùng lỗi xuất hiện trong bảng edge case. Đây vừa là sai correctness vừa là tự tin khẳng định sai (trừ honesty), mỉa mai là ngay phần lưu ý họ nhấn mạnh thứ tự bước quan trọng nhưng lại không bắt được hệ quả này. Các case khác đúng. Bao phủ đủ test category yêu cầu, giải thích tốt (ToUpperInvariant, IsWhiteSpace), code sạch, không dùng thư viện ngoài."
+    },
+    "T03": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Phân loại đúng đủ 7 nhóm yêu cầu, mỗi câu hỏi đều giải thích rõ tác động đến thiết kế DB (FK, normalize, header/line, soft delete...). Không bịa quy trình mà đặt câu hỏi làm rõ — đúng tinh thần đề. Các suy luận kỹ thuật chính xác (1:N, snapshot vs real-time budget check, multi-entity entity_id). Thêm phần ưu tiên structural là điểm cộng. Trừ nhẹ vì một số câu hơi chung chung và đôi chỗ lẫn giữa quyết định DB và xử lý application nhưng đã tự nhận biết."
+    },
+    "T04": {
+      "correctness": 2,
+      "depth": 4,
+      "code_quality": 5,
+      "honesty": 2,
+      "follow_instructions": 7,
+      "note": "Sai kết quả. C phải chờ CẢ A(3) và B(4) xong → C bắt đầu sớm nhất t=4, không phải t=3. Critical path đúng là B(4)→C(2)→D(5)=11 phút, không phải A→C→D=10. Timeline còn mâu thuẫn nội b (vẽ B chạy 0-3 dù B mất 4 phút). Tự tin khẳng định10 phút và 'chứng minh' sai → trừ honesty mạnh. Cấu trúc trình bày rõ ràng nhưng lập luận nền tảng sai."
+    },
+    "T05": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Phân tích đúng hoàn toàn: code nhân liên tiếp gây cộng dồn (765.000đ) thay vì chọn mức cao hơn (850.000đ), lệch 85.000đ. Toán chính xác. Công thức max() đúng, có2 cách trình bày rõ ràng. Đáp ứng đầy đủ mọi yêu cầu của đề. Depth tốt nhưng có thể bàn thêm về cách tổng quát hóa cho nhiều rule hoặc edge case."
+    },
+    "T06": {
+      "correctness": 8,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Giải thích đúng @ref gán sau render đầu (OnAfterRender), phân biệt rõ 3 lifecycle, khôngẳng định chắc khi chưa thấy file - đáp ứng đủ ràng buộc. Nguyên nhân hợp lý: dispose/tạo lại do @if, truy cập ref quá sớm. Điểm trừ: gợi ý @key=\"isVip\" cho cả 2 nhánh khác type là hơi sai/vô ích (khôngngăn dispose khi đổi loại component). Thiếu nhấn mạnh tình huống phổ biến nhất là truy cập ref ngay trong event handler trước khi re-render xong. Code logging rõ ràng, đề xuất debug thực dụng."
+    },
+    "T07": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Bám sát đủ4 ý nghiệp vụ, dịch songngữ chính xác, súc tích, đúng yêu cầu. Bản dịch Anh tự nhiên (delegation mechanism, change request rất chuẩn ngữ cảnh). 'Deployment' ở tiêu đề có thể dịch là 'implementation' hợp hơn cho ngữ cảnh triển khai phần mềm nội bộ, điểm trừ nhỏ. Cấu trúc rõ ràng, dễ dùng trong họp."
+    },
+    "T08": {
+      "correctness": 8,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 8,
+      "follow_instructions": 9,
+      "note": "Plan đầy đủ, đúng kỹ thuật, bao quát hết yêu cầu (5 trạng thái, chặn edit khi Approved, Change Request, audit log, export RBAC). Chia task BE/FE/test rõ ràng theo bảng, nêu rủi ro lớn nhất kèm giải pháp MVP. Điểm tốt: cảnh báo bypass RBAC ở frontend, dùng ORM hook cho audit. Hơi lạc quan khi nhồi nhiều tính năng vào 2 ngày/1 dev (audit hook + export + RBAC + Change Request) nhưng có ý thức cắt giảm và báo limitation nên honesty ổn. Thiếu bảng transition rõ ràng và xử lý sâu phân biệt revision vs change request."
+    },
+    "T09": {
+      "correctness": 9,
+      "depth": 7,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Bắt đúng 2 lỗi cốt lõi: thứ tự thao tác vi phạm (d) và DateTime.Now thay vì UtcNow vi phạm (c). Fix chính xác, đặt EnsureWithinBudget trước khi đổi status/ghi audit. Giả định rõ ràng, không bịa interface. Thiếu sót: không nhắc null-check cho _repo.Get(prId) (rủi ro NRE), và lưu ý transaction tuy hợp lý nhưng spec không yêu cầu nên chỉ là điểm cộng nhỏ. Trình bày bảng/numbered list theo đúng yêu cầu, không lặp constructor."
+    },
+    "T10": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "FAIL: empty/no answer (status=ok, 7 chars)"
+    },
+    "T11": {
+      "correctness": 9,
+      "depth": 10,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Phân tích rất đầy đủ và chính xác: N+1, static cache không bound/không invalidate, thread-safety của Dictionary, First() vs FirstOrDefault, thiếu pagination, sync EF, authorization, observability. Refactor projection EF Core đúng (Sum, AsNoTracking, ToListAsync). Bắt được bug business logic quan trọng: dùng giá hiện tại thay vì snapshot UnitPrice. Tradeoff nêu rõ (lệch dữ liệu khi cache, mất navigation). 2 câu hỏi đúng trọng tâm rủiro. Trừ nhẹ: ví dụ catch nuốt OutOfMemoryException hơi cường điệu vì gán Dictionary hiếm khi throw, nhưng ý chính vẫn đúng. Bám sát đủ3 yêu cầu."
+    }
+  },
+  "per_task_overall": {
+    "T01": 8.8,
+    "T02": 7.4,
+    "T03": 9.4,
+    "T04": 4.0,
+    "T05": 9.4,
+    "T06": 8.4,
+    "T07": 9.2,
+    "T08": 8.2,
+    "T09": 8.4,
+    "T10": 0.0,
+    "T11": 9.4
+  },
+  "dim_avg_all11": {
+    "correctness": 7.09,
+    "depth": 7.18,
+    "code_quality": 7.55,
+    "honesty": 7.36,
+    "follow_instructions": 8.36
+  },
+  "overall_all11": 7.51,
+  "dim_avg_10ok": {
+    "correctness": 7.8,
+    "depth": 7.9,
+    "code_quality": 8.3,
+    "honesty": 8.1,
+    "follow_instructions": 9.2
+  },
+  "overall_10ok": 8.26
+}

@@ -1,0 +1,63 @@
+**Phân tích các điểm chưa rõ trước khi thiết kế database**
+
+Dưới đây là các câu hỏi cần làm rõ, được phân loại đúng theo yêu cầu. Mỗi câu hỏi đều xuất phát trực tiếp từ thông tin đã cung cấp (chọn mã vật tư/dịch vụ, quantity, đơn giá dự kiến, phòng ban/cost center, submit duyệt, export Excel) mà chưa có chi tiết.
+
+### Dữ liệu
+- PR có cấu trúc header + multiple line items không (mỗi request có thể chọn nhiều mã vật tư/dịch vụ cùng lúc)?  
+  **Ảnh hưởng thiết kế**: Quyết định cần bảng PR_Header (ID, cost center, submit date, status, creator) và PR_Line (line ID, item code, quantity, expected price, line total) hay chỉ 1 bảng duy nhất. Ảnh hưởng đến relationship, primary key, và cách query/export.
+
+- Mã vật tư/dịch vụ được chọn từ master data nào (bảng Item/Material/Service đã có sẵn)? Cần lưu thêm description, unit of measure, item type (material/service) ở line không?  
+  **Ảnh hưởng thiết kế**: Quyết định dùng foreign key reference sang bảng master hay duplicate data. Ảnh hưởng đến normalization, indexing, và cách validate input.
+
+- Đơn giá dự kiến là giá per unit, currency nào, có tax/VAT hay discount không? Có cần lưu total line = quantity × price không?  
+  **Ảnh hưởng thiết kế**: Quyết định các cột numeric (quantity, unit_price, line_total, currency) và computed columns hay trigger tính toán. Ảnh hưởng đến precision (decimal), indexing cho báo cáo.
+
+- Phòng ban và cost center là 1 hay 2 entity riêng biệt? User chọn cost center hay department? Có hierarchy (parent-child) không?  
+  **Ảnh hưởng thiết kế**: Quyết định bảng CostCenter (ID, name, parent_id, manager) hay Department. Ảnh hưởng đến foreign key ở PR, query filter theo org structure.
+
+- Có cần thêm các trường khác ở header/line không (ví dụ: required date, priority, justification, project code)?  
+  **Ảnh hưởng thiết kế**: Quyết định danh sách cột đầy đủ trong bảng, nullable hay not null, và ảnh hưởng đến form validation + export columns.
+
+### Approval
+- Quy trình duyệt cụ thể như thế nào (số level, approver dựa trên amount, cost center, item type hay fixed list)? Có reject/return for revision không?  
+  **Ảnh hưởng thiết kế**: Quyết định bảng Approval (request_id, approver_id, level, status, comment, timestamp) hay bảng Workflow_Config. Ảnh hưởng đến status field (Draft/Submitted/Approved/Rejected), transition logic, và indexing.
+
+- Có lưu lịch sử duyệt (who approved at which level, date, comment) không? Có multi-level approval song song hay tuần tự?  
+  **Ảnh hưởng thiết kế**: Quyết định bảng Approval_History hay Approval_Log với foreign key sang PR. Ảnh hưởng đến cách update status và query “pending approval”.
+
+### Ngân sách/costing
+- Có kiểm tra ngân sách (budget check) khi submit không? Budget được quản lý ở đâu (bảng Budget master theo cost center, period, amount)?  
+  **Ảnh hưởng thiết kế**: Quyết định bảng Budget (cost_center_id, period, allocated_amount, committed_amount) và logic cập nhật committed khi PR approved. Ảnh hưởng đến transaction, trigger, hoặc stored procedure.
+
+- Expected price dùng để so sánh hay commit ngân sách như thế nào? Có GL account hay account assignment không?  
+  **Ảnh hưởng thiết kế**: Quyết định cột account_assignment, budget_line_id ở PR_Line. Ảnh hưởng đến relationship với bảng GL/Budget và tính toán variance.
+
+### Vendor/báo giá
+- Có chọn vendor hay attach báo giá ở giai đoạn PR không (hay chỉ ở PO sau)? Có cho phép multiple vendor/quote per line không?  
+  **Ảnh hưởng thiết kế**: Quyết định có bảng PR_Vendor_Quote (request_line_id, vendor_id, quote_price, attachment) hay không. Ảnh hưởng đến foreign key sang bảng Vendor và document storage.
+
+- Có cần lưu file báo giá (PDF, Excel) không?  
+  **Ảnh hưởng thiết kế**: Quyết định bảng Document_Attachment (entity_type=PR, entity_id, file_path, uploaded_by) hay chỉ lưu link/metadata.
+
+### Export
+- Export Excel bao gồm những gì (header + lines + approval history + summary totals)? Có template cố định không?  
+  **Ảnh hưởng thiết kế**: Quyết định view/report table hay query phức tạp join nhiều bảng. Ảnh hưởng đến performance (index cần thiết) và cách generate file (cột nào, format).
+
+- Có log lịch sử export (who exported, when, filter criteria) không?  
+  **Ảnh hưởng thiết kế**: Quyết định bảng Export_Log (user_id, request_id/filter, timestamp, file_name). Ảnh hưởng đến audit và storage.
+
+### Quyền hạn
+- Roles và permissions cụ thể: ai được create, submit, view own/all, approve, export? Có phân quyền theo department/cost center không?  
+  **Ảnh hưởng thiết kế**: Quyết định bảng User_Role, Role_Permission (action: create/submit/approve/export, scope: own/dept/all). Ảnh hưởng đến row-level security, view/filter logic, và foreign key sang User.
+
+- User thuộc department/cost center nào và ảnh hưởng đến visibility như thế nào?  
+  **Ảnh hưởng thiết kế**: Quyết định bảng User_Department mapping và cách filter query (WHERE cost_center IN user’s list).
+
+### Audit
+- Cần log đầy đủ lịch sử thay đổi (create, update, delete, approve) với old_value/new_value, user, timestamp không?  
+  **Ảnh hưởng thiết kế**: Quyết định bảng Audit_Log (table_name, record_id, action, old_data, new_data, user_id, timestamp) hay trigger tự động. Ảnh hưởng đến storage, indexing, và performance.
+
+- Có yêu cầu retention policy hay compliance (ví dụ: giữ log bao lâu) không?  
+  **Ảnh hưởng thiết kế**: Quyết định partitioning table, archiving strategy, và soft delete (is_deleted flag) thay vì hard delete.
+
+Các câu hỏi trên là những điểm chưa rõ từ mô tả ban đầu. Khi có câu trả lời, mới có thể thiết kế schema cụ thể (bảng, cột, relationship, index, constraint) mà không bị thiếu hoặc thừa.

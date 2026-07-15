@@ -1,0 +1,370 @@
+{
+  "model": "nex-agi/nex-n2-pro:free",
+  "score": "10/11",
+  "avg_latency": 3.96,
+  "results": [
+    {
+      "id": 1,
+      "cat": "Toán cơ bản",
+      "q": "Tính: 17 * 23 + 145 - 60 / 4. Chỉ trả về con số kết quả cuối cùng.",
+      "expected": "521",
+      "ok": true,
+      "latency": 2.44,
+      "usage": {
+        "prompt_tokens": 41,
+        "completion_tokens": 85,
+        "total_tokens": 126,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 34,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "answer": "521",
+      "error": null
+    },
+    {
+      "id": 2,
+      "cat": "Logic suy luận",
+      "q": "Tất cả con mèo đều là động vật. Một số động vật biết bơi. Hỏi: có thể kết luận chắc chắn rằng một số con mèo biết bơi không? Trả lời CÓ hoặc KHÔNG và giải thích ngắn.",
+      "expected": "KHÔNG",
+      "ok": true,
+      "latency": 2.82,
+      "usage": {
+        "prompt_tokens": 53,
+        "completion_tokens": 113,
+        "total_tokens": 166,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 74,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "answer": "KHÔNG.\n\nVì tất cả mèo là động vật, nhưng “một số động vật biết bơi” có thể là những động vật không phải mèo. Không có thông tin chắc chắn rằng mèo nằm trong nhóm biết bơi.",
+      "error": null
+    },
+    {
+      "id": 3,
+      "cat": "Lập trình Python",
+      "q": "Viết một hàm Python `is_palindrome(s)` trả về True nếu chuỗi là palindrome (bỏ qua hoa thường và khoảng trắng). Chỉ trả về code.",
+      "expected": "function correctness",
+      "ok": true,
+      "latency": 2.51,
+      "usage": {
+        "prompt_tokens": 42,
+        "completion_tokens": 134,
+        "total_tokens": 176,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 112,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "answer": "def is_palindrome(s):\n    normalized = ''.join(ch.lower() for ch in s if not ch.isspace())\n    return normalized == normalized[::-1]",
+      "error": null
+    },
+    {
+      "id": 4,
+      "cat": "Toán đố",
+      "q": "Một cái ao có lá sen, mỗi ngày diện tích lá sen tăng gấp đôi. Sau 30 ngày thì lá sen phủ kín ao. Hỏi ngày thứ mấy thì lá sen phủ nửa ao? Trả về số ngày.",
+      "expected": "29",
+      "ok": true,
+      "latency": 1.34,
+      "usage": {
+        "prompt_tokens": 54,
+        "completion_tokens": 71,
+        "total_tokens": 125,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 64,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "answer": "29",
+      "error": null
+    },
+    {
+      "id": 5,
+      "cat": "Kiến thức chung",
+      "q": "Hành tinh nào trong hệ Mặt Trời có nhiều mặt trăng được xác nhận nhất tính đến nay? Trả lời tên hành tinh.",
+      "expected": "Sao Thổ (Saturn)",
+      "ok": true,
+      "latency": 6.39,
+      "usage": {
+        "prompt_tokens": 35,
+        "completion_tokens": 409,
+        "total_tokens": 444,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 366,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "answer": "Sao Thổ.",
+      "error": null
+    },
+    {
+      "id": 6,
+      "cat": "Tiếng Việt - ngữ pháp",
+      "q": "Sửa lỗi chính tả trong câu sau và viết lại câu đúng: 'Tôi rất thít ăn cơm xườn vào buổi xáng.'",
+      "expected": "thích, sườn, sáng",
+      "ok": true,
+      "latency": 1.77,
+      "usage": {
+        "prompt_tokens": 37,
+        "completion_tokens": 85,
+        "total_tokens": 122,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 94,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "answer": "Tôi rất thích ăn cơm sườn vào buổi sáng.",
+      "error": null
+    },
+    {
+      "id": 7,
+      "cat": "Suy luận nhiều bước",
+      "q": "An hơn Bình 3 tuổi. Bình kém Cường 5 tuổi. Tổng tuổi của ba người là 64. Hỏi An bao nhiêu tuổi? Trả về số tuổi của An.",
+      "expected": "24",
+      "ok": false,
+      "latency": 8.23,
+      "usage": {
+        "prompt_tokens": 46,
+        "completion_tokens": 806,
+        "total_tokens": 852,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 751,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "answer": "An = 65/3 tuổi ≈ 21,67 tuổi.",
+      "error": null
+    },
+    {
+      "id": 8,
+      "cat": "Instruction following",
+      "q": "Liệt kê đúng 3 loại trái cây có màu đỏ, mỗi loại trên một dòng, đánh số 1. 2. 3. Không thêm bất kỳ chữ nào khác.",
+      "expected": "exactly 3 numbered lines",
+      "ok": true,
+      "latency": 1.69,
+      "usage": {
+        "prompt_tokens": 47,
+        "completion_tokens": 88,
+        "total_tokens": 135,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 69,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "answer": "1. Táo đỏ\n2. Dâu tây\n3. Cherry",
+      "error": null
+    },
+    {
+      "id": 9,
+      "cat": "Code debug",
+      "q": "Đoạn code Python sau bị lỗi gì và sửa thế nào? `def add(a, b): return a + b\\nprint(add(5))`. Giải thích ngắn gọn.",
+      "expected": "missing argument b",
+      "ok": true,
+      "latency": 12.45,
+      "usage": {
+        "prompt_tokens": 46,
+        "completion_tokens": 125,
+        "total_tokens": 171,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 45,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "answer": "Lỗi: hàm `add(a, b)` cần **2 tham số**, nhưng khi gọi `add(5)` chỉ truyền **1 tham số** nên thiếu `b`.\n\nSửa:\n\n```python\ndef add(a, b):\n    return a + b\n\nprint(add(5, 3))\n```\n\nKết quả:\n\n```python\n8\n```",
+      "error": null
+    },
+    {
+      "id": 10,
+      "cat": "Toán logic",
+      "q": "Dãy số: 2, 6, 12, 20, 30, ... Số tiếp theo là gì? Trả về con số.",
+      "expected": "42",
+      "ok": true,
+      "latency": 1.8,
+      "usage": {
+        "prompt_tokens": 43,
+        "completion_tokens": 114,
+        "total_tokens": 157,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 63,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "answer": "42",
+      "error": null
+    },
+    {
+      "id": 11,
+      "cat": "Reasoning bẫy",
+      "q": "Nếu 5 cái máy làm 5 sản phẩm trong 5 phút, thì 100 cái máy làm 100 sản phẩm trong bao nhiêu phút? Trả về số phút.",
+      "expected": "5",
+      "ok": true,
+      "latency": 2.12,
+      "usage": {
+        "prompt_tokens": 48,
+        "completion_tokens": 77,
+        "total_tokens": 125,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 70,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "answer": "5",
+      "error": null
+    }
+  ]
+}

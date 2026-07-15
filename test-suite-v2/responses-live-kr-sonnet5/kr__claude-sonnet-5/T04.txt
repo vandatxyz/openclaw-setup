@@ -1,0 +1,29 @@
+**Kết quả: 11 phút**
+
+**Ràng buộc quan trọng (critical path):**
+- C chỉ chạy sau khi cả A và B xong → thời điểm bắt đầu C = max(kết thúc A, kết thúc B)
+- D chỉ chạy sau khi C xong
+- Để tối ưu, A và B nên chạy song song trên 2 worker (không có phụ thuộc lẫn nhau)
+
+Vì A=3, B=4 chạy song song → cả hai xong ở phút 4 (do B là job dài hơn quyết định).
+→ C bắt đầu sớm nhất ở phút 4, kéo dài 2 phút → xong ở phút 6.
+→ D bắt đầu ở phút 6, kéo dài 5 phút → xong ở phút 11.
+
+Đây là **lower bound bắt buộc**: 4 (max A,B) + 2 (C) + 5 (D) = 11 phút, không thể rút ngắn vì đây là chuỗi phụ thuộc cứng.
+
+E (1 phút) không phụ thuộc gì, có thể nhét vào khoảng trống mà không ảnh hưởng tổng thời gian.
+
+**Timeline cụ thể:**
+
+| Thời điểm | Worker 1 | Worker 2 |
+|---|---|---|
+| 0 – 3 | A | B (0–4) |
+| 3 – 4 | idle | B (tiếp) |
+| 4 – 5 | C (4–6) | E |
+| 5 – 6 | C (tiếp) | idle |
+| 6 – 11 | D | idle |
+
+- Worker 1: A(0-3) → idle(3-4) → C(4-6) → D(6-11)
+- Worker 2: B(0-4) → E(4-5) → idle(5-11)
+
+**Tổng thời gian hoàn thành: 11 phút** (worker 2 dư 6 phút idle, worker 1 dư 1 phút idle — không thể giảm thêm vì bị chặn bởi chuỗi phụ thuộc B→C→D).

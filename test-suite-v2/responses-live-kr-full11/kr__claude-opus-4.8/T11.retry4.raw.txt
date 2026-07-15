@@ -1,0 +1,1 @@
+{"error":{"message":"[kiro/claude-opus-4.8] [429]: {\"message\":\"Too many requests, please wait before trying again.\",\"reason\":null} (reset after 16s)"}}

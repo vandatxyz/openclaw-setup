@@ -1,0 +1,57 @@
+## Bug logic chính
+
+Dòng tính giá khuyến mãi sai về mặt ngữ nghĩa:
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+Với `discountPercent = 20` (hiểu theo nghĩa "giảm 20%"), dòng này gán `price` thành **20% của giá gốc**, tức là đang lấy phần discount làm giá bán, thay vì **trừ đi** phần discount. Kết quả: khách hàng được tính 20% giá thay vì giảm 20%.
+
+Đây là điểm cần xác nhận: nếu ý đồ thực sự của `discountPercent` là "tỷ lệ giá còn lại phải trả" thì code đúng. Nhưng theo cách đặt tên `discountPercent` (phần trăm được giảm), logic hiện tại sai.
+
+## Bản sửa tối thiểu
+
+Giả định `discountPercent` là phần trăm được giảm:
+
+```csharp
+if (line.IsPromotion)
+    price = price * (100 - discountPercent) / 100;
+```
+
+## Vấn đề phụ (không bắt buộc sửa, nhưng nên cân nhắc)
+
+- `lines` null → `NullReferenceException` ở `foreach`. Không thấy yêu cầu xử lý null nên tôi không tự thêm; cần biết contract đầu vào.
+- `discountPercent` không được validate khoảng `[0, 100]`. Nếu vượt 100 hoặc âm sẽ ra giá âm/bất thường. Thiếu thông tin về ràng buộc giá trị hợp lệ.
+- `Quantity < 0` vẫn được tính (chỉ skip khi `== 0`), có thể tạo total âm. Thiếu thông tin liệu quantity âm có hợp lệ không.
+- `Math.Round` mặc định dùng banker's rounding (MidpointRounding.ToEven). Với tiền tệ thường cần `MidpointRounding.AwayFromZero`. Tùy yêu cầu nghiệp vụ.
+
+## Test case cần có
+
+Logic discount (trọng tâm):
+- Line có `IsPromotion = true`, `discountPercent = 20` → kết quả phải là 80% giá gốc, không phải 20%.
+- `IsPromotion = false` → giá không bị áp discount.
+- `discountPercent = 0` → giá promotion bằng giá gốc.
+- `discountPercent = 100` → giá promotion bằng 0.
+
+Edge case quantity:
+- `Quantity == 0` → line bị bỏ qua.
+- Nhiều line mix promotion và non-promotion → tổng cộng đúng.
+
+Làm tròn:
+- Giá trị có phần lẻ > 2 chữ số thập phân (vd 10.005) → kiểm tra hành vi rounding khớp yêu cầu nghiệp vụ.
+
+Các test phụ thuộc vào việc làm rõ contract (chỉ thêm nếu xác nhận ràng buộc):
+- `lines` rỗng → trả về 0.
+- `lines` null → hành vi mong đợi (throw hay trả 0?).
+- `discountPercent` ngoài `[0,100]` → hành vi mong đợi.
+- `Quantity` âm → hành vi mong đợi.
+
+## Thiếu thông tin
+
+1. Ngữ nghĩa chính xác của `discountPercent` (phần trăm giảm hay phần trăm còn lại).
+2. Contract đầu vào: `lines` có thể null không, `Quantity`/`discountPercent` có ràng buộc giá trị không.
+3. Quy tắc làm tròn tiền tệ mong muốn.
+
+Bản sửa ở trên dựa trên giả định phổ biến nhất (discountPercent = % được giảm). Nếu giả định sai, vui lòng xác nhận để điều chỉnh.

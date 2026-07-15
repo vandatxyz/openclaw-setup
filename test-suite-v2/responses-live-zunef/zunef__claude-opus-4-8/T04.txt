@@ -1,0 +1,17 @@
+<think></think>Thời gian hoàn thành tối thiểu là **11 phút**.
+
+**Timeline tối ưu:**
+
+| Thời gian (phút) | Worker 1 | Worker 2 |
+|------------------|----------|----------|
+| 0 – 3            | A        | B        |
+| 3 – 4            | E        | B (kết thúc) |
+| 4 – 6            | C        | idle     |
+| 6 – 11           | D        | idle     |
+
+**Giải thích:**
+- A (3 phút) và B (4 phút) chạy song song từ đầu.
+- C chỉ được chạy sau khi cả A và B xong, nên bắt đầu từ phút 4 (sau B), kết thúc phút 6.
+- D chạy sau C, bắt đầu phút 6, kết thúc phút 11.
+- E chạy trong khoảng trống từ phút 3–4 trên Worker 1.
+- Critical path (đường dài nhất) là B → C → D = 4 + 2 + 5 = 11 phút, do đó makespan không thể nhỏ hơn 11.

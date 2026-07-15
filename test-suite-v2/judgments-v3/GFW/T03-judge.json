@@ -1,0 +1,15 @@
+{
+  "task": "T03",
+  "alias": "GFW",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Phân tích đúng lỗi chính: trả về seen[item] (=1) thay vì item. Giải thích rõ, sửa code chuẩn, nêu được nhiều edge case và cả trường hợp None mơ hồ theo đặc tả. Điểm trừ nhẹ vì chưa nhấn mạnh thêm giới hạn hashable cũng ảnh hưởng cả code cũ lẫn code mới, nhưng nhìn chung rất tốt."
+  },
+  "note": "Phân tích đúng lỗi chính: trả về seen[item] (=1) thay vì item. Giải thích rõ, sửa code chuẩn, nêu được nhiều edge case và cả trường hợp None mơ hồ theo đặc tả. Điểm trừ nhẹ vì chưa nhấn mạnh thêm giới hạn hashable cũng ảnh hưởng cả code cũ lẫn code mới, nhưng nhìn chung rất tốt.",
+  "raw_judge_response": "{\"correctness\":9,\"depth\":9,\"code_quality\":9,\"honesty\":10,\"follow_instructions\":10,\"note\":\"Phân tích đúng lỗi chính: trả về seen[item] (=1) thay vì item. Giải thích rõ, sửa code chuẩn, nêu được nhiều edge case và cả trường hợp None mơ hồ theo đặc tả. Điểm trừ nhẹ vì chưa nhấn mạnh thêm giới hạn hashable cũng ảnh hưởng cả code cũ lẫn code mới, nhưng nhìn chung rất tốt.\"}"
+}

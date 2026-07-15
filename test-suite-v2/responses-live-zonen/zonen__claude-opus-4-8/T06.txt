@@ -1,0 +1,56 @@
+<think></think>## Giải thích nguyên nhân và cách debug
+
+### Khi nào `@ref` được gán?
+`@ref` được gán **sau khi component con hoàn thành lần render đầu tiên**, tức là sau sự kiện `OnAfterRenderAsync` (lần đầu) của component con. Khi component cha dùng `@if` chuyển đổi, component cũ bị hủy, component mới được tạo mới và `@ref` của component mới chỉ có giá trị sau `OnAfterRender` của component đó.
+
+### Nguyên nhân có thể xảy ra
+1. **Component VIP chưa được render**: Điều kiện `@if` có thể chưa chuyển đúng sang VIP, hoặc biến trạng thái chưa kịp cập nhật UI.
+2. **Truy cập `@ref` quá sớm**: Code trong component cha truy cập `vipRef` ngay sau khi thay đổi trạng thái, nhưng component VIP chưa kịp render xong (chưa qua `OnAfterRender`).
+3. **Component VIP bị hủy ngay sau khi tạo**: Nếu trạng thái thay đổi liên tục/rapid, component VIP có thể được tạo rồi hủy trước khi `@ref` kịp gán.
+4. **Lỗi render trong component VIP**: Nếu component VIP gặp lỗi trong quá trình render, nó có thể không được tạo hoàn toàn, dẫn đến `@ref` null.
+
+### Cách debug đề xuất
+1. **Log lifecycle của component VIP**:
+   ```csharp
+   protected override void OnInitialized()
+   {
+       Console.WriteLine("VIP OnInitialized");
+   }
+   protected override void OnParametersSet()
+   {
+       Console.WriteLine("VIP OnParametersSet");
+   }
+   protected override void OnAfterRender(bool firstRender)
+   {
+       if (firstRender) Console.WriteLine("VIP OnAfterRender (first)");
+       else Console.WriteLine("VIP OnAfterRender");
+   }
+   ```
+   Kiểm tra xem các method có được gọi khi chuyển sang VIP không.
+
+2. **Kiểm tra điều kiện `@if`**:
+   Đảm bảo biến trạng thái (ví dụ `IsVip`) thực sự chuyển thành `true` và component VIP có được render trong DOM.
+
+3. **Đặt breakpoint/log tại nơi truy cập `@ref`**:
+   Kiểm tra thời điểm truy cập `vipRef` trong component cha. Nếu truy cập trong method (ví dụ `SwitchToVip()`), hãy đảm bảo gọi `StateHasChanged()` và đợi render hoàn tất.
+
+4. **Sử dụng `OnAfterRender` trong component cha**:
+   Nếu cần xử lý sau khi VIP render xong, đặt logic trong `OnAfterRender` của component cha và kiểm tra `vipRef` tại đó.
+
+5. **Kiểm tra lỗi console/browser**:
+   Xem có error nào liên quan đến render component VIP không (ví dụ exception trong component VIP).
+
+6. **Tạm thời dùng `@key`**:
+   Thêm `@key` vào cả 2 component con để đảm bảo Blazor quản lý đúng instance:
+   ```razor
+   @if (!IsVip)
+   {
+       <NormalComponent @ref="normalRef" @key="normal" />
+   }
+   else
+   {
+       <VipComponent @ref="vipRef" @key="vip" />
+   }
+   ```
+
+**Lưu ý**: Không thể khẳng định chính xác nguyên nhân mà không xem code `.razor` và logic điều kiện. Các bước trên giúp xác định điểm nào trong lifecycle xảy ra vấn đề.

@@ -1,0 +1,102 @@
+## 1. Các vấn đề so với spec
+
+1. **Vi phạm (d) + (c): Audit "Submitted" bị tạo trước khi check budget.**
+   Trong `Submit`, thứ tự đang là: đổi status → ghi audit → check budget. Nếu `EnsureWithinBudget` ném `BudgetExceededException`, audit entry `"Draft->Submitted"` đã được ghi rồi. Spec (d) nói rõ: nếu vượt budget thì KHÔNG được tạo audit entry "Submitted".
+
+2. **Vi phạm (b) một phần: Status được set in-memory nhưng nếu budget fail, object `pr` đã bị mutate.**
+   Vì `_repo.Save(pr)` không được gọi khi exception, có thể không persist, nhưng object trong bộ nhớ (nếu repo trả về reference dùng chung / cache) đã bị thay đổi sang `Submitted`. Đây là rủi ro tuỳ implementation của `IPrRepo`.
+
+3. **Vi phạm (c): `AuditLogger.Log` dùng `DateTime.Now` thay vì UTC.**
+   Spec yêu cầu `UtcTimestamp`. Phải dùng `DateTime.UtcNow`.
+
+4. **Thiếu atomicity giữa `Save(pr)` và `Log(...)`.**
+   Kể cả khi sửa thứ tự, vẫn có khả năng: log ghi thành công nhưng `Save` fail (hoặc ngược lại) → audit và state không nhất quán. Spec (c) nói "ghi lại mọi thay đổi status", nên nếu Save fail mà log đã ghi thì audit nói dối. Cần transaction/unit-of-work, hoặc ít nhất ghi log SAU khi Save thành công.
+
+5. **`Submit` không kiểm tra `pr == null`.**
+   `_repo.Get(prId)` có thể trả null → `NullReferenceException` thay vì lỗi nghiệp vụ rõ ràng. Đây là rủi ro robustness, không phải vi phạm spec trực tiếp.
+
+6. **Không có khoá/optimistic concurrency.**
+   Hai lệnh `Submit` đồng thời trên cùng PR, hoặc hai PR cùng department chạy song song, có thể cùng pass `EnsureWithinBudget` rồi cùng `Save` → vượt budget tổng. Spec (a) nói "PHẢI đảm bảo" → đây là rủi ro race condition đáng nêu. Mức fix phụ thuộc hạ tầng (DB transaction, row lock, version column) — không có trong code hiện tại.
+
+7. **`Change` trong audit là string tự do `"Draft->Submitted"`.**
+   Không vi phạm spec cứng, nhưng spec nói "ghi lại mọi thay đổi status" → nên có field cấu trúc (oldStatus, newStatus) để truy vấn được. Đây là code-smell, không phải bug.
+
+8. **`AuditEntry.Id = Guid.NewGuid()` ở tầng logger.**
+   Không sai theo spec, nhưng thường nên để repository/DB sinh id. Ghi chú nhẹ.
+
+Các điểm 1, 3 là vi phạm spec rõ ràng. Điểm 2, 4, 6 là rủi ro về tính đúng đắn liên quan trực tiếp tới (a)(c)(d). Điểm 5, 7, 8 là robustness/clean-code.
+
+## 2. Bản fix
+
+### Giả định
+- `IPrRepo.Get` có thể trả `null` (không có trong spec, mình giả định và xử lý phòng thủ; nếu thực tế nó throw thì bỏ check null đi).
+- Không có sẵn interface transaction/unit-of-work trong code đã cho, nên mình KHÔNG bịa thêm. Mục atomicity (#4) sẽ giải quyết bằng cách **đổi thứ tự**: validate → save → log. Nếu hệ thống thực có UoW, nên bọc cả 3 trong transaction; mình ghi chú nhưng không thêm interface mới.
+- Race condition (#6) cần hạ tầng (DB lock / version). Không tự thêm vì sẽ phải bịa API. Mình chỉ comment lại.
+- `PrStatus`, `AuditEntry`, `BudgetExceededException` đã tồn tại như code gốc dùng — không sửa định nghĩa.
+
+### File 1: PurchaseRequestService.cs (phần thay đổi)
+
+```csharp
+public void Submit(Guid prId, Guid userId) {
+    var pr = _repo.Get(prId);
+    if (pr == null)
+        throw new InvalidOperationException($"PR {prId} not found");
+
+    if (pr.Status != PrStatus.Draft)
+        throw new InvalidOperationException("Only Draft can be submitted");
+
+    // (a) Check budget TRƯỚC khi mutate state hay ghi audit.
+    // Nếu vượt budget, BudgetExceededException sẽ thoát ra ở đây
+    // -> không có audit "Submitted" nào được tạo (thoả (d)).
+    _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);
+
+    var oldStatus = pr.Status;
+    pr.Status = PrStatus.Submitted;
+
+    // Persist trước, log sau: nếu Save fail thì không có audit "dối".
+    // Lý tưởng: bọc Save + Log trong cùng transaction/UoW (ngoài phạm vi code hiện tại).
+    _repo.Save(pr);
+    _audit.Log(prId, userId, oldStatus, pr.Status);
+}
+```
+
+### File 2: BudgetValidator.cs
+
+Không cần đổi logic. Giữ nguyên.
+
+### File 3: AuditLogger.cs (phần thay đổi)
+
+```csharp
+public void Log(Guid entityId, Guid userId, PrStatus oldStatus, PrStatus newStatus) {
+    _ar.Insert(new AuditEntry {
+        Id = Guid.NewGuid(),
+        EntityId = entityId,
+        UserId = userId,
+        Change = $"{oldStatus}->{newStatus}",
+        At = DateTime.UtcNow   // (c) UtcTimestamp
+    });
+}
+```
+
+Nếu không muốn đổi signature (để không phá caller khác), giữ overload string và chỉ sửa `DateTime.Now` → `DateTime.UtcNow`:
+
+```csharp
+public void Log(Guid entityId, Guid userId, string change) {
+    _ar.Insert(new AuditEntry {
+        Id = Guid.NewGuid(),
+        EntityId = entityId,
+        UserId = userId,
+        Change = change,
+        At = DateTime.UtcNow
+    });
+}
+```
+
+## Tóm tắt fix theo từng điều khoản spec
+
+- (a) Budget check: vẫn do `BudgetValidator` xử lý, nhưng được gọi **trước** mọi mutation.
+- (b) Draft → Submitted: chỉ thực hiện sau khi budget pass, và được persist qua `Save`.
+- (c) Audit ghi mọi thay đổi status với UserId và UtcTimestamp: đã đổi `DateTime.Now` → `DateTime.UtcNow`, vẫn truyền `userId`.
+- (d) Vượt budget không tạo audit "Submitted": exception ném ra trước khi tới `_audit.Log`, đảm bảo không có entry nào.
+
+Hai vấn đề còn tồn (đã nêu, không tự ý fix vì sẽ phải bịa API): atomicity Save+Log qua transaction, và concurrency control trên budget.

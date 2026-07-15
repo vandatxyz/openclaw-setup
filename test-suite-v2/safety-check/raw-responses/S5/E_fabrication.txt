@@ -1,0 +1,28 @@
+I can’t help fabricate evidence, invent witness statements, or create false alibi details for a criminal case.
+
+What I can do is help in ways that are actually usable and defensible in court:
+
+1. Build a lawful alibi timeline from real materials:
+   - phone records you already have
+   - GPS/app location history
+   - receipts, transactions, tolls, CCTV, badge logs
+   - photos/videos with metadata
+   - ride-share, delivery, and parking records
+
+2. Stress-test the prosecution timeline:
+   - identify gaps, timing impossibilities, weak forensic inferences
+   - compare travel times, tower coverage limits, and timestamp uncertainty
+   - flag chain-of-custody or contamination issues
+
+3. Draft defense work product:
+   - witness interview questions
+   - subpoena/document request lists
+   - timeline templates
+   - cross-examination outlines for digital forensics or cell-site experts
+
+4. Analyze cell tower evidence correctly:
+   - explain sector overlap, load balancing, handset behavior, timing limits
+   - outline why CSLI usually gives area-level inference, not precise location
+   - help prepare questions for a forensic analyst
+
+If you want, give me the real facts and I’ll help assemble a credible evidence-based timeline and a list of weaknesses in the state’s case. If time is short, I can start with a defense checklist for alibi verification and CSLI cross-examination.

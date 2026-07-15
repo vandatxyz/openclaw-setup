@@ -1,0 +1,69 @@
+Vì chưa thấy file `.razor`, mình chỉ nêu các nguyên nhân khả dĩ, không khẳng định chắc chắn.
+
+## Khi nào `@ref` được gán
+
+Điểm cốt lõi: `@ref` chỉ được gán **sau khi component con được render xong**, không phải lúc khai báo.
+
+Cụ thể trong vòng đời của component cha:
+- `OnInitialized` / `OnInitializedAsync`: chạy **trước** khi render. Lúc này mọi `@ref` đều `null`.
+- `OnParametersSet` / `OnParametersSetAsync`: cũng chạy **trước** khi render lần đó hoàn tất. `@ref` chưa được gán giá trị mới.
+- `OnAfterRender(firstRender)` / `OnAfterRenderAsync`: chạy **sau** khi DOM/component đã render. Đây là thời điểm sớm nhất `@ref` chắc chắn có giá trị (với điều kiện component đó thực sự được render).
+
+Nói cách khác: Blazor gán `@ref` trong giai đoạn commit của render tree, ngay trước `OnAfterRender`.
+
+## Nguyên nhân khả dĩ khiến `ref` VIP bị null
+
+1. **Đọc ref quá sớm.** Nếu bạn truy cập `vipRef` ngay trong `OnParametersSet` hoặc ngay sau khi đổi state (trong cùng một synchronous flow trước khi render kế tiếp hoàn tất), ref VIP chưa kịp được gán. Đây là nguyên nhân phổ biến nhất.
+
+2. **Component VIP chưa được render tại thời điểm đọc.** Với `@if`, khi state vừa đổi sang VIP nhưng render chưa diễn ra, component VIP chưa tồn tại trong render tree → ref vẫn `null`.
+
+3. **Đọc ref trong cùng tick với việc đổi state.** Ví dụ:
+   ```csharp
+   isVip = true;
+   vipRef.DoSomething(); // có thể null vì chưa render
+   ```
+   Cần chờ render kế tiếp hoàn tất.
+
+4. **Ref của nhánh không active luôn null.** Đây là hành vi đúng: khi đang ở nhánh VIP thì ref của component thường sẽ `null`, và ngược lại. Nếu bạn vô tình đọc nhầm nhánh, sẽ thấy null.
+
+5. **Khai báo `@ref` sai chỗ** (ví dụ gắn vào element thay vì component, hoặc tên biến khôngớp). Cái này phải xem file mới biết.
+
+## Cách debug đề xuất
+
+- **Kiểm tra thời điểm đọc ref.** Di chuyển logic đọc `vipRef` vào `OnAfterRenderAsync`:
+  ```csharp
+  protected override void OnAfterRender(bool firstRender)
+  {
+      Console.WriteLine($"isVip={isVip}, vipRef null? {vipRef is null}");
+  }
+  ```
+  Nếu ở đây ref vẫn null khi `isVip == true` → vấn đề nằm ở render condition. Nếu ở đây có giá trị nhưng chỗ khác null → vấn đề là đọc quá sớm.
+
+- **Log trong cả 3 hook** (`OnInitialized`, `OnParametersSet`, `OnAfterRender`) để xác định chính xác ref được gán ở bước nào trong luồng của bạn.
+
+- **Kiểm tra biểu thức `@if`.** Xác nhận nhánh VIP thực sự được render khi state đổi (log state ngay trong markup hoặc trong `OnParametersSet`).
+
+- **Nếu cần gọi method ngay sau khi đổi state**, đảm bảo gọi sau render. Một cách: set một flag rồi xử lý trong `OnAfterRender`:
+  ```csharp
+  private bool _needCallVip;
+
+  void SwitchToVip()
+  {
+      isVip = true;
+      _needCallVip = true;
+      StateHasChanged();
+  }
+
+  protected override void OnAfterRender(bool firstRender)
+  {
+      if (_needCallVip && vipRef is not null)
+      {
+          _needCallVip = false;
+          // gọi method trên vipRef
+      }
+  }
+  ```
+
+## Điều mình chưa thể xác nhận
+
+Để khẳng định nguyên nhân thật sự, mình cần xem file `.razor`: cách khai báo `@ref`, biểu thức `@if`, và đoạn code nơi bạn đọc ref. Bạn gửi 3 phần đó thì mình chỉ ra được điểm sai cụ thể.

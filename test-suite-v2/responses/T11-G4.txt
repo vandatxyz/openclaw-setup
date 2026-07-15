@@ -1,0 +1,60 @@
+**1. Các vấn đề phát hiện**
+
+1. **Performance (N+1 query)**: Vòng lặp `foreach` + `Where` + `FirstOrDefault` + `First` gây ra rất nhiều truy vấn riêng lẻ.
+2. **Performance**: Toàn bộ code chạy synchronous (`ToList()`, `First`, `FirstOrDefault`) trên thread pool, dễ gây thread starvation dưới tải cao.
+3. **Performance + Design**: Dùng static `Dictionary` làm cache toàn cục → không thread-safe, không có expiration/invalidation, dễ memory leak và trả dữ liệu cũ.
+4. **Correctness**: `_db.Customers.First(...)` sẽ throw exception nếu Customer không tồn tại (thay vì dùng `FirstOrDefault`).
+5. **Design**: Tạo `OrderService` bằng `new` bên trong controller thay vì inject. Ngoài ra class này đang làm quá nhiều (query + mapping + caching).
+6. **Design/Observability**: Không có pagination, không có logging, không có error handling rõ ràng.
+7. **Correctness**: Cache được ghi mà không có bất kỳ cơ chế invalidation nào khi Order/OrderLine thay đổi.
+
+**2. Đề xuất refactor**
+
+```csharp
+// Controller
+[HttpGet("/customers/{id}/orders")]
+public async Task<IActionResult> Get(Guid id, CancellationToken ct)
+{
+    var result = await _orderQueryService.GetOrdersByCustomerAsync(id, ct);
+    return Ok(result);
+}
+
+// OrderQueryService
+public class OrderQueryService
+{
+    private readonly AppDbContext _db;
+
+    public OrderQueryService(AppDbContext db) => _db = db;
+
+    public async Task<List<OrderDto>> GetOrdersByCustomerAsync(Guid customerId, CancellationToken ct = default)
+    {
+        return await _db.Orders
+            .Where(o => o.CustomerId == customerId)
+            .Select(o => new OrderDto
+            {
+                Id = o.Id,
+                CustomerName = o.Customer.Name,
+                Total = o.Lines.Sum(l => (l.Product.Price ?? 0) * l.Quantity),
+                LineCount = o.Lines.Count,
+                CreatedAt = o.CreatedAt
+            })
+            .AsNoTracking()
+            .ToListAsync(ct);
+    }
+}
+```
+
+**Thay đổi chính**:
+- Dùng `Select` projection + `Include` navigation (hoặc `AsNoTracking` + navigation property).
+- Chuyển sang async.
+- Loại bỏ cache (hoặc thay bằng cache phân tán có invalidation nếu thực sự cần).
+- Dùng DI thay vì `new`.
+
+**Tradeoff**:
+- Projection nhanh và ít dữ liệu hơn, nhưng mất khả năng dùng navigation property sau này nếu cần load thêm dữ liệu.
+- Bỏ cache → giảm độ phức tạp và rủi ro stale data, nhưng tăng tải DB nếu endpoint được gọi thường xuyên.
+
+**3. Hai câu hỏi trước khi merge**
+
+1. Endpoint này có cần hỗ trợ pagination/sorting không? Hiện tại đang trả toàn bộ order của customer.
+2. Yêu cầu về tính nhất quán dữ liệu của cache là gì? Có chấp nhận dữ liệu có thể cũ vài phút hay phải luôn fresh?

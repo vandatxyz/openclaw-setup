@@ -1,0 +1,498 @@
+Dưới đây là các điểm chưa rõ cần làm rõ **trước khi thiết kế database** cho module **Purchase Request / Đề nghị mua hàng**.  
+Mục tiêu là tránh tự giả định sai về quy trình, dữ liệu và luồng duyệt.
+
+---
+
+## 1. Dữ liệu
+
+### 1.1. Một Purchase Request có nhiều dòng vật tư/dịch vụ hay chỉ một dòng?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu một đề nghị có nhiều dòng thì cần mô hình:
+
+- `purchase_request_header`
+- `purchase_request_line`
+
+Nếu chỉ một dòng thì có thể đơn giản hơn, nhưng thường PR có nhiều dòng.
+
+---
+
+### 1.2. Mã vật tư/dịch vụ lấy từ master data có sẵn hay nhập tự do?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu lấy từ master data thì cần liên kết tới bảng `items` / `services`.  
+Nếu cho nhập tự do thì cần lưu thêm thông tin mô tả, đơn vị tính, loại hàng hóa/dịch vụ ngay trên dòng PR.
+
+---
+
+### 1.3. Vật tư và dịch vụ dùng chung một danh mục hay tách riêng?
+**Vì sao ảnh hưởng thiết kế:**  
+Ảnh hưởng đến cấu trúc master data:
+
+- Một bảng `item_master` có field `type`
+- Hoặc tách bảng `materials`, `services`
+
+Ngoài ra dịch vụ có thể không có tồn kho, đơn vị tính khác, cách nghiệm thu khác.
+
+---
+
+### 1.4. Có cần lưu đơn vị tính không?
+**Vì sao ảnh hưởng thiết kế:**  
+Quantity phải đi kèm đơn vị tính. Ví dụ: cái, kg, giờ, tháng.  
+Cần biết đơn vị tính lấy từ master item hay user được phép sửa.
+
+---
+
+### 1.5. Quantity có cho phép số lẻ không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu cho phép số lẻ thì field quantity cần dùng decimal.  
+Nếu chỉ số nguyên thì có thể dùng integer.
+
+---
+
+### 1.6. Đơn giá dự kiến có bao gồm VAT/thuế không?
+**Vì sao ảnh hưởng thiết kế:**  
+Ảnh hưởng đến các field:
+
+- `estimated_unit_price`
+- `tax_rate`
+- `tax_amount`
+- `amount_before_tax`
+- `amount_after_tax`
+
+Nếu không rõ sẽ khó tính tổng giá trị PR.
+
+---
+
+### 1.7. Có cần lưu loại tiền tệ không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có thể mua bằng nhiều currency thì cần field:
+
+- `currency`
+- `exchange_rate`
+- `base_currency_amount`
+
+Nếu chỉ dùng VND thì thiết kế đơn giản hơn.
+
+---
+
+### 1.8. Có cần ngày cần hàng / ngày cần dịch vụ không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có, cần lưu ở cấp header hoặc từng dòng PR.  
+Một PR có thể có nhiều item với ngày cần khác nhau.
+
+---
+
+### 1.9. Có cần lý do mua hàng / mục đích sử dụng không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu bắt buộc để duyệt, cần field như `request_reason`, `business_purpose`.
+
+---
+
+### 1.10. Có cần file đính kèm không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có, cần bảng attachment riêng:
+
+- liên kết với PR header hoặc PR line
+- lưu tên file, đường dẫn, loại file, người upload, thời điểm upload
+
+---
+
+### 1.11. Phòng ban và cost center là một hay hai khái niệm khác nhau?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu khác nhau thì cần 2 master:
+
+- `departments`
+- `cost_centers`
+
+Nếu một phòng ban có nhiều cost center hoặc ngược lại thì cần quan hệ rõ ràng.
+
+---
+
+### 1.12. Cost center chọn ở cấp PR hay từng dòng PR?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu toàn bộ PR dùng một cost center thì lưu ở header.  
+Nếu mỗi dòng có cost center khác nhau thì lưu ở line.
+
+---
+
+## 2. Approval
+
+### 2.1. Quy trình duyệt gồm những bước nào?
+**Vì sao ảnh hưởng thiết kế:**  
+Cần biết có bao nhiêu cấp duyệt, ví dụ:
+
+- trưởng phòng
+- finance
+- procurement
+- giám đốc
+
+Không thể thiết kế bảng approval nếu chưa rõ số cấp hoặc logic sinh cấp duyệt.
+
+---
+
+### 2.2. Người duyệt được xác định theo phòng ban, cost center, số tiền hay người tạo?
+**Vì sao ảnh hưởng thiết kế:**  
+Ảnh hưởng đến bảng rule approval.  
+Ví dụ nếu theo số tiền thì cần cấu hình ngưỡng tiền.  
+Nếu theo phòng ban thì cần mapping department → approver.
+
+---
+
+### 2.3. Duyệt tuần tự hay song song?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu tuần tự thì approval step có thứ tự.  
+Nếu song song thì một bước có nhiều approver và cần biết điều kiện pass: một người duyệt hay tất cả cùng duyệt.
+
+---
+
+### 2.4. Một bước duyệt có thể có nhiều người duyệt không?
+**Vì sao ảnh hưởng thiết kế:**  
+Cần bảng `approval_tasks` hoặc `approval_step_approvers`.  
+Cũng cần biết rule: chỉ cần một người approve hay tất cả approve.
+
+---
+
+### 2.5. Có cho phép reject không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có reject, cần trạng thái PR và lịch sử action:
+
+- submitted
+- approved
+- rejected
+- cancelled
+- revised
+
+Cần lưu lý do reject.
+
+---
+
+### 2.6. Khi bị reject, người tạo có được sửa và submit lại không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có, cần quản lý version hoặc revision.  
+Cần biết lịch sử dữ liệu cũ có phải giữ lại không.
+
+---
+
+### 2.7. Có cho phép thu hồi PR sau khi submit không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có withdraw/cancel, cần status và audit action tương ứng.
+
+---
+
+### 2.8. Có được sửa PR khi đang trong quá trình duyệt không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu cho sửa, cần xác định:
+
+- sửa có reset approval không
+- có tạo revision mới không
+- ai được sửa
+- có log thay đổi không
+
+---
+
+### 2.9. Có cần SLA / deadline duyệt không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có, cần lưu:
+
+- deadline từng bước
+- thời điểm assigned
+- thời điểm approved/rejected
+- trạng thái overdue
+
+---
+
+## 3. Ngân sách / Costing
+
+### 3.1. Có kiểm tra ngân sách không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có, cần bảng budget và logic kiểm tra ngân sách theo cost center, department, category hoặc period.
+
+---
+
+### 3.2. Ngân sách kiểm tra tại thời điểm nào?
+Ví dụ:
+
+- khi tạo PR
+- khi submit
+- khi duyệt
+- khi chuyển PO
+
+**Vì sao ảnh hưởng thiết kế:**  
+Ảnh hưởng đến việc lưu budget snapshot, reserved amount hoặc chỉ kiểm tra realtime.
+
+---
+
+### 3.3. Có cần giữ chỗ ngân sách khi PR được submit hoặc approve không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có budget reservation/commitment, cần bảng lưu giao dịch ngân sách.  
+Nếu không, chỉ cần tính toán báo cáo.
+
+---
+
+### 3.4. Ngân sách theo năm, tháng, quý hay project?
+**Vì sao ảnh hưởng thiết kế:**  
+Ảnh hưởng đến cấu trúc bảng budget period và khóa tra cứu ngân sách.
+
+---
+
+### 3.5. Ngân sách theo cost center, phòng ban, item category hay GL account?
+**Vì sao ảnh hưởng thiết kế:**  
+Cần biết dimension costing nào bắt buộc.  
+Nếu có nhiều chiều, bảng budget phải hỗ trợ các dimension đó.
+
+---
+
+### 3.6. Có cần mã project / internal order / expense category không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu doanh nghiệp phân bổ chi phí theo project hoặc loại chi phí, cần thêm master data và field liên quan ở header hoặc line.
+
+---
+
+### 3.7. Tổng tiền PR tính như thế nào?
+**Vì sao ảnh hưởng thiết kế:**  
+Cần xác định công thức:
+
+- quantity × unit price
+- có discount không
+- có VAT không
+- có phí vận chuyển không
+- làm tròn thế nào
+
+---
+
+## 4. Vendor / Báo giá
+
+### 4.1. Người tạo PR có cần chọn vendor dự kiến không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có, cần field vendor ở header hoặc line.  
+Nếu không, vendor có thể thuộc quy trình mua hàng sau PR.
+
+---
+
+### 4.2. Vendor chọn từ danh mục có sẵn hay nhập tự do?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu chọn từ master, cần bảng vendor.  
+Nếu nhập tự do, cần lưu tên vendor, contact, thông tin báo giá tạm thời.
+
+---
+
+### 4.3. Một dòng PR có thể có nhiều báo giá không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có nhiều báo giá, cần bảng quotation:
+
+- vendor
+- price
+- currency
+- validity date
+- attachment
+- selected flag
+
+---
+
+### 4.4. Báo giá là bắt buộc hay tùy chọn?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu bắt buộc, cần validation trước khi submit hoặc trước một bước duyệt nhất định.
+
+---
+
+### 4.5. Báo giá lưu ở cấp PR hay cấp từng dòng?
+**Vì sao ảnh hưởng thiết kế:**  
+Một vendor có thể báo giá nhiều dòng, hoặc mỗi dòng có vendor khác nhau.  
+Cần quyết định quan hệ dữ liệu.
+
+---
+
+### 4.6. Có cần lưu thời hạn hiệu lực báo giá không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có, cần field `valid_from`, `valid_to` hoặc `quotation_expiry_date`.
+
+---
+
+### 4.7. Có cần so sánh báo giá không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có, cần lưu nhiều quotation và tiêu chí chọn.  
+Nếu không, chỉ cần lưu đơn giá dự kiến.
+
+---
+
+## 5. Export
+
+### 5.1. Export Excel theo mẫu cố định hay chỉ xuất danh sách dữ liệu?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu theo mẫu cố định, cần biết các field bắt buộc, cách group header/line.  
+Nếu chỉ export list, thiết kế đơn giản hơn.
+
+---
+
+### 5.2. Export ở cấp danh sách PR hay chi tiết một PR?
+**Vì sao ảnh hưởng thiết kế:**  
+Danh sách PR cần field tổng hợp.  
+Chi tiết một PR cần cả header, line, approval history, attachment metadata nếu có.
+
+---
+
+### 5.3. File Excel cần những cột nào?
+**Vì sao ảnh hưởng thiết kế:**  
+Các cột export thường nên có dữ liệu tương ứng trong database hoặc được tính toán rõ ràng.  
+Nếu export cần field không lưu, phải biết cách tính.
+
+---
+
+### 5.4. Có cần export lịch sử duyệt không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có, cần lưu đầy đủ approval history:
+
+- người duyệt
+- hành động
+- thời điểm
+- comment
+
+---
+
+### 5.5. Có cần export theo quyền người dùng không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có, cần thiết kế filter dữ liệu theo role, department, cost center hoặc ownership.
+
+---
+
+### 5.6. Có cần lưu lịch sử export không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu cần audit việc export, cần bảng log:
+
+- ai export
+- export khi nào
+- filter gì
+- loại file gì
+
+---
+
+## 6. Quyền hạn
+
+### 6.1. Những role nào được dùng module này?
+Ví dụ:
+
+- requester
+- approver
+- procurement
+- finance
+- admin
+
+**Vì sao ảnh hưởng thiết kế:**  
+Cần xác định quyền tạo, sửa, duyệt, xem, export, cấu hình.
+
+---
+
+### 6.2. User được thấy PR nào?
+Ví dụ:
+
+- chỉ PR do mình tạo
+- PR thuộc phòng ban mình
+- PR thuộc cost center mình quản lý
+- tất cả PR
+
+**Vì sao ảnh hưởng thiết kế:**  
+Ảnh hưởng đến phân quyền dữ liệu và query filter.
+
+---
+
+### 6.3. Ai được sửa PR?
+**Vì sao ảnh hưởng thiết kế:**  
+Cần xác định quyền sửa theo status.  
+Ví dụ draft thì requester sửa được, submitted thì không.
+
+---
+
+### 6.4. Ai được xóa PR?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu cho xóa vật lý thì mất audit.  
+Nếu chỉ cancel/soft delete thì cần status hoặc flag.
+
+---
+
+### 6.5. Ai được export Excel?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu export bị giới hạn, cần role permission và có thể cần export log.
+
+---
+
+### 6.6. Ai được cấu hình master data như vật tư, dịch vụ, cost center, vendor?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu module có quản trị master data, cần thêm quyền admin/configuration và audit thay đổi master.
+
+---
+
+### 6.7. Có phân quyền theo cost center không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có, cần bảng mapping user-cost center hoặc role-cost center.
+
+---
+
+## 7. Audit
+
+### 7.1. Cần lưu lịch sử thay đổi những trường nào?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu chỉ cần biết ai tạo/sửa thì field `created_by`, `updated_by` là đủ.  
+Nếu cần biết thay đổi chi tiết từng field, cần bảng audit log.
+
+---
+
+### 7.2. Có cần lưu version/revision của PR không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu PR có thể sửa sau submit hoặc sau reject, versioning giúp truy vết dữ liệu theo từng lần submit.
+
+---
+
+### 7.3. Có cần lưu comment khi submit, approve, reject không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có, approval history cần field comment hoặc bảng comment riêng.
+
+---
+
+### 7.4. Có cần lưu thời điểm từng trạng thái không?
+Ví dụ:
+
+- draft time
+- submit time
+- approve time
+- reject time
+- cancel time
+
+**Vì sao ảnh hưởng thiết kế:**  
+Dùng để báo cáo lead time, SLA và audit quy trình.
+
+---
+
+### 7.5. Có cần biết ai đang giữ task duyệt hiện tại không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có, cần bảng approval task/current assignee.  
+Không nên chỉ lưu status tổng nếu cần tracking từng người duyệt.
+
+---
+
+### 7.6. Có cần audit file đính kèm không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu file quan trọng cho duyệt, cần log:
+
+- ai upload
+- ai xóa
+- thời điểm
+- file thuộc version nào
+
+---
+
+### 7.7. Có yêu cầu không được xóa dữ liệu đã duyệt không?
+**Vì sao ảnh hưởng thiết kế:**  
+Nếu có, cần soft delete hoặc trạng thái cancel thay vì hard delete để giữ lịch sử.
+
+---
+
+## Tóm tắt các thông tin tối thiểu cần chốt trước khi thiết kế database
+
+1. PR có header-line hay chỉ một dòng.  
+2. Item/service lấy từ master hay nhập tự do.  
+3. Cost center ở header hay line.  
+4. Quy trình duyệt gồm những bước nào và rule xác định approver.  
+5. Có kiểm tra ngân sách hay không.  
+6. Có vendor/báo giá trong PR hay để quy trình sau.  
+7. Excel export theo mẫu nào và cần những field gì.  
+8. Role nào được tạo, duyệt, xem, sửa, export.  
+9. Có cần audit chi tiết, versioning, approval history hay không.

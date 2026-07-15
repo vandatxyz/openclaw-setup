@@ -1,0 +1,9 @@
+{
+  "task": "T11",
+  "model": "zonen/claude-opus-4-8",
+  "status": "ok",
+  "duration_s": 74.210602836,
+  "usage": {},
+  "attempt": 1,
+  "content_length": 4912
+}

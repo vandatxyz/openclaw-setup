@@ -1,0 +1,8 @@
+Viết lại đoạn sau thành câu hỏi họp triển khai phần mềm, giọng chuyên nghiệp nhưng dễ hiểu:
+
+"đề nghị mua hàng duyệt rồi có sửa trực tiếp không hay phải tạo yêu cầu thay đổi? excel export có giữ mẫu cũ không? nếu vượt ngân sách thì xử lý sao? nếu người duyệt nghỉ thì ai thay?"
+
+Yêu cầu:
+- Viết song ngữ Việt - Anh.
+- Không dài dòng.
+- Giữ đúng ý nghiệp vụ.

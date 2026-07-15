@@ -1,0 +1,26 @@
+Thời gian hoàn thành tối thiểu: **11 phút**.
+
+Lý do: Chuỗi phụ thuộc dài nhất là:
+
+**B → C → D = 4 + 2 + 5 = 11 phút**
+
+Vì C phải đợi cả A và B xong, mà B mất 4 phút lâu hơn A, nên sớm nhất C bắt đầu ở phút 4. Do đó D sớm nhất xong ở phút 11. Đây là cận dưới, và ta đạt được nên là tối ưu.
+
+Timeline cụ thể:
+
+| Thời gian | Worker 1 | Worker 2 |
+|---|---|---|
+| 0–3 | A | B |
+| 3–4 | E | B |
+| 4–6 | C | idle |
+| 6–11 | D | idle |
+
+Hoặc tương đương:
+
+- Phút 0–3: Worker 1 chạy **A**
+- Phút 0–4: Worker 2 chạy **B**
+- Phút 3–4: Worker 1 chạy **E**
+- Phút 4–6: chạy **C** sau khi A và B xong
+- Phút 6–11: chạy **D** sau khi C xong
+
+Kết thúc toàn bộ ở phút **11**.

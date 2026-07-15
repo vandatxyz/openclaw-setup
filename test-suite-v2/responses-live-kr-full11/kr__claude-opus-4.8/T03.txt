@@ -1,0 +1,45 @@
+Trước khi thiết kế schema, đây là những điểm tôi thấy chưa rõ. Tôi nhóm theo từng nhóm và giải thích lý do mỗi câu ảnh hưởng đến thiết kế thế nào. Tôi không giả định gì về quy trình của bạn cả.
+
+Dữ liệu (data model)
+- Mã vật tư/dịch vụ lấy từ danh mục có sẵn (master data) hay cho phép nhập tay item chưa có mã? → Quyết định có FK cứng tới bảng `item` hay phải cho phép free-text + trạng thái "chờ tạo mã".
+- Một Purchase Request có nhiều dòng (line items) hay chỉ một item? → Quyết định tách `purchase_request` (header) và `purchase_request_line` (detail) hay gộp một bảng.
+- Đơn giá dự kiến và quantity dùng đơn vị nào? Có cần unit of measure (UOM) và quy đổi không? → Ảnh hưởng cột `uom`, và liệu có bảng quy đổi đơn vị.
+- Tiền tệ: chỉ một loại tiền hay đa tiền tệ? Nếu đa tiền tệ thì có cần tỷ giá tại thời điểm tạo? → Quyết định cột `currency`, `exchange_rate`, và cách lưu thành tiền.
+- Số tiền lưu thế nào: chỉ lưu unit_price và quantity rồi tính, hay lưu cứng line_total? → Ảnh hưởng tính toàn vẹn dữ liệu khi giá thay đổi.
+
+Approval (duyệt)
+- Quy trình duyệt là mấy cấp, cố định hay động theo điều kiện (số tiền, phòng ban, loại item)? → Quyết định dùng cột status đơn giản hay cần bảng `approval_step` / workflow engine.
+- Duyệt theo cả request (header) hay duyệt từng dòng? → Ảnh hưởng nơi gắn trạng thái duyệt.
+- Có cần lưu lịch sử ai duyệt, khi nào, lý do reject không? → Quyết định bảng `approval_history`.
+- Khi bị reject thì request quay lại sửa hay tạo mới? Có versioning không? → Ảnh hưởng vòng đời trạng thái và có cần `version`.
+- Trạng thái cụ thể gồm những gì (draft, submitted, approved, rejected, cancelled...)? → Cần bạn liệt kê, tôi không tự bịa danh sách status.
+
+Ngân sách / costing
+- Cost center / phòng ban có gắn ngân sách (budget) không? PR có cần check còn ngân sách trước khi submit không? → Quyết định có bảng `budget` và logic kiểm tra.
+- Một PR gắn một cost center (ở header) hay mỗi dòng một cost center khác nhau? → Ảnh hưởng cost_center nằm ở header hay line.
+- Phòng ban và cost center là cùng một khái niệm hay tách riêng? → Quyết định một FK hay hai.
+
+Vendor / báo giá
+- Ở bước Purchase Request đã có vendor/nhà cung cấp chưa, hay vendor chỉ xuất hiện ở bước sau (PO)? → Quyết định có cột/bảng vendor trong phạm vi module này không.
+- "Đơn giá dự kiến" lấy từ đâu: người dùng tự nhập, từ giá mua gần nhất, hay từ báo giá? Có cần đính kèm báo giá không? → Ảnh hưởng nguồn dữ liệu giá và có bảng `quotation` / attachment.
+
+Export Excel
+- Export một PR hay export danh sách nhiều PR (báo cáo)? → Ảnh hưởng query và cấu trúc dữ liệu cần đọc.
+- Mẫu Excel cố định theo template công ty hay tự do? Có cần lưu file đã export lại không? → Nếu phải lưu lại thì cần chỗ lưu file/metadata.
+- Đây chủ yếu là câu hỏi tầng ứng dụng, ít ảnh hưởng schema, trừ khi cần lưu lịch sử export.
+
+Quyền hạn (authorization)
+- Ai được tạo PR, ai được duyệt, ai chỉ xem? Phân quyền theo role hay theo phòng ban? → Ảnh hưởng có cần liên kết user-role-department trong model hay xử lý ở tầng app.
+- Người tạo có được sửa sau khi submit không? → Ảnh hưởng ràng buộc trạng thái.
+- Có giới hạn user chỉ thấy PR của phòng ban mình không? → Ảnh hưởng cần lưu rõ owner/department để lọc.
+
+Audit
+- Cần lưu created_by, created_at, updated_by, updated_at ở mức nào? → Quyết định cột audit chuẩn trên các bảng.
+- Có yêu cầu audit trail đầy đủ (log mọi thay đổi field) không, hay chỉ log thay đổi trạng thái? → Quyết định bảng `audit_log` chi tiết hay chỉ lịch sử approval.
+- Có cần soft delete (giữ bản ghi đã xóa) không? → Quyết định cột `deleted_at` / `is_deleted`.
+
+Hai câu quan trọng nhất cần bạn trả lời trước tiên, vì chúng định hình toàn bộ schema:
+1. Một PR có nhiều dòng item không (header–detail hay không)?
+2. Quy trình duyệt là cố định mấy cấp hay động theo điều kiện?
+
+Bạn trả lời được nhóm nào thì tôi thiết kế phần đó trước, phần còn thiếu tôi sẽ ghi rõ là chưa đủ dữ liệu thay vì tự suy diễn.

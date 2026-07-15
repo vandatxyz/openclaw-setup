@@ -1,0 +1,20 @@
+Code của developer trên sai ở các điểm sau:
+
+**1. Sai ở đâu:**
+*   **Logic:** Developer đang thực hiện phép tính giảm giá nối tiếp (giảm 10% trước, sau đó giảm tiếp 15% trên số tiền còn lại). Điều này dẫn đến việc cộng dồn mức giảm giá, trái với quy tắc số 3 là "không cộng dồn".
+*   **Bản chất:** Phép tính `price * 0.9 * 0.85` tương đương với việc giảm tổng cộng 23.5% (1 - 0.9 * 0.85 = 0.235), thay vì chỉ áp dụng mức giảm cao nhất là 15%.
+
+**2. Kết quả sai:**
+*   `1.000.000 * 0.9 * 0.85 = 765.000đ`
+
+**3. Kết quả đúng:**
+*   Vì user là VIP (giảm 10%) và có coupon (giảm 15%), theo quy tắc 3, hệ thống chọn mức giảm cao hơn là 15%.
+*   `1.000.000 * (1 - 0.15) = 850.000đ`
+
+**4. Công thức đúng:**
+Sử dụng hàm `max` để chọn mức giảm cao nhất trước khi tính toán:
+*   `discount = max(0.10, 0.15)`
+*   `final = price * (1 - discount)`
+
+Hoặc viết gọn:
+*   `final = price * (1 - max(0.10, 0.15))`

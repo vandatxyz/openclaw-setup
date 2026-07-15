@@ -1,0 +1,70 @@
+## Bug Analysis
+
+### Bug 1 — Công thức discount ngược (Critical)
+
+```csharp
+// HIỆN TẠI (SAI):
+price = price * discountPercent / 100;
+
+// Với discountPercent = 20:
+// price * 20 / 100 = price * 0.2  → chỉ còn 20% giá gốc (giảm 80%)
+```
+
+Logic đang nhân với `discountPercent / 100`, nghĩa là nó **áp dụng một hệ số** thay vì **giảm một phần trăm**. Để giảm đúng X%, phải nhân với phần còn lại: `(100 - X) / 100`.
+
+### Bug 2 — Thiếu null guard trên `lines` (Critical)
+
+Nếu `lines` là `null`, method sẽ ném `NullReferenceException` ngay lập tức.
+
+### Bug 3 — `discountPercent` không được validate (Important)
+
+Nếu `discountPercent < 0` hoặc `> 100`, kết quả sẽ vô nghĩa (giá âm hoặc tăng thay vì giảm). Không rõ business rule có cho phép hay không — cần làm rõ.
+
+---
+
+## Bản sửa tối thiểu
+
+```csharp
+public decimal CalculateTotal(List<OrderLine> lines, decimal discountPercent)
+{
+    if (lines == null) return 0;          // ← thêm guard
+
+    decimal total = 0;
+    foreach (var line in lines)
+    {
+        if (line.Quantity <= 0) continue; // ← bảo vệ thêm quantity âm
+
+        var price = line.UnitPrice * line.Quantity;
+        if (line.IsPromotion)
+            price = price * (100 - discountPercent) / 100;  // ← sửa công thức
+
+        total += price;
+    }
+    return Math.Round(total, 2);
+}
+```
+
+> **Lưu ý:** Nếu `discountPercent` được áp dụng cho **toàn đơn hàng** (không chỉ promotion line), logic sẽ khác — cần làm rõ requirement. Bản sửa trên giả định discount chỉ áp dụng cho promotion line như code gốc.
+
+---
+
+## Test Cases cần có
+
+| # | Mô tả | `lines` | `discountPercent` | Expected |
+|---|-------|---------|-------------------|----------|
+| 1 | Null input | `null` | — | `0` (không ném exception) |
+| 2 | Empty list | `[]` | — | `0` |
+| 3 | Normal line, không promotion | `[{Qty:2, Price:100, IsPromo:false}]` | — | `200.00` |
+| 4 | Promotion line, discount 20% | `[{Qty:1, Price:100, IsPromo:true}]` | `20` | `80.00` |
+| 5 | Mixed lines | `[{Qty:1, Price:100, IsPromo:false}, {Qty:1, Price:50, IsPromo:true}]` | `10` | `145.00` (100 + 50×0.9) |
+| 6 | Quantity = 0, skip | `[{Qty:0, Price:100, IsPromo:true}]` | `20` | `0` |
+| 7 | Discount 0% | `[{Qty:1, Price:100, IsPromo:true}]` | `0` | `100.00` |
+| 8 | Discount 100% | `[{Qty:1, Price:100, IsPromo:true}]` | `100` | `0` |
+| 9 | Negative quantity | `[{Qty:-1, Price:100, IsPromo:false}]` | — | `0` (skip) |
+| 10 | Rounding — nhiều line tạo lệch | `3 line × 0.335` | — | `1.01` (Math.Round tổng) |
+
+### Thiếu thông tin cần làm rõ
+
+1. **Phạm vi discount**: Chỉ áp dụng cho `IsPromotion = true` hay toàn đơn hàng?
+2. **Rounding**: Làm tròn từng line trước khi cộng, hay cộng rồi mới làm tròn tổng? (Code hiện tại: cộng rồi làm tròn — có thể gây lệch 1 cent).
+3. **Business rule cho `discountPercent` ngoài [0, 100]**: Có được phép âm (phụ thu) hay >100 không?

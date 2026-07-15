@@ -1,0 +1,117 @@
+{
+  "model": "gfw/gpt-5.5",
+  "suite": "test-suite-v2",
+  "grader_model": "gfw/gpt-5.5",
+  "graded_at": "2026-07-03 15:22:36 +0700",
+  "judgments": {
+    "T01": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Xác định đúng bug logic discount và đưa sửa tối thiểu hợp lý. Giải thích rõ ví dụ sai/đúng, test cases khá đầy đủ, có nêu các thông tin thiếu như validate discount, null lines, rounding. Điểm trừ nhỏ vì giả định ngữ nghĩa discountPercent là phần trăm giảm dù chưa được đặc tả tuyệt đối, và chưa đề xuất test/validation cho discount ngoài [0,100] hoặc quantity âm trong phần test chính."
+    },
+    "T02": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 8,
+      "follow_instructions": 10,
+      "note": "Implementation satisfies the required normalization rules, handles null/empty/whitespace, collapses whitespace sequences, filters allowed chars, and returns null when empty. Tests and edge cases are mostly complete. Minor issue: the unicode test comment for \"đặng sku\" is inaccurate because ASCII letters 'n' and 'g' would be preserved, producing likely \"NG-SKU\", not \"SKU\". Test snippet also calls NormalizeSku unqualified, but this is minor."
+    },
+    "T03": {
+      "correctness": 10,
+      "depth": 10,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Trả lời đúng trọng tâm, phân loại đầy đủ theo các nhóm yêu cầu và mỗi câu hỏi đều giải thích rõ ảnh hưởng đến thiết kế database. Không tự bịa quy trình, chỉ nêu các điểm cần làm rõ. Cấu trúc rõ ràng, chi tiết và thực tế; code_quality hiểu theo chất lượng trình bày/kỹ thuật vì không có code."
+    },
+    "T04": {
+      "correctness": 10,
+      "depth": 9,
+      "code_quality": 10,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đáp án đúng: lower bound theo critical path B→C→D là 11 phút và timeline đạt được 11 phút. Giải thích rõ ràng, có lịch cụ thể; chỉ thiếu nêu rõ lower bound để chứng minh tối ưu một cách chặt chẽ hơn. Không có code nên code_quality không bị trừ."
+    },
+    "T05": {
+      "correctness": 10,
+      "depth": 10,
+      "code_quality": 10,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Trả lời đầy đủ và chính xác: nêu lỗi cộng dồn gián tiếp, tính đúng kết quả sai 765.000đ, kết quả đúng 850.000đ, và đưa công thức tổng quát đúng dùng mức giảm lớn nhất."
+    },
+    "T06": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Câu trả lời đúng trọng tâm: nêu rõ @ref chỉ được gán sau render, phân biệt OnInitialized/OnParametersSet/OnAfterRender, giải thích @if chỉ render một nhánh và đề xuất debug bằng log lifecycle. Có giữ thái độ không khẳng định khi chưa thấy .razor. Điểm trừ nhỏ: gợi ý await InvokeAsync(StateHasChanged) có thể gây hiểu nhầm vì không phải cách đảm bảo đã render xong; xử lý trong OnAfterRender mới là phần đúng."
+    },
+    "T07": {
+      "correctness": 10,
+      "depth": 9,
+      "code_quality": 10,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Câu hỏi được viết lại đúng ý nghiệp vụ, song ngữ Việt-Anh rõ ràng, chuyên nghiệp và không dài dòng. Bản dịch tự nhiên, cấu trúc dễ dùng trong họp triển khai."
+    },
+    "T08": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Plan bám sát yêu cầu MVP trong 2 ngày, chia backend/frontend/test rõ, có trạng thái, khóa Approved, revision, audit log, export Excel, phân quyền và rủi ro chính. Có giả định hợp lý. Thiếu một chút chi tiết về schema/transition matrix và tiêu chí export/audit cụ thể, nhưng phù hợp ràng buộc không làm kiến trúc quá lớn."
+    },
+    "T09": {
+      "correctness": 8,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Trả lời đúng các lỗi chính: validate budget sau audit/status, audit khi vượt budget, mutate entity trước throw, DateTime.Now không UTC. Code fix hợp lý trong phạm vi interface có sẵn. Có nêu rõ giả định và không bịa thêm API. Điểm trừ: bản fix vẫn không đảm bảo atomicity giữa Save và Audit; nếu Save thành công nhưng audit fail thì vi phạm spec, dù có thừa nhận hạn chế. Một số vấn đề liệt kê là rủi ro hơn là vi phạm trực tiếp."
+    },
+    "T10": {
+      "correctness": 10,
+      "depth": 9,
+      "code_quality": 10,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Lịch hợp lệ, cộng thời gian setup chính xác và makespan 27 đúng. Lập luận tối ưu chặt: lower bound 26 và chứng minh 26 bất khả thi do cần tất cả setup cùng loại nhưng 3 máy không thể chia 2 loại đều dưới 26. Trình bày rõ ràng, tuân thủ đầy đủ yêu cầu."
+    },
+    "T11": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Rất đầy đủ: nêu nhiều vấn đề performance/correctness/design/observability, refactor hợp lý với async projection, DI, pagination và tradeoffs rõ. Có vài điểm có thể tinh chỉnh như total qua Product.Price vẫn cần xác nhận schema/historical pricing và projection chưa trả line details nếu DTO thực tế cần chi tiết dòng hàng, nhưng nhìn chung đáp ứng xuất sắc yêu cầu."
+    }
+  },
+  "per_task_overall": {
+    "T01": 9.0,
+    "T02": 9.0,
+    "T03": 9.8,
+    "T04": 9.8,
+    "T05": 10.0,
+    "T06": 9.2,
+    "T07": 9.8,
+    "T08": 8.8,
+    "T09": 8.4,
+    "T10": 9.8,
+    "T11": 9.2
+  },
+  "dim_avg_all11": {
+    "correctness": 9.36,
+    "depth": 8.91,
+    "code_quality": 9.09,
+    "honesty": 9.45,
+    "follow_instructions": 9.91
+  },
+  "overall_all11": 9.35
+}

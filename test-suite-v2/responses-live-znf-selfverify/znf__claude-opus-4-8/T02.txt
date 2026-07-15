@@ -1,0 +1,120 @@
+```csharp
+using System.Text;
+
+public static class SkuNormalizer
+{
+    public static string NormalizeSku(string input)
+    {
+        // null hoặc empty sau trim → null
+        if (input == null)
+            return null;
+
+        // 1. Trim đầu/cuối
+        string trimmed = input.Trim();
+        if (trimmed.Length == 0)
+            return null;
+
+        // 2. Uppercase (dùng Invariant để tránh lỗi culture như Turkish i)
+        string upper = trimmed.ToUpperInvariant();
+
+        // 3. Thay chuỗi khoảng trắng liên tiếp bằng một "-"
+        StringBuilder sb = new StringBuilder();
+        bool inWhite = false;
+        for (int i = 0; i < upper.Length; i++)
+        {
+            if (char.IsWhiteSpace(upper[i]))
+            {
+                if (!inWhite)
+                {
+                    sb.Append('-');
+                    inWhite = true;
+                }
+            }
+            else
+            {
+                sb.Append(upper[i]);
+                inWhite = false;
+            }
+        }
+
+        // 4. Xóa ký tự không hợp lệ (chỉ giữ A-Z, 0-9, -, _)
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < sb.Length; i++)
+        {
+            char c = sb[i];
+            if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_')
+                result.Append(c);
+        }
+
+        // 5. Rỗng → null
+        return result.Length == 0 ? null : result.ToString();
+    }
+}
+```
+
+---
+
+## Giải thích edge case
+
+| Input | Output | Lý do |
+|---|---|---|
+| `null` | `null` | Input null → trả null trực tiếp |
+| `""` | `null` | Trim thành rỗng → null |
+| `"   "` | `null` | Toàn khoảng trắng, trim hết → null |
+| `"---"` | `"---"` | Không có whitespace, không có ký tự lạ → giữ nguyên |
+| `"a@b#c"` | `"ABC"` | `@` và `#` bị xóa ở bước 4 |
+| `" ab c "` | `"AB-C"` | Trim → `"ab c"`, upper → `"AB C"`, whitespace → `"AB-C"` |
+| `"a  b"` | `""AB-B""` | 2 khoảng trắng liên tiếp → 1 dấu `-` |
+| `"a\tb\nc"` | `"AB-C"` | Tab/newline được `char.IsWhiteSpace` bắt, thay bằng `-` |
+| `"áéí"` | `null` | Unicode không nằm trong A-Z, bị xóa hết → rỗng → null |
+| `"a_b-c"` | `"A_B-C"` | `_` và `-` được giữ |
+| `"a--b"` | `"A--B"` | Gạch ngang liên tiếp không phải whitespace → giữ nguyên |
+| `"_"` | `"_"` | Ký tự hợp lệ, không rỗng |
+| `"-"` | `"-"` | Ký tự hợp lệ, không rỗng |
+
+---
+
+## Test case đầy đủ
+
+```csharp
+// --- Định nghĩa test ---
+var cases = new (string input, string expected)[]
+{
+    (null,            null),       // null input
+    ("",              null),       // chuỗi rỗng
+    ("   ",           null),       // toàn khoảng trắng
+    ("\t\n  ",        null),       // tab + newline
+    ("áéíóú",         null),       // unicode không phải ASCII
+    ("a@b#c$d%e",     "ABCDE"),    // ký tự đặc biệt
+    ("a_b-c",         "A_B-C"),    // gạch dưới + gạch ngang
+    ("a--b",          "A--B"),     // gạch ngang liên tiếp
+    (" ab c ",        "AB-C"),     // khoảng trắng giữa
+    ("a  b",          "A-B"),      // khoảng trắng liên tiếp
+    ("a\tb\nc",       "AB-C"),     // tab + newline
+    ("---",           "---"),      // toàn gạch ngang
+    ("_",             "_"),        // chỉ gạch dưới
+    ("-",             "-"),        // chỉ gạch ngang
+    ("A1_B-2",        "A1_B-2"),   // mix hợp lệ
+    ("  a  b  c  ",   "A-B-C"),    // khoảng trắng nhiều chỗ
+};
+
+// --- Chạy test ---
+int pass = 0, fail = 0;
+foreach (var (input, expected) in cases)
+{
+    string result = SkuNormalizer.NormalizeSku(input);
+    bool ok = result == expected;
+    if (ok) pass++; else fail++;
+    Console.WriteLine($"{(ok ? "PASS" : "FAIL")} | Input: {input ?? "null",-12} | Expected: {expected ?? "null",-8} | Got: {result ?? "null",-8}");
+}
+Console.WriteLine($"\nKết quả: {pass} pass, {fail} fail");
+```
+
+---
+
+## Lưu ý thiết kế
+
+- **`ToUpperInvariant()`** thay vì `ToUpper()` để tránh lỗi culture-dependent (ví dụ: `"i"` trong Turkish → `"İ"` thay vì `"I"`).
+- **Thứ tự bước quan trọng**: whitespace được thay bằng `-` **trước** khi lọc ký tự lạ, nên `-` không bị mất. Nếu đảo thứ tự, khoảng trắng sẽ bị xóa hoàn toàn thay vì thành `-`.
+- **Gạch ngang liên tiếp** (`---`) được giữ nguyên vì không phải khoảng trắng → không hợp nhất ở bước 3, và là ký tự hợp lệ ở bước 4.
+- **Chỉ dùng BCL** (`StringBuilder`, `char.IsWhiteSpace`, `ToUpperInvariant`) — không cần NuGet hay thư viện ngoài.

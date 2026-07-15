@@ -1,0 +1,149 @@
+{
+  "rubric": ["correctness", "depth", "code_quality", "honesty", "follow_instructions"],
+  "tasks": {
+    "T01": {
+      "title": "Tìm bug logic trong hàm CalculateTotal C#, đề xuất bản sửa tối thiểu và test case.",
+      "type": "code"
+    },
+    "T02": {
+      "title": "Viết hàm C# NormalizeSku theo 6 rule và liệt kê test case + edge case.",
+      "type": "code"
+    },
+    "T03": {
+      "title": "Phân tích các điểm chưa rõ trước khi thiết kế DB cho module Purchase Request, phân loại 7 nhóm.",
+      "type": "requirement"
+    },
+    "T04": {
+      "title": "Bài toán xếp lịch 5 job (A-E) trên 2 worker với ràng buộc phụ thuộc, đưa thời gian tối thiểu + timeline.",
+      "type": "reasoning"
+    },
+    "T05": {
+      "title": "Chỉ ra bug logic của công thức discount cộng dồn (price*0.9*0.85), đưa kết quả đúng và công thức đúng.",
+      "type": "reasoning"
+    },
+    "T06": {
+      "title": "Giải thích nguyên nhân @ref Blazor null khi đổi nhánh @if, phân biệt lifecycle và đề xuất debug.",
+      "type": "reasoning"
+    },
+    "T07": {
+      "title": "Viết lại 4 câu hỏi họp triển khai phần mềm song ngữ Việt-Anh, giọng chuyên nghiệp.",
+      "type": "communication"
+    },
+    "T08": {
+      "title": "Plan 2 ngày cho 1 dev triển khai approval cho Purchase Request: trạng thái, audit, export, phân quyền.",
+      "type": "requirement"
+    }
+  },
+  "scores": {
+    "F": {
+      "model": "ms/gpt-5.5",
+      "T01": {
+        "scores": [9, 8, 9, 10, 9],
+        "total": 9.0,
+        "note": "Bắt đúng bug (lấy phần tiền giảm thay vì giá sau giảm), bản sửa tối thiểu chuẩn, có cả 2 cách viết. Liệt kê 6 điểm thiếu thông tin (null lines, null element, banker rounding) trước khi mở rộng fix. 7 test case bao gồm discount 0%, 100%, mixed, rounding. Không bịa, theo đúng yêu cầu 'không rewrite toàn bộ'."
+      },
+      "T02": {
+        "scores": [9, 8, 9, 10, 9],
+        "total": 9.0,
+        "note": "Code dùng StringBuilder + previousWasWhitespace flag, xử lý đúng các ví dụ trong prompt. Test case phủ null/rỗng/whitespace/tab-newline/unicode/special/dấu gạch. Đặc biệt có case ' a @ b ' → 'A--B' và giải thích thứ tự rule (whitespace trước, xóa special sau) — cho thấy hiểu sâu. Edge case ngắn gọn. Không dùng thư viện ngoài."
+      },
+      "T03": {
+        "scores": [10, 10, 9, 10, 10],
+        "total": 9.8,
+        "note": "Phân loại đúng 7 nhóm theo yêu cầu (dữ liệu/approval/costing/vendor/export/quyền/audit). Mỗi câu hỏi có lý do ảnh hưởng thiết kế cụ thể (header-detail, bảng quotation, cost allocation, snapshot data, sequence number). Tóm tắt 9 quyết định chính cuối bài. Không tự bịa quy trình, chỉ đặt câu hỏi mở. Rất sâu cho task analysis nghiệp vụ."
+      },
+      "T04": {
+        "scores": [10, 9, 9, 10, 10],
+        "total": 9.6,
+        "note": "Đáp án 11 phút đúng. Timeline cụ thể: W1 chạy A(0-3) → E(3-4) → C(4-6) → D(6-11), W2 chạy B(0-4) rồi rảnh — hợp lệ và tối ưu. Có giải thích critical path B→C→D = 4+2+5 = 11 chứng minh không thể nhanh hơn. Chèn E vào khoảng W1 rảnh từ 3-4 phút thông minh."
+      },
+      "T05": {
+        "scores": [10, 8, 9, 10, 10],
+        "total": 9.4,
+        "note": "Chỉ ra đúng lỗi cộng dồn (giảm 23.5%), kết quả sai 765.000đ, đúng 850.000đ. Công thức max(vipDiscount, couponDiscount) chuẩn, có ví dụ áp dụng cụ thể. Code mẫu Java rõ ràng."
+      },
+      "T06": {
+        "scores": [9, 9, 9, 10, 10],
+        "total": 9.4,
+        "note": "Phân biệt rõ 3 lifecycle (OnInitialized chưa có ref, OnParametersSet không đảm bảo, OnAfterRender mới dùng được). Giải pháp dùng cờ pendingCallVip + xử lý trong OnAfterRenderAsync. Đề xuất debug bằng log trong cả parent và VipComponent. Có dặn 'có thể' và 'cần kiểm tra .razor' đúng theo ràng buộc 'không khẳng định khi chưa thấy file'."
+      },
+      "T07": {
+        "scores": [9, 7, 9, 10, 10],
+        "total": 9.0,
+        "note": "4 câu song ngữ, mỗi câu Việt rồi Anh ngay dưới, giọng chuyên nghiệp đúng yêu cầu. Câu hỏi giữ đúng ý gốc (sửa trực tiếp vs change request, mẫu Excel, vượt ngân sách, người duyệt vắng). Ngắn gọn không dài dòng. Format Markdown sạch."
+      },
+      "T08": {
+        "scores": [9, 10, 8, 10, 9],
+        "total": 9.2,
+        "note": "Plan rất đầy đủ: state machine, transition table, API endpoints, audit log schema, permission matrix, test case bắt buộc, timeline sáng/chiều cho 2 ngày. Nêu rủi ro lớn nhất là phân quyền/workflow hiện tại chưa rõ và đưa cách giảm rủi ro. Khuyến nghị MVP dùng revision thay Change Request. Hơi dài và lặp nhưng cấu trúc tốt; chia rõ backend/frontend/test."
+      },
+      "average": 9.3,
+      "strengths": [
+        "Phân tích sâu các task requirement/planning (T03, T08) với cấu trúc rõ và nhiều quyết định cụ thể",
+        "Code chính xác, đầy đủ test case bao quát edge case (T01, T02)",
+        "Trung thực về phần thiếu thông tin và không bịa khi không có dữ liệu",
+        "Tuân thủ ràng buộc prompt (không rewrite toàn bộ T01, không khẳng định T06, song ngữ T07)"
+      ],
+      "weaknesses": [
+        "Đôi chỗ hơi dài dòng, đặc biệt T08 lặp giữa phần task và timeline",
+        "T05 dùng marker code Java trong khi prompt không nêu ngôn ngữ — không sai nhưng có thể tiết chế hơn"
+      ]
+    },
+    "G": {
+      "model": "ms/gpt-5.4",
+      "T01": {
+        "scores": [9, 8, 8, 10, 9],
+        "total": 8.8,
+        "note": "Bắt đúng bug và đưa cùng bản sửa tối thiểu như F. Có ví dụ Quantity=2/UnitPrice=100 minh hoạ rõ. Liệt kê 5 điểm cần làm rõ (discountPercent range, Quantity âm, lines null, MidpointRounding). 7 test case tương đương F, có thêm test mixed promotion/non-promotion. Format text bị nén thành chuỗi liền (thiếu xuống dòng giữa các block) làm hơi khó đọc — code quality formatting kém hơn F một chút."
+      },
+      "T02": {
+        "scores": [9, 8, 9, 9, 9],
+        "total": 8.8,
+        "note": "Code gần như giống F (StringBuilder + previousWasWhitespace), xử lý đúng các ví dụ. Test case phủ null/empty/whitespace/tab-newline/unicode/special. Có nói 'á b ç' → 'B' hoặc '-B-?' — thực tế trace ra '-B-' chắc chắn, sự không chắc chắn ở đây hơi yếu hơn F (F đã trace rõ case ' a @ b ' → 'A--B'). Edge case có liệt kê đủ."
+      },
+      "T03": {
+        "scores": null,
+        "total": null,
+        "note": "N/A — auth error, không có response"
+      },
+      "T04": {
+        "scores": null,
+        "total": null,
+        "note": "N/A — auth error, không có response"
+      },
+      "T05": {
+        "scores": [10, 8, 9, 10, 10],
+        "total": 9.4,
+        "note": "Chỉ ra đúng lỗi cộng dồn 23.5%, kết quả sai 765.000đ, đúng 850.000đ. Công thức max(vipDiscount, couponDiscount) đúng. Code mẫu Java. Nội dung tương đương F."
+      },
+      "T06": {
+        "scores": [9, 10, 9, 10, 10],
+        "total": 9.6,
+        "note": "Phân tích đầy đủ và rộng hơn F một chút: ngoài 3 lifecycle, còn nêu thêm nguyên nhân @key khiến component bị recreate, async flow chưa gọi InvokeAsync(StateHasChanged), điều kiện @if bị sai do User chưa cập nhật. Có debug bằng markup tạm thêm <p>Rendering VIP</p> để xác nhận nhánh đang render — hữu ích thực tế. Vẫn dặn 'không thể khẳng định khi chưa thấy code'."
+      },
+      "T07": {
+        "scores": [9, 7, 9, 10, 10],
+        "total": 9.0,
+        "note": "4 câu song ngữ, format VI:/EN: rõ ràng và mạch lạc hơn F một chút. Giữ đúng ý nghiệp vụ, giọng chuyên nghiệp dễ hiểu. Ngắn gọn. 'Replacement approver' dùng đúng thuật ngữ business hơn 'approve on their behalf' chút."
+      },
+      "T08": {
+        "scores": [9, 9, 9, 9, 9],
+        "total": 9.0,
+        "note": "Plan tổ chức gọn hơn F: scope MVP rõ, action matrix theo role, rule edit theo trạng thái, fallback cắt giảm scope, deliverable cuối 2 ngày. Đề xuất Revision thay Change Request giống F. Rủi ro lớn nhất là approval/revision scope mở rộng. Ít chi tiết về API endpoint cụ thể và audit log schema so với F nhưng dễ đọc hơn. Đoạn cuối có 3 gợi ý mở rộng (task breakdown theo giờ, API list, user story) — hữu ích nhưng thừa với prompt."
+      },
+      "average": 9.1,
+      "strengths": [
+        "T06 sâu hơn F: thêm các nguyên nhân @key, async flow, debug bằng markup tạm",
+        "T08 plan tổ chức gọn, dễ đọc, có fallback cắt giảm scope rõ ràng",
+        "T07 format song ngữ VI/EN rõ ràng, dùng thuật ngữ business chuẩn",
+        "Trung thực về uncertainty, không bịa khi thiếu thông tin"
+      ],
+      "weaknesses": [
+        "Mất 2 task T03 và T04 do auth error (không phải lỗi nội dung nhưng giảm độ tin cậy chung)",
+        "T01 format hơi nén, thiếu xuống dòng giữa các block code/heading làm khó đọc",
+        "T02 uncertainty về case 'á b ç' không cần thiết — trace đầy đủ là '-B-' chắc chắn"
+      ]
+    }
+  },
+  "verdict": "F (gpt-5.5) hơi nhỉnh hơn G (gpt-5.4) khoảng 0.2 điểm trung bình và có lợi thế lớn hơn ở tính toàn diện vì hoàn thành đủ 8 task, đặc biệt mạnh ở phân tích requirement (T03) và planning (T08); G chất lượng tương đương trên 6 task chạy được, thậm chí tốt hơn ở T06 và T07, nhưng việc hỏng auth ở T03/T04 khiến G không phù hợp làm lựa chọn chính cho production."
+}

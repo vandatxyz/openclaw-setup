@@ -1,0 +1,122 @@
+Dưới đây là các vấn đề và bản sửa.
+
+## 1) Tất cả vấn đề so với spec
+
+1. **Validate budget sau khi đã đổi status**  
+   - **Vi phạm spec (a), (b), (d)** theo thứ tự xử lý nghiệp vụ.  
+   - Hiện tại `Submit` làm:
+     1. đổi `Draft -> Submitted`
+     2. ghi audit `"Draft->Submitted"`
+     3. mới check budget  
+   - Nếu vượt budget, exception sẽ được throw **sau khi** status trong object đã bị đổi và **sau khi** audit đã được ghi.
+
+2. **Ghi audit `"Submitted"` ngay cả khi vượt budget**  
+   - **Vi phạm trực tiếp spec (d)**: “nếu vượt budget phải throw `BudgetExceededException` và KHÔNG được tạo audit entry "Submitted"”.  
+   - Code hiện tại log trước khi gọi `_budget.EnsureWithinBudget(...)`.
+
+3. **Audit timestamp dùng giờ local (`DateTime.Now`) thay vì UTC**  
+   - **Vi phạm trực tiếp spec (c)**: audit phải có `UtcTimestamp`.  
+   - `AuditLogger` đang dùng `DateTime.Now`.
+
+4. **Có thể để lại object `pr` ở trạng thái `Submitted` khi budget fail**  
+   - **Rủi ro dữ liệu/in-memory inconsistency**.  
+   - Vì `pr.Status` bị set trước khi budget check, nếu `EnsureWithinBudget` throw thì object đã bị mutate.  
+   - Nếu repo/ORM có change tracking, đây còn có thể dẫn tới persistence ngoài ý muốn.
+
+5. **Rủi ro audit và dữ liệu không atomically consistent**  
+   - **Rủi ro**: hiện tại `_audit.Log(...)` chạy trước `_repo.Save(pr)`. Nếu `Save` fail, sẽ có audit ghi nhận status change nhưng thay đổi chưa được lưu.  
+   - Ngược lại, nếu đổi thứ tự `Save` trước rồi `Log`, thì nếu `Log` fail sẽ có status change nhưng thiếu audit.  
+   - **Với interface hiện có**, không có API transaction nên **không thể đảm bảo tuyệt đối tính nguyên tử giữa Save và Audit** chỉ bằng 3 file này.
+
+6. **Không check `pr == null` sau `_repo.Get(prId)`**  
+   - **Rủi ro robustness**, không phải điều spec nêu trực tiếp.  
+   - Nếu repo trả `null`, code sẽ `NullReferenceException`.  
+   - Vì spec không nói rõ hành vi khi không tìm thấy PR, không nên tự bịa exception riêng; chỉ nêu đây là rủi ro/giả định.
+
+---
+
+## 2) Bản fix cho 3 file
+
+### File 1: `PurchaseRequestService.cs`
+Mục tiêu:
+- Check budget **trước** khi đổi status / ghi audit.
+- Chỉ khi pass budget mới đổi `Draft -> Submitted`.
+- Không tạo audit `"Submitted"` nếu budget fail.
+- Giảm rủi ro object bị mutate trước validate.
+
+```csharp
+public class PurchaseRequestService {
+    private readonly IPrRepo _repo;
+    private readonly BudgetValidator _budget;
+    private readonly AuditLogger _audit;
+
+    public void Submit(Guid prId, Guid userId) {
+        var pr = _repo.Get(prId);
+        if (pr == null)
+            throw new InvalidOperationException("Purchase request not found");
+
+        if (pr.Status != PrStatus.Draft)
+            throw new InvalidOperationException("Only Draft can be submitted");
+
+        _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);
+
+        var oldStatus = pr.Status;
+        pr.Status = PrStatus.Submitted;
+
+        _repo.Save(pr);
+        _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");
+    }
+}
+```
+
+### File 2: `BudgetValidator.cs`
+Logic hiện tại đã đúng với spec (a) và (d): vượt budget thì throw `BudgetExceededException`.  
+Không bắt buộc phải sửa.
+
+```csharp
+public class BudgetValidator {
+    private readonly IBudgetRepo _b;
+
+    public void EnsureWithinBudget(Guid deptId, int fy, decimal amount) {
+        var remaining = _b.GetRemaining(deptId, fy);
+        if (amount > remaining)
+            throw new BudgetExceededException($"Need {amount}, remaining {remaining}");
+    }
+}
+```
+
+### File 3: `AuditLogger.cs`
+Mục tiêu:
+- Dùng UTC timestamp theo spec (c).
+
+```csharp
+public class AuditLogger {
+    private readonly IAuditRepo _ar;
+
+    public void Log(Guid entityId, Guid userId, string change) {
+        _ar.Insert(new AuditEntry {
+            Id = Guid.NewGuid(),
+            EntityId = entityId,
+            UserId = userId,
+            Change = change,
+            At = DateTime.UtcNow
+        });
+    }
+}
+```
+
+---
+
+## 3) Giả định / giới hạn cần nói rõ
+
+1. **Giả định `AuditEntry.At` là field timestamp mà spec gọi là `UtcTimestamp`**  
+   - Vì code hiện có chỉ có property `At`, không có `UtcTimestamp`.
+
+2. **Giả định có thể dùng `InvalidOperationException` cho case PR không tồn tại**  
+   - Vì spec và code không cung cấp exception riêng cho “not found”, và bạn yêu cầu không bịa thêm type/API.
+
+3. **Không thể đảm bảo tuyệt đối tính nguyên tử giữa `_repo.Save(pr)` và `_audit.Log(...)` chỉ với API hiện có**  
+   - Muốn đảm bảo “status đổi” và “audit được ghi” luôn cùng thành công/cùng rollback thì cần transaction/unit-of-work hoặc repo hỗ trợ transaction.  
+   - Do bạn yêu cầu không bịa interface/method ngoài code/spec, tôi không thêm transaction API.
+
+Nếu muốn, tôi có thể viết tiếp một bộ unit test ngắn cho 4 case chính của spec.

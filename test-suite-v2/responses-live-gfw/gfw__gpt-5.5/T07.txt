@@ -1,0 +1,11 @@
+1. **VN:** Sau khi đề nghị mua hàng đã được duyệt, người dùng có được sửa trực tiếp không, hay phải tạo yêu cầu thay đổi?  
+   **EN:** Once a purchase requisition has been approved, can users edit it directly, or is a change request required?
+
+2. **VN:** Chức năng xuất Excel có cần giữ nguyên mẫu biểu hiện tại không?  
+   **EN:** Should the Excel export function keep the current template format?
+
+3. **VN:** Trường hợp đề nghị mua hàng vượt ngân sách thì quy trình xử lý như thế nào?  
+   **EN:** What is the process if a purchase requisition exceeds the approved budget?
+
+4. **VN:** Nếu người duyệt vắng mặt hoặc nghỉ phép, ai sẽ là người duyệt thay?  
+   **EN:** If the approver is absent or on leave, who will act as the backup approver?

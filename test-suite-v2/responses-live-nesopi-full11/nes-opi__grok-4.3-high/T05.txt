@@ -1,0 +1,12 @@
+**Code sai ở đâu:**  
+Áp dụng cả 2 mức giảm (0.9 × 0.85) → stacking giảm giá, vi phạm rule 3 (chỉ dùng mức cao hơn, không cộng dồn).
+
+**Kết quả sai:**  
+1.000.000 × 0.9 × 0.85 = **765.000đ**
+
+**Kết quả đúng:**  
+Chỉ dùng mức giảm cao hơn (15% của coupon) → **850.000đ**
+
+**Công thức đúng:**  
+`final = price * 0.85`  
+(hoặc tổng quát: `final = price * (1 - max(0.10, 0.15))` khi vừa VIP vừa có coupon).

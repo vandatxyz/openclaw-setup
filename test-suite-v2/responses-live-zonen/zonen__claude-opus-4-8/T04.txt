@@ -1,0 +1,17 @@
+<think></think>Thời gian hoàn thành tối thiểu là **11 phút**.
+
+**Timeline tối ưu:**
+
+| Thời gian (phút) | Worker 1 | Worker 2 |
+|------------------|----------|----------|
+| 0 – 3            | A (3)    | B (4)    |
+| 3 – 4            | E (1)    | B (tiếp) |
+| 4 – 6            | C (2)    | idle     |
+| 6 – 11           | D (5)    | idle     |
+
+**Giải thích:**
+- A và B chạy song song từ đầu (max(3,4)=4 phút để cả hai xong).
+- C chỉ chạy sau khi cả A và B xong, nên bắt đầu từ phút 4, kết thúc phút 6.
+- D chỉ chạy sau C, nên bắt đầu từ phút 6, kết thúc phút 11.
+- E chạy linh hoạt trong khoảng thời gian worker rảnh (ví dụ từ phút 3–4 trên Worker 1).
+- Critical path: B (4) → C (2) → D (5) = 11 phút, không thể rút ngắn hơn do phụ thuộc.

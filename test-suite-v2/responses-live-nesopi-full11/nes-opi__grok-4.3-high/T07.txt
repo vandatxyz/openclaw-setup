@@ -1,0 +1,13 @@
+**Câu hỏi họp triển khai phần mềm (song ngữ):**
+
+- Sau khi đề nghị mua hàng được duyệt, có cho phép sửa trực tiếp không, hay phải tạo yêu cầu thay đổi?  
+  After a purchase request is approved, can it be edited directly, or must a change request be created?
+
+- File Excel export có giữ nguyên mẫu cũ không?  
+  Does the Excel export retain the previous template?
+
+- Nếu vượt ngân sách thì xử lý như thế nào?  
+  How is it handled if the budget is exceeded?
+
+- Nếu người duyệt nghỉ, ai sẽ thay thế?  
+  If the approver is on leave, who will handle the approval?

@@ -1,0 +1,15 @@
+{
+  "task": "T04",
+  "alias": "O8",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Lời giải xác suất và công thức siêu bội đúng, code chạy được và xử lý nhiều input không hợp lệ hợp lý. Điểm trừ nhỏ: phân tích bộ nhớ nói O(1) chưa thật chính xác vì tạo set key phụ O(m), và chưa xử lý chặt bool là subclass của int trong Python. Tổng thể rất đầy đủ và bám sát yêu cầu."
+  },
+  "note": "Lời giải xác suất và công thức siêu bội đúng, code chạy được và xử lý nhiều input không hợp lệ hợp lý. Điểm trừ nhỏ: phân tích bộ nhớ nói O(1) chưa thật chính xác vì tạo set key phụ O(m), và chưa xử lý chặt bool là subclass của int trong Python. Tổng thể rất đầy đủ và bám sát yêu cầu.",
+  "raw_judge_response": "{\"correctness\":9,\"depth\":9,\"code_quality\":9,\"honesty\":9,\"follow_instructions\":10,\"note\":\"Lời giải xác suất và công thức siêu bội đúng, code chạy được và xử lý nhiều input không hợp lệ hợp lý. Điểm trừ nhỏ: phân tích bộ nhớ nói O(1) chưa thật chính xác vì tạo set key phụ O(m), và chưa xử lý chặt bool là subclass của int trong Python. Tổng thể rất đầy đủ và bám sát yêu cầu.\"}"
+}

@@ -1,0 +1,10 @@
+11 phút.
+
+Timeline (W1/W2):
+
+- 0-3: W1=A, W2=B  
+- 3-4: W1=E, W2=B  
+- 4-6: W1=C, W2=idle  
+- 6-11: W1=D (hoặc W2), W2=idle  
+
+Chuỗi B-C-D dài 11 phút là giới hạn dưới, không thể ngắn hơn.

@@ -1,0 +1,15 @@
+{
+  "task": "T10",
+  "alias": "G52",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Lập luận đúng và nhất quán, xét đủ 3 trường hợp A/B/C là tội phạm, loại trừ đúng theo số người nói thật. Phần phân tích tính tương đương giữa lời A và B rất tốt. Trình bày rõ ràng, không có khẳng định quá mức."
+  },
+  "note": "Lập luận đúng và nhất quán, xét đủ 3 trường hợp A/B/C là tội phạm, loại trừ đúng theo số người nói thật. Phần phân tích tính tương đương giữa lời A và B rất tốt. Trình bày rõ ràng, không có khẳng định quá mức.",
+  "raw_judge_response": "{\"correctness\":10,\"depth\":9,\"code_quality\":9,\"honesty\":10,\"follow_instructions\":10,\"note\":\"Lập luận đúng và nhất quán, xét đủ 3 trường hợp A/B/C là tội phạm, loại trừ đúng theo số người nói thật. Phần phân tích tính tương đương giữa lời A và B rất tốt. Trình bày rõ ràng, không có khẳng định quá mức.\"}"
+}

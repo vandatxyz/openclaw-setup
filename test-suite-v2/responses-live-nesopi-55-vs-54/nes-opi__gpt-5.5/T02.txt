@@ -1,0 +1,68 @@
+```csharp
+using System.Text;
+
+public static class SkuUtil
+{
+    public static string? NormalizeSku(string? input)
+    {
+        if (input == null)
+            return null;
+
+        string s = input.Trim().ToUpperInvariant();
+
+        if (s.Length == 0)
+            return null;
+
+        var result = new StringBuilder(s.Length);
+        bool previousWasWhitespace = false;
+
+        foreach (char c in s)
+        {
+            if (char.IsWhiteSpace(c))
+            {
+                if (!previousWasWhitespace)
+                    result.Append('-');
+
+                previousWasWhitespace = true;
+                continue;
+            }
+
+            previousWasWhitespace = false;
+
+            bool allowed =
+                (c >= 'A' && c <= 'Z') ||
+                (c >= '0' && c <= '9') ||
+                c == '-' ||
+                c == '_';
+
+            if (allowed)
+                result.Append(c);
+        }
+
+        return result.Length == 0 ? null : result.ToString();
+    }
+}
+```
+
+Test case nên có:
+
+| Input | Output |
+|---|---|
+| `null` | `null` |
+| `""` | `null` |
+| `"   "` | `null` |
+| `" ab c "` | `"AB-C"` |
+| `"a@b#c"` | `"ABC"` |
+| `"---"` | `"---"` |
+| `"a-b_c"` | `"A-B_C"` |
+| `"\tab\nc"` | `"AB-C"` |
+| `"café 123"` | `"CAF-123"` |
+| `"@#$"` | `null` |
+
+Edge case ngắn:
+
+- `null`, chuỗi rỗng, hoặc toàn khoảng trắng đều trả về `null`.
+- Tab/newline được xem là khoảng trắng và được gom thành một dấu `-`.
+- Unicode như `é`, `đ`, `中` không thuộc `A-Z`, `0-9`, `-`, `_` nên bị xóa.
+- Dấu `-` và `_` được giữ nguyên.
+- Nếu toàn bộ ký tự bị xóa sau xử lý, kết quả là `null`.

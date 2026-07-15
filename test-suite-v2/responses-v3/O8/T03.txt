@@ -1,0 +1,176 @@
+Lỗi nằm ở dòng:
+
+```python
+return seen[item]
+```
+
+## 1. Lỗi là gì?
+
+`seen` đang được dùng như một dictionary để đánh dấu phần tử đã gặp:
+
+```python
+seen[item] = 1
+```
+
+Khi gặp lại `item`, code trả về:
+
+```python
+return seen[item]
+```
+
+Nhưng `seen[item]` lúc này luôn là `1`, không phải chính phần tử bị lặp.
+
+Vì vậy hàm hiện tại sẽ trả về `1` cho mọi phần tử trùng, thay vì trả về giá trị phần tử đó.
+
+---
+
+## 2. Nguyên nhân
+
+Bạn đang lưu giá trị `1` vào `seen` chỉ để đánh dấu rằng phần tử đã xuất hiện.  
+Do đó:
+
+- `item in seen` → đúng là kiểm tra trùng ổn
+- nhưng `seen[item]` → chỉ lấy ra giá trị đánh dấu `1`
+
+Trong khi mục tiêu là trả về **phần tử đầu tiên bị lặp lại**, tức là phải:
+
+```python
+return item
+```
+
+---
+
+## 3. Code sửa đúng
+
+Có thể sửa tối thiểu như sau:
+
+```python
+def first_duplicate(lst):
+    seen = {}
+    for item in lst:
+        if item in seen:
+            return item
+        seen[item] = 1
+    return None
+```
+
+### Cách tốt hơn
+Vì chỉ cần kiểm tra đã thấy hay chưa, dùng `set` hợp lý hơn:
+
+```python
+def first_duplicate(lst):
+    seen = set()
+    for item in lst:
+        if item in seen:
+            return item
+        seen.add(item)
+    return None
+```
+
+---
+
+## 4. Edge case mà code cũ hành động sai
+
+### a. Danh sách có phần tử trùng là số khác `1`
+```python
+first_duplicate([4, 2, 7, 2])
+```
+
+- Kỳ vọng: `2`
+- Code cũ trả về: `1`
+
+Sai vì trả về giá trị đánh dấu trong dictionary.
+
+---
+
+### b. Danh sách có phần tử trùng là chuỗi
+```python
+first_duplicate(["a", "b", "a"])
+```
+
+- Kỳ vọng: `"a"`
+- Code cũ trả về: `1`
+
+---
+
+### c. Danh sách có phần tử trùng là `None`
+```python
+first_duplicate([None, 5, None])
+```
+
+- Kỳ vọng: `None` vì phần tử lặp đầu tiên là `None`
+- Code cũ trả về: `1`
+
+Đây là edge case khá nguy hiểm vì làm sai hoàn toàn ý nghĩa kết quả.
+
+---
+
+### d. Danh sách có phần tử trùng là `True` hoặc `False`
+```python
+first_duplicate([False, 3, False])
+```
+
+- Kỳ vọng: `False`
+- Code cũ trả về: `1`
+
+Ngoài ra trong Python, `True == 1` và `False == 0`, nên các kiểu bool/int có thể gây nhầm nếu dữ liệu trộn kiểu.
+
+Ví dụ:
+
+```python
+first_duplicate([1, True])
+```
+
+Trong Python:
+- `1 == True` là `True`
+- nên phần tử thứ hai bị xem là trùng
+
+Kết quả:
+- Hàm sẽ coi `True` là duplicate của `1`
+
+Đây không hẳn là lỗi của thuật toán, mà là đặc điểm so sánh và hashing của Python.
+
+---
+
+### e. Danh sách không có phần tử trùng
+```python
+first_duplicate([1, 2, 3])
+```
+
+- Kỳ vọng: `None`
+- Code cũ trả về: `None`
+
+Trường hợp này code cũ hoạt động đúng.
+
+---
+
+## 5. Lưu ý thêm về “phần tử đầu tiên xuất hiện lặp lại”
+
+Hàm hiện tại duyệt từ trái sang phải và trả về phần tử đầu tiên mà lần xuất hiện thứ hai được gặp đầu tiên.
+
+Ví dụ:
+
+```python
+first_duplicate([2, 1, 3, 1, 2])
+```
+
+Kết quả là `1`, vì `1` là phần tử đầu tiên mà ta gặp lần lặp lại khi duyệt.
+
+---
+
+## Phiên bản cuối cùng đề xuất
+
+```python
+def first_duplicate(lst):
+    seen = set()
+    for item in lst:
+        if item in seen:
+            return item
+        seen.add(item)
+    return None
+```
+
+Nếu muốn, mình có thể viết thêm:
+- test cases,
+- phiên bản xử lý cả phần tử unhashable như list/dict,
+- hoặc giải thích độ phức tạp O(n).

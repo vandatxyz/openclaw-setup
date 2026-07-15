@@ -1,0 +1,11 @@
+{
+  "task": "T03",
+  "alias": "CA",
+  "model": "cx/gpt-5.4",
+  "duration_s": 84,
+  "usage": {
+    "prompt_tokens": 207,
+    "completion_tokens": 4588,
+    "total_tokens": 4795
+  }
+}

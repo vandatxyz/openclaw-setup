@@ -1,0 +1,96 @@
+Dưới đây là các điểm cần làm rõ, phân loại theo 7 nhóm bạn yêu cầu. Mỗi câu hỏi kèm giải thích ảnh hưởng đến thiết kế database.
+
+---
+
+## 1. Dữ liệu (Master data)
+
+| # | Câu hỏi | Ảnh hưởng đến thiết kế DB |
+|---|---------|---------------------------|
+| 1.1 | Mã vật tư/dịch vụ là master data riêng của module này, hay tham chiếu từ module Inventory/Service khác? | Quyết định có cần bảng `master_items` riêng hay chỉ cột `item_id` tham chiếu. Nếu dùng chung master, cần đảm bảo khóa ngoại và đồng bộ khi master thay đổi. |
+| 1.2 | Đơn vị tính có phải bắt buộc nhập không? Có danh sách đơn vị cố định hay cho phép nhập tự do? | Nếu có danh sách cố định → cần bảng `units`; nếu tự do → cột `unit` kiểu VARCHAR trong bảng PR line. |
+| 1.3 | Phòng ban/cost center là master data riêng hay tham chiếu từ module Tài chính/Kế toán? | Quyết định khóa ngoại tham chiếu bảng nào. Nếu tham chiếu từ kế toán, cần đảm bảo đồng bộ khi kế toán cập nhật mã phòng ban. |
+| 1.4 | Có phân loại PR không (ví dụ: hàng hóa, dịch vụ, tài sản cố định, khác)? | Nếu có → cần cột `category` hoặc bảng `pr_categories` để phân biệt, ảnh hưởng đến validation và quy trình duyệt. |
+| 1.5 | Có liên kết với Dự án không? | Nếu có → cần cột `project_id` tham chiếu bảng projects, ảnh hưởng đến báo cáo và kiểm tra ngân sách dự án. |
+
+---
+
+## 2. Approval
+
+| # | Câu hỏi | Ảnh hưởng đến thiết kế DB |
+|---|---------|---------------------------|
+| 2.1 | Số cấp duyệt là cố định hay thay đổi theo điều kiện (số tiền, loại đề nghị, phòng ban)? | Nếu cố định → cột `approval_level` đơn giản; nếu động → cần bảng `approval_rules` và `approval_workflow` để cấu hình. |
+| 2.2 | Người duyệt được hệ thống tự động gán (theo phòng ban/cấp bậc) hay người tạo tự chọn? | Tự động gán → cần bảng `approver_mapping` (phòng ban + cấp → người duyệt); tự chọn → cột `approver_id` trong bảng PR. |
+| 2.3 | Có điều kiện duyệt đặc biệt không (ví dụ: trên 50 triệu cần Giám đốc, mua hàng IT cần Trưởng phòng IT)? | Cần bảng `approval_conditions` lưu điều kiện (amount > X, category = Y) và logic trigger khi submit. |
+| 2.4 | Duyệt tuần tự hay song song? | Tuần tự → cột `current_level`; song song → cần bảng `approval_instances` riêng, phức tạp hơn. |
+| 2.5 | Có cấp nào có quyền phủ quyết (reject) hay chỉ có quyền từ chối (reject) và quay lại người tạo? | Ảnh hưởng đến trạng thái `rejected` và `returned`, cần cột `reject_reason` và `return_to_level`. |
+
+---
+
+## 3. Ngân sách/Costing
+
+| # | Câu hỏi | Ảnh hưởng đến thiết kế DB |
+|---|---------|---------------------------|
+| 3.1 | Có kiểm tra ngân sách phòng ban/dự án không? Nếu có, ngân sách theo năm/quý/tháng? | Cần bảng `budgets` với cột `period_type` (year/quarter/month) và `budget_amount`. Trigger kiểm tra khi submit PR. |
+| 3.2 | Nếu vượt ngân sách, có được phép submit không? Hay cần cấp duyệt đặc biệt? | Nếu không cho phép → trigger validation trước khi insert; nếu cần cấp đặc biệt → cần cột `budget_override` và `override_approver`. |
+| 3.3 | Khi PR được duyệt, có trừ ngân sách ngay không? Hay chỉ trừ khi có PO? | Trừ ngay → cần trigger cập nhật `budget_used`; trừ khi có PO → cần bảng `budget_commitments` để lưu cam kết. |
+| 3.4 | Có phân loại chi phí (ví dụ: chi phí vận hành, đầu tư, khác) không? | Cần cột `cost_type` hoặc bảng `cost_categories` để phân loại, ảnh hưởng đến báo cáo tài chính. |
+
+---
+
+## 4. Vendor/Báo giá
+
+| # | Câu hỏi | Ảnh hưởng đến thiết kế DB |
+|---|---------|---------------------------|
+| 4.1 | Có bắt buộc chọn vendor khi tạo PR không? Hay để bên Mua hàng chọn sau? | Bắt buộc → cột `vendor_id` trong bảng PR; để sau → có thể null, và cần bảng `pr_vendors` khi có báo giá. |
+| 4.2 | Có yêu cầu lưu nhiều báo giá vendor cho 1 PR không? | Nếu có → cần bảng `pr_quotations` (pr_id, vendor_id, quoted_price, quoted_date). |
+| 4.3 | Có yêu cầu so sánh ít nhất N báo giá không? | Cần validation đếm số báo giá trước khi cho phép submit, ảnh hưởng đến trigger. |
+| 4.4 | Có danh sách vendor ưu tiên theo loại hàng/dịch vụ không? | Cần bảng `preferred_vendors` (category, vendor_id, priority) để gợi ý khi chọn mã VT. |
+
+---
+
+## 5. Export
+
+| # | Câu hỏi | Ảnh hưởng đến thiết kế DB |
+|---|---------|---------------------------|
+| 5.1 | Có template Excel cố định không? Có cần xuất đúng format công ty không? | Nếu có template cố định → cần bảng `export_templates` lưu cấu trúc cột, thứ tự, merge cell. |
+| 5.2 | Export toàn bộ chi tiết line items hay chỉ tổng hợp theo phòng ban/loại? | Chi tiết → query join nhiều bảng; tổng hợp → cần cột tổng trong bảng hoặc view tổng hợp. |
+| 5.3 | Có cần kèm theo phụ lục (báo giá, đính kèm) không? | Nếu có → cần bảng `pr_attachments` lưu file đính kèm, ảnh hưởng đến export có cần link file hay không. |
+| 5.4 | Export theo phạm vi nào: theo đợt, theo phòng ban, theo người tạo, theo trạng thái? | Ảnh hưởng đến tham số filter của stored procedure/API export. |
+
+---
+
+## 6. Quyền hạn
+
+| # | Câu hỏi | Ảnh hưởng đến thiết kế DB |
+|---|---------|---------------------------|
+| 6.1 | Ai được tạo PR? Tất cả nhân viên hay chỉ người được ủy quyền? | Cần bảng `pr_permissions` (user_id, can_create, department_id) để kiểm tra khi insert. |
+| 6.2 | Người duyệt được xác định theo cấp bậc trong hệ thống hay theo danh sách phân công riêng? | Theo cấp bậc → tham chiếu bảng `users` (position, level); theo phân công → bảng `approver_assignments`. |
+| 6.3 | Ai được chỉnh sửa PR? Chỉ người tạo trước khi duyệt? Hay cả người duyệt? | Cần cột `locked_by` và `locked_at` để kiểm soát, hoặc trigger kiểm tra quyền trước khi update. |
+| 6.4 | Ai được hủy PR? Chỉ người tạo hay cả người duyệt cấp cao? | Cần cột `cancelled_by`, `cancelled_at`, và quyền hủy trong bảng permissions. |
+| 6.5 | Người dùng xem được PR của phòng ban khác không? | Cần cột `department_id` trong bảng PR và logic filter theo phòng ban khi query. |
+
+---
+
+## 7. Audit
+
+| # | Câu hỏi | Ảnh hưởng đến thiết kế DB |
+|---|---------|---------------------------|
+| 7.1 | Có cần lưu lịch sử thay đổi trạng thái không (từ Draft → Submitted → Approved → ...)? | Cần bảng `pr_audit_log` (pr_id, old_status, new_status, changed_by, changed_at, note). |
+| 7.2 | Có cần lưu lịch sử chỉnh sửa nội dung (số lượng, đơn giá, phòng ban) không? | Cần bảng `pr_line_audit` hoặc lưu JSON snapshot của toàn bộ PR tại mỗi lần thay đổi. |
+| 7.3 | Có cho phép xóa PR không? Hay chỉ đánh dấu hủy (soft delete)? | Nếu không xóa → cột `is_deleted` hoặc `status = 'cancelled'`; nếu xóa → cần backup hoặc audit log đầy đủ. |
+| 7.4 | Cần lưu thông tin audit nào: IP, user agent, thời gian chính xác đến giây? | Cần cột `created_ip`, `created_by`, `created_at` (và tương tự cho updated) trong mọi bảng liên quan. |
+| 7.5 | Dữ liệu PR cần lưu trữ bao lâu? Có cần archive sau 1 năm không? | Ảnh hưởng đến chiến lược partition bảng (theo năm) hoặc bảng `pr_archive` riêng. |
+
+---
+
+## Tóm tắt các quyết định cần làm trước khi viết SQL:
+
+1. **Dữ liệu**: Master data nguồn từ đâu, có phân loại không, có liên kết dự án không.
+2. **Approval**: Số cấp cố định hay động, duyệt tuần tự hay song song, ai quyết định người duyệt.
+3. **Ngân sách**: Có kiểm tra không, trừ ngay hay trừ khi có PO, vượt ngân sách xử lý thế nào.
+4. **Vendor**: Bắt buộc chọn khi tạo hay để sau, có yêu cầu báo giá không.
+5. **Export**: Template cố định hay linh hoạt, export chi tiết hay tổng hợp.
+6. **Quyền hạn**: Phạm vi tạo/xem/sửa/hủy theo phòng ban hay theo danh sách phân công.
+7. **Audit**: Lưu lịch sử thay đổi trạng thái và nội dung, cho phép xóa hay chỉ hủy.
+
+Sau khi có câu trả lời cho các câu hỏi trên, bạn mới có thể viết SQL `CREATE TABLE` chính xác.

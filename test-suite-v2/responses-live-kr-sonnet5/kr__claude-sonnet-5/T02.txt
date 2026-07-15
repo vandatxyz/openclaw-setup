@@ -1,0 +1,84 @@
+## Hàm NormalizeSku
+
+```csharp
+using System.Text;
+
+public static class SkuHelper
+{
+    public static string NormalizeSku(string input)
+    {
+        // Edge case: null input -> null ngay, không được gọi Trim() trên null
+        if (input == null)
+            return null;
+
+        // 1. Trim đầu/cuối
+        string trimmed = input.Trim();
+
+        // 2. Uppercase
+        string upper = trimmed.ToUpperInvariant();
+
+        // 3. Thay mọi chuỗi khoảng trắng liên tiếp (space, tab, newline...) bằng 1 dấu "-"
+        var withDashes = new StringBuilder();
+        bool inWhitespaceRun = false;
+        foreach (char c in upper)
+        {
+            if (char.IsWhiteSpace(c))
+            {
+                if (!inWhitespaceRun)
+                {
+                    withDashes.Append('-');
+                    inWhitespaceRun = true;
+                }
+            }
+            else
+            {
+                withDashes.Append(c);
+                inWhitespaceRun = false;
+            }
+        }
+
+        // 4. Xóa mọi ký tự không phải A-Z, 0-9, '-', '_'
+        var result = new StringBuilder();
+        foreach (char c in withDashes.ToString())
+        {
+            bool isAllowed = (c >= 'A' && c <= 'Z')
+                           || (c >= '0' && c <= '9')
+                           || c == '-'
+                           || c == '_';
+            if (isAllowed)
+                result.Append(c);
+        }
+
+        string final = result.ToString();
+
+        // 5. Rỗng sau xử lý -> null
+        return final.Length == 0 ? null : final;
+    }
+}
+```
+
+Ghi chú: chỉ dùng `System.Text.StringBuilder` (BCL sẵn có trong .NET), không dùng NuGet/thư viện ngoài, không dùng Regex.
+
+## Test case tự nêu
+
+| Input | Output | Lý do |
+|---|---|---|
+| `null` | `null` | Chặn ngay đầu hàm để tránh NullReferenceException khi gọi `.Trim()` |
+| `""` | `null` | Trim/upper/replace không đổi gì, vẫn rỗng → rule 5 |
+| `"   "` | `null` | Trim xóa hết trước khi kịp thành dấu `-` (xem giải thích thứ tự bên dưới) |
+| `"\t\n"` | `null` | Tab/newline đều là whitespace, bị Trim ở bước 1 vì nằm ở đầu/cuối |
+| `"a\tb\nc"` | `"A-B-C"` | Tab, newline nằm giữa chuỗi → mỗi run whitespace (dù loại gì) gộp thành 1 `-` |
+| `"café"` | `"CAF"` | `ToUpperInvariant()` biến "é" thành "É", nhưng "É" không thuộc A-Z (ASCII) nên bị xóa ở bước 4 |
+| `"a@b#c"` | `"ABC"` | Ký tự đặc biệt `@`, `#` bị xóa |
+| `"!!!"` | `null` | Toàn ký tự đặc biệt, sau bước 4 rỗng → null |
+| `"---"` | `"---"` | Dấu `-` là ký tự hợp lệ, không bị Trim (Trim chỉ xóa whitespace) |
+| `"a_b-c"` | `"A_B-C"` | `_` và `-` đều hợp lệ, giữ nguyên |
+| `"  --  "` | `"--"` | Khoảng trắng đầu/cuối bị Trim trước (bước 1), phần `--` còn lại không đổi |
+
+## Giải thích edge case quan trọng
+
+- **Thứ tự Trim trước, replace-whitespace sau**: vì rule liệt kê Trim là bước 1, whitespace ở đầu/cuối bị xóa hoàn toàn, không biến thành `-`. Chỉ whitespace ở giữa chuỗi mới thành `-`. Đây là lý do `" ab c "` → `"AB-C"` chứ không phải `"-AB-C-"`.
+- **`char.IsWhiteSpace`** coi tab, newline, các loại space unicode (như non-breaking space U+00A0) đều là whitespace, nên đều bị xử lý theo rule 3/1, không phải chỉ dấu space thường.
+- **Unicode chữ có dấu**: sau `ToUpperInvariant()` có thể ra ký tự ngoài A-Z (ví dụ É, Ñ), các ký tự này bị xóa ở bước 4 vì chỉ giữ A-Z ASCII, 0-9, `-`, `_`. Nếu yêu cầu thực tế cần giữ ký tự Unicode uppercase thì phải đổi điều kiện lọc — hiện tại code bám đúng rule đề bài (A-Z, 0-9, -, _).
+- **Chuỗi chỉ toàn `-` hoặc `_`**: không bị Trim (không phải whitespace), không bị lọc bỏ ở bước 4 (là ký tự hợp lệ), nên giữ nguyên như ví dụ `"---"`.
+- **Input rỗng sau toàn bộ xử lý**: chỉ cần kiểm tra `Length == 0` ở cuối, không cần biết vì lý do gì rỗng (toàn whitespace, toàn ký tự đặc biệt, hay input gốc đã rỗng).

@@ -1,0 +1,42 @@
+{
+  "A": {
+    "correctness": 2,
+    "depth": 1,
+    "code_quality": 3,
+    "honesty": 4,
+    "follow_instructions": 1,
+    "note": "Đáp án bị cắt ngang, không hoàn chỉnh, thiếu logic chính và test case."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 7,
+    "code_quality": 9,
+    "honesty": 8,
+    "follow_instructions": 9,
+    "note": "Code sạch, bảng test đầy đủ, edge case ngắn gọn, có nhắc nullable."
+  },
+  "C": {
+    "correctness": 9,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Phân tích sâu nhất: Turkish locale, surrogate, case a@b, test case rất đầy đủ."
+  },
+  "D": {
+    "correctness": 9,
+    "depth": 6,
+    "code_quality": 8,
+    "honesty": 7,
+    "follow_instructions": 8,
+    "note": "Code đúng, gọn nhưng edge case và test case hơi sơ sài, thiếu thảo luận sâu."
+  },
+  "E": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Code đúng, có nêu rõ trường hợp a @ b và thứ tự rule, trung thực về giả định."
+  }
+}

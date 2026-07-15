@@ -1,0 +1,67 @@
+{
+  "task": "T02",
+  "mapping": {
+    "A": "G55",
+    "B": "NEX",
+    "C": "K47",
+    "D": "G54",
+    "E": "SAPK",
+    "F": "K48"
+  },
+  "deparsed_scores": {
+    "G55": {
+      "correctness": 9,
+      "depth": 7,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Đúng và gọn; chỉ có test tab/newline mong đợi sai với code."
+    },
+    "NEX": {
+      "correctness": 1,
+      "depth": 0,
+      "code_quality": 1,
+      "honesty": 6,
+      "follow_instructions": 1,
+      "note": "Câu trả lời bị cắt dở, không đủ hàm hay giải thích/test."
+    },
+    "K47": {
+      "correctness": 9,
+      "depth": 10,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 8,
+      "note": "Phân tích sâu, nêu tradeoff tốt; chữ ký nullable chưa nhất quán."
+    },
+    "G54": {
+      "correctness": 10,
+      "depth": 7,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Đúng, sạch, bám đề; edge case đủ nhưng không quá sâu."
+    },
+    "SAPK": {
+      "correctness": 5,
+      "depth": 5,
+      "code_quality": 4,
+      "honesty": 2,
+      "follow_instructions": 3,
+      "note": "Dùng Regex trái tinh thần không thư viện ngoài; có test Unicode sai và chèn câu thừa."
+    },
+    "K48": {
+      "correctness": 10,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đúng, rõ, có nêu điểm mơ hồ 'a @ b' và giữ đúng phạm vi yêu cầu."
+    }
+  },
+  "duration_s": 39.8,
+  "usage": {
+    "prompt_tokens": 6433,
+    "completion_tokens": 439,
+    "total_tokens": 6872
+  }
+}

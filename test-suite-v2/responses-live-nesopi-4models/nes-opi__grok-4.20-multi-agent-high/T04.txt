@@ -1,0 +1,20 @@
+**Thời gian hoàn thành tối thiểu: 11 phút**
+
+### Lý do
+Critical path (đường dài nhất không thể song song) là: **B (4) → C (2) → D (5) = 11 phút**.  
+A chỉ 3 phút nên không ảnh hưởng đến thời điểm bắt đầu của C (C phải chờ max(finish A, finish B) = 4). E (1 phút) quá ngắn và độc lập nên dễ dàng chen vào mà không làm tăng tổng thời gian.
+
+### Timeline tối ưu
+
+| Thời gian | Worker 1     | Worker 2          | Ghi chú |
+|-----------|--------------|-------------------|---------|
+| 0-3       | A (3p)       | B (4p)            | A & B chạy song song |
+| 3-4       | E (1p)       | B (tiếp tục)      | E chen vào khe rảnh sau khi A xong |
+| 4-6       | C (2p)       | rảnh              | C bắt đầu ngay khi A & B đều xong (t=4) |
+| 6-11      | D (5p)       | rảnh              | D bắt đầu ngay sau khi C xong |
+
+- **Hoàn thành**: Tất cả job xong lúc **t = 11 phút** (D là job cuối cùng).
+- Có thể hoán đổi Worker 1/Worker 2 cho C và D, kết quả vẫn là 11 phút.
+- Không thể nhanh hơn 11 phút do ràng buộc phụ thuộc của C và D.
+
+Nếu bạn cần thêm biến thể timeline hoặc giải thích chi tiết hơn, cứ hỏi.

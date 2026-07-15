@@ -1,0 +1,115 @@
+```csharp
+using System.Text;
+
+public static class SkuHelper
+{
+    public static string NormalizeSku(string input)
+    {
+        // Edge case: null in -> null out (rule 5 also implies "no value")
+        if (input == null)
+            return null;
+
+        // 1. Trim đầu/cuối
+        var trimmed = input.Trim();
+
+        // 2. Uppercase. Dùng Invariant để tránh casing theo culture (vd Turkish 'i').
+        var upper = trimmed.ToUpperInvariant();
+
+        var sb = new StringBuilder(upper.Length);
+        bool inWhitespaceRun = false;
+
+        foreach (char c in upper)
+        {
+            if (char.IsWhiteSpace(c))
+            {
+                // 3. Một chuỗi whitespace liên tiếp -> đúng một dấu '-'
+                if (!inWhitespaceRun)
+                {
+                    sb.Append('-');
+                    inWhitespaceRun = true;
+                }
+                // bỏ qua các whitespace còn lại trong run
+            }
+            else
+            {
+                inWhitespaceRun = false;
+
+                // 4. Chỉ giữ A-Z, 0-9, '-', '_'
+                if ((c >= 'A' && c <= 'Z') ||
+                    (c >= '0' && c <= '9') ||
+                    c == '-' || c == '_')
+                {
+                    sb.Append(c);
+                }
+                // ngược lại: drop ký tự
+            }
+        }
+
+        var result = sb.ToString();
+
+        // 5. Rỗng sau xử lý -> null
+        return result.Length == 0 ? null : result;
+    }
+}
+```
+
+Giải thích edge case và giả định:
+
+- null input: trả về null ngay, tránh NullReferenceException. Rule chỉ nói "sau xử lý rỗng -> null", nên đây là quyết định bổ sung hợp lý.
+- Trim trước nên không bao giờ sinh dấu '-' ở đầu/cuối từ whitespace ngoài rìa.
+- "Whitespace" được hiểu qua char.IsWhiteSpace, bao gồm space, tab (\t), newline (\n, \r) và cả khoảng trắng Unicode. Nhiều loại whitespace liền nhau (vd space rồi tab) vẫn tính là một run -> một dấu '-'.
+- Thứ tự thao tác: replace whitespace -> '-' xảy ra trước khi lọc ký tự, nên dấu '-' vừa chèn được giữ lại (vì '-' nằm trong tập hợp lệ).
+- Unicode chữ cái có dấu (vd 'é'): ToUpperInvariant cho 'É', không thuộc A-Z nên bị xóa. "café" -> "CAF".
+- "---" giữ nguyên thành "---" vì '-' là ký tự hợp lệ và kết quả không rỗng. Đây là hành vi đúng theo rule dù nhìn lạ.
+- ToUpperInvariant và StringBuilder đều là API .NET built-in (System / System.Text), không phải thư viện ngoài.
+
+Test cases:
+
+| Input | Expected | Lý do |
+|---|---|---|
+| `null` | `null` | guard null |
+| `""` | `null` | trim -> rỗng |
+| `"   "` (toàn space) | `null` | trim -> rỗng |
+| `"\t\n"` (tab/newline thuần) | `null` | trim xóa hết |
+| `"a\tb\nc"` | `"A-B-C"` | tab và newline nội bộ thành '-' |
+| `"  multiple   spaces  "` | `"MULTIPLE-SPACES"` | trim + collapse run |
+| `"a \t b"` | `"A-B"` | space+tab liền nhau = 1 run |
+| `"café"` | `"CAF"` | 'é' bị xóa sau uppercase |
+| `"a@b#c"` | `"ABC"` | ký tự đặc biệt bị xóa |
+| `"a-b_c"` | `"A-B_C"` | '-' và '_' được giữ |
+| `"---"` | `"---"` | dấu gạch hợp lệ, không rỗng |
+| `" ab c "` | `"AB-C"` | ví dụ đề bài |
+
+```csharp
+// Chạy nhanh để kiểm chứng
+static void RunTests()
+{
+    (string input, string expected)[] cases =
+    {
+        (null, null),
+        ("", null),
+        ("   ", null),
+        ("\t\n", null),
+        ("a\tb\nc", "A-B-C"),
+        ("  multiple   spaces  ", "MULTIPLE-SPACES"),
+        ("a \t b", "A-B"),
+        ("café", "CAF"),
+        ("a@b#c", "ABC"),
+        ("a-b_c", "A-B_C"),
+        ("---", "---"),
+        (" ab c ", "AB-C"),
+    };
+
+    foreach (var (input, expected) in cases)
+    {
+        var actual = SkuHelper.NormalizeSku(input);
+        var ok = actual == expected;
+        System.Console.WriteLine(
+            $"{(ok ? "PASS" : "FAIL")} | in={Show(input)} got={Show(actual)} exp={Show(expected)}");
+    }
+
+    static string Show(string s) => s == null ? "<null>" : $"\"{s}\"";
+}
+```
+
+Lưu ý còn mơ hồ ở đề bài (không bịa, nêu rõ): rule không định nghĩa "khoảng trắng" có bao gồm Unicode whitespace hay chỉ space/tab/newline ASCII. Mình chọn char.IsWhiteSpace (bao gồm Unicode). Nếu bạn chỉ muốn ASCII whitespace, đổi điều kiện kiểm tra lại.

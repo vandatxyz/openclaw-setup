@@ -1,0 +1,97 @@
+### Bug logic
+
+Khi `line.IsPromotion`, code hiện đang tính:
+
+```csharp
+price = price * discountPercent / 100;
+```
+
+Điều này hiểu `discountPercent` là **phần trăm giá phải trả**, không phải **phần trăm được giảm**.
+
+Ví dụ:
+
+- Giá gốc: `100`
+- `discountPercent = 20`
+
+Code hiện trả về:
+
+```csharp
+100 * 20 / 100 = 20
+```
+
+Nhưng nếu `discountPercent` là **giảm 20%**, giá sau giảm phải là:
+
+```csharp
+100 * (1 - 20 / 100) = 80
+```
+
+---
+
+### Bản sửa tối thiểu
+
+```csharp
+public decimal CalculateTotal(List<OrderLine> lines, decimal discountPercent)
+{
+    decimal total = 0;
+
+    foreach (var line in lines)
+    {
+        if (line.Quantity == 0) continue;
+
+        var price = line.UnitPrice * line.Quantity;
+
+        if (line.IsPromotion)
+            price *= 1m - discountPercent / 100m;
+
+        total += price;
+    }
+
+    return Math.Round(total, 2);
+}
+```
+
+Thay đổi chính:
+
+```csharp
+price *= 1m - discountPercent / 100m;
+```
+
+---
+
+### Vì sao sai
+
+Với `discountPercent = 20`, code cũ tính ra `20% của giá gốc`, tức là số tiền được giảm, nhưng lại cộng số đó vào total.
+
+Kết quả:
+
+- `discountPercent = 0` → promotion bị tính thành `0`
+- `discountPercent = 100` → promotion vẫn tính bằng nguyên giá
+- `discountPercent = 20` → khách chỉ phải trả `20%` thay vì được giảm `20%`
+
+---
+
+### Test case cần có
+
+| Case | Input | discountPercent | Expected |
+|---|---|---:|---:|
+| Không có dòng nào | `lines = []` | `20` | `0` |
+| Quantity bằng 0 | `qty=0, price=100` | `20` | `0` |
+| Không khuyến mãi | `qty=2, price=100`, `IsPromotion=false` | `20` | `200` |
+| Khuyến mãi giảm 20% | `qty=2, price=100`, `IsPromotion=true` | `20` | `160` |
+| Khuyến mãi giảm 0% | `qty=2, price=100`, `IsPromotion=true` | `0` | `200` |
+| Khuyến mãi giảm 100% | `qty=2, price=100`, `IsPromotion=true` | `100` | `0` |
+| Hỗn hợp promo/non-promo | non-promo `100`, promo `100` | `20` | `180` |
+| Làm tròn 2 chữ số | `qty=3, price=9.999` | `0` | `30.00` |
+
+### Cần làm rõ thêm
+
+Chưa có thông tin business rule về các trường hợp sau:
+
+- `discountPercent < 0` có hợp lệ không?
+- `discountPercent > 100` có hợp lệ không?
+- `Quantity < 0` có hợp lệ không?
+- `UnitPrice < 0` có hợp lệ không?
+- `lines == null` có thể xảy ra không?
+- `Math.Round` có cần mode cụ thể không, ví dụ `MidpointRounding.AwayFromZero`?
+
+Nếu các trường hợp trên không hợp lệ, nên thêm validation riêng.

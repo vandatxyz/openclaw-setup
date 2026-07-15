@@ -1,0 +1,15 @@
+{
+  "task": "T04",
+  "alias": "G52",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Đáp án đúng về xác suất và công thức siêu bội; code chạy được, có validate input và xử lý màu thiếu trong target hợp lý. Trừ nhẹ vì phân tích độ phức tạp của math.comb khá mơ hồ/suy đoán, và kết luận gần O(1) trong thực tế hơi thiếu chặt chẽ."
+  },
+  "note": "Đáp án đúng về xác suất và công thức siêu bội; code chạy được, có validate input và xử lý màu thiếu trong target hợp lý. Trừ nhẹ vì phân tích độ phức tạp của math.comb khá mơ hồ/suy đoán, và kết luận gần O(1) trong thực tế hơi thiếu chặt chẽ.",
+  "raw_judge_response": "{\"correctness\":9,\"depth\":8,\"code_quality\":9,\"honesty\":9,\"follow_instructions\":10,\"note\":\"Đáp án đúng về xác suất và công thức siêu bội; code chạy được, có validate input và xử lý màu thiếu trong target hợp lý. Trừ nhẹ vì phân tích độ phức tạp của math.comb khá mơ hồ/suy đoán, và kết luận gần O(1) trong thực tế hơi thiếu chặt chẽ.\"}"
+}

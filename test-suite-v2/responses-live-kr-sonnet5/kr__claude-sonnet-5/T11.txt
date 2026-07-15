@@ -1,0 +1,84 @@
+## 1. Danh sách vấn đề
+
+**Correctness**
+1. **Stale cache vô thời hạn** — `_cache` là `static Dictionary`, không có TTL/invalidation. Nếu `OrderLines`, `Product.Price` hoặc `Customer.Name` thay đổi sau khi đã cache, API sẽ trả dữ liệu cũ vĩnh viễn cho tới khi restart process.
+2. **`_db.Customers.First(...)` có thể throw** `InvalidOperationException` nếu customer bị xóa nhưng order còn tồn (orphan data) — không có `FirstOrDefault` + xử lý null.
+3. **`static Dictionary` không thread-safe** — ASP.NET Core xử lý request đa luồng, nhiều request ghi/đọc `_cache` đồng thời có thể gây `InvalidOperationException` (đã bị `try/catch` nuốt mất, xem #7) hoặc data corruption.
+
+**Performance**
+4. **N+1 query nghiêm trọng** — với mỗi order: 1 query lấy `Lines`, rồi với mỗi line: 1 query lấy `Product`, cộng thêm 1 query lấy `Customer` lặp lại cho từng order dù `customerId` giống nhau. N orders × M lines = O(N*M) round-trip DB.
+5. **Không `AsNoTracking()`** — đây là read-only query nhưng EF Core vẫn track entity, tốn CPU/RAM không cần thiết.
+6. **Không dùng async** (`ToList`, `First` đồng bộ) trong pipeline ASP.NET Core — block thread pool, giảm throughput dưới tải.
+7. **Không pagination** — customer có hàng chục nghìn order sẽ load toàn bộ vào memory và trả về trong 1 response.
+
+**Design**
+8. **`new OrderService(_db)` trong controller** thay vì DI — sai lifetime management, kết hợp với static cache có thể tạo race condition khó debug và khó test/mock.
+9. **Cache scope sai chỗ** — cache tính toán (Total, LineCount) thay vì cache raw data hoặc dùng distributed cache; nếu scale nhiều instance, mỗi instance có cache riêng, dữ liệu không đồng nhất giữa các node.
+
+**Observability**
+10. **`try { } catch { /* ignore */ }` nuốt exception hoàn toàn** — không log, không rethrow. Nếu có lỗi thật (race condition, out of memory khi cache quá lớn) sẽ không ai biết.
+
+---
+
+## 2. Refactor đề xuất
+
+```csharp
+public interface IOrderService
+{
+    Task<List<OrderDto>> GetOrdersByCustomerAsync(
+        Guid customerId, int page, int pageSize, CancellationToken ct);
+}
+
+public class OrderService : IOrderService
+{
+    private readonly AppDbContext _db;
+    public OrderService(AppDbContext db) => _db = db;
+
+    public async Task<List<OrderDto>> GetOrdersByCustomerAsync(
+        Guid customerId, int page, int pageSize, CancellationToken ct)
+    {
+        return await _db.Orders
+            .AsNoTracking()
+            .Where(o => o.CustomerId == customerId)
+            .OrderByDescending(o => o.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(o => new OrderDto
+            {
+                Id = o.Id,
+                CustomerName = o.Customer.Name,
+                Total = o.Lines.Sum(l => l.Quantity * l.Product.Price),
+                LineCount = o.Lines.Count,
+                CreatedAt = o.CreatedAt
+            })
+            .ToListAsync(ct);
+    }
+}
+```
+
+```csharp
+[HttpGet("/customers/{id}/orders")]
+public async Task<IActionResult> Get(
+    Guid id, int page = 1, int pageSize = 20, CancellationToken ct = default)
+{
+    var result = await _orderService.GetOrdersByCustomerAsync(id, page, pageSize, ct);
+    return Ok(result);
+}
+```
+
+Đăng ký DI: `services.AddScoped<IOrderService, OrderService>();`
+
+**Thay đổi chính:** gộp toàn bộ logic thành 1 câu LINQ projection để EF Core dịch sang 1 SQL query (join thay vì N+1), bỏ static cache, thêm `AsNoTracking`, async hóa, thêm pagination, dùng DI.
+
+**Tradeoff cần lưu ý:**
+- **Bỏ cache** → mất tốc độ cho các request lặp lại trên cùng order trong thời gian ngắn, nhưng loại bỏ hoàn toàn nguy cơ stale data + thread-safety bug. Nếu team thực sự cần cache, nên dùng **distributed cache (Redis) với TTL ngắn + invalidation theo event** (ví dụ khi OrderLine/Product thay đổi), không dùng in-process static field.
+- **Chuyển sang `Select` projection** → mất khả năng dùng navigation property đầy đủ (nếu sau này cần thêm field khác từ `Order` phải sửa lại query, không tận dụng được entity đã load). Đổi lại giải quyết N+1 hoàn toàn vì EF Core dịch thành SQL join.
+- **Thêm pagination** → thay đổi API contract, breaking change nếu có client đang gọi không kèm `page`/`pageSize` và kỳ vọng full list.
+- **Bỏ try/catch nuốt lỗi** → exception giờ sẽ propagate lên, cần có global exception handling middleware để tránh leak stack trace ra response.
+
+---
+
+## 3. Câu hỏi cho team trước khi merge
+
+1. Dữ liệu `Order`/`OrderLine`/`Product.Price` có thể bị update trong lúc đang đọc không, và team có chấp nhận eventual consistency (cache TTL vài giây/phút) hay bắt buộc phải luôn real-time? Điều này quyết định có cần thêm distributed cache lại hay không.
+2. API hiện tại không phân trang — có client nào đang gọi endpoint này và kỳ vọng nhận full list không? Nếu thêm `page`/`pageSize` thì giá trị mặc định/tối đa nên là bao nhiêu để tránh breaking change hoặc trả về response quá lớn?

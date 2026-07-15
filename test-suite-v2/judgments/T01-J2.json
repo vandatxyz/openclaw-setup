@@ -1,0 +1,34 @@
+{
+    "A": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 8,
+        "follow_instructions": 9,
+        "note": "Xác định đúng bug, sửa tối thiểu và test hợp lý, có nêu thiếu thông tin nhưng chưa bàn rounding/âm."
+    },
+    "B": {
+        "correctness": 9,
+        "depth": 7,
+        "code_quality": 9,
+        "honesty": 7,
+        "follow_instructions": 8,
+        "note": "Đúng bug và sửa gọn, test ổn nhưng phần thiếu thông tin hơi ít và khẳng định không cần xử lý null/âm hơi vội."
+    },
+    "C": {
+        "correctness": 10,
+        "depth": 10,
+        "code_quality": 10,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Rất đầy đủ, đúng trọng tâm, sửa tối thiểu, nêu rõ giả định và các test cần thiết."
+    },
+    "D": {
+        "correctness": 8,
+        "depth": 9,
+        "code_quality": 7,
+        "honesty": 8,
+        "follow_instructions": 7,
+        "note": "Phân tích sâu nhưng hơi suy đoán bug phụ và bản sửa thêm validation không còn tối thiểu theo yêu cầu."
+    }
+}

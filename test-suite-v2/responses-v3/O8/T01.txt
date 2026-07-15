@@ -1,0 +1,116 @@
+Ta ký hiệu:
+
+- \(A \rightarrow X\): mọi phần tử thuộc loài A đều có đặc điểm X.
+- “Một số \(X\) không \(Y\)”: tồn tại ít nhất một đối tượng có \(X\) nhưng không có \(Y\).
+- \(B \rightarrow Y\): mọi phần tử thuộc loài B đều có đặc điểm Y.
+
+## 1. Điều chắc chắn suy ra
+
+### Từ giả thiết 2 và 3:
+Có ít nhất một đối tượng:
+- có \(X\),
+- không có \(Y\).
+
+Vì mọi \(B\) đều có \(Y\), nên đối tượng này **chắc chắn không thuộc B**.
+
+=> Suy ra:
+- **Không phải mọi đối tượng có X đều là B.**
+- Tập \(X\) **không nằm trọn trong** \(B\).
+
+Nhưng điều này **không nói trực tiếp gì chắc chắn về A**, vì A chỉ là một phần của X, không phải toàn bộ X.
+
+---
+
+## 2. A có thể là B không?
+
+Hiểu “A là B” theo nghĩa **mọi A đều là B** (\(A \subseteq B\)).
+
+Ta có:
+- \(A \subseteq X\)
+- \(B \subseteq Y\)
+
+Nếu \(A \subseteq B\), thì suy ra:
+- mọi A đều thuộc B,
+- nên mọi A đều có Y.
+
+Điều này **không mâu thuẫn** với giả thiết, vì giả thiết chỉ nói “một số X không Y”, chứ không nói “một số A không Y”.
+
+Vậy:
+
+- **A có thể là B**.
+- Nhưng **không chắc chắn A là B**.
+
+Ví dụ phù hợp:
+- A = những con mèo đen
+- B = mèo
+- X = động vật
+- Y = có vú  
+và vẫn có một số động vật không có vú. Không mâu thuẫn.
+
+---
+
+## 3. B có thể là A không?
+
+Hiểu “B là A” theo nghĩa **mọi B đều là A** (\(B \subseteq A\)).
+
+Ta có:
+- \(B \subseteq Y\)
+- \(A \subseteq X\)
+
+Nếu \(B \subseteq A\), thì suy ra \(B \subseteq X\) luôn, vì mọi A đều có X.
+
+Điều này cũng **không mâu thuẫn** với giả thiết.
+
+Vậy:
+- **B có thể là A**.
+- Nhưng **không chắc chắn B là A**.
+
+---
+
+## 4. Có chắc chắn A và B liên quan hay tách biệt không?
+
+### Không thể khẳng định chắc chắn A và B có giao nhau
+Có thể:
+- \(A\) và \(B\) có phần chung,
+- hoặc một bên chứa bên kia,
+- hoặc hoàn toàn tách biệt.
+
+### Cũng không thể khẳng định chắc chắn A và B tách biệt
+Vì không có giả thiết nào nói:
+- A không có Y,
+- hay B không có X,
+- hay A và B loại trừ nhau.
+
+Vậy:
+
+- **Không chắc chắn A và B liên quan theo kiểu bao hàm hay giao nhau.**
+- **Cũng không chắc chắn A và B tách biệt.**
+
+---
+
+## 5. Kết luận ngắn gọn
+
+### Điều chắc chắn:
+- Có ít nhất một đối tượng thuộc \(X\) nhưng không thuộc \(Y\).
+- Đối tượng đó **không thể thuộc B**.
+- Do đó, **không phải mọi X đều là B**.
+
+### Điều chỉ có thể xảy ra:
+- **A có thể là B**.
+- **B có thể là A**.
+- **A và B có thể giao nhau**.
+- **A và B cũng có thể tách biệt hoàn toàn**.
+
+## 6. Kết luận cuối
+
+Không đủ dữ kiện để xác định quan hệ chắc chắn giữa A và B.  
+Ta chỉ biết:
+
+- \(A \subseteq X\)
+- \(B \subseteq Y\)
+- có ít nhất một phần tử \(X \land \neg Y\)
+
+Nên:
+- **A có thể là B**: có thể.
+- **B có thể là A**: có thể.
+- **A và B có chắc chắn liên quan hay tách biệt không**: **không**, không suy ra chắc chắn được.

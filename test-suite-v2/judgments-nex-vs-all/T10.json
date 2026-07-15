@@ -1,0 +1,42 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Đáp số27 đúng, lập luận lower bound hợp lý dù phần loại trừ 26 hơi gọn."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Lịch 27 đúng, lập luận pigeonhole rõ ràng và chặt chẽ."
+  },
+  "C": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 10,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Chứng minh chặt nhất với bound 80/3=27, trình bày sạch và đầy đủ."
+  },
+  "D": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 10,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Bảng timeline rõ, chứng minh nâng bound lên 27 đầy đủ và chính xác."
+  },
+  "E": {
+    "correctness": 3,
+    "depth": 4,
+    "code_quality": 4,
+    "honesty": 6,
+    "follow_instructions": 5,
+    "note": "Đáp số 29 sai (tối ưu 27), lịch lộn xộn, tự sửa giữa chừng, bound yếu."
+  }
+}

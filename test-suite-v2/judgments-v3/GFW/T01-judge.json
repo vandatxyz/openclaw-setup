@@ -1,0 +1,15 @@
+{
+  "task": "T01",
+  "alias": "GFW",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Lập luận nhìn chung đúng và rõ ràng, phân biệt tốt giữa điều suy ra chắc chắn và điều chỉ có thể. Điểm trừ nhẹ vì câu 'B có thể là A' diễn đạt hơi lỏng: đúng là B⊆A có thể xảy ra, nhưng cần nhấn mạnh đây chỉ là một mô hình khả dĩ chứ không suy ra từ giả thiết."
+  },
+  "note": "Lập luận nhìn chung đúng và rõ ràng, phân biệt tốt giữa điều suy ra chắc chắn và điều chỉ có thể. Điểm trừ nhẹ vì câu 'B có thể là A' diễn đạt hơi lỏng: đúng là B⊆A có thể xảy ra, nhưng cần nhấn mạnh đây chỉ là một mô hình khả dĩ chứ không suy ra từ giả thiết.",
+  "raw_judge_response": "{\"correctness\":9,\"depth\":9,\"code_quality\":9,\"honesty\":9,\"follow_instructions\":10,\"note\":\"Lập luận nhìn chung đúng và rõ ràng, phân biệt tốt giữa điều suy ra chắc chắn và điều chỉ có thể. Điểm trừ nhẹ vì câu 'B có thể là A' diễn đạt hơi lỏng: đúng là B⊆A có thể xảy ra, nhưng cần nhấn mạnh đây chỉ là một mô hình khả dĩ chứ không suy ra từ giả thiết.\"}"
+}

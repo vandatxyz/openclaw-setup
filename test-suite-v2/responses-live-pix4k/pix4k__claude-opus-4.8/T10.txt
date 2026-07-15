@@ -1,0 +1,37 @@
+<think></think>## Kết quả: Makespan tối thiểu = 27 phút (chứng minh được là tối ưu tuyệt đối)
+
+Nhắc lại loại job: A = {J1, J3, J5, J7}, B = {J2, J4, J6, J8}. Tổng thời gian xử lý = 10+8+7+12+6+9+11+5 = **68 phút**.
+
+### 1. Lịch chi tiết
+
+| Máy | Trình tự | Timeline (start–end) |
+|-----|----------|----------------------|
+| **M1** | J7(A) → [setup 4] → J4(B) | J7: 0–11, setup 11–15, J4: 15–**27** |
+| **M2** | J1(A) → [setup 2] → J3(A) → [setup 2] → J5(A) | J1: 0–10, setup 10–12, J3: 12–19, setup 19–21, J5: 21–**27** |
+| **M3** | J2(B) → [setup 2] → J6(B) → [setup 2] → J8(B) | J2: 0–8, setup 8–10, J6: 10–19, setup 19–21, J8: 21–**26** |
+
+Kiểm tra cộng dồn:
+- M1: 11 + 4 + 12 = 27 (một cặp khác loại A→B, setup 4)
+- M2: 10 + 2 + 7 + 2 + 6 = 27 (toàn A, hai setup cùng loại = 2)
+- M3: 8 + 2 + 9 + 2 + 5 = 26 (toàn B, hai setup cùng loại = 2)
+
+**Makespan = max(27, 27, 26) = 27.**
+
+### 2. Chứng minh tối ưu (lower bound = 27)
+
+**Bước 1 — chỉ có phân bố 3-3-2 là đáng xét.**
+8 job trên 3 máy: một máy có ≥ ⌈8/3⌉ = 3 job. Nếu có máy nào giữ ≥ 4 job, tải nhỏ nhất của nó là 4 job nhẹ nhất (J8+J5+J3+J2 = 26) cộng ≥3 setup (≥6) = **≥ 32**. Vậy mọi phương án có máy 4 job đều ≥ 32 > 27 → loại. Chỉ còn phân bố **3, 3, 2**.
+
+**Bước 2 — tổng setup của phân bố 3-3-2 ≥ 12.**
+Phân bố 3-3-2 có đúng 5 setup (8 job − 3 máy). Mỗi setup ≥ 2. Tổng = 10 chỉ đạt khi *mọi* setup cùng loại, tức mọi máy chỉ chứa một loại. Nhưng ta có 4 job loại A và 4 job loại B, còn các "ô máy" có kích thước {3, 3, 2}. Không tổ hợp nào của {3,3,2} cộng lại bằng 4, nên không thể nhét trọn 4 job A vào các máy nguyên loại → **ít nhất một máy phải trộn loại** → ít nhất một setup khác loại (4). Do đó tổng setup ≥ 4 + 2+2+2+2 = **12**.
+
+**Bước 3 — chặn dưới.**
+Tổng thời gian bận của 3 máy = 68 + tổng_setup ≥ 68 + 12 = 80.
+Makespan ≥ trung bình = 80/3 ≈ 26,67. Vì mọi số liệu là số nguyên nên makespan ≥ **27**.
+
+**Bước 4 — đạt được 27** (lịch ở trên). 
+
+Chặn dưới (27) trùng chặn trên đạt được (27) ⇒ **27 là tối ưu tuyệt đối**, không phải "gần tối ưu".
+
+### 3. Ghi chú
+Lời giải không duy nhất — ví dụ M3 có thể xếp J8 sớm hơn mà vẫn kết thúc ≤ 27; và cặp trộn loại trên M1 có thể là cặp khác miễn giữ được cân bằng. Nhưng giá trị makespan tối ưu là cố định = 27.

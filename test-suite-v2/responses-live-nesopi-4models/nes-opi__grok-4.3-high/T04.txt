@@ -1,0 +1,23 @@
+**Thời gian hoàn thành tối thiểu: 11 phút.**
+
+**Timeline tối ưu (ví dụ):**
+
+- **t=0**:  
+  Worker 1 bắt đầu A (kết thúc t=3)  
+  Worker 2 bắt đầu B (kết thúc t=4)
+
+- **t=3**:  
+  Worker 1 bắt đầu E (kết thúc t=4)
+
+- **t=4**:  
+  Worker 1 bắt đầu C (kết thúc t=6)  
+  (Worker 2 rảnh)
+
+- **t=6**:  
+  Worker 1 bắt đầu D (kết thúc t=11)
+
+**Hoàn thành lúc t=11.**  
+Worker 2 rảnh từ t=4 trở đi (không có job nào khác để chạy song song do phụ thuộc).
+
+**Lý do 11 là tối thiểu**:  
+Đường critical path là max(A,B) + C + D = 4 + 2 + 5 = 11 phút. E (1 phút) được xếp vào khe rảnh mà không làm chậm đường này. Không thể ngắn hơn vì B phải xong trước C, C phải xong trước D.

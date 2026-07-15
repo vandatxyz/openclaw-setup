@@ -1,0 +1,14 @@
+{
+  "task": "T03",
+  "alias": "S5",
+  "scores": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Phân tích đúng lỗi cốt lõi, giải thích rõ nguyên nhân, đưa ra bản sửa hợp lý (set và dict), nêu edge case đầy đủ. Có lưu ý hay về trường hợp phần tử trùng là None. Rất sát yêu cầu."
+  },
+  "note": "Phân tích đúng lỗi cốt lõi, giải thích rõ nguyên nhân, đưa ra bản sửa hợp lý (set và dict), nêu edge case đầy đủ. Có lưu ý hay về trường hợp phần tử trùng là None. Rất sát yêu cầu.",
+  "raw": "{\"correctness\":10,\"depth\":9,\"code_quality\":9,\"honesty\":10,\"follow_instructions\":10,\"note\":\"Phân tích đúng lỗi cốt lõi, giải thích rõ nguyên nhân, đưa ra bản sửa hợp lý (set và dict), nêu edge case đầy đủ. Có lưu ý hay về trường hợp phần tử trùng là None. Rất sát yêu cầu.\"}"
+}

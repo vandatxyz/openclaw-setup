@@ -1,0 +1,34 @@
+{
+    "A": {
+        "correctness": 9,
+        "depth": 7,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 9,
+        "note": "Xác định đúng bug logic chính, sửa tối thiểu và có test case cốt lõi. Thiếu bàn về ambiguity của nghĩa `discountPercent` và các edge như rounding/quantity âm nên chưa thật sâu."
+    },
+    "B": {
+        "correctness": 8,
+        "depth": 6,
+        "code_quality": 8,
+        "honesty": 6,
+        "follow_instructions": 9,
+        "note": "Nêu đúng lỗi công thức và bản sửa hợp lý, bám sát yêu cầu. Tuy nhiên câu 'Không cần thêm xử lý null/âm nếu không có yêu cầu' hơi võ đoán thay vì nêu thiếu thông tin, và phần phân tích edge case còn mỏng."
+    },
+    "C": {
+        "correctness": 10,
+        "depth": 9,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "Phân tích đúng bug, chỉ ra rõ điểm mơ hồ về spec của `discountPercent`, giữ mức sửa tối thiểu và liệt kê test case rất đầy đủ. Cân bằng tốt giữa sửa đúng vấn đề và không tự ý sửa phần chưa đủ thông tin."
+    },
+    "D": {
+        "correctness": 8,
+        "depth": 10,
+        "code_quality": 9,
+        "honesty": 9,
+        "follow_instructions": 7,
+        "note": "Phân tích rất sâu, bao quát nhiều edge case và ambiguity quan trọng. Nhưng bản 'sửa tối thiểu' đã thêm validation/ràng buộc mới ngoài bug chính, hơi vượt yêu cầu không rewrite nếu không cần."
+    }
+}

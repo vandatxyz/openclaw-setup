@@ -1,0 +1,23 @@
+{
+  "task": "T11",
+  "alias": "GF",
+  "model": "xai/grok-4-fast-reasoning",
+  "duration_s": 10,
+  "usage": {
+    "prompt_tokens": 2711,
+    "completion_tokens": 651,
+    "total_tokens": 3701,
+    "prompt_tokens_details": {
+      "text_tokens": 711,
+      "audio_tokens": 0,
+      "image_tokens": 0,
+      "cached_tokens": 704
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 339,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  }
+}

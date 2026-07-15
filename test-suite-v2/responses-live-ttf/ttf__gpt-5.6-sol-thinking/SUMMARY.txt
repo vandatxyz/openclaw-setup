@@ -1,0 +1,16 @@
+SUMMARY for ttf/gpt-5.6-sol-thinking
+============================================================
+
+T01: ok | 10.6s | 1716 chars | attempt 1 | tokens=4711
+T02: ok | 18.2s | 1511 chars | attempt 1 | tokens=4979
+T03: ok | 43.2s | 12304 chars | attempt 1 | tokens=10119
+T04: ok | 5.6s | 366 chars | attempt 1 | tokens=3773
+T05: ok | 3.5s | 405 chars | attempt 1 | tokens=3663
+T06: ok | 24.7s | 4113 chars | attempt 1 | tokens=6154
+T07: ok | 2.6s | 697 chars | attempt 1 | tokens=3671
+T08: ok | 20.6s | 4742 chars | attempt 1 | tokens=6108
+T09: ok | 33.7s | 3483 chars | attempt 1 | tokens=6986
+T10: ok | 33.1s | 1462 chars | attempt 1 | tokens=6102
+T11: ok | 112.2s | 8555 chars | attempt 1 | tokens=13478
+
+Total: 11/11 ok | 308.0s total | 39354 total chars

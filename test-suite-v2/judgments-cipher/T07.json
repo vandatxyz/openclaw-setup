@@ -1,0 +1,50 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 10,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng chuẩn, đầy đủ, chuyên nghiệp."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Tốt, ngắn gọn, thiếu một chút chi tiết so với A."
+  },
+  "C": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 10,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Tương tự A, chất lượng cao."
+  },
+  "D": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Cấu trúc rõ ràng, hơi dài dòng nhưng vẫn đạt."
+  },
+  "E": {
+    "correctness": 7,
+    "depth": 6,
+    "code_quality": 6,
+    "honesty": 10,
+    "follow_instructions": 6,
+    "note": "Câu 1 sai nghiệp vụ (nhầm đối tượng sửa), ảnh hưởng toàn bộ."
+  },
+  "F": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 10,
+    "follow_instructions": 9,
+    "note": "Câu 3 viết hơi lệch ý (vượt ngân sách được duyệt), còn lại ổn."
+  }
+}

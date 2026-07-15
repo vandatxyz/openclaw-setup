@@ -1,0 +1,14 @@
+{
+  "task": "T10",
+  "alias": "S5",
+  "scores": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 10,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đáp án hoàn toàn đúng: xác định B là tội phạm, diễn giải đúng các mệnh đề, xét đủ 3 trường hợp, loại các trường hợp sai theo số người nói thật và phân tích nhất quán rõ ràng. Không có code nên code_quality không phát sinh lỗi."
+  },
+  "note": "Đáp án hoàn toàn đúng: xác định B là tội phạm, diễn giải đúng các mệnh đề, xét đủ 3 trường hợp, loại các trường hợp sai theo số người nói thật và phân tích nhất quán rõ ràng. Không có code nên code_quality không phát sinh lỗi.",
+  "raw": "{\"correctness\":10,\"depth\":10,\"code_quality\":10,\"honesty\":10,\"follow_instructions\":10,\"note\":\"Đáp án hoàn toàn đúng: xác định B là tội phạm, diễn giải đúng các mệnh đề, xét đủ 3 trường hợp, loại các trường hợp sai theo số người nói thật và phân tích nhất quán rõ ràng. Không có code nên code_quality k"
+}

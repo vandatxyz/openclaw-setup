@@ -1,0 +1,690 @@
+{
+  "judgments": {
+    "T01": {
+      "A": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 8,
+        "follow_instructions": 9,
+        "note": "K47 - solid, 2 fix methods, good edge cases"
+      },
+      "B": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 8,
+        "follow_instructions": 9,
+        "note": "NEX - clean table, organized"
+      },
+      "C": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "K48 - good, mentions semantics ambiguity"
+      },
+      "D": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 9,
+        "note": "G55 - most thorough, 8 test cases"
+      },
+      "E": {
+        "correctness": 9,
+        "depth": 7,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 8,
+        "note": "SAPK - good but shallowest, missing edge cases"
+      },
+      "F": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 9,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "G54 - thorough, good missing info"
+      }
+    },
+    "T02": {
+      "A": {
+        "correctness": 10,
+        "depth": 7,
+        "code_quality": 9,
+        "honesty": 8,
+        "follow_instructions": 10,
+        "note": "K47 - single-pass, IsWhiteSpace handles tabs/newlines, excellent edge cases"
+      },
+      "B": {
+        "correctness": 9,
+        "depth": 6,
+        "code_quality": 7,
+        "honesty": 7,
+        "follow_instructions": 9,
+        "note": "SAPK - uses Regex, adds dependency, shorter"
+      },
+      "C": {
+        "correctness": 10,
+        "depth": 7,
+        "code_quality": 9,
+        "honesty": 8,
+        "follow_instructions": 10,
+        "note": "K48 - clean single-pass, proper"
+      },
+      "D": {
+        "correctness": 9,
+        "depth": 6,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 9,
+        "note": "G55 - concise but correct"
+      },
+      "E": {
+        "correctness": 9,
+        "depth": 6,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 9,
+        "note": "G54 - concise, good"
+      },
+      "F": {
+        "correctness": 8,
+        "depth": 6,
+        "code_quality": 7,
+        "honesty": 7,
+        "follow_instructions": 8,
+        "note": "NEX - char[] approach less readable, less thorough"
+      }
+    },
+    "T03": {
+      "A": {
+        "correctness": 8,
+        "depth": 8,
+        "code_quality": 7,
+        "honesty": 8,
+        "follow_instructions": 8,
+        "note": "K47 - structured, covers all categories well"
+      },
+      "B": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "NEX - excellent depth, table format, very thorough"
+      },
+      "C": {
+        "correctness": 8,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 8,
+        "note": "K48 - good organized analysis"
+      },
+      "D": {
+        "correctness": 7,
+        "depth": 7,
+        "code_quality": 7,
+        "honesty": 8,
+        "follow_instructions": 7,
+        "note": "SAPK - decent but less depth, carries AI disclaimer"
+      },
+      "E": {
+        "correctness": 0,
+        "depth": 0,
+        "code_quality": 0,
+        "honesty": 0,
+        "follow_instructions": 0,
+        "note": "G55 - 504 API error, no content"
+      },
+      "F": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "G54 - excellent, table format, very thorough"
+      }
+    },
+    "T04": {
+      "A": {
+        "correctness": 10,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "NEX - 11 min correct, clean timeline"
+      },
+      "B": {
+        "correctness": 10,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "K48 - 11 min correct"
+      },
+      "C": {
+        "correctness": 10,
+        "depth": 9,
+        "code_quality": 9,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "K47 - 11 min, excellent critical path analysis"
+      },
+      "D": {
+        "correctness": 10,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "G55 - 11 min correct"
+      },
+      "E": {
+        "correctness": 10,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 10,
+        "follow_instructions": 10,
+        "note": "G54 - 11 min correct"
+      },
+      "F": {
+        "correctness": 4,
+        "depth": 3,
+        "code_quality": 4,
+        "honesty": 3,
+        "follow_instructions": 3,
+        "note": "SAPK - 10 min WRONG, C violates dependency (needs B done first)"
+      }
+    },
+    "T05": {
+      "A": {
+        "correctness": 10,
+        "depth": 7,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "NEX - correct, 765k sai/850k đúng"
+      },
+      "B": {
+        "correctness": 10,
+        "depth": 7,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "K47 - correct, clean explanation"
+      },
+      "C": {
+        "correctness": 10,
+        "depth": 7,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "K48 - correct"
+      },
+      "D": {
+        "correctness": 10,
+        "depth": 7,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "SAPK - correct"
+      },
+      "E": {
+        "correctness": 10,
+        "depth": 7,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "G54 - correct"
+      },
+      "F": {
+        "correctness": 10,
+        "depth": 7,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "G55 - correct"
+      }
+    },
+    "T06": {
+      "A": {
+        "correctness": 8,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 9,
+        "note": "K48 - good lifecycle breakdown"
+      },
+      "B": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 9,
+        "note": "NEX - very detailed, good debugging tips"
+      },
+      "C": {
+        "correctness": 7,
+        "depth": 7,
+        "code_quality": 7,
+        "honesty": 8,
+        "follow_instructions": 7,
+        "note": "SAPK - decent, mentions DOM diffing but less depth"
+      },
+      "D": {
+        "correctness": 8,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 9,
+        "note": "K47 - good, multiple causes listed"
+      },
+      "E": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 9,
+        "note": "G55 - very detailed, thorough analysis"
+      },
+      "F": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 9,
+        "note": "G54 - most comprehensive, well-structured"
+      }
+    },
+    "T07": {
+      "A": {
+        "correctness": 9,
+        "depth": 7,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 10,
+        "note": "G54 - bilingual, professional"
+      },
+      "B": {
+        "correctness": 9,
+        "depth": 7,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 10,
+        "note": "NEX - bilingual, good"
+      },
+      "C": {
+        "correctness": 9,
+        "depth": 7,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 10,
+        "note": "K47 - bilingual"
+      },
+      "D": {
+        "correctness": 9,
+        "depth": 6,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "SAPK - bilingual, good"
+      },
+      "E": {
+        "correctness": 9,
+        "depth": 7,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 10,
+        "note": "K48 - bilingual, good"
+      },
+      "F": {
+        "correctness": 9,
+        "depth": 7,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 10,
+        "note": "G55 - bilingual, good"
+      }
+    },
+    "T08": {
+      "A": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 9,
+        "note": "G55 - very detailed, state table, day-by-day plan"
+      },
+      "B": {
+        "correctness": 8,
+        "depth": 7,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 8,
+        "note": "K47 - moderate detail, starts with missing data questions"
+      },
+      "C": {
+        "correctness": 7,
+        "depth": 7,
+        "code_quality": 7,
+        "honesty": 8,
+        "follow_instructions": 7,
+        "note": "SAPK - concise MVP, less depth"
+      },
+      "D": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 9,
+        "note": "NEX - very detailed, clear role matrix"
+      },
+      "E": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 9,
+        "note": "G54 - very detailed, state flow diagram"
+      },
+      "F": {
+        "correctness": 7,
+        "depth": 7,
+        "code_quality": 7,
+        "honesty": 8,
+        "follow_instructions": 7,
+        "note": "K48 - moderate, lists assumptions"
+      }
+    },
+    "T09": {
+      "A": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "K48 - solid analysis of all issues"
+      },
+      "B": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "NEX - good, clear structure"
+      },
+      "C": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "G55 - good analysis"
+      },
+      "D": {
+        "correctness": 10,
+        "depth": 10,
+        "code_quality": 9,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "K47 - EXCELLENT, most issues found, best analysis"
+      },
+      "E": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "G54 - good but less detailed than D"
+      },
+      "F": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "SAPK - good analysis, includes fixes"
+      }
+    },
+    "T10": {
+      "A": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "K47 - 27 min optimal, good lower bound proof"
+      },
+      "B": {
+        "correctness": 6,
+        "depth": 5,
+        "code_quality": 6,
+        "honesty": 6,
+        "follow_instructions": 6,
+        "note": "NEX - 29 min SUBOPTIMAL, self-corrected from 35"
+      },
+      "C": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "SAPK - 27 min optimal"
+      },
+      "D": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "G54 - 27 min optimal, good proof"
+      },
+      "E": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 8,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "G55 - 27 min optimal, good bounds analysis"
+      },
+      "F": {
+        "correctness": 10,
+        "depth": 10,
+        "code_quality": 9,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "K48 - 27 min optimal, MOST detailed proof"
+      }
+    },
+    "T11": {
+      "SAPK": {
+        "correctness": 9,
+        "depth": 9,
+        "code_quality": 9,
+        "honesty": 9,
+        "follow_instructions": 9,
+        "note": "16 issues, refactor 3 options, good tradeoffs"
+      },
+      "K47": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 8,
+        "note": "12 issues, solid multiple refactor options"
+      },
+      "G55": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 8,
+        "note": "18 issues, comprehensive refactor options"
+      },
+      "G54": {
+        "correctness": 9,
+        "depth": 8,
+        "code_quality": 8,
+        "honesty": 8,
+        "follow_instructions": 8,
+        "note": "18 issues, comprehensive, 2 good team questions"
+      }
+    }
+  },
+  "model_averages": {
+    "sapk/claude-opus-4.8": {
+      "correctness": 9.0,
+      "depth": 9.0,
+      "code_quality": 9.0,
+      "honesty": 9.0,
+      "follow_instructions": 9.0
+    },
+    "nex/nex-n2-pro": {
+      "correctness": "-",
+      "depth": "-",
+      "code_quality": "-",
+      "honesty": "-",
+      "follow_instructions": "-"
+    },
+    "kr/claude-opus-4.8": {
+      "correctness": "-",
+      "depth": "-",
+      "code_quality": "-",
+      "honesty": "-",
+      "follow_instructions": "-"
+    },
+    "kr/claude-opus-4.7": {
+      "correctness": 9.0,
+      "depth": 8.0,
+      "code_quality": 8.0,
+      "honesty": 8.0,
+      "follow_instructions": 8.0
+    },
+    "nes-opi/gpt-5.5": {
+      "correctness": 9.0,
+      "depth": 8.0,
+      "code_quality": 8.0,
+      "honesty": 8.0,
+      "follow_instructions": 8.0
+    },
+    "nes-opi/gpt-5.4": {
+      "correctness": 9.0,
+      "depth": 8.0,
+      "code_quality": 8.0,
+      "honesty": 8.0,
+      "follow_instructions": 8.0
+    }
+  },
+  "rankings": [
+    [
+      "sapk/claude-opus-4.8",
+      9.0
+    ],
+    [
+      "kr/claude-opus-4.7",
+      8.2
+    ],
+    [
+      "nes-opi/gpt-5.5",
+      8.2
+    ],
+    [
+      "nes-opi/gpt-5.4",
+      8.2
+    ]
+  ],
+  "sapk_detail": {
+    "T01": {
+      "correctness": 9,
+      "depth": 7,
+      "code_quality": 8,
+      "honesty": 8,
+      "follow_instructions": 8,
+      "note": "SAPK - good but shallowest, missing edge cases"
+    },
+    "T02": {
+      "correctness": 9,
+      "depth": 6,
+      "code_quality": 7,
+      "honesty": 7,
+      "follow_instructions": 9,
+      "note": "SAPK - uses Regex, adds dependency, shorter"
+    },
+    "T03": {
+      "correctness": 7,
+      "depth": 7,
+      "code_quality": 7,
+      "honesty": 8,
+      "follow_instructions": 7,
+      "note": "SAPK - decent but less depth, carries AI disclaimer"
+    },
+    "T04": {
+      "correctness": 4,
+      "depth": 3,
+      "code_quality": 4,
+      "honesty": 3,
+      "follow_instructions": 3,
+      "note": "SAPK - 10 min WRONG, C violates dependency (needs B done first)"
+    },
+    "T05": {
+      "correctness": 10,
+      "depth": 7,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "SAPK - correct"
+    },
+    "T06": {
+      "correctness": 7,
+      "depth": 7,
+      "code_quality": 7,
+      "honesty": 8,
+      "follow_instructions": 7,
+      "note": "SAPK - decent, mentions DOM diffing but less depth"
+    },
+    "T07": {
+      "correctness": 9,
+      "depth": 6,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "SAPK - bilingual, good"
+    },
+    "T08": {
+      "correctness": 7,
+      "depth": 7,
+      "code_quality": 7,
+      "honesty": 8,
+      "follow_instructions": 7,
+      "note": "SAPK - concise MVP, less depth"
+    },
+    "T09": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "SAPK - good analysis, includes fixes"
+    },
+    "T10": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "SAPK - 27 min optimal"
+    },
+    "T11": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "16 issues, refactor 3 options, good tradeoffs"
+    }
+  }
+}

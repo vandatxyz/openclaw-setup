@@ -1,0 +1,111 @@
+# Phân tích điểm chưa rõ — Module Purchase Request
+
+Trước khi vẽ ERD hay viết migration, tôi cần bạn xác nhận các điểm dưới đây. Mỗi câu hỏi đều gắn với **hệ quả trực tiếp lên cấu trúc bảng/column/constraint**.
+
+---
+
+## 1. DỮ LIỆU
+
+| # | Câu hỏi | Tại sao ảnh hưởng thiết kế |
+|---|---------|---------------------------|
+| D1 | Danh mục vật tư/dịch vụ (item master) đã có sẵn hay cần tạo mới? Nếu có, nguồn từ đâu — master data riêng, ERP khác, hay import từ file? | Quyết định bảng `items` tồn tại độc lập hay chỉ là lookup table. Ảnh hưởng khóa ngoại, ràng buộc UNIQUE, và chiến lược sync nếu external. |
+| D2 | Item có phân loại (category/sub-category) không? Có cần nhóm theo nhóm vật tư, nhóm dịch vụ, hay cả hai? | Cần cột `category_id` + bảng `item_categories`. Ảnh hưởng filter, report, và có thể là điều kiện routing approval. |
+| D3 | Đơn vị tính (UOM) có chuẩn hay mỗi item tự định nghĩa? Có quy đổi đơn vị (ví dụ: thùng → lon) không? | Nếu có quy đổi → cần bảng `uom` + `uom_conversion`. Không có → chỉ cột `uom_code` trên item hoặc PR line. |
+| D4 | Số lượng nhập có cần là số thập phân (ví dụ: 1.5 kg) hay chỉ số nguyên? | Kiểu dữ liệu cột `quantity`: `DECIMAL(10,2)` hay `INT`. Ảnh hưởng validation và tổng hợp chi phí. |
+| D5 | Đơn giá dự kiến là người dùng nhập tay hay có hệ thống gợi ý từ lịch sử mua / báo giá vendor? | Nếu có gợi ý → cần bảng `price_history` hoặc `vendor_quotes`. Nếu chỉ nhập tay → validation MIN > 0 là đủ. |
+| D6 | Một PR line có thể chọn nhiều vendor để báo giá (RFQ) không, hay chỉ 1 vendor cuối cùng? | Nếu multi-vendor → cần bảng trung gian `pr_vendor_quotes` hoặc `rfq_lines`. Nếu single → chỉ cột `vendor_id` trên line. |
+| D7 | PR có cần ghi chú mô tả chi tiết (specification, yêu cầu kỹ thuật) cho từng line hay chỉ mô tả chung? | Nếu có spec chi tiết → cột `specification` trên `pr_lines`. Ảnh hưởng độ dài cột (TEXT vs VARCHAR) và export layout. |
+
+---
+
+## 2. APPROVAL
+
+| # | Câu hỏi | Tại sao ảnh hưởng thiết kế |
+|---|---------|---------------------------|
+| A1 | Quy trình duyệt có bao nhiêu cấp? Có phụ thuộc vào số tiền, phòng ban, hay loại vật tư không? | Xác định cấu trúc bảng `approval_workflow` + `approval_steps` (dynamic) hay hard-code số cấp. Ảnh hưởng trigger/condition routing. |
+| A2 | Người duyệt từng cấp được xác định như thế nào — cố định theo role, theo phòng ban, hay người dùng tự chỉ định? | Cố định → cột `approver_role_id`. Theo phòng ban → cần bảng `approval_matrix` (department × role × step). Tự chỉ định → cột `assigned_to` trên step. |
+| A3 | Có cấp duyệt song song (parallel approval) không — ví dụ: trưởng phòng và kế toán cùng duyệt cấp 1? | Song song → cột `parallel_group` trên step, logic đếm `approved_count >= required`. Tuần tự → chỉ cần `sequence` + `status`. |
+| A4 | Điều kiện từ chối — 1 người từ chối là dừng toàn bộ, hay cần quorum? Có cấp "từ chối có lý do" bắt buộc? | Từ chối dừng ngay → cột `rejected_at`, `rejected_by`, `rejection_reason` NOT NULL. Quorum → cần đếm reject votes. |
+| A5 | Người tạo PR có được quyền recall/hủy bỏ sau khi submit không? Trong trạng thái nào? | Cần cột `status` đủ granular: `DRAFT → SUBMITTED → APPROVED → REJECTED → CANCELLED`. Ảnh hưởng constraint và permission check. |
+| A6 | Sau khi duyệt, PR có tự động sinh ra Purchase Order (PO) không, hay là bước riêng? | Nếu auto-PO → cần cột `po_id` trên PR, trigger hoặc service tạo PO. Nếu manual → không cần. Ảnh hưởng transaction boundary. |
+
+---
+
+## 3. NGÂN SÁCH / COSTING
+
+| # | Câu hỏi | Tại sao ảnh hưởng thiết kế |
+|---|---------|---------------------------|
+| B1 | Có kiểm tra ngân sách trước khi approve không? Nếu vượt ngân sách, vẫn cho submit hay chặn? | Có chặn → cần bảng `budgets` (department × period × amount), trigger/check constraint hoặc service-layer validation. Không chặn → chỉ cần cột `budget_check_status` để tham khảo. |
+| B2 | Ngân sách theo phòng ban (cost center) hay theo loại chi phí (expense category), hay cả hai? | Theo cost center → cột `cost_center_id` trên PR. Theo expense category → cần bảng `expense_categories` + mapping. Cả hai → cần join cả hai khi check budget. |
+| B3 | Ngân sách được tính theo tháng, quý, năm, hay theo dự án (project-based)? | Xác định granularity của bảng `budgets`: cột `period_type` (MONTHLY/QUARTERLY/ANNUAL/PROJECT) + `period_value`. Ảnh hưởng query check budget. |
+| B4 | Nếu vượt ngân sách, có cơ chế override không — ai có quyền override? | Cần bảng `budget_overrides` (pr_id, overridden_by, reason, approved_by). Ảnh hưởng thêm column và audit trail. |
+| B5 | Chi phí được phân bổ (allocate) cho nhiều cost center không, hay chỉ 1 cost center mỗi PR? | Single → cột `cost_center_id` trên header. Multi → cần bảng `pr_cost_allocations` (pr_id, cost_center_id, amount, percentage). |
+
+---
+
+## 4. VENDOR / BÁO GIÁ
+
+| # | Câu hỏi | Tại sao ảnh hưởng thiết kế |
+|---|---------|---------------------------|
+| V1 | Vendor đã có master data riêng hay cần tạo mới trong module này? Có thông tin gì bắt buộc (tax code, payment terms, ngân hàng)? | Có master → bảng `vendors` với các cột bắt buộc. Không có → chỉ cột `vendor_name` + `vendor_contact` trên PR line (ít cấu trúc). |
+| V2 | Quy trình báo giá (RFQ) có được tích hợp trong module không — gửi RFQ cho nhiều vendor, nhận báo giá, so sánh? | Có RFQ → cần bảng `rfq_headers` + `rfq_lines` + `rfq_responses`. Không → bỏ qua, chỉ lưu vendor đã chọn. |
+| V3 | Có cần lưu lịch sử giá mua của từng vendor/item để làm baseline so sánh không? | Có → bảng `purchase_price_history` (item_id, vendor_id, price, valid_from, valid_to). Ảnh hưởng query performance và retention policy. |
+| V4 | Vendor được chọn sau khi duyệt PR hay được chọn ngay khi tạo PR? | Chọn sau → cột `selected_vendor_id` trên PR header, nullable lúc tạo, có giá trị sau approve. Chọn ngay → NOT NULL constraint từ đầu. |
+
+---
+
+## 5. EXPORT
+
+| # | Câu hỏi | Tại sao ảnh hưởng thiết kế |
+|---|---------|---------------------------|
+| E1 | Export Excel là do user chọn export thủ công, hay tự động gửi email sau khi approve? | Thủ công → chỉ cần endpoint export. Tự động → cần bảng `export_logs` hoặc `notifications` để track đã gửi chưa. |
+| E2 | Template Excel có cố định (mẫu chuẩn công ty) hay user có thể tùy chỉnh cột? | Cố định → chỉ cần định nghĩa columns trong code. Tùy chỉnh → cần bảng `export_templates` + `export_template_columns`. |
+| E3 | Export bao gồm những thông tin — chỉ PR header, hay kèm approval history, vendor quotes, budget info? | Chỉ header → query đơn giản. Có history → cần JOIN `approval_steps`, phức tạp query và ảnh hưởng performance. |
+| E4 | Có cần watermark, signature block, hoặc thông tin người tạo/người duyệt trên Excel không? | Có → cần đảm bảo đủ thông tin user (full_name, title) trong query, có thể cần bảng `users` đầy đủ hơn. |
+
+---
+
+## 6. QUYỀN HẠN
+
+| # | Câu hỏi | Tại sao ảnh hưởng thiết kế |
+|---|---------|---------------------------|
+| P1 | Hệ thống có RBAC riêng hay dùng chung với hệ thống khác (AD/LDAP/SSO)? | Dùng chung → cột `user_id` tham chiếu external. RBAC riêng → cần bảng `roles`, `permissions`, `user_roles`. Ảnh hưởng toàn bộ schema permission. |
+| P2 | Ai được tạo PR — tất cả user, hay chỉ nhóm procurement/staff? | Giới hạn → cần check `permission.can_create_pr` trước khi INSERT. Ảnh hưởng API guard và có thể cần cột `created_by_department_id`. |
+| P3 | Ai được xem PR — chỉ người trong phòng ban mình, hay cross-department visibility? | Theo phòng ban → cần cột `department_id` trên user + filter query. Toàn bộ → không cần filter. Ảnh hưởng index và query scope. |
+| P4 | Người duyệt cấp N có được xem/sửa thông tin cấp N+1 không? Hay chỉ thấy đến cấp mình? | Ảnh hưởng API response scope — cần logic ẩn thông tin nhạy cảm (đơn giá, vendor) ở các cấp thấp. |
+| P5 | Sau khi PR thành PO, user còn được sửa/xóa PR không? Hay chuyển sang read-only? | Read-only sau PO → cần cột `locked_at` + `locked_by`, hoặc status `CONVERTED`. Ảnh hưởng UPDATE constraint. |
+
+---
+
+## 7. AUDIT
+
+| # | Câu hỏi | Tại sao ảnh hưởng thiết kế |
+|---|---------|---------------------------|
+| AU1 | Cần lưu audit trail chi tiết (ai tạo, ai sửa, sửa gì, thời gian) đến mức nào — chỉ header hay cả từng line? | Chỉ header → cột `created_by`, `updated_by`, `updated_at` trên `pr_headers`. Cả line → cần bảng `pr_line_audit_log` hoặc soft-delete + versioning. |
+| AU2 | Có yêu cầu không cho xóa PR (chỉ cho cancel/void) không? | Không cho xóa → dùng soft delete (`deleted_at`) hoặc status `VOIDED` thay vì `DELETE`. Ảnh hưởng constraint và cleanup job. |
+| AU3 | Cần lưu lịch sử thay đổi đơn giá/số lượng không — ai sửa, giá cũ là bao nhiêu? | Có → cần bảng `pr_line_history` (line_id, old_qty, new_qty, old_price, new_price, changed_by, changed_at). Hoặc dùng event sourcing pattern. |
+| AU4 | Thời gian lưu audit log — bao lâu thì archive/xóa? Có yêu cầu compliance (ví dụ: 7 năm)? | Ảnh hưởng partition strategy, retention policy, và có thể cần bảng `audit_archive` riêng. |
+
+---
+
+## Tóm tắt — Những quyết định cần có trước khi vẽ schema
+
+```
+Ưu tiên cao (block thiết kế):
+  D1, D6  → Xác định master data có sẵn hay không
+  A1, A2  → Xác định workflow approval pattern
+  B1, B2  → Xác định có budget check không và theo chiều nào
+  P1      → Xác định RBAC có sẵn hay không
+
+Ưu tiên trung bình (ảnh hưởng column/table):
+  D5, V1  → Price history và vendor master
+  A3      → Parallel vs sequential approval
+  B5      → Single vs multi cost center allocation
+  E3      → Export scope
+
+Ưu tiên thấp (có thể bổ sung sau):
+  D7, V3  → Specification, price baseline
+  AU2-AU4 → Audit granularity
+```
+
+**Bạn có thể trả lời theo nhóm, không cần trả lời tất cả cùng lúc.** Tôi sẽ chờ bạn xác nhận từng nhóm rồi mới tiến hành thiết kế schema.

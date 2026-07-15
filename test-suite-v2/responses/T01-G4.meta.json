@@ -1,0 +1,23 @@
+{
+  "task": "T01",
+  "alias": "G4",
+  "model": "xai/grok-4",
+  "duration_s": 5,
+  "usage": {
+    "prompt_tokens": 2397,
+    "completion_tokens": 247,
+    "total_tokens": 3189,
+    "prompt_tokens_details": {
+      "text_tokens": 397,
+      "audio_tokens": 0,
+      "image_tokens": 0,
+      "cached_tokens": 384
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 545,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  }
+}

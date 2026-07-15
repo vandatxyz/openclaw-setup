@@ -1,0 +1,103 @@
+<think></think># 1. Danh sách vấn đề
+
+**1. N+1 query nghiêm trọng (performance)**
+Với mỗi order lại query `OrderLines`, rồi với mỗi line lại query `Products` riêng, cộng thêm 1 query `Customers` cho mỗi order. Với M orders và trung bình K lines: số query ≈ `1 + M*(1 + 1) + tổng số line`. Trong khi navigation properties (`Lines`, `Customer`, `Product`) đã có sẵn.
+
+**2. Static Dictionary cache không thread-safe (correctness / concurrency)**
+`_cache` là `static Dictionary`, chia sẻ across mọi request. `Dictionary` không thread-safe → đọc/ghi đồng thời có thể gây corruption hoặc `InvalidOperationException`. Cái `try/catch { ignore }` chỉ che lỗi chứ không sửa root cause.
+
+**3. Cache không bao giờ invalidate (correctness / staleness)**
+DTO gồm `Total`, `LineCount`, `CustomerName`. Khi order/line/product/customer đổi, cache vẫn trả dữ liệu cũ vĩnh viễn. Không TTL, không eviction → vừa sai dữ liệu vừa memory leak (dictionary phình vô hạn theo số order).
+
+**4. `_db.Customers.First(...)` lặp lại và dùng `First` (performance + correctness)**
+Query customer trong vòng lặp dù `customerId` đã biết từ đầu (chỉ cần 1 lần). `First` sẽ throw nếu không tìm thấy customer thay vì xử lý null có kiểm soát.
+
+**5. Tính tiền phía client thay vì DB (performance)**
+Toàn bộ `total` được tính bằng cách load line + product về memory. Có thể aggregate ngay tại DB.
+
+**6. Thiếu phân trang (design / performance)**
+`GetOrdersByCustomer` trả toàn bộ orders không giới hạn. Customer nhiều order → payload lớn, chậm.
+
+**7. `new OrderService(_db)` thủ công trong controller (design)**
+Bỏ qua DI. Service nên được inject để quản lý lifetime, testability, và tránh gắn chặt với `_db` của controller.
+
+**8. Không async (performance / scalability)**
+Toàn bộ dùng `ToList()`, `First()` đồng bộ → block thread pool dưới tải cao. EF Core khuyến khích `ToListAsync`.
+
+**9. Thiếu observability (observability)**
+Không log, không metric, `catch {}` nuốt lỗi im lặng → không debug được khi cache hỏng.
+
+**10. Giá sản phẩm là giá hiện tại, không phải giá tại thời điểm đặt hàng (correctness — cần xác nhận với domain)**
+Tính `total` từ `Product.Price` hiện tại. Nếu giá sản phẩm thay đổi theo thời gian, tổng đơn cũ sẽ bị tính sai. Thường order line nên lưu `UnitPrice` snapshot. Đây là giả định về business rule — xem câu hỏi ở phần 3.
+
+# 2. Refactor đề xuất
+
+Bỏ static cache, dùng projection + navigation, aggregate, async, phân trang, DI.
+
+```csharp
+public class OrderService
+{
+    private readonly AppDbContext _db;
+    private readonly ILogger<OrderService> _logger;
+
+    public OrderService(AppDbContext db, ILogger<OrderService> logger)
+    {
+        _db = db;
+        _logger = logger;
+    }
+
+    public async Task<IReadOnlyList<OrderDto>> GetOrdersByCustomerAsync(
+        Guid customerId, int page, int pageSize, CancellationToken ct = default)
+    {
+        // Projection: EF dịch thẳng thành 1 query SQL, aggregate tại DB.
+        return await _db.Orders
+            .Where(o => o.CustomerId == customerId)
+            .OrderByDescending(o => o.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(o => new OrderDto
+            {
+                Id = o.Id,
+                CustomerName = o.Customer.Name,
+                // Xem câu hỏi 1: dùng Product.Price hiện tại hay UnitPrice snapshot?
+                Total = o.Lines.Sum(l => l.Product.Price * l.Quantity),
+                LineCount = o.Lines.Count,
+                CreatedAt = o.CreatedAt
+            })
+            .ToListAsync(ct);
+    }
+}
+```
+
+```csharp
+[HttpGet("/customers/{id}/orders")]
+public async Task<IActionResult> Get(
+    Guid id, int page = 1, int pageSize = 50, CancellationToken ct = default)
+{
+    // _svc được inject qua constructor thay vì new thủ công
+    var orders = await _svc.GetOrdersByCustomerAsync(id, page, pageSize, ct);
+    return Ok(orders);
+}
+```
+
+Đăng ký DI: `services.AddScoped<OrderService>();` (DbContext đã là scoped).
+
+Các thay đổi chính:
+- Bỏ hoàn toàn static cache → hết vấn đề thread-safety và staleness.
+- Một projection query duy nhất, aggregate `Sum`/`Count` tại DB → hết N+1.
+- `CustomerName` lấy qua nav `o.Customer` trong projection, không query lặp.
+- Async + `CancellationToken`.
+- Thêm phân trang.
+- Inject qua DI, thêm `ILogger`.
+
+**Tradeoffs cần nói rõ:**
+- **Projection mất navigation entity:** `OrderDto` không còn tracking entity, nên không dùng để update về sau. Đúng cho read endpoint, nhưng nếu caller cần sửa order thì phải load entity riêng.
+- **Bỏ cache:** nếu endpoint này thực sự hot và dữ liệu ít đổi, mất cache làm tăng tải DB. Nếu cần cache, dùng `IMemoryCache`/`IDistributedCache` có TTL + key theo `(customerId, page, pageSize)` và invalidate khi order thay đổi — không dùng static dictionary. Tradeoff: cache có TTL vẫn có cửa sổ dữ liệu lệch.
+- **`Sum` tại DB với tập rỗng:** EF dịch sang SQL `SUM` trả NULL khi không có line; với kiểu `decimal` non-nullable có thể cần `Sum(... ) ?? 0` tùy provider. Nên test với order rỗng.
+- **Projection dùng `Product.Price` giả định giá hiện tại** — xem câu hỏi 1.
+
+# 3. Hai câu hỏi cho team trước khi merge
+
+1. **Total nên tính theo `Product.Price` hiện tại hay `UnitPrice` được snapshot tại thời điểm đặt hàng?** Điều này quyết định correctness của tổng đơn với các order cũ khi giá sản phẩm thay đổi.
+
+2. **Endpoint này có yêu cầu tải/độ trễ đủ cao để cần cache không, và nếu có thì mức độ chấp nhận dữ liệu lệch (staleness) là bao nhiêu?** Câu trả lời quyết định có cần thêm `IMemoryCache`/distributed cache với TTL và chiến lược invalidation hay không.

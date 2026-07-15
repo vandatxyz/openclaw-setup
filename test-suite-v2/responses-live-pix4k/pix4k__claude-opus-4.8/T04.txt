@@ -1,0 +1,25 @@
+<think></think>Thời gian hoàn thành tối thiểu: 11 phút.
+
+Lý do (chuỗi phụ thuộc bắt buộc):
+- C cần cả A và B xong. Chạy A, B song song trên 2 worker → cả hai xong sớm nhất tại phút 4 (vì B = 4).
+- C (2 phút) → xong phút 6.
+- D (5 phút) → xong phút 11.
+- E (1 phút) chèn vào khe trống, không kéo dài tổng thời gian.
+
+Chuỗi tới hạn: (A‖B) → C → D = 4 + 2 + 5 = 11.
+
+Timeline cụ thể:
+
+```
+Phút:      0    1    2    3    4    5    6    7    8    9   10   11
+Worker 1:  |----A----|-E-|----C----|---------D---------|
+Worker 2:  |-------B------|  (rảnh từ phút 4)
+```
+
+Chi tiết:
+- Worker 1: A [0–3], E [3–4], C [4–6], D [6–11]
+- Worker 2: B [0–4], sau đó rảnh
+
+Tổng: 11 phút.
+
+Ghi chú: E có thể đặt ở bất kỳ khe rảnh nào (ví dụ trên Worker 2 sau phút 4) mà không ảnh hưởng kết quả, vì chuỗi A/B → C → D mới là ràng buộc quyết định.

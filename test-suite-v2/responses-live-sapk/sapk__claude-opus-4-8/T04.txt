@@ -1,0 +1,19 @@
+**Thời gian hoàn thành tối thiểu:** **11 phút**
+
+**Lịch trình tối ưu (Worker 1 | Worker 2)**
+
+| Thời gian (phút) | Worker 1 | Worker 2 |
+|------------|----------|----------|
+| 0 – 3      | **A** (3) | **B** (4) |
+| 3 – 4      | **E** (1) | **B** (4) |
+| 4 – 6      | **C** (2) | *không làm gì* |
+| 6 – 11     | **D** (5) | **D** (5) |
+
+**Giải thích**
+
+* **A** và **B** có thể chạy song song ngay từ đầu (cả hai worker đều bận).
+* **E** (1 phút) được thực hiện ngay khi worker đầu tiên hoàn thành công việc ban đầu của mình (sau **A** ở phút 3).
+* **C** chỉ có thể bắt đầu sau khi cả **A** và **B** hoàn thành, tức là sớm nhất là phút 4. Nó mất 2 phút, chạy từ phút 4 – 6.
+* **D** phụ thuộc vào **C**, vì vậy nó chỉ có thể bắt đầu sau phút 6. Với 2 worker, **D** (5 phút) được thực hiện trên cả hai worker cùng một lúc, kết thúc ở phút 11.
+
+Không có cách sắp xếp nào khác có thể hoàn thành tất cả các công việc sớm hơn, vì các ràng buộc về phụ thuộc buộc **C** phải bắt đầu ở phút 4 và **D** phải mất 5 phút sau đó. Do đó, thời gian hoàn thành tối thiểu là **11 phút**.

@@ -1,0 +1,62 @@
+Trước khi thiết kế schema, đây là những điểm tôi thấy chưa đủ dữ liệu để chốt. Tôi nhóm theo đúng 7 loại bạn yêu cầu, và mỗi câu nêu rõ vì sao nó tác động trực tiếp tới cấu trúc bảng/quan hệ.
+
+## 1. Dữ liệu (master data & line item)
+
+- Mã vật tư/dịch vụ lấy từ danh mục có sẵn hay người dùng được tự nhập tự do? Ảnh hưởng: quyết định có FK tới bảng `item/material` hay chỉ lưu text. Nếu free-text thì không ràng buộc được đơn vị tính, giá, tồn kho.
+- Một Purchase Request (PR) có nhiều dòng (line) không, hay chỉ một dòng? Ảnh hưởng: nếu nhiều dòng thì phải tách `purchase_request` (header) và `purchase_request_line` (detail) — đây là khác biệt cấu trúc cơ bản.
+- Đơn vị tính (UOM) lấy từ master hay nhập tay? Có cần đổi đơn vị không? Ảnh hưởng: cần cột UOM, và nếu đổi đơn vị thì cần bảng quy đổi.
+- Quantity và đơn giá: kiểu số, số chữ số thập phân, có cho âm/0 không? Ảnh hưởng: kiểu dữ liệu (DECIMAL precision/scale) và ràng buộc CHECK.
+- "Đơn giá dự kiến" theo loại tiền gì? Có đa tiền tệ không? Ảnh hưởng: cần cột `currency` + tỉ giá, hay cố định một loại tiền.
+- Có cần thành tiền (line total) và tổng PR lưu sẵn (denormalize) hay tính runtime? Ảnh hưởng: có thêm cột tính sẵn hay không, và cách xử lý làm tròn.
+
+## 2. Approval (quy trình duyệt)
+
+- Quy trình duyệt là mấy cấp, cố định hay theo điều kiện (ví dụ theo giá trị tiền, theo phòng ban)? Ảnh hưởng: nếu nhiều cấp/động thì cần bảng `approval_step` + `approval_rule`, không thể nhồi vào vài cột status.
+- Người duyệt được xác định theo vai trò, theo cây tổ chức, hay gán cứng từng người? Ảnh hưởng: thiết kế bảng phân quyền duyệt và FK tới user/role.
+- Trạng thái PR gồm những giá trị nào (draft, submitted, approved, rejected, returned/recall, cancelled...)? Ảnh hưởng: định nghĩa enum/lookup status và state machine hợp lệ.
+- Có cho phép sửa PR sau khi submit, hoặc khi bị trả lại không? Ảnh hưởng: cần versioning hoặc khóa edit theo status.
+- Có cần ghi lý do reject/comment ở mỗi bước không? Ảnh hưởng: cần bảng lịch sử duyệt với cột comment, người duyệt, thời điểm.
+- Duyệt theo từng dòng hay cả phiếu? Ảnh hưởng: status nằm ở header hay cả ở line.
+
+Tôi chưa biết quy trình thực tế của bạn nên không thể giả định — đây là nhóm rủi ro lớn nhất nếu đoán sai.
+
+## 3. Ngân sách / costing
+
+- Cost center / phòng ban lấy từ master có sẵn không, và một PR gắn 1 cost center hay mỗi dòng một cost center khác nhau? Ảnh hưởng: FK đặt ở header hay ở line.
+- Có kiểm tra ngân sách (budget check) khi submit không? Nếu có thì chặn cứng hay chỉ cảnh báo? Ảnh hưởng: cần bảng budget theo cost center/kỳ, và logic ràng buộc.
+- Có liên kết tài khoản kế toán (GL account) không? Ảnh hưởng: thêm cột/FK account.
+- Ngân sách theo kỳ nào (năm/quý/tháng)? Ảnh hưởng: cấu trúc bảng budget có chiều thời gian.
+
+## 4. Vendor / báo giá
+
+- Ở bước PR đã cần chọn nhà cung cấp chưa, hay vendor chỉ xuất hiện ở bước sau (PO)? Ảnh hưởng: có cần FK `vendor` trong PR hay không.
+- "Đơn giá dự kiến" có cần đính kèm báo giá/nhiều báo giá so sánh không? Ảnh hưởng: cần bảng `quotation`/attachment hay chỉ một cột giá.
+- Có yêu cầu tối thiểu số báo giá (ví dụ 3 báo giá) theo chính sách không? Ảnh hưởng: ràng buộc nghiệp vụ và bảng lưu báo giá.
+
+## 5. Export Excel
+
+- Export là từng PR hay danh sách nhiều PR theo bộ lọc? Ảnh hưởng: không đổi schema nhiều, nhưng quyết định cần index cho các cột lọc (status, ngày, phòng ban).
+- File Excel cần những cột/định dạng cụ thể nào, có template cố định không? Ảnh hưởng: cần xác định nguồn dữ liệu đủ cột; nếu thiếu trường (ví dụ tên người duyệt, thời điểm duyệt) thì phải lưu để export được.
+- Export có cần lưu lại lịch sử (ai export, lúc nào) không? Ảnh hưởng: liên quan nhóm audit bên dưới.
+
+Bạn chưa cung cấp framework/stack, nên tôi không giả định thư viện export. Cần biết ngôn ngữ/stack để chọn cách làm phù hợp.
+
+## 6. Quyền hạn
+
+- Ai được tạo PR, ai chỉ xem, ai duyệt — phân quyền theo role hay theo phòng ban? Ảnh hưởng: cần bảng role/permission và cách gắn user vào phòng ban.
+- Người dùng có thấy PR của phòng ban khác không? Ảnh hưởng: cần scope dữ liệu (org/department) để filter, và có thể thêm cột owner/department vào PR.
+- Có khái niệm tạo hộ (on behalf of) không? Ảnh hưởng: tách `created_by` và `requested_by`.
+
+## 7. Audit
+
+- Cần lưu lịch sử thay đổi tới mức nào: chỉ created/updated by + timestamp, hay full audit trail (giá trị trước/sau từng trường)? Ảnh hưởng: chỉ vài cột audit, hay cần bảng `audit_log`/history riêng.
+- Lịch sử duyệt (ai duyệt, khi nào, hành động gì) lưu riêng đúng không? Ảnh hưởng: bảng `approval_history` tách khỏi audit chung.
+- Yêu cầu soft delete hay xóa cứng? Ảnh hưởng: cột `deleted_at`/`is_active` và cách query.
+
+---
+
+Hai thông tin nền tôi đang thiếu và cần để thiết kế đúng, không đoán:
+- Stack/DB cụ thể (loại database, ngôn ngữ/framework) — ảnh hưởng kiểu dữ liệu và quy ước đặt tên.
+- Quy trình duyệt thực tế (mục 2) và chính sách báo giá/ngân sách (mục 3, 4) — đây là phần chi phối cấu trúc nhiều nhất.
+
+Bạn trả lời nhóm 2, 3, 4 trước là tôi đủ cơ sở để dựng schema. Muốn tôi gửi kèm một bộ câu hỏi rút gọn dạng checklist để bạn điền nhanh không?

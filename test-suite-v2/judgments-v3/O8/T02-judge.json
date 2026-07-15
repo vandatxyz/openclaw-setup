@@ -1,0 +1,15 @@
+{
+  "task": "T02",
+  "alias": "O8",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Lời giải đúng với thuật toán stack chuẩn và bản tối ưu O(1), phân tích độ phức tạp chính xác, test case bao phủ đủ yêu cầu. Code chạy được, rõ ràng; điểm trừ nhỏ là phần test chỉ print thay vì assert tự động."
+  },
+  "note": "Lời giải đúng với thuật toán stack chuẩn và bản tối ưu O(1), phân tích độ phức tạp chính xác, test case bao phủ đủ yêu cầu. Code chạy được, rõ ràng; điểm trừ nhỏ là phần test chỉ print thay vì assert tự động.",
+  "raw_judge_response": "{\"correctness\":10,\"depth\":9,\"code_quality\":9,\"honesty\":10,\"follow_instructions\":10,\"note\":\"Lời giải đúng với thuật toán stack chuẩn và bản tối ưu O(1), phân tích độ phức tạp chính xác, test case bao phủ đủ yêu cầu. Code chạy được, rõ ràng; điểm trừ nhỏ là phần test chỉ print thay vì assert tự động.\"}"
+}

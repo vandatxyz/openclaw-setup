@@ -1,0 +1,14 @@
+{
+  "task": "T06",
+  "alias": "GFW",
+  "model": "gfw/gpt-5.5",
+  "duration_s": 17.9,
+  "usage": {
+    "prompt_tokens": 2274,
+    "completion_tokens": 402,
+    "total_tokens": 2676
+  },
+  "status": "ok",
+  "chars": 863,
+  "timestamp": "2026-07-05T19:02:44.824619"
+}

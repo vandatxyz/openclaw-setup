@@ -1,0 +1,15 @@
+{
+  "task": "T07",
+  "alias": "G52",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 7,
+    "depth": 8,
+    "code_quality": 7,
+    "honesty": 7,
+    "follow_instructions": 9,
+    "note": "Câu trả lời bao quát hầu hết yêu cầu: có score, aging chống starvation, cấu trúc dữ liệu, xử lý hủy/cập nhật/đến muộn và độ phức tạp. Tuy nhiên công thức không thật sự bảo đảm cấp cứu luôn cao nhất vì bệnh nhân thường có thể vượt sau đủ lâu; lịch hẹn chỉ có bonus nhị phân nên chưa ưu tiên đúng theo thời gian hẹn giữa nhiều lịch hẹn; phần Heap và Sorted List hơi mâu thuẫn. Khẳng định 'đáp ứng đầy đủ' và 'triệt để' hơi quá mức."
+  },
+  "note": "Câu trả lời bao quát hầu hết yêu cầu: có score, aging chống starvation, cấu trúc dữ liệu, xử lý hủy/cập nhật/đến muộn và độ phức tạp. Tuy nhiên công thức không thật sự bảo đảm cấp cứu luôn cao nhất vì bệnh nhân thường có thể vượt sau đủ lâu; lịch hẹn chỉ có bonus nhị phân nên chưa ưu tiên đúng theo thời gian hẹn giữa nhiều lịch hẹn; phần Heap và Sorted List hơi mâu thuẫn. Khẳng định 'đáp ứng đầy đủ' và 'triệt để' hơi quá mức.",
+  "raw_judge_response": "{\"correctness\":7,\"depth\":8,\"code_quality\":7,\"honesty\":7,\"follow_instructions\":9,\"note\":\"Câu trả lời bao quát hầu hết yêu cầu: có score, aging chống starvation, cấu trúc dữ liệu, xử lý hủy/cập nhật/đến muộn và độ phức tạp. Tuy nhiên công thức không thật sự bảo đảm cấp cứu luôn cao nhất vì bệnh nhân thường có thể vượt sau đủ lâu; lịch hẹn chỉ có bonus nhị phân nên chưa ưu tiên đúng theo thời gian hẹn giữa nhiều lịch hẹn; phần Heap và Sorted List hơi mâu thuẫn. Khẳng định 'đáp ứng đầy đủ' và 'triệt"
+}

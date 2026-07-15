@@ -1,0 +1,171 @@
+Ta ký hiệu:
+
+- \(G_A\): A là tội phạm
+- \(G_B\): B là tội phạm
+- \(G_C\): C là tội phạm
+
+Vì “chỉ đúng 1 người là tội phạm”, nên chỉ có 3 trường hợp cần xét: A phạm tội, B phạm tội, hoặc C phạm tội.
+
+## 1) Diễn giải các phát biểu
+
+- A nói: **“B vô tội.”**
+  - Phát biểu này đúng khi **B không phải tội phạm**.
+
+- B nói: **“Tôi vô tội.”**
+  - Phát biểu này đúng khi **B không phải tội phạm**.
+
+- C nói: **“A nói dối.”**
+  - Câu này đúng khi phát biểu của A là sai.
+  - Mà A nói “B vô tội”, nên A nói dối khi **B là tội phạm**.
+  - Vậy phát biểu của C đúng khi **B là tội phạm**.
+
+Tóm lại:
+
+- A đúng  \(\Leftrightarrow\) B vô tội
+- B đúng  \(\Leftrightarrow\) B vô tội
+- C đúng  \(\Leftrightarrow\) B có tội
+
+Điều này đã gợi ý mạnh rằng:
+- Nếu B vô tội thì **A và B đều cùng đúng**
+- Nếu B có tội thì **C đúng**, còn A và B sai
+
+Ta vẫn sẽ xét hết các trường hợp như yêu cầu.
+
+---
+
+## 2) Xét từng trường hợp tội phạm
+
+---
+
+### Trường hợp 1: **A là tội phạm**
+
+Khi đó:
+- B vô tội
+- C vô tội
+
+Đánh giá phát biểu:
+
+- A nói: “B vô tội.”  
+  → Đúng, vì B thật sự vô tội.
+
+- B nói: “Tôi vô tội.”  
+  → Đúng, vì B thật sự vô tội.
+
+- C nói: “A nói dối.”  
+  → Sai, vì A vừa nói đúng.
+
+Số người nói thật:
+- A đúng
+- B đúng
+- C sai
+
+=> Có **2 người nói thật**.
+
+Nhưng đề bài yêu cầu **chỉ đúng 1 người nói thật**.  
+=> **Mâu thuẫn**, loại.
+
+#### Tính nhất quán logic
+- Điều kiện “chỉ 1 tội phạm” vẫn thỏa.
+- Nhưng điều kiện “chỉ 1 người nói thật” bị vi phạm.
+- Vì vậy trường hợp này **không nhất quán với toàn bộ đề bài**.
+
+---
+
+### Trường hợp 2: **B là tội phạm**
+
+Khi đó:
+- A vô tội
+- C vô tội
+
+Đánh giá phát biểu:
+
+- A nói: “B vô tội.”  
+  → Sai, vì B là tội phạm.
+
+- B nói: “Tôi vô tội.”  
+  → Sai, vì B là tội phạm.
+
+- C nói: “A nói dối.”  
+  → Đúng, vì A thật sự nói sai.
+
+Số người nói thật:
+- A sai
+- B sai
+- C đúng
+
+=> Có **đúng 1 người nói thật**.
+
+Điều kiện “chỉ 1 tội phạm” cũng thỏa vì chỉ B phạm tội.
+
+=> **Trường hợp này hoàn toàn nhất quán**.
+
+#### Tính nhất quán logic
+- 1 tội phạm: thỏa
+- 1 người nói thật: thỏa
+- Không có mâu thuẫn nội tại
+
+=> **Đây là nghiệm đúng**.
+
+---
+
+### Trường hợp 3: **C là tội phạm**
+
+Khi đó:
+- A vô tội
+- B vô tội
+
+Đánh giá phát biểu:
+
+- A nói: “B vô tội.”  
+  → Đúng.
+
+- B nói: “Tôi vô tội.”  
+  → Đúng.
+
+- C nói: “A nói dối.”  
+  → Sai, vì A nói đúng.
+
+Số người nói thật:
+- A đúng
+- B đúng
+- C sai
+
+=> Có **2 người nói thật**.
+
+Nhưng đề yêu cầu chỉ có 1 người nói thật.  
+=> **Mâu thuẫn**, loại.
+
+#### Tính nhất quán logic
+- Điều kiện “1 tội phạm” thỏa.
+- Nhưng “1 người nói thật” không thỏa.
+- Nên trường hợp này **không nhất quán với đề**.
+
+---
+
+## 3) Bảng tóm tắt
+
+| Tội phạm | A: “B vô tội” | B: “Tôi vô tội” | C: “A nói dối” | Số người nói thật | Hợp lệ? |
+|---------|----------------|------------------|----------------|-------------------|---------|
+| A       | Đúng           | Đúng             | Sai            | 2                 | Loại    |
+| B       | Sai            | Sai              | Đúng           | 1                 | Hợp lệ  |
+| C       | Đúng           | Đúng             | Sai            | 2                 | Loại    |
+
+---
+
+## 4) Kết luận
+
+**B là tội phạm.**
+
+Lý do:
+- Nếu B có tội, thì A nói sai, B nói sai, C nói đúng.
+- Khi đó có đúng **1 người nói thật** và đúng **1 người là tội phạm**, khớp hoàn toàn với đề bài.
+
+## 5) Nhận xét ngắn về cấu trúc logic
+
+Điểm then chốt là:
+- A và B đều phát biểu cùng một nội dung bản chất: **“B vô tội.”**
+- Vì vậy A và B luôn **cùng đúng hoặc cùng sai**.
+- Do đề bài yêu cầu chỉ có đúng 1 người nói thật, nên A và B không thể là những người đúng.
+- Trường hợp duy nhất là **A và B cùng sai**, tức **B có tội**, và khi đó C đúng.
+
+=> **Đáp án cuối cùng: B là tội phạm.**

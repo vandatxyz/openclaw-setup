@@ -1,0 +1,349 @@
+Ta dùng **phân phối siêu bội** (hypergeometric distribution): rút không hoàn lại, thứ tự không quan trọng.
+
+---
+
+## a) Xác suất rút đúng 1 bi đỏ và 2 bi xanh
+
+### Bước 1: Tổng số cách rút 3 viên từ 10 viên
+Trong túi có:
+
+- 3 đỏ
+- 5 xanh
+- 2 vàng
+
+Tổng số bi:  
+\[
+3+5+2=10
+\]
+
+Số cách rút 3 viên bất kỳ:
+\[
+\binom{10}{3}
+\]
+
+---
+
+### Bước 2: Số cách thuận lợi
+Cần đúng:
+
+- 1 đỏ từ 3 đỏ: \(\binom{3}{1}\)
+- 2 xanh từ 5 xanh: \(\binom{5}{2}\)
+- 0 vàng từ 2 vàng: \(\binom{2}{0}=1\)
+
+Số cách thuận lợi:
+\[
+\binom{3}{1}\binom{5}{2}\binom{2}{0}
+\]
+
+---
+
+### Bước 3: Xác suất
+\[
+P=\frac{\binom{3}{1}\binom{5}{2}\binom{2}{0}}{\binom{10}{3}}
+\]
+
+Tính ra:
+
+- \(\binom{3}{1}=3\)
+- \(\binom{5}{2}=10\)
+- \(\binom{10}{3}=120\)
+
+Nên:
+\[
+P=\frac{3\cdot 10 \cdot 1}{120}=\frac{30}{120}=\frac14
+\]
+
+### Kết quả:
+\[
+\boxed{\frac14 = 0.25}
+\]
+
+---
+
+## Giải thích công thức tổ hợp tổng quát
+
+Giả sử:
+
+- Có nhiều nhóm màu, mỗi màu có số lượng nhất định.
+- Rút `draws` viên không hoàn lại.
+- Muốn đúng cấu hình `target`, ví dụ đỏ 1, xanh 2, vàng 0.
+
+### Mẫu số
+Tổng số cách rút `draws` viên từ toàn bộ bi:
+\[
+\binom{N}{draws}
+\]
+với \(N\) là tổng số bi.
+
+### Tử số
+Với mỗi màu \(c\):
+
+- có `counts[c]` viên,
+- cần lấy `target[c]` viên,
+
+số cách chọn là:
+\[
+\binom{counts[c]}{target[c]}
+\]
+
+Các lựa chọn theo từng màu là độc lập về mặt đếm tổ hợp, nên nhân lại:
+\[
+\prod_c \binom{counts[c]}{target[c]}
+\]
+
+### Công thức cuối cùng
+Nếu tổng các giá trị trong `target` đúng bằng `draws`, thì:
+\[
+P=\frac{\prod_c \binom{counts[c]}{target[c]}}{\binom{\sum_c counts[c]}{draws}}
+\]
+
+Nếu không thỏa điều kiện hợp lệ, xác suất là 0 hoặc nên báo lỗi tùy loại input.
+
+---
+
+## b) Hàm Python tổng quát
+
+### Yêu cầu xử lý input
+Ta sẽ kiểm tra:
+
+- `counts` và `target` phải là dict
+- key phải là `str`
+- value phải là `int`
+- số lượng không được âm
+- `draws` phải là `int` không âm
+- `target` không được yêu cầu nhiều hơn số hiện có
+- tổng `target` phải bằng `draws`
+- nếu `target` thiếu một màu trong `counts`, hiểu là 0
+- nếu `target` có màu không tồn tại trong `counts`:
+  - nếu target[color] > 0 thì xác suất bằng 0
+  - hoặc có thể coi là input không hợp lệ  
+   
+Ở đây mình chọn cách:
+- nếu `target` có màu ngoài `counts` và số lượng > 0 => trả về `0.0`
+- các lỗi kiểu dữ liệu / số âm => raise `ValueError` hoặc `TypeError`
+
+---
+
+## Code Python
+
+```python
+from math import comb
+from typing import Dict
+
+
+def exact_draw_probability(counts: Dict[str, int], draws: int, target: Dict[str, int]) -> float:
+    """
+    Trả về xác suất rút đúng cấu hình `target` khi rút `draws` viên không hoàn lại.
+
+    counts: số lượng từng loại bi, ví dụ {"red": 3, "blue": 5, "yellow": 2}
+    draws: số viên rút
+    target: cấu hình mong muốn, ví dụ {"red": 1, "blue": 2, "yellow": 0}
+
+    Quy ước:
+    - Màu có trong counts nhưng không có trong target => target[color] = 0
+    - Màu có trong target nhưng không có trong counts:
+        + nếu target[color] > 0 => xác suất = 0.0
+        + nếu target[color] = 0 => bỏ qua
+    """
+
+    # Kiểm tra kiểu dữ liệu cơ bản
+    if not isinstance(counts, dict):
+        raise TypeError("counts phải là dict[str, int]")
+    if not isinstance(target, dict):
+        raise TypeError("target phải là dict[str, int]")
+    if not isinstance(draws, int):
+        raise TypeError("draws phải là int")
+
+    if draws < 0:
+        raise ValueError("draws không được âm")
+
+    # Kiểm tra counts
+    for color, cnt in counts.items():
+        if not isinstance(color, str):
+            raise TypeError("Mọi key trong counts phải là str")
+        if not isinstance(cnt, int):
+            raise TypeError(f"counts[{color!r}] phải là int")
+        if cnt < 0:
+            raise ValueError(f"counts[{color!r}] không được âm")
+
+    # Kiểm tra target
+    for color, cnt in target.items():
+        if not isinstance(color, str):
+            raise TypeError("Mọi key trong target phải là str")
+        if not isinstance(cnt, int):
+            raise TypeError(f"target[{color!r}] phải là int")
+        if cnt < 0:
+            raise ValueError(f"target[{color!r}] không được âm")
+
+    total_balls = sum(counts.values())
+
+    # Không thể rút nhiều hơn tổng số bi
+    if draws > total_balls:
+        return 0.0
+
+    # Nếu target yêu cầu một màu không tồn tại mà số lượng > 0 => bất khả thi
+    for color, needed in target.items():
+        if color not in counts and needed > 0:
+            return 0.0
+
+    # Hợp nhất tất cả màu cần xét
+    all_colors = set(counts) | set(target)
+
+    # Tổng số viên yêu cầu trong target phải đúng bằng draws
+    target_total = sum(target.get(color, 0) for color in all_colors)
+    if target_total != draws:
+        return 0.0
+
+    # Nếu yêu cầu nhiều hơn số hiện có ở bất kỳ màu nào => bất khả thi
+    for color in all_colors:
+        available = counts.get(color, 0)
+        needed = target.get(color, 0)
+        if needed > available:
+            return 0.0
+
+    # Tính tử số: tích các tổ hợp theo từng màu
+    favorable = 1
+    for color in all_colors:
+        available = counts.get(color, 0)
+        needed = target.get(color, 0)
+        favorable *= comb(available, needed)
+
+    # Mẫu số: tổng số cách rút draws viên từ total_balls
+    total_ways = comb(total_balls, draws)
+
+    return favorable / total_ways
+
+
+# Ví dụ sử dụng
+if __name__ == "__main__":
+    counts = {"red": 3, "blue": 5, "yellow": 2}
+    draws = 3
+    target = {"red": 1, "blue": 2, "yellow": 0}
+
+    prob = exact_draw_probability(counts, draws, target)
+    print(prob)  # 0.25
+```
+
+---
+
+## Kiểm tra với ví dụ đề bài
+
+```python
+counts = {"red": 3, "blue": 5, "yellow": 2}
+draws = 3
+target = {"red": 1, "blue": 2, "yellow": 0}
+```
+
+Ta có:
+
+- tử số = \(\binom{3}{1}\binom{5}{2}\binom{2}{0} = 3 \cdot 10 \cdot 1 = 30\)
+- mẫu số = \(\binom{10}{3} = 120\)
+
+Kết quả:
+```python
+0.25
+```
+
+---
+
+## Một số edge case cần lưu ý
+
+### 1) `draws > tổng số bi`
+```python
+counts = {"red": 2}
+draws = 3
+target = {"red": 3}
+```
+Không thể rút 3 từ 2 viên ⇒ trả `0.0`.
+
+---
+
+### 2) `target` không cộng lại thành `draws`
+```python
+counts = {"red": 3, "blue": 5}
+draws = 3
+target = {"red": 1, "blue": 1}
+```
+Target chỉ có tổng 2 viên, không khớp số viên rút 3 ⇒ xác suất `0.0`.
+
+---
+
+### 3) Yêu cầu nhiều hơn số hiện có
+```python
+counts = {"red": 3}
+draws = 3
+target = {"red": 4}
+```
+Bất khả thi ⇒ `0.0`.
+
+---
+
+### 4) Thiếu màu trong `target`
+```python
+counts = {"red": 3, "blue": 5, "yellow": 2}
+draws = 1
+target = {"red": 1}
+```
+Hiểu là:
+- red = 1
+- blue = 0
+- yellow = 0
+
+Khi đó xác suất vẫn tính đúng.
+
+---
+
+### 5) Input âm hoặc sai kiểu
+```python
+counts = {"red": -1}
+```
+Đây là input không hợp lệ ⇒ raise `ValueError`.
+
+---
+
+## Độ phức tạp
+
+Giả sử có \(k\) loại màu.
+
+### Thời gian
+- Kiểm tra input: \(O(k)\)
+- Tính tích các tổ hợp: \(O(k)\)
+
+Tổng thể:
+\[
+O(k)
+\]
+nếu coi `math.comb` là thao tác chuẩn trên số không quá lớn.
+
+Nếu xét chính xác chi phí tính `comb(n, r)` với số rất lớn, thời gian còn phụ thuộc vào kích thước số nguyên lớn, nhưng trong phân tích thông thường ta ghi là **O(k)** theo số lượng màu.
+
+### Bộ nhớ
+- Dùng một số biến phụ và tập `all_colors`
+- Bộ nhớ:
+\[
+O(k)
+\]
+
+---
+
+## Tóm tắt
+
+### a)
+\[
+\boxed{P=\frac{\binom{3}{1}\binom{5}{2}\binom{2}{0}}{\binom{10}{3}}=\frac14=0.25}
+\]
+
+### b)
+Công thức tổng quát:
+\[
+\boxed{
+P=\frac{\prod_c \binom{counts[c]}{target[c]}}{\binom{\sum_c counts[c]}{draws}}
+}
+\]
+với điều kiện:
+- \(\sum_c target[c] = draws\)
+- \(0 \le target[c] \le counts[c]\)
+
+Nếu muốn, mình có thể viết thêm:
+1. phiên bản dùng `fractions.Fraction` để ra kết quả chính xác dạng phân số, hoặc  
+2. bộ test `pytest` cho hàm này.

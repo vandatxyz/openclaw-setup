@@ -1,0 +1,26 @@
+Thời gian hoàn thành tối thiểu: **11 phút**.
+
+Lý do: chuỗi phụ thuộc dài nhất là:
+
+**B → C → D = 4 + 2 + 5 = 11 phút**
+
+Vì vậy không thể hoàn thành nhanh hơn 11 phút.
+
+Timeline cụ thể trên 2 worker:
+
+| Thời gian | Worker 1 | Worker 2 |
+|---|---|---|
+| 0 → 4 | B | A từ 0 → 3, rồi E từ 3 → 4 |
+| 4 → 6 | C | rảnh |
+| 6 → 11 | D | rảnh |
+
+Diễn giải:
+
+- Chạy **A** và **B** song song từ đầu.
+- **A** xong lúc phút 3.
+- **B** xong lúc phút 4.
+- Khi A và B đều xong, chạy **C** từ phút 4 đến 6.
+- Sau C, chạy **D** từ phút 6 đến 11.
+- **E** chạy trong khoảng trống từ phút 3 đến 4.
+
+Kết thúc tất cả job ở phút **11**.

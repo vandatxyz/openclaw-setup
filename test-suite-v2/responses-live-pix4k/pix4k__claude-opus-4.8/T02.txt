@@ -1,0 +1,87 @@
+<think></think>```csharp
+using System;
+using System.Text;
+
+public static class SkuUtil
+{
+    /// <summary>
+    /// Chuẩn hóa SKU theo rule: trim -> upper -> gom whitespace thành "-" -> 
+    /// bỏ ký tự không thuộc [A-Z0-9-_] -> rỗng thì trả null.
+    /// </summary>
+    public static string NormalizeSku(string input)
+    {
+        // Edge case: null đầu vào -> null (không gọi .Trim trên null)
+        if (input == null)
+            return null;
+
+        // 1. Trim đầu/cuối (Trim mặc định cắt mọi whitespace kể cả tab/newline)
+        string s = input.Trim();
+
+        // 2. Uppercase (dùng Invariant để tránh phụ thuộc culture)
+        s = s.ToUpperInvariant();
+
+        var sb = new StringBuilder(s.Length);
+        bool prevWasWhitespace = false;
+
+        foreach (char c in s)
+        {
+            if (char.IsWhiteSpace(c))
+            {
+                // 3. Chuỗi whitespace liên tiếp -> đúng một "-"
+                if (!prevWasWhitespace)
+                {
+                    sb.Append('-');
+                    prevWasWhitespace = true;
+                }
+                // whitespace lặp lại thì bỏ qua
+            }
+            else
+            {
+                prevWasWhitespace = false;
+
+                // 4. Chỉ giữ A-Z, 0-9, '-', '_'
+                if ((c >= 'A' && c <= 'Z') ||
+                    (c >= '0' && c <= '9') ||
+                    c == '-' || c == '_')
+                {
+                    sb.Append(c);
+                }
+                // ký tự khác (kể cả unicode) bị bỏ
+            }
+        }
+
+        string result = sb.ToString();
+
+        // 5. Rỗng sau xử lý -> null
+        return result.Length == 0 ? null : result;
+    }
+}
+```
+
+Giải thích edge case và một điểm cần lưu ý về thứ tự rule:
+
+- Thứ tự xử lý bám đúng đề: whitespace được gom thành "-" (bước 3) trước khi lọc ký tự (bước 4). Vì "-" là ký tự hợp lệ nên nó không bị bước 4 xóa. Nếu đảo ngược thứ tự thì " ab c " sẽ mất khoảng trắng trước khi kịp thành "-".
+- Whitespace ở giữa: gom cả chuỗi liên tiếp (space + tab + newline lẫn lộn) thành đúng một "-".
+- Ký tự unicode/đặc biệt: bị loại ở bước 4 vì không nằm trong [A-Z0-9-_]. Lưu ý chữ có dấu như "é" sau ToUpperInvariant vẫn là "É" (không phải A-Z) nên sẽ bị xóa, không được chuyển thành "E".
+- Chuỗi chỉ gồm "-" hoặc "_": được giữ nguyên vì đều hợp lệ, không coi là rỗng.
+
+Test case:
+
+```csharp
+NormalizeSku(null)          // -> null            (null input)
+NormalizeSku("")            // -> null            (chuỗi rỗng)
+NormalizeSku("   ")         // -> null            (toàn space)
+NormalizeSku("\t\n ")       // -> null            (tab/newline, Trim cắt hết)
+NormalizeSku(" ab c ")      // -> "AB-C"          (ví dụ đề)
+NormalizeSku("a\tb\nc")     // -> "A-B-C"         (tab/newline giữa chuỗi -> "-")
+NormalizeSku("a  b")        // -> "A-B"           (nhiều space liên tiếp -> 1 "-")
+NormalizeSku("a@b#c")       // -> "ABC"           (ví dụ đề, ký tự đặc biệt)
+NormalizeSku("---")         // -> "---"           (ví dụ đề, gạch ngang giữ nguyên)
+NormalizeSku("_a_b_")       // -> "_A_B_"         (gạch dưới hợp lệ)
+NormalizeSku("café")        // -> "CAF"           (unicode 'é' bị loại, không thành 'E')
+NormalizeSku("naïve 01")    // -> "NAVE-01"       (unicode + space + số)
+NormalizeSku("sku-01_x")    // -> "SKU-01_X"      (đã hợp lệ, chỉ upper)
+NormalizeSku("!!!")         // -> null            (toàn ký tự bị loại -> rỗng -> null)
+```
+
+Điểm cần bạn xác nhận nếu quan trọng: đề không nói rõ chữ có dấu unicode nên map về ký tự ASCII gần nhất (é -> E) hay xóa hẳn. Ở đây tôi chọn xóa hẳn theo đúng rule 4 (chỉ giữ A-Z). Nếu bạn muốn "é" -> "E" thì cần thêm bước bỏ dấu (Unicode normalization NFD + lọc combining marks), báo tôi để bổ sung.

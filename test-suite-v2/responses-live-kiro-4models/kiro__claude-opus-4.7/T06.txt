@@ -1,0 +1,1 @@
+ERROR: {"error":{"message":"[anthropic-compatible-fdce3ed1-8f1d-46c1-ac12-e28703ef2527/claude-opus-4.7] [500]: {\"error\":{\"message\":\"quota exhausted on AmazonQ\",\"type\":\"api_error\"},\"type\":\"error\"}\n (reset after 20s)"}}

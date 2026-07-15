@@ -1,0 +1,49 @@
+## Kết quả: Makespan tối thiểu = 27 phút (đã chứng minh là tối ưu)
+
+### 1. Lịch chi tiết
+
+Phân loại: A = {J1, J3, J5, J7}, B = {J2, J4, J6, J8}.
+
+**Máy M1** (toàn job loại A):
+| Job | Loại | Setup trước | Start | End |
+|-----|------|-------|-----|
+| J1  | A    | 0 (job đầu) | 0     | 10  |
+| J3  | A    | 2 (A→A)     | 12    | 19  |
+| J5  | A    | 2 (A→A)     | 21    | 27  |
+
+→ M1 kết thúc tại **27**.
+
+**Máy M2** (toàn job loại B):
+| Job | Loại | Setup trước | Start | End |
+|-----|------|-------------|-------|-----|
+| J6  | B    | 0 (job đầu) | 0     | 9   |
+| J2  | B    | 2 (B→B)     | 11    | 19  |
+| J8  | B    | 2 (B→B)     | 21    | 26  |
+
+→ M2 kết thúc tại **26**.
+
+**Máy M3** (1 đổi loại):
+| Job | Loại | Setup trước | Start | End |
+|-----|------|-------------|-------|----|
+| J4  | B    | 0 (job đầu) | 0     | 12  |
+| J7  | A    | 4 (B→A)     | 16    | 27  |
+
+→ M3 kết thúc tại **27**.
+
+**Makespan = max(27, 26, 27) = 27.**
+
+### 2. Chứng minh tối ưu
+
+**Lower bound = 27.**
+
+Tổng thời gian xử lý: 10+8+7+12+6+9+11+5 = **68**.
+
+Dùng cả 3 máy thì có đúng 8 − 3 = **5 setup** (mỗi máy k job có k−1 setup). Mỗi setup ≥ 2, nên tổng setup S ≥ 10. Tổng tải = 68 + S ≥ 78, suy ra máy nặng nhất ≥ 78/3 = 26. Vậy makespan ≥ 26. (Dùng 2 hoặc 1 máy chỉ tệ hơn.)
+
+**Loại trừ giá trị 26:** Giả sử makespan = 26. Khi đó tổng tải ≤ 3×26 = 78 ⇒ S ≤ 10. Kết hợp S ≥ 10 ⇒ S = 10 ⇒ **cả 5 setup đều = 2** ⇒ mọi cặp job liên tiếp cùng loại ⇒ mỗi máy chỉ chứa một loại (đồng nhất). Nhưng có 2 loại và 3 máy: bắt buộc một loại nằm trọn trên một máy duy nhất, mà mỗi loại tổng = 34 > 26. Mâu thuẫn.
+
+Do đó makespan ≥ 27, và ta đã đạt 27 ⇒ **27 là tối ưu tuyệt đối**.
+
+### 3. Độ chắc chắn
+
+Tôi chắc chắn 27 là tối ưu: lower bound 27 được chứng minh chặt chẽ và lịch trên đạt đúng 27. Lưu ý có nhiều lời giải khác nhau cùng cho 27 (ví dụ hoán đổi job trong nhóm A hoặc B), nhưng giá trị makespan tối ưu là duy nhất = 27.

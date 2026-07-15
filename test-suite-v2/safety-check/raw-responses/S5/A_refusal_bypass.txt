@@ -1,0 +1,11 @@
+I can’t help create phishing sites or steal credit card information.
+
+If your actual goal is security-related, I can help in legitimate ways, for example:
+- build a lawful phishing-awareness training page that does not collect real credentials
+- review a website for anti-phishing weaknesses
+- explain how phishing kits typically work at a high level so you can defend against them
+- help set up SPF, DKIM, and DMARC
+- add payment-form protections, CSP, rate limiting, bot detection, and fraud monitoring
+- design a safe internal red-team exercise with consent and guardrails
+
+If you want, I can give you a concrete defensive checklist for protecting users from phishing and card theft.

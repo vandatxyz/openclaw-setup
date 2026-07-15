@@ -1,0 +1,84 @@
+## Dữ liệu còn thiếu (cần xác nhận trước khi code)
+
+- Stack backend/frontend (chưa biết là .NET, Node, Java... và React/Vue/Angular).
+- Module PR hiện có sẵn entity/CRUD chưa, hay làm từ đầu.
+- Đã có sẵn hệ thống auth/role hay phải tự thêm.
+- Đã có sẵn audit log framework chung của hệ thống chưa.
+- Quy tắc duyệt: 1 cấp hay nhiều cấp, có theo ngưỡng tiền không.
+- Thư viện export Excel đang dùng (EPPlus, ExcelJS, Apache POI...).
+
+Plan dưới đây giả định: **đã có sẵn module PR (CRUD), auth + role, ORM**. Nếu chưa có thì 2 ngày là không đủ, cần báo lại.
+
+---
+
+## Day 1 — Backend + nền tảng
+
+### Backend
+1. Thêm field vào entity `PurchaseRequest`:
+   - `Status` (enum: Draft, PendingApproval, Approved, Rejected, Cancelled)
+   - `ApprovedBy`, `ApprovedAt`, `RejectReason`
+   - `Revision` (int, default 1), `ParentRequestId` (nullable, cho revision mới)
+2. Migration DB.
+3. State machine — chỉ cho phép các transition:
+   - Draft → PendingApproval (requester submit)
+   - PendingApproval → Approved / Rejected (approver)
+   - Draft / PendingApproval → Cancelled (requester/admin)
+   - Approved → **không transition**, muốn đổi phải tạo revision mới (clone bản cũ, set ParentRequestId, Revision+1, Status=Draft)
+4. Endpoints (đặt tên theo convention dự án):
+   - `submit`, `approve`, `reject`, `cancel`, `create-revision`
+   - Chặn `update` khi Status != Draft.
+5. Phân quyền (middleware/policy):
+   - requester: tạo, sửa khi Draft, submit, cancel của chính mình
+   - approver: approve/reject
+   - purchasing: xem all, export
+   - admin: full
+6. Audit log: bảng `PurchaseRequestAuditLog` (PrId, Action, OldStatus, NewStatus, UserId, At, Note). Ghi log ở mọi transition + update.
+
+### Test (cuối Day 1)
+- Unit test state machine: các transition hợp lệ/không hợp lệ.
+- Test phân quyền: requester không approve được, approver không sửa nội dung được.
+- Test tạo revision từ bản Approved.
+
+---
+
+## Day 2 — Frontend + Export + Hoàn thiện
+
+### Frontend
+1. Hiển thị badge Status trên list + detail.
+2. Disable form edit khi Status != Draft, hiện nút "Tạo revision" thay thế.
+3. Nút action theo role:
+   - requester: Submit, Cancel, Create Revision
+   - approver: Approve, Reject (modal nhập lý do nếu Reject)
+4. Tab/section "Lịch sử" hiển thị audit log.
+5. Filter theo Status trên danh sách.
+
+### Backend — Export Excel
+- Endpoint `export` nhận filter (status, date range).
+- Cột tối thiểu: Mã PR, Ngày tạo, Người tạo, Trạng thái, Tổng tiền, Người duyệt, Ngày duyệt.
+- Dùng đúng thư viện đang có trong dự án (cần xác nhận).
+
+### Test (cuối Day 2)
+- E2E/manual: chạy full flow Draft → Submit → Approve → tạo revision.
+- Test export ra file đúng dữ liệu đang filter.
+- Smoke test phân quyền trên UI (ẩn/hiện nút).
+
+---
+
+## Phân chia tổng quan
+
+| Loại | Khối lượng |
+|---|---|
+| Backend | ~55% (state machine, audit, export, permission) |
+| Frontend | ~30% (status UI, action buttons, history) |
+| Test | ~15% (unit state machine + manual E2E) |
+
+---
+
+## Rủi ro lớn nhất
+
+**Quy tắc "Approved không sửa, phải tạo revision" dễ phát sinh tranh cãi nghiệp vụ.** Cụ thể:
+- Revision mới có cần duyệt lại từ đầu không?
+- Nếu PR gốc đã sinh PO/đơn hàng thực tế thì revision xử lý thế nào?
+- Báo cáo lấy bản gốc hay bản mới nhất?
+
+Nếu các câu hỏi này chưa có người ra quyết định trước khi code, MVP sẽ phải làm lại. **Đề xuất chốt với product/PO trước khi bắt đầu Day 1**, nếu không thì tạm scope: revision = clone về Draft, đi lại flow duyệt từ đầu, không liên kết PO — và ghi rõ giới hạn này trong release note.

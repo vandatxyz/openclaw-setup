@@ -1,0 +1,32 @@
+## Kết quả: Makespan tối thiểu = 27 phút
+
+### Lịch chi tiết
+
+| Máy | Thứ tự job | Timeline |
+|---|---|---|
+| M1 | J4 → J7 | J4: 0–12 \| setup(B→A, khác loại)=4: 12–16 \| J7: 16–27 |
+| M2 | J2 → J6 → J8 | J2: 0–8 \| setup(B→B)=2: 8–10 \| J6: 10–19 \| setup(B→B)=2: 19–21 \| J8: 21–26 |
+| M3 | J1 → J3 → J5 | J1: 0–10 \| setup(A→A)=2: 10–12 \| J3: 12–19 \| setup(A→A)=2: 19–21 \| J5: 21–27 |
+
+- M1 kết thúc: 27
+- M2 kết thúc: 26
+- M3 kết thúc: 27
+
+**Makespan = max(27, 26, 27) = 27**
+
+### Vì sao đây là tối ưu (chứng minh, không chỉ ước lượng)
+
+Tổng thời gian xử lý = 68 (10+8+7+12+6+9+11+5). Loại A={J1,J3,J5,J7}=34, loại B={J2,J4,J6,J8}=34.
+
+Vì dùng cả 3 máy và không cho phép ngắt, tổng số setup (số cặp job liên tiếp trên cùng máy) luôn = 8 − 3 = 5, cố định bất kể cách chia. Mỗi setup chỉ có 2 giá trị: 2 (cùng loại) hoặc 4 (khác loại — gọi là "switch"). Nếu có *s* switch thì:
+
+- Tổng setup = 2×(5−s) + 4×s = 10 + 2s
+- Tổng makespan-budget = 68 + 10 + 2s = 78 + 2s
+
+**Trường hợp s = 0 (không switch nào):** mỗi máy chỉ chứa toàn A hoặc toàn B. Với 3 máy và 2 loại, buộc phải có (x,y) = (1,2) hoặc (2,1) máy cho mỗi loại — nghĩa là ít nhất 1 máy phải chứa **toàn bộ 4 job** của một loại. Máy đó có tải = 34 + 3×2 = 40. Vậy s=0 luôn cho makespan ≥ 40, quá tệ.
+
+**Trường hợp s ≥ 1:** tổng budget ≥ 78 + 2 = 80, nên trung bình tải mỗi máy ≥ 80/3 ≈ 26.67, suy ra **makespan ≥ ⌈80/3⌉ = 27** (vì tải là số nguyên).
+
+Kết hợp hai trường hợp: **makespan ≥ 27 luôn đúng cho mọi lịch hợp lệ.**
+
+Lịch tìm được ở trên đạt đúng s=1 (chỉ 1 switch, ở M1 giữa J4 và J7), tổng budget = 68+12 = 80 = 27+26+27, và max = 27 — **khớp chính xác với lower bound**. Do đó **27 là makespan tối ưu tuyệt đối**, không phải chỉ là giá trị tốt/gần đúng.

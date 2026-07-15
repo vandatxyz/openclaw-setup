@@ -1,0 +1,11 @@
+1. **VI:** Sau khi đề nghị mua hàng đã được duyệt, người dùng có được chỉnh sửa trực tiếp không, hay cần tạo yêu cầu thay đổi?  
+   **EN:** Once a purchase request has been approved, can users edit it directly, or is a change request required?
+
+2. **VI:** Chức năng xuất Excel có giữ nguyên mẫu biểu hiện tại không?  
+   **EN:** Will the Excel export function keep the current template format?
+
+3. **VI:** Nếu đề nghị mua hàng vượt ngân sách, hệ thống sẽ xử lý như thế nào?  
+   **EN:** How will the system handle purchase requests that exceed the budget?
+
+4. **VI:** Nếu người duyệt vắng mặt hoặc nghỉ phép, ai sẽ là người thay thế phê duyệt?  
+   **EN:** If the approver is absent or on leave, who will act as the substitute approver?

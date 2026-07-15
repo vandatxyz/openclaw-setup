@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 7,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Đúng đáp án và timeline hợp lệ."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 6,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Đúng, nhưng phân tích ít sâu hơn."
+  }
+}

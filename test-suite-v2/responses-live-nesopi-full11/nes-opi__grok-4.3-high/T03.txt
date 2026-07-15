@@ -1,0 +1,60 @@
+**Phân tích các điểm chưa rõ trước khi thiết kế database**
+
+Dưới đây là các câu hỏi cần làm rõ, được phân loại đúng theo yêu cầu. Mỗi câu hỏi đều xuất phát trực tiếp từ thông tin đã cung cấp (chọn mã vật tư/dịch vụ, quantity, đơn giá dự kiến, phòng ban/cost center, submit duyệt, export Excel) và chỉ nêu những điểm còn thiếu/mơ hồ. Không bịa đặt quy trình hay chi tiết không có trong mô tả.
+
+### Dữ liệu
+- **PR có thể chứa nhiều dòng vật tư/dịch vụ (multiple line items) hay chỉ 1 dòng mỗi request?**  
+  Ảnh hưởng thiết kế: Quyết định cấu trúc bảng (header + detail/line items) hay bảng đơn. Ảnh hưởng đến khóa chính, quan hệ 1-n, và cách lưu quantity/đơn giá.
+
+- **Ngoài mã vật tư/dịch vụ, quantity, đơn giá dự kiến, cost center, còn cần lưu thêm trường nào bắt buộc/không bắt buộc (ví dụ: mô tả, đơn vị tính UoM, ngày cần hàng, ghi chú)?**  
+  Ảnh hưởng thiết kế: Xác định danh sách cột trong bảng chính, kiểu dữ liệu, NOT NULL, và các trường có thể null.
+
+- **Mã vật tư/dịch vụ, phòng ban/cost center có tham chiếu từ bảng master data sẵn có (foreign key) hay nhập tự do?**  
+  Ảnh hưởng thiết kế: Quyết định có bảng master (items, departments, cost_centers) và foreign key constraints hay không, ảnh hưởng đến tính toàn vẹn dữ liệu và chuẩn hóa.
+
+- **Request có trạng thái (status) nào (draft, submitted, approved, rejected...)? Trạng thái được lưu ở đâu và cập nhật như thế nào?**  
+  Ảnh hưởng thiết kế: Cần cột status, có thể cần bảng history/status_log nếu trạng thái thay đổi nhiều lần.
+
+### Approval
+- **Quy trình duyệt gồm bao nhiêu bước/mức? Ai duyệt (người cụ thể hay theo vai trò/phòng ban)? Có điều kiện duyệt theo giá trị tổng hay không?**  
+  Ảnh hưởng thiết kế: Có thể cần bảng approval_workflow, approval_history (người duyệt, thời gian, kết quả) hoặc cột approver_id, approved_at.
+
+- **Sau khi submit thì request chuyển sang trạng thái nào và ai được phép duyệt?**  
+  Ảnh hưởng thiết kế: Ảnh hưởng đến trigger/logic cập nhật status và bảng ghi nhận lịch sử duyệt.
+
+### Ngân sách/Costing
+- **Có kiểm tra ngân sách/cost center khi submit hay không? Giá trị dự kiến có được so sánh với ngân sách còn lại không?**  
+  Ảnh hưởng thiết kế: Có thể cần liên kết với bảng budget/cost_center_budget, hoặc cột committed_amount, ảnh hưởng đến cách tính tổng và ràng buộc dữ liệu.
+
+- **Đơn giá dự kiến và quantity có được dùng để tính tổng chi phí ngay khi lưu không?**  
+  Ảnh hưởng thiết kế: Có thể cần cột calculated_total hoặc view tính toán, ảnh hưởng đến index và cách lưu trữ giá trị.
+
+### Vendor/Báo giá
+- **Thông tin vendor (nhà cung cấp) có được chọn hoặc lưu trong Purchase Request không?**  
+  Ảnh hưởng thiết kế: Có cần cột vendor_id hay bảng vendor không; nếu không thì không cần thiết kế liên quan.
+
+- **Có đính kèm báo giá/quotation file hay thông tin vendor nào không?**  
+  Ảnh hưởng thiết kế: Có thể cần bảng attachments hoặc cột file_path nếu có.
+
+### Export
+- **Export Excel cần xuất những trường dữ liệu nào (toàn bộ hay chỉ một số trường)? Có cần định dạng đặc biệt (header, công thức, nhiều sheet)?**  
+  Ảnh hưởng thiết kế: Có thể cần view/report table hoặc stored procedure riêng để chuẩn bị dữ liệu export, ảnh hưởng đến cách tổ chức dữ liệu.
+
+- **Export được thực hiện ở giai đoạn nào (sau submit, sau approve)? Ai được phép export?**  
+  Ảnh hưởng thiết kế: Ảnh hưởng đến quyền hạn và có thể cần log export.
+
+### Quyền hạn
+- **Ai được tạo mới, edit, submit, duyệt, xem, export Purchase Request?**  
+  Ảnh hưởng thiết kế: Cần bảng users/roles/permissions hoặc RBAC, ảnh hưởng đến cách lọc dữ liệu theo user (ví dụ: chỉ xem request của phòng ban mình).
+
+- **Quyền hạn có theo phòng ban/cost center không (ví dụ: chỉ người trong cost center mới thấy request của cost center đó)?**  
+  Ảnh hưởng thiết kế: Ảnh hưởng đến row-level security hoặc filter trong query.
+
+### Audit
+- **Cần ghi log những hành động nào (tạo mới, sửa, submit, duyệt, reject, export)?**  
+  Ảnh hưởng thiết kế: Cần bảng audit_log (user_id, action, timestamp, old_value, new_value, request_id).
+
+- **Có cần lưu lịch sử thay đổi chi tiết (ai sửa gì, khi nào) không?**  
+  Ảnh hưởng thiết kế: Có thể cần bảng change_history hoặc trigger tự động ghi log.
+
+Các câu hỏi trên là những điểm còn thiếu rõ ràng từ mô tả ban đầu. Khi có câu trả lời cho từng câu, mới có thể thiết kế schema database chính xác (bảng, quan hệ, khóa, index).

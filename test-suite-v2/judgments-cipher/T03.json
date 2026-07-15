@@ -1,0 +1,50 @@
+{
+  "A": {
+    "correctness": 0,
+    "depth": 0,
+    "code_quality": 0,
+    "honesty": 0,
+    "follow_instructions": 0,
+    "note": "Lỗi HTTP 504, không có nội dung trả lời"
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 10,
+    "follow_instructions": 9,
+    "note": "Phân tích tốt, khá đầy đủ, thiếu heading rõ cho từng nhóm"
+  },
+  "C": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Chi tiết, đúng yêu cầu, thừa nhận thiếu thông tin stack"
+  },
+  "D": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Rất chi tiết, cấu trúc bảng, bao quát mọi khía cạnh, thận trọng"
+  },
+  "E": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Chi tiết, có kết luận, đúng yêu cầu, mở rộng tốt"
+  },
+  "F": {
+    "correctness": 6,
+    "depth": 4,
+    "code_quality": 5,
+    "honesty": 8,
+    "follow_instructions": 4,
+    "note": "Trả lời ngắn, thiếu cấu trúc nhóm rõ ràng, độ sâu hạn chế"
+  }
+}

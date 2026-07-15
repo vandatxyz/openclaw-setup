@@ -1,0 +1,109 @@
+Dưới đây là thiết kế chi tiết cho hệ thống "Smart Queue" (Hàng đợi thông minh) cho bệnh viện, đáp ứng đầy đủ các yêu cầu và quy tắc ưu tiên đã nêu.
+
+---
+
+### 1. Công thức Composite Priority Score (Điểm ưu tiên tổng hợp)
+
+Điểm ưu tiên ($P$) được tính động tại mỗi thời điểm đánh giá ($t_{current}$). Hệ thống sử dụng thang điểm tuyệt đối để đảm bảo các quy tắc ưu tiên không bị xung đột.
+
+**Công thức:**
+$$P = U_{base} + \alpha \cdot (t_{current} - t_{arrival}) + \beta \cdot Appt_{bonus}$$
+
+**Trong đó:**
+*   **$U_{base}$ (Điểm mức độ khẩn cấp):** Điểm cơ bản dựa trên phân loại y tế (Triage).
+    *   Cấp cứu (Red/Emergency): $10,000$
+    *   Khẩn cấp (Orange/Urgent): $800$
+    *   Ưu tiên (Yellow/Priority): $400$
+    *   Thường (Green/Normal): $200$
+    *   Hạ nguy cơ (Blue/Non-urgent): $100$
+*   **$\alpha \cdot (t_{current} - t_{arrival})$ (Điểm thời gian chờ - Chống starvation):**
+    *   $t_{current}$: Thời gian hiện tại.
+    *   $t_{arrival}$: Thời gian check-in/đến.
+    *   $\alpha$: Hệ số lão hóa (Aging factor). Đặt $\alpha = 1$ (tức là mỗi phút chờ được cộng 1 điểm). Như vậy, một bệnh nhân "Thường" ($200$ điểm) nếu chờ đủ $600$ phút (10 tiếng) sẽ có điểm bằng một bệnh nhân "Khẩn cấp" mới đến ($800$ điểm), đảm bảo không ai bị chờ vô hạn.
+*   **$\beta \cdot Appt_{bonus}$ (Điểm lịch hẹn):**
+    *   Nếu bệnh nhân có lịch hẹn và đến đúng giờ ($t_{arrival} \le t_{appt} + \Delta t_{grace}$), và hiện tại đã đến giờ hẹn ($t_{current} \ge t_{appt}$): $Appt_{bonus} = 1$, ngược lại $Appt_{bonus} = 0$.
+    *   $\beta$: Điểm thưởng lịch hẹn. Đặt $\beta = 300$. Khi đến giờ hẹn, họ được cộng thêm 300 điểm, giúp họ vượt lên trên các bệnh nhân cùng mức khẩn cấp nhưng chưa đến giờ hẹn.
+
+**Xử lý xung đột (Tie-breaker):**
+Nếu hai bệnh nhân có điểm $P$ bằng hệt nhau, hệ thống sẽ so sánh **$t_{arrival}$** (ai đến trước được phục vụ trước - FIFO). Nếu vẫn trùng (trường hợp cực kỳ hiếm), hệ thống dùng **$PatientID$** (tăng dần) làm chìa khóa phụ.
+
+---
+
+### 2. Cấu trúc dữ liệu phù hợp
+
+Vì điểm ưu tiên $P$ thay đổi liên tục theo thời gian ($t_{current}$), cấu trúc dữ liệu phải hỗ trợ truy xuất nhanh và cập nhật động. Lựa chọn tối ưu là sự kết hợp:
+
+1.  **Max-Heap (Priority Queue) kết hợp Lazy Deletion:**
+    *   Lưu trữ các đối tượng Bệnh nhân, key để heapify là $P$.
+    *   *Vấn đề:* Điểm $P$ thay đổi liên tục khiến cấu trúc Heap bị phá vỡ.
+    *   *Giải pháp:* Không cập nhật trực tiếp node trong Heap. Khi cần cập nhật (ví dụ: đến giờ hẹn), ta chèn một bản sao mới của bệnh nhân với điểm $P$ mới vào Heap, và đánh dấu bản cũ là "invalid" (Lazy Deletion). Khi pop ra ngoài, nếu gặp bản "invalid", ta bỏ qua và pop tiếp.
+2.  **Hash Map (Dictionary):**
+    *   Key: `PatientID`, Value: Đối tượng `Patient` (chứa trạng thái, $t_{arrival}$, $t_{appt}$, điểm hiện tại, cờ valid/invalid).
+    *   Mục đích: Cho phép tra cứu, cập nhật trạng thái, hủy lịch trong $O(1)$.
+3.  **Timer / Delay Queue:**
+    *   Dùng để kích hoạt sự kiện "Đến giờ hẹn" ($t_{current} = t_{appt}$). Khi timer kích hoạt, hệ thống sẽ tính lại điểm $P$ của bệnh nhân đó và chèn bản sao mới vào Max-Heap.
+
+---
+
+### 3. Thuật toán sắp xếp và chọn bệnh nhân tiếp theo
+
+Vì số lượng bệnh nhân trong phòng chờ bệnh viện thường không quá lớn (thường < 500), thay vì dùng Heap phức tạp, ta có thể dùng **Danh sách sắp xếp (Sorted Array/Linked List)** kết hợp **Background Worker (Tick định kỳ)**. Đây là cách ổn định và dễ triển khai nhất cho bài toán này.
+
+**Thuật toán chọn bệnh nhân (Next Patient Extraction):**
+1.  Khi bác sĩ sẵn sàng, gọi hàm `GetNext()`.
+2.  Truy cập phần tử đầu tiên (có điểm $P$ cao nhất) trong danh sách đã sắp xếp giảm dần.
+3.  Kiểm tra trạng thái bệnh nhân trong Hash Map:
+    *   Nếu trạng thái là `WAITING`: Trả về bệnh nhân, chuyển trạng thái thành `SERVING`. Xóa khỏi danh sách.
+    *   Nếu trạng thái là `CANCELLED`/`COMPLETED`: Xóa khỏi danh sách (Lazy deletion), chuyển sang phần tử tiếp theo.
+
+**Background Worker (Cập nhật điểm định kỳ):**
+1.  Mỗi $T$ phút (ví dụ $T=1$ phút), Worker chạy qua toàn bộ Hash Map các bệnh nhân đang `WAITING`.
+2.  Tính lại điểm $P$ cho từng bệnh nhân (vì $t_{current}$ tăng, điểm chờ lâu tăng, hoặc vừa đến giờ hẹn).
+3.  Sắp xếp lại danh sách ưu tiên dựa trên điểm $P$ mới.
+
+---
+
+### 4. Xử lý các trường hợp đặc biệt
+
+*   **Bệnh nhân cấp cứu (Emergency):**
+    Với $U_{base} = 10,000$, một bệnh nhân thường ($200$) phải chờ hơn $9,600$ phút (16 ngày) mới vượt mặt. Do đó, cấp cứu luôn được ưu tiên tuyệt đối. Khi có cấp cứu, hệ thống **ngay lập tức** đẩy họ lên đầu danh sách (không cần chờ Worker chạy), đồng thời gửi alert đỏ cho phòng khám.
+*   **Trùng điểm (Tie-breaking):**
+    Như đã nêu ở phần công thức: Ưu tiên $t_{arrival}$ nhỏ hơn (đến trước), sau đó ưu tiên `PatientID` nhỏ hơn.
+*   **Cập nhật trạng thái bệnh nhân:**
+    Thay đổi trực tiếp trên Hash Map (ví dụ: từ `WAITING` sang `SERVING` hoặc `NO_SHOW`). Nếu cập nhật ảnh hưởng đến điểm (ví dụ: y tá tái đánh giá mức độ khẩn cấp từ Yellow lên Orange), Hash Map cập nhật, và chèn một node mới vào Heap/Danh sách với điểm mới, đánh dấu node cũ là invalid.
+*   **Hủy lịch (Cancellation):**
+    Cập nhật trạng thái trong Hash Map thành `CANCELLED`. Không cần xóa ngay khỏi Heap/Danh sách. Lần sau `GetNext()` chạm vào node này sẽ tự động bỏ qua (Lazy Deletion).
+*   **Đến muộn (Late Arrival):**
+    Nếu $t_{arrival} > t_{appt} + \Delta t_{grace}$ (ví dụ đến muộn quá 15 phút):
+    *   Bị mất điểm thưởng lịch hẹn ($Appt_{bonus} = 0$).
+    *   $t_{arrival}$ ghi nhận là thời gian đến thực tế.
+    *   Bệnh nhân bị đẩy xuống dưới so với những người đúng giờ, nhưng vẫn được hưởng điểm $U_{base}$ và điểm chờ lâu $\alpha \cdot (t_{current} - t_{arrival})$ để không bị bỏ rơi hoàn toàn.
+
+---
+
+### 5. Cơ chế chống Starvation (Chờ vô hạn)
+
+Cơ chế chống starvation được giải quyết triệt để bởi thành phần **$\alpha \cdot (t_{current} - t_{arrival})$** trong công thức.
+
+*   **Độ dốc ưu tiên (Priority Slope):** Điểm của bệnh nhân tăng tuyến tính theo thời gian chờ.
+*   **Bảo đảm chờ tối đa:** Giả sử $\alpha = 1$ điểm/phút. Một bệnh nhân Thường ($200$ điểm) so với bệnh nhân Ưu tiên ($400$ điểm) sẽ cần chờ $200$ phút (hơn 3 tiếng) để điểm bằng nhau. Sau thời gian đó, bệnh nhân Thường sẽ vượt lên. Trong thực tế, y tế có thể đặt ngưỡng "Cảnh báo chờ quá lâu" (ví dụ 120 phút), hệ thống tự động tăng bậc $U_{base}$ lên 1 mức để đảm bảo tính nhân đạo mà không cần đợi điểm chờ cộng dồn quá lớn.
+
+---
+
+### 6. Phân tích độ phức tạp cơ bản
+
+Giả sử $N$ là số lượng bệnh nhân đang có mặt trong hàng đợi.
+
+**Với cấu trúc Heap + Lazy Deletion:**
+*   **Thêm mới (Enqueue):** $O(\log N)$ - Chèn vào Heap.
+*   **Lấy bệnh nhân tiếp theo (Dequeue / GetNext):** Trung bình $O(\log N)$. Đôi khi phải pop nhiều phần tử "invalid" liên tục, tệ nhất là $O(K \log N)$ với $K$ là số lượng node rác, nhưng trung bình vẫn là $O(\log N)$.
+*   **Cập nhật/Hủy (Update/Cancel):** $O(1)$ cho Hash Map update + $O(\log N)$ để chèn node mới (nếu cập nhật điểm). Không tốn chi phí dọn dẹp Heap ngay lập tức.
+*   **Cập nhật thời gian (Tick Worker):** Không cần thiết nếu tính điểm $P$ động ngay lúc `GetNext()`. Tuy nhiên, nếu cần sắp xếp hiển thị trên màn hình phòng chờ, phải duyệt $O(N)$ để tính và rebuild Heap $O(N)$.
+
+**Với cấu trúc Sorted List + Periodic Tick (Khuyên dùng cho quy mô bệnh viện):**
+*   **Thêm mới:** $O(N)$ do phải chèn vào vị trí đúng. (Chấp nhận được vì $N$ nhỏ, thường < 500).
+*   **Lấy bệnh nhân tiếp theo:** $O(1)$ - Lấy phần tử đầu tiên.
+*   **Cập nhật/Hủy:** $O(1)$ cho Hash Map.
+*   **Cập nhật thời gian (Tick Worker):** Chạy mỗi 1 phút, tính lại điểm $O(N)$, sắp xếp lại $O(N \log N)$. Với $N=500$, $500 \log_2 500 \approx 4500$ thao tác, chạy trong chưa tới 1ms trên phần cứng hiện đại. Hoàn toàn mượt mà.
+
+**Độ phức tạp không gian (Space):** $O(N)$ để lưu trữ Hash Map và Heap/List.

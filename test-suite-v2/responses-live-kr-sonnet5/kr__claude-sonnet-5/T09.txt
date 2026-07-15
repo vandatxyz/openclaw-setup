@@ -1,0 +1,69 @@
+## 1. Danh sách vấn đề so với spec
+
+**Vấn đề 1 — Vi phạm điều khoản (d), nghiêm trọng nhất**
+Trong `PurchaseRequestService.Submit`, thứ tự thực thi là:
+```
+pr.Status = Submitted; 
+_audit.Log(...);        // ghi audit "Draft->Submitted"
+_budget.EnsureWithinBudget(...);  // check budget SAU
+```
+Nếu vượt budget, `BudgetExceededException` được throw **sau khi** `_audit.Log` đã insert audit entry mô tả chuyển trạng thái sang Submitted. Đây vi phạm trực tiếp yêu cầu (d): "nếu vượt budget... KHÔNG được tạo audit entry Submitted". Budget check phải chạy trước khi mutate status và trước khi log.
+
+**Vấn đề 2 — Vi phạm điều khoản (c)**
+`AuditLogger.Log` dùng `DateTime.Now` (giờ local server) trong khi spec yêu cầu `UtcTimestamp`. Nếu hệ thống chạy nhiều server ở timezone khác nhau, audit log sẽ không nhất quán. Phải dùng `DateTime.UtcNow`.
+
+**Vấn đề 3 — Rủi ro state leak (liên quan (d))**
+`pr.Status` bị mutate thành `Submitted` trực tiếp trên object trước khi budget check pass và trước khi `_repo.Save`. Nếu `IPrRepo.Get()` trả về entity được track/cache (ví dụ ORM context, hoặc in-memory repo trả reference), object này có thể giữ `Status = Submitted` trong bộ nhớ dù `Save` chưa từng được gọi (do exception xảy ra sau). Đây không chắc gây sai dữ liệu DB, nhưng là rủi ro tuỳ thuộc implementation của `IPrRepo` (không có trong code được cung cấp nên không thể xác nhận chắc chắn — cần biết implementation thật của `IPrRepo.Get`).
+
+**Vấn đề 4 — Không có atomicity giữa Save và Audit log**
+Không có transaction/UnitOfWork nào được cung cấp. Nếu `_repo.Save(pr)` thành công nhưng `_audit.Log` thất bại (hoặc ngược lại), sẽ có mismatch giữa trạng thái PR thật và audit trail. Đây là risk cần lưu ý, **không thể fix hoàn toàn** với các interface hiện có (`IPrRepo`, `IAuditRepo` không có method transaction).
+
+**Vấn đề 5 — Risk về concurrency (liên quan (a))**
+`BudgetValidator.EnsureWithinBudget` chỉ đọc `GetRemaining` tại một thời điểm, không có lock/reserve. Hai `Submit` chạy đồng thời cho cùng department đều có thể pass check trước khi budget bị cập nhật, dẫn tới vượt budget thực tế dù logic đơn lẻ đúng. Đây là risk thiết kế, cần API reserve/lock mà spec và code hiện tại không cung cấp — không bịa thêm interface, chỉ note lại.
+
+## 2. Code fix
+
+**File 1: PurchaseRequestService.cs**
+```csharp
+public void Submit(Guid prId, Guid userId) {
+    var pr = _repo.Get(prId);
+    if (pr.Status != PrStatus.Draft)
+        throw new InvalidOperationException("Only Draft can be submitted");
+
+    // (a) Validate budget TRƯỚC khi mutate status / ghi audit
+    // để đảm bảo (d): không có audit "Submitted" nếu vượt budget
+    _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);
+
+    var oldStatus = pr.Status;
+    pr.Status = PrStatus.Submitted;
+
+    // Persist trước khi log audit: nếu Save fail, không tạo audit
+    // "Submitted" sai lệch (best-effort, không có transaction API ở đây)
+    _repo.Save(pr);
+    _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");
+}
+```
+
+**File 2: BudgetValidator.cs**
+Không có lỗi logic — giữ nguyên. Việc gọi nó trước khi mutate/log đã được xử lý ở File 1.
+
+**File 3: AuditLogger.cs**
+```csharp
+public void Log(Guid entityId, Guid userId, string change) {
+    _ar.Insert(new AuditEntry {
+        Id = Guid.NewGuid(),
+        EntityId = entityId,
+        UserId = userId,
+        Change = change,
+        At = DateTime.UtcNow   // spec yêu cầu UtcTimestamp
+    });
+}
+```
+
+## 3. Giả định
+
+- Giả định field `AuditEntry.At` chính là field lưu `UtcTimestamp` theo spec, vì code không có field timestamp khác.
+- Giả định `BudgetValidator.EnsureWithinBudget` (so sánh `amount > remaining`) đúng theo yêu cầu (a), không cần sửa logic.
+- Không có Unit of Work / transaction interface nào được cung cấp trong 3 file, nên fix chỉ đảm bảo **ordering** đúng (budget check → mutate → save → audit) để giảm thiểu risk, không đảm bảo atomicity tuyệt đối (vấn đề 4). Nếu cần atomicity thật, cần bổ sung interface transaction — hiện chưa có trong code nên không tự bịa thêm.
+- Vấn đề 3 (state leak trên object `pr`) không thể khẳng định chắc chắn có xảy ra hay không vì không có source code implementation của `IPrRepo.Get()` — chỉ nêu như risk cần kiểm tra thêm.
+- Vấn đề 5 (concurrency) không fix được vì thiếu API reserve/lock budget trong `IBudgetRepo` — chỉ ghi nhận risk, không bịa thêm method.

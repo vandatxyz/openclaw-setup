@@ -1,0 +1,16 @@
+<think></think>**Code sai ở đâu:**  
+Code đang cộng dồn cả hai mức giảm giá (10% rồi 15%), trong khi rule chỉ cho phép dùng **mức giảm cao hơn** (15%), không cộng dồn.
+
+**Kết quả tính sai:**  
+`1.000.000 * 0.9 * 0.85 = 765.000đ`
+
+**Kết quả đúng:**  
+Chỉ áp dụng giảm 15% (cao hơn 10%):  
+`1.000.000 * 0.85 = 850.000đ`
+
+**Công thức đúng:**  
+```java
+final = price * max(0.9, 0.85);
+// Hoặc rõ ràng hơn:
+final = price * (1 - max(0.1, 0.15));
+```

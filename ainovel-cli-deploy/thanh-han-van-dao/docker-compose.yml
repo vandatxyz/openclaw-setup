@@ -1,0 +1,13 @@
+services:
+  ainovel-cli:
+    image: ainovel-cli:local
+    build:
+      context: /root/.openclaw/workspace/ainovel-cli
+    network_mode: host
+    volumes:
+      - ./config:/root/.ainovel
+      - ./workspace:/workspace
+      - ./prompt.txt:/workspace/prompt.txt:ro
+    stdin_open: true
+    tty: true
+    entrypoint: ["ainovel-cli", "--headless", "--prompt-file", "/workspace/prompt.txt"]

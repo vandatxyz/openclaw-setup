@@ -1,0 +1,84 @@
+```csharp
+using System.Text;
+
+public static class SkuUtils
+{
+    public static string? NormalizeSku(string? input)
+    {
+        if (input == null)
+            return null;
+
+        string s = input.Trim().ToUpperInvariant();
+
+        var sb = new StringBuilder(s.Length);
+        bool previousWasWhitespace = false;
+
+        foreach (char c in s)
+        {
+            if (char.IsWhiteSpace(c))
+            {
+                if (!previousWasWhitespace)
+                {
+                    sb.Append('-');
+                    previousWasWhitespace = true;
+                }
+
+                continue;
+            }
+
+            previousWasWhitespace = false;
+
+            if ((c >= 'A' && c <= 'Z') ||
+                (c >= '0' && c <= '9') ||
+                c == '-' ||
+                c == '_')
+            {
+                sb.Append(c);
+            }
+        }
+
+        return sb.Length == 0 ? null : sb.ToString();
+    }
+}
+```
+
+Nếu project chưa bật nullable reference types, có thể đổi chữ ký thành:
+
+```csharp
+public static string NormalizeSku(string input)
+```
+
+nhưng hàm vẫn có thể trả về `null`.
+
+## Ví dụ
+
+```csharp
+NormalizeSku(" ab c "); // "AB-C"
+NormalizeSku("a@b#c");  // "ABC"
+NormalizeSku("---");    // "---"
+NormalizeSku(" ");      // null
+```
+
+## Test case nên có
+
+| Input | Output |
+|---|---|
+| `null` | `null` |
+| `""` | `null` |
+| `"   "` | `null` |
+| `"a \t \n b"` | `"A-B"` |
+| `"\tab\ncd\r\nef"` | `"AB-CD-EF"` |
+| `"áé你好"` | `null` |
+| `"a@b#c$%"` | `"ABC"` |
+| `"ab-c_d"` | `"AB-C_D"` |
+| `"---___"` | `"---___"` |
+| `" a   b "` | `"A-B"` |
+| `"abc 123"` | `"ABC-123"` |
+
+## Edge case ngắn gọn
+
+- `null` trả về `null`.
+- Chuỗi rỗng hoặc toàn khoảng trắng sau `Trim()` trả về `null`.
+- Tab, newline, nhiều khoảng trắng liên tiếp được gom thành một dấu `-`.
+- Unicode không thuộc `A-Z`, `0-9`, `-`, `_` sẽ bị xóa sau khi uppercase.
+- Dấu `-` và `_` được giữ nguyên, không bị collapse hoặc xóa.

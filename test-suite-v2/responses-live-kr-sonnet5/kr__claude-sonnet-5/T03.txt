@@ -1,0 +1,53 @@
+Dưới đây là các điểm chưa rõ cần làm rõ trước khi thiết kế database, phân theo nhóm. Tôi chỉ liệt kê câu hỏi và lý do ảnh hưởng thiết kế, không giả định câu trả lời hay quy trình cụ thể nào.
+
+## Dữ liệu (master data)
+
+- Mã vật tư/dịch vụ lấy từ danh mục có sẵn (Item Master/Service Master) hay người dùng nhập tự do? Ảnh hưởng: quyết định có FK tới bảng master hay chỉ lưu text tự do, và có cần validate tồn tại mã không.
+- Vật tư và dịch vụ có cùng cấu trúc thuộc tính không (vật tư có UOM, dịch vụ có thể có kỳ hạn/period)? Ảnh hưởng: dùng 1 bảng chung kiểu polymorphic hay tách 2 bảng riêng cho item và service.
+- Một PR có nhiều dòng (nhiều vật tư/dịch vụ khác nhau) hay chỉ 1 dòng/PR? Ảnh hưởng: quyết định cấu trúc header-detail (PR_Header, PR_Line) hay flat table.
+- Đơn vị tính có cần quy đổi (VD mua theo thùng, tồn theo cái) không? Ảnh hưởng: cần thêm bảng UOM conversion hay không.
+- Cost center gắn ở cấp PR (header) hay có thể khác nhau theo từng dòng? Ảnh hưởng: đặt field cost_center ở bảng header hay bảng line.
+
+## Approval
+
+- Quy trình duyệt bao nhiêu cấp, phân theo giá trị tiền, phòng ban, hay loại vật tư? Ảnh hưởng: cần bảng approval matrix/workflow config, không phải hard-code.
+- Duyệt tuần tự hay có bước song song (nhiều người duyệt cùng cấp)? Ảnh hưởng: thiết kế bảng approval_step có cần sequence_no và group_no không.
+- Approver xác định theo chức danh cố định hay theo cấp trên trực tiếp của người tạo (org chart)? Ảnh hưởng: approver_id là static config hay resolve động từ bảng nhân sự.
+- Khi bị reject, PR về trạng thái nào, có được sửa và resubmit không? Ảnh hưởng: thiết kế state machine (status enum) và có cần lưu version/history của từng lần sửa.
+- Có ủy quyền duyệt (delegate) khi approver vắng mặt không? Ảnh hưởng: cần bảng delegation riêng hay không.
+
+## Ngân sách / costing
+
+- PR có cần kiểm tra ngân sách còn lại theo cost center không, hay chỉ để tham khảo, không chặn? Ảnh hưởng: có cần bảng Budget và logic giữ/trừ ngân sách (commitment) khi PR được duyệt.
+- Đơn giá dự kiến là ước lượng tự do hay tham chiếu từ price list/hợp đồng khung có sẵn? Ảnh hưởng: có cần bảng lịch sử giá hoặc liên kết price list.
+- Có multi-currency không? Nếu có, tỷ giá chốt tại thời điểm tạo PR hay thời điểm duyệt? Ảnh hưởng: field currency, exchange_rate, và converted_amount.
+- Giá trị PR có bao gồm thuế (VAT) không? Ảnh hưởng: cần field tax/tax_code riêng hay giá đã gộp thuế.
+- Ở giai đoạn PR có cần gắn tài khoản kế toán (GL account) không, hay việc này để bước PO/kế toán xử lý sau? Ảnh hưởng: quyết định có field GL account trong schema PR hay không.
+
+## Vendor / báo giá
+
+- PR có yêu cầu chọn vendor dự kiến không, hay vendor chỉ xác định ở bước PO sau này? Ảnh hưởng: cần bảng liên kết vendor với PR line hay không.
+- Có yêu cầu đính kèm báo giá (quotation file) ngay ở bước PR không? Ảnh hưởng: cần bảng attachment và quan hệ với PR.
+- Nếu có nhiều vendor báo giá để so sánh, PR có lưu nhiều mức giá không, hay chỉ 1 đơn giá dự kiến duy nhất? Ảnh hưởng: cần bảng so sánh giá (PR_Quote) riêng hay không.
+
+## Export
+
+- Export Excel là export danh sách PR (list) hay export 1 PR theo mẫu in ấn/ký duyệt? Ảnh hưởng: có cần lưu template riêng hay chỉ query dữ liệu ra.
+- Mẫu export có cần thông tin cố định như số PR, tên/ngày duyệt của từng cấp không? Ảnh hưởng: xác định các field bắt buộc phải lưu (approver_name, approved_date theo từng step) để phục vụ export.
+- File export có cần lưu lại làm bằng chứng (archive) hay generate mỗi lần theo yêu cầu? Ảnh hưởng: có cần bảng lưu file export hay không.
+
+## Quyền hạn
+
+- Ai được tạo PR: mọi user hay chỉ role nhất định theo phòng ban? Ảnh hưởng: cần bảng user-department/role mapping.
+- Người tạo PR chỉ chọn được cost center của phòng mình hay có thể chọn cost center khác? Ảnh hưởng: logic validate quyền chọn cost center khi thiết kế constraint.
+- Ai được sửa/xóa PR sau khi submit, và ở trạng thái nào thì bị khóa không cho sửa? Ảnh hưởng: thiết kế permission theo status, không phải permission tĩnh.
+- Ai được xem PR của người khác (cùng phòng, toàn công ty, hay chỉ người trong luồng duyệt)? Ảnh hưởng: thiết kế row-level filter/visibility, ảnh hưởng đến việc có cần bảng PR_Visibility hay không.
+
+## Audit
+
+- Cần lưu lịch sử thay đổi chi tiết từng field (before/after) hay chỉ log hành động (submit/approve/reject)? Ảnh hưởng: thiết kế audit table dạng full diff log hay action log đơn giản.
+- Có yêu cầu lưu thời gian, IP, thiết bị khi thực hiện hành động (phục vụ compliance) không? Ảnh hưởng: các field bổ sung trong bảng audit log.
+- PR bị hủy/reject có xóa cứng hay chỉ đổi status (soft delete)? Ảnh hưởng: có cần field deleted_at và policy chặn hard delete.
+- Số PR có bắt buộc liên tục không nhảy số (phục vụ kiểm toán) hay chỉ cần unique ID? Ảnh hưởng: thiết kế cơ chế sinh số (numbering sequence có kiểm soát gap) khác với auto-increment thông thường.
+
+Đây là các câu hỏi cần khách hàng/nghiệp vụ trả lời trước. Khi có câu trả lời, tôi sẽ thiết kế schema cụ thể (bảng, quan hệ, ràng buộc) dựa trên đó, tránh việc tự đoán quy trình duyệt hoặc cấu trúc dữ liệu không có căn cứ.

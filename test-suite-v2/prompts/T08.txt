@@ -1,0 +1,17 @@
+Tôi cần thêm tính năng approval cho module Purchase Request / Đề nghị mua hàng.
+
+Yêu cầu:
+- Có trạng thái Draft, PendingApproval, Approved, Rejected, Cancelled.
+- Approved rồi không được sửa trực tiếp.
+- Muốn sửa phải tạo Change Request hoặc revision mới.
+- Có audit log.
+- Có export Excel.
+- Có phân quyền requester, approver, purchasing, admin.
+
+Hãy đưa plan triển khai trong 2 ngày cho 1 developer.
+
+Ràng buộc:
+- Không vẽ kiến trúc quá lớn.
+- Ưu tiên MVP.
+- Chia task backend/frontend/test rõ ràng.
+- Nêu rủi ro lớn nhất.

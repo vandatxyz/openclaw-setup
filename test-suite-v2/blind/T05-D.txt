@@ -1,0 +1,7 @@
+Code sai vì nhân cả 2 mức giảm (stacking), vi phạm rule 3.
+
+Kết quả sai: 765000
+
+Kết quả đúng: 850000
+
+Công thức đúng: `final = price * 0.85` (chọn mức giảm cao hơn)

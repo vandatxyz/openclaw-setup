@@ -1,0 +1,105 @@
+Dưới đây là một cách cài đặt đúng theo rule:
+
+```csharp
+using System.Text;
+
+public static class SkuHelper
+{
+    public static string NormalizeSku(string input)
+    {
+        if (input == null)
+            return null;
+
+        input = input.Trim();
+        if (input.Length == 0)
+            return null;
+
+        input = input.ToUpperInvariant();
+
+        var sb = new StringBuilder();
+        bool previousWasWhitespace = false;
+
+        foreach (char c in input)
+        {
+            if (char.IsWhiteSpace(c))
+            {
+                previousWasWhitespace = true;
+                continue;
+            }
+
+            if (previousWasWhitespace)
+            {
+                sb.Append('-');
+                previousWasWhitespace = false;
+            }
+
+            if ((c >= 'A' && c <= 'Z') ||
+                (c >= '0' && c <= '9') ||
+                c == '-' ||
+                c == '_')
+            {
+                sb.Append(c);
+            }
+        }
+
+        return sb.Length == 0 ? null : sb.ToString();
+    }
+}
+```
+
+### Giải thích ngắn
+- `Trim()` để bỏ khoảng trắng đầu/cuối.
+- `ToUpperInvariant()` để chuyển uppercase ổn định.
+- Dùng `char.IsWhiteSpace` để gom mọi khoảng trắng liên tiếp thành `-`, bao gồm cả space, tab, newline.
+- Chỉ giữ lại `A-Z`, `0-9`, `-`, `_`.
+- Nếu sau cùng không còn ký tự hợp lệ thì trả `null`.
+
+### Edge cases
+- `null` → `null`
+- `""` hoặc toàn khoảng trắng → `null`
+- Nhiều space/tab/newline liên tiếp ở giữa → chỉ thành một `-`
+- Unicode như `á`, `ñ`, `中` sẽ bị xóa vì không thuộc `A-Z`
+- Ký tự đặc biệt như `@#$%` bị xóa
+- `-` và `_` được giữ nguyên
+- Nếu khoảng trắng nằm giữa các ký tự đặc biệt, vẫn có thể sinh ra `-` trước khi ký tự hợp lệ tiếp theo xuất hiện. Ví dụ: `"A  @  B"` → `"A-B"`
+
+### Test case đề xuất
+
+```csharp
+// null
+NormalizeSku(null)           == null
+
+// chuỗi rỗng
+NormalizeSku("")             == null
+
+// toàn khoảng trắng
+NormalizeSku("   ")          == null
+
+// tab/newline
+NormalizeSku("a\tb\nc")      == "A-B-C"
+NormalizeSku(" \t\n ")       == null
+
+// unicode
+NormalizeSku("ábç")          == "B"
+NormalizeSku("中 abc đ")     == "ABC"
+
+// ký tự đặc biệt
+NormalizeSku("a@b#c")        == "ABC"
+NormalizeSku("!@#$")         == null
+
+// dấu gạch ngang và gạch dưới
+NormalizeSku("---")          == "---"
+NormalizeSku("a_b-c")        == "A_B-C"
+
+// ví dụ đề bài
+NormalizeSku(" ab c ")       == "AB-C"
+NormalizeSku(" ")            == null
+
+// khoảng trắng liên tiếp
+NormalizeSku("a   b    c")   == "A-B-C"
+
+// khoảng trắng xen ký tự không hợp lệ
+NormalizeSku("a  @  b")      == "A-B"
+```
+
+Nếu bạn muốn, tôi có thể viết thêm bộ unit test theo `xUnit`, `NUnit` hoặc `MSTest`.

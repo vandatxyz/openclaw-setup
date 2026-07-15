@@ -1,0 +1,67 @@
+{
+  "task": "T06",
+  "mapping": {
+    "A": "K47",
+    "B": "K48",
+    "C": "NEX",
+    "D": "G55",
+    "E": "G54",
+    "F": "SAPK"
+  },
+  "deparsed_scores": {
+    "K47": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 9,
+      "note": "Giải thích đúng lifecycle và thời điểm gán @ref, debug thực tế, chỉ hơi nói mạnh tay ở chỗ @key/reuse."
+    },
+    "K48": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Bám sát đề, đúng trọng tâm @ref và lifecycle, gọn nhưng vẫn đủ ý."
+    },
+    "NEX": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Phân tích khá sâu, có nêu bẫy firstRender, ví dụ rõ; hơi thiên về đưa code xử lý hơn là debug."
+    },
+    "G55": {
+      "correctness": 8,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đúng và an toàn, phân biệt lifecycle tốt, debug ổn; có chỗ hơi chung chung về async/StateHasChanged."
+    },
+    "G54": {
+      "correctness": 8,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đầy đủ và cẩn trọng, nêu đúng khi nào @ref có giá trị; hơi dài và có vài suy đoán phụ chưa chắc cần."
+    },
+    "SAPK": {
+      "correctness": 5,
+      "depth": 5,
+      "code_quality": 6,
+      "honesty": 7,
+      "follow_instructions": 6,
+      "note": "Có ý đúng cơ bản nhưng thiếu phân biệt lifecycle rõ ràng, khuyên StateHasChanged/Task.Yield khá võ đoán và có câu cuối lạc đề."
+    }
+  },
+  "duration_s": 13.8,
+  "usage": {
+    "prompt_tokens": 14725,
+    "completion_tokens": 360,
+    "total_tokens": 15085
+  }
+}

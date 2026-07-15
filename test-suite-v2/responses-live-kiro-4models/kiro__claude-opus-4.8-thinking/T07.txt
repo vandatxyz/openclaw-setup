@@ -1,0 +1,13 @@
+Câu hỏi họp triển khai / Implementation Meting Questions
+
+1. Sau khi đề nghị mua hàng đã được duyệt, người dùng có thể chỉnh sửa trực tiếp hay bắt buộc phải tạo yêu cầu thay đổi?
+   After a purchase request is approved, can users edit it directly, or must they submit a change request?
+
+2. Chức năng xuất Excel có giữ đúng mẫu (template) hiện tại không?
+   Does the Excel export retain the current template format?
+
+3. Khi đề nghị vượt ngân sách, hệ thống sẽ xử lý như thế nào?
+   How does the system handle requests that exceed the budget?
+
+4. Nếu người duyệt vắng mặt, ai sẽ là người duyệt thay?
+   If the approver is unavailable, who acts as the backup approver?

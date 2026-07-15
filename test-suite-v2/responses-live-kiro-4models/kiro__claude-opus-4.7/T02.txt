@@ -1,0 +1,70 @@
+```csharp
+public static string NormalizeSku(string input)
+{
+    if (input == null) return null;
+
+    input = input.Trim();
+    if (input.Length == 0) return null;
+
+    input = input.ToUperInvariant();
+
+    var sb = new System.Text.StringBuilder(input.Length);
+    bool inWs = false;
+
+    foreach (char c in input)
+    {
+        if (char.IsWhiteSpace(c))
+        {
+            if (!inWs) { sb.Append('-'); inWs = true; }
+        }
+        else
+        {
+            inWs = false;
+            if ((c >= 'A' && c <= 'Z') ||
+                (c >= '0' && c <= '9') ||
+                 c == '-' || c == '_')
+            {
+                sb.Append(c);
+            }
+            // ký tự khác: bỏ
+        }
+    }
+
+    string result = sb.ToString();
+    return result.Length == 0 ? null : result;
+}
+```
+
+Ghi chú thết kế:
+- Trim trước nên không bao giờ tạo ra "-" ở đầu/cuối do whitespace biên.
+- `char.IsWhiteSpace` bắt cả space, tab `\t`, newline `\n`, `\r`, và các whitespace Unicode khác, nên bước 3 áp dụng đồng nhất.
+- `ToUpperInvariant` để tránh phụ thuộc culture (tránh bug kiểu Turkish "i").
+- Ký tự Unicode chữ cái có dấu (`É`, `Ñ`, ...) sau ToUpper vẫn nằm ngoài A-Z nên bị loại ở bước 4. Đây là hành vi cố ý theo rule "chỉ A-Z, 0-9, -, _".
+
+Test case đề xuất:
+
+| # | Input | Output mong đợi | Lý do |
+|---|---|
+| 1 | `null` | `null` | Bảo vệ null, không throw |
+| 2 | `""` | `null` | Rỗng sau Trim |
+| 3 | `"   "` | `null` | Toàn space |
+| 4 | `"\t\n  r"` | `null` | Toàn whitespace hỗn hợp |
+| 5 | `" ab c "` | `"AB-C"` | Ví dụ đề bài |
+| 6 | `"a\tb\nc"` | `"A-B-C"` | Tab + newline đều coi là whitespace |
+| 7 | `"a  \t  b"` | `"A-B"` | Whitespace liên tiếp gộp 1 dấu `-` |
+| 8 | `"a@b#c"` | `"ABC"` | Loại ký tự đặc biệt |
+| 9 | `"@@"` | `null` | Sau lọc còn rỗng |
+| 10 | `"---"` | `"---"` | Dấu gạch ngang giữ nguyên |
+| 11 | `"__a__"` | `"__A__"` | Underscore giữ nguyên |
+| 12 | `"a_b-c"` | `"A_B-C"` | Hỗn hợp `_` và `-` |
+| 13 | `"café"` | `"CAF"` | Unicode `é/É` bị loại |
+| 14 | `"日本 123"` | `"-123"` (*) | Unicode bị loại, spaceở giữa thành `-` |
+| 15 | `"abc123"` | `"ABC123"` | Trường hợp thường |
+| 16 | `" a "` | `"A"` | Trim biên không sinh `-` thừa |
+| 17 | `"a - b"` | `"A---B"` | space-dash-space: 2 space tách rời bởi `-` thật, mỗi cụm space thành 1 `-` |
+
+(*) Case 14 đáng lưu ý: sau Trim "日本 123", uper không đổi, whitespace giữa "本" và "1" thành "-", rồi "日", "本" bị lọc đi, để lại `"-123"`. Nếu nghiệp vụ muốn tránh `-` ở đầu trong tình huống này thì cần thêm bước trim `-` cuối cùng. Theo rule hiện tại thì kết quả đúng là `"-123"`, vì rule không yêu cầu trim dấu `-`.
+
+Edge case cần làm rõ với chủ sở hữu rule:
+- Có nên trim `-` ở đầu/cuối sau khi lọc không (case 14, 17)?
+- `"---"` giữ nguyên đúng theo rule, nhưng nếu coi đây là SKU "rác" thì cần rule bổ sung. Hiện tại tuân thủ đúng đề bài.

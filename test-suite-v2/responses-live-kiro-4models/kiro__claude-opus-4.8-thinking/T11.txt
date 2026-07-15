@@ -1,0 +1,93 @@
+## 1. Danh sách vấn đề
+
+1. **N+1 query (performance, nghiêm trọng nhất).** Với mỗi order chạy thêm 1 query lấy `OrderLines`; với mỗi line lại 1 query lấy `Product`; với mỗi order thêm 1 query lấy `Customer`. Tổng số query ≈ `1 + N + (N×M) + N` thay vì 1. Đây là nguyên nhân chính gây chậm.
+
+2. **Static `Dictionary` làm cache — không thread-safe (correctness, race condition).** `static Dictionary` dùng chung mọi request/thread. `Dictionary` không an toàn khi đọc/ghi đồng thời → có thể corupt internal state, treo, hoặc trả sai. `try/catch` quanh việc gán indexer **không** bảo vệ được (gán indexer hầu như không throw; lỗi thật xảy ra lúc resize đồng thời).
+
+3. **Cache không bao giờ invalidate (correctness — stale data).** `Total` phụ thuộc giá sản phẩm và số dòng order. Khi giá đổi hoặc order sửa, DTO trong cache vẫn cũ vĩnh viễn. Cache cũng tăng vô hạn → **memory leak**.
+
+4. **`catch { /* ignore */ }` nuốt exception (observability).** Giấu lỗi, không log. Toàn service không có loging/metrics.
+
+5. **`_db.Customers.First(...)` (correctness).** `First` throw nếu không có customer. Hơn nữa mọi order ở đây cùng `CustomerId = customerId`, nên việc query customer trong vòng lặp là thừa — chỉ cần lấy 1 lần.
+
+6. **Tự `new OrderService(_db)` trong controller (design).** Bỏ qua DI, khó test/mock, khó quản lý lifetime. Nên đăng ký DI và inject.
+
+7. **Code đồng bộ, block thread (performance/scalability).** Dùng `ToList`/`FirstOrDefault` thay vì `ToListAsync`. Không có `CancellationToken`.
+
+8. **Thiếu `AsNoTracking()` (performance).** Query chỉ đọc nhưng vẫn bật change tracking → tốn RAM/CPU.
+
+9. **Không phân trang (performance/design).** Trả toàn bộ order của customer; với customer lớn có thể trả về lượng dữ liệu khổng lồ.
+
+10. **Tính `Total` trong bộ nhớ thay vì trong DB (performance).** Có thể `SUM` ngay trong SQL, giảm dữ liệu truyền về.
+
+11. **`product?.Price ?? 0` âm thầm coi product thiếu = giá 0 (correctness ngầm).** Có thể che giấu dữ liệu mồ côi (line trỏ tới product đã xóa). Cần quyết định hành vi mong muốn.
+
+## 2. Refactor đề xuất
+
+Dùng **projection trong 1 query duy nhất**, async, no-tracking, có phân trang:
+
+```csharp
+public class OrderService
+{
+    private readonly AppDbContext _db;
+    private readonly ILogger<OrderService> _logger;
+
+    public OrderService(AppDbContext db, ILogger<OrderService> logger)
+    {
+        _db = db;
+        _logger = logger;
+    }
+
+    public async Task<IReadOnlyList<OrderDto>> GetOrdersByCustomerAsync(
+        Guid customerId, int skip = 0, int take = 50, CancellationToken ct = default)
+    {
+        return await _db.Orders
+            .AsNoTracking()
+            .Where(o => o.CustomerId == customerId)
+            .OrderByDescending(o => o.CreatedAt)
+            .Skip(skip).Take(take)
+            .Select(o => new OrderDto
+            {
+                Id = o.Id,
+                CustomerName = o.Customer.Name,
+                // coalesce để xử lý product null/đã xóa (xem tradeoff)
+                Total = o.Lines.Sum(l => l.Quantity * (l.Product != null ? l.Product.Price : 0m)),
+                LineCount = o.Lines.Count,
+                CreatedAt = o.CreatedAt
+            })
+            .ToListAsync(ct);
+    }
+}
+```
+
+Controller dùng DI + async:
+
+```csharp
+// Program.cs: builder.Services.AddScoped<OrderService>();
+
+[HttpGet("/customers/{id}/orders")]
+public async Task<IActionResult> Get(
+    Guid id, [FromServices] OrderService svc,
+    int skip = 0, int take = 50, CancellationToken ct = default)
+{
+    var orders = await svc.GetOrdersByCustomerAsync(id, skip, take, ct);
+    return Ok(orders);
+}
+```
+
+Thay đổi chính: gộp N+1 thành 1 query SQL (DB tự JOIN + SUM), bỏ cache static, async + `CancellationToken`, `AsNoTracking`, phân trang, inject qua DI, thêm logger.
+
+**Tradeoff cần nói rõ:**
+
+- **Bỏ cache:** mỗi request gọi DB. Đổi lại không còn stale data và không còn race condition. Nếu thật sự cần cache → dùng `IMemoryCache`/`IDistributedCache` có TTL, **không** dùng `static Dictionary`. Cache làm `Total` có thể lệch khi giá sản phẩm đổi → phải chấp nhận độ trễ hoặc invalidate theo event.
+- **Projection thay vì load entity:** mất navigation property và tracking, không sửa được entity từ kết quả này. Với endpoint read-only thì đây là lợi (nhẹ hơn), nhưng nếu downstream cần entity đầy đủ thì không dùng được.
+- **`SUM` trong DB với product null:** EF sinh LEFT JOIN; cần `coalesce` như trên để khớp hành vi cũ (`? 0`). Nếu yêu cầu thực ra là "báo lỗi khi product mất" thì cách này lại che giấu vấn đề — cần xác nhận (câu hỏi #2).
+- **Phân trang:** đổi contract API (thêm `skip`/`take`). Nếu client cũ kỳ vọng nhận full list thì đây là breaking change.
+
+Lưu ý: tôi đang giả định `OrderDto` có đúng các field `Id, CustomerName, Total, LineCount, CreatedAt` như code gốc và nav property như đề bài nêu — chưa thấy định nghĩa thật của `OrderDto`/entity nên chưa kiểm chứng tên cột/kiểu.
+
+## 3. Hai câu hỏi cho team trước khi merge
+
+1. **Khối lượng & contract:** Một customer có thể có tối đa bao nhiêu order/line? API có client nào đang phụ thuộc vào việc nhận **toàn bộ** danh sách không (để biết phân trang có phải breaking change không)?
+
+2. **Độ tươi dữ liệu & product mồ côi:** `Total` cần realtime hay chấp nhận cache có TTL (nếu có thì bao lâu)? Và khi một `OrderLine` trỏ tới product đã bị xóa, hành vi đúng là gì — coi giá = 0, bỏ qua line, hay trả lỗi?

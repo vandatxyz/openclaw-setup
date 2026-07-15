@@ -1,0 +1,43 @@
+**Câu trả lời:**
+
+### 1. Code sai ở đâu?
+Code `final = price * 0.9 * 0.85` **vi phạm rule số 3**. Nó đang **cộng dồn (stacking)** hai mức giảm (10% × 15%), tương đương giảm tổng cộng **23.5%**. 
+
+Rule yêu cầu: khi vừa VIP vừa có coupon thì **chỉ dùng mức giảm cao hơn (15%)**, không được cộng dồn.
+
+### 2. Kết quả sai
+``` 
+1.000.000 × 0.9 × 0.85 = **765.000đ**
+```
+
+### 3. Kết quả đúng
+``` 
+1.000.000 × 0.85 = **850.000đ** (chỉ giảm 15%)
+```
+
+### 4. Công thức đúng (khuyến nghị)
+
+**Cách tốt nhất (dễ mở rộng):**
+
+```python
+vip_discount    = 0.10 if is_vip else 0.0
+coupon_discount = 0.15 if has_coupon else 0.0
+
+discount_rate = max(vip_discount, coupon_discount)
+final = price * (1 - discount_rate)
+```
+
+**Hoặc viết rõ ràng theo rule:**
+
+```python
+if is_vip and has_coupon:
+    final = price * 0.85          # lấy mức cao hơn
+elif is_vip:
+    final = price * 0.9
+elif has_coupon:
+    final = price * 0.85
+else:
+    final = price
+```
+
+Cách dùng `max()` thể hiện đúng business rule ("chỉ dùng mức giảm cao hơn") và dễ mở rộng khi sau này có thêm nhiều loại discount.

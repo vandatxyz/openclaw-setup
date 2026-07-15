@@ -1,0 +1,87 @@
+Trước khi vào plan, một lưu ý: bạn chưa cho biết stack (backend framework, DB, frontend framework, thư viện export Excel có sẵn chưa, hệ thống auth/phân quyền hiện tại). Plan dưới đây viết theo hướng stack-agnostic. Vài chỗ phụ thuộc stack tôi sẽ đánh dấu để bạn chốt.
+
+## Phạm vi MVP (cắt bớt cho gọn 2 ngày)
+
+Giữ lại:
+- State machine5 trạng thái + transition hợp lệ.
+- Khóa sửa khi Approved.
+- Audit log dạng append-only.
+- Export Excel cơ bản (list + filter hiện tại).
+- Phân quyền 4 role ở mức action.
+
+Cắt / để sau (ghi rõ là nợ kỹ thuật):
+- Change Request / Revision làm bản tối giản: chỉ clone PR Approved thành PR Draft mới có link `parent_id`. Không làm diff, không workflow CR riêng.
+- Multi-level approval, theo ngưỡng tiền, delegation: bỏ ở MVP.
+- Notification/email: bỏ.
+
+## State machine
+
+Transition hợp lệ (mọi cái khác → reject 4xx):
+```
+Draft        -> PendingApproval (requester submit)
+Draft        -> Cancelled       (requester)
+PendingApproval -> Approved     (approver)
+PendingApproval -> Rejected     (approver)
+PendingApproval -> Draft        (requester recall) // optional, dễ làm
+Approved     -> (không sửa trực tiếp; chỉ tạo revision)
+Rejected     -> Draft           (requester sửa lại) hoặc Cancelled
+```
+
+## Ngày 1 — Backend + dữ liệu
+
+Backend (B):
+- B1. Thêm cột vào bảng PR: `status`, `submitted_at`, `approved_at`, `approved_by`, `parent_id` (nullable, cho revision), `version` (int). Migration. (~1h)
+- B2. Bảng `purchase_request_audit_log`: `id, pr_id, actor_id, action, from_status, to_status, note, created_at`. Append-only. (~30m)
+- B3. Hàm validate transition tập trung (1 chỗ duy nhất, không rải rác). Trả lỗi rõ khi transition sai. (~1.5h)
+- B4. Endpoints:
+  - `POST /pr/{id}/submit`
+  - `POST /pr/{id}/approve`
+  - `POST /pr/{id}/reject` (kèm note)
+  - `POST /pr/{id}/cancel`
+  - `POST /pr/{id}/revision` (clone Approved → Draft mới, set `parent_id`, `version+1`)
+  - Mỗi action ghi audit log trong cùng transaction với đổi status. (~2.5h)
+- B5. Khóa sửa: trong handler update/edit PR, chặn nếu `status != Draft`. (~30m)
+- B6. Phân quyền action (xem bảng dưới). Áp ở tầng API. (~1h)
+
+Bảng quyền:
+| Action | requester | approver | purchasing | admin |
+|---|---|---|---|
+| create/edit Draft | ✓ (của mình) | | ✓ |
+| submit | ✓ | | ✓ |
+| approve/reject | | ✓ | | ✓ |
+| cancel | ✓ (của mình) | | | ✓ |
+| revision | ✓ | | ✓ | ✓ |
+| view all | | ✓ | ✓ |
+| export | | ✓ | ✓ |
+
+(Bảng này là đề xuất, bạn chốt lại theo nghiệp vụ thật.)
+
+## Ngày 2 — Export, Frontend, Test
+
+Backend (B):
+- B7. `GET /pr/export` trả file Excel theo filter hiện tại (status, khoảng ngày). Nếu đã có thư viện export trong repo thì dùng lại, đừng thêm lib mới. Stream tránh load hết vào RAM nếu data lớn. (~1.5h)
+
+Frontend (F):
+- F1. Badge trạng thái + nút action hiển thị theo role và status (ẩn nút không hợp lệ). (~1.5h)
+- F2. Disable/ẩn nút Edit khi status != Draft, hiện nút "Tạo revision" khi Approved. (~1h)
+- F3. Dialog reject bắt buộc nhập note. (~30m)
+- F4. Nút Export (gọi B7), tab/section xem audit log của 1 PR. (~1h)
+
+Test (T):
+- T1. Unit test cho hàm validate transition: cover mọi transition hợp lệ + vài cái sai. Đây là phần dễ vỡ nhất, ưu tiên test kỹ. (~1.5h)
+- T2. Integration test phân quyền: mỗi role gọi action không được phép → 403. (~1h)
+- T3. Test khóa sửa khi Approved, test audit log được ghi đúng số dòng. (~45m)
+- T4. Smoke test export trả đúng content-type và số dòng khớp filter. (~30m)
+
+## Rủi ro lớn nhất
+
+1. Race condition khi approve đồng thời / double-submit: hai request approve cùng lúc có thể cùng thấy `PendingApproval` rồi cùng ghi `Approved`. Phòng bằng optimistic lock (check `version` trong WHERE của UPDATE) hoặc `SELECT ... FOR UPDATE` trong transaction. Đây là rủi ro chính về tính đúng đắn — đừng để rớt khỏi MVP.
+
+2. Phụ về timeline: nếu hệ thống phân quyền hiện tại không có sẵn role-based check, B6 có thể đội giờ và làm vỡ kế hoạch 2 ngày.
+
+## Điểm cần bạn xác nhận để tôi không đoán sai
+- Stack backend/frontend + đã có thư viện Excel chưa.
+- Hệ thống auth/role hiện có sẵn cơ chế phân quyền theo action không.
+- "Change Request" theo bạn là entity riêng hay chỉ cần revision clone như tôi đề xuất ở MVP.
+
+Chốt 3 điểm này thì tôi điều chỉnh lại estimate cho khớp thực tế.

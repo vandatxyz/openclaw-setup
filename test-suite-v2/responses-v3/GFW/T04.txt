@@ -1,0 +1,241 @@
+## a. Xác suất rút đúng 1 bi đỏ và 2 bi xanh
+
+Túi có:
+
+- Đỏ: `3`
+- Xanh: `5`
+- Vàng: `2`
+- Tổng: `10` viên
+
+Rút `3` viên không hoàn lại.
+
+Tổng số cách rút 3 viên bất kỳ từ 10 viên là:
+
+\[
+\binom{10}{3}
+\]
+
+Số cách thuận lợi để rút đúng `1 đỏ` và `2 xanh` là:
+
+\[
+\binom{3}{1} \times \binom{5}{2} \times \binom{2}{0}
+\]
+
+Trong đó:
+
+- \(\binom{3}{1}\): chọn 1 bi đỏ từ 3 bi đỏ
+- \(\binom{5}{2}\): chọn 2 bi xanh từ 5 bi xanh
+- \(\binom{2}{0}\): chọn 0 bi vàng từ 2 bi vàng
+
+Vậy xác suất là:
+
+\[
+P = \frac{\binom{3}{1}\binom{5}{2}\binom{2}{0}}{\binom{10}{3}}
+\]
+
+\[
+P = \frac{3 \times 10 \times 1}{120}
+= \frac{30}{120}
+= \frac{1}{4}
+= 0.25
+\]
+
+**Kết quả:**
+
+\[
+\boxed{0.25}
+\]
+
+---
+
+## b. Hàm tổng quát
+
+Đây là phân phối **siêu bội đa biến** — multivariate hypergeometric distribution.
+
+Công thức tổng quát:
+
+\[
+P = \frac{\prod_i \binom{c_i}{t_i}}{\binom{N}{d}}
+\]
+
+Trong đó:
+
+- \(c_i\): số lượng bi màu \(i\) trong túi
+- \(t_i\): số lượng bi màu \(i\) muốn rút
+- \(N = \sum_i c_i\): tổng số bi
+- \(d\): số viên cần rút
+- Điều kiện bắt buộc:
+
+\[
+\sum_i t_i = d
+\]
+
+---
+
+## Code Python
+
+```python
+from math import comb
+from typing import Dict
+
+
+def probability_without_replacement(
+    counts: Dict[str, int],
+    draws: int,
+    target: Dict[str, int]
+) -> float:
+    """
+    Tính xác suất rút đúng cấu hình target khi rút draws viên không hoàn lại.
+
+    Args:
+        counts: dict biểu diễn số lượng từng loại, ví dụ {"red": 3, "blue": 5}
+        draws: số viên được rút
+        target: dict biểu diễn cấu hình mong muốn, ví dụ {"red": 1, "blue": 2}
+
+    Returns:
+        Xác suất dưới dạng float.
+
+    Raises:
+        TypeError: nếu kiểu dữ liệu đầu vào không hợp lệ.
+        ValueError: nếu giá trị đầu vào không hợp lệ.
+    """
+
+    # Kiểm tra kiểu dữ liệu tổng quát
+    if not isinstance(counts, dict):
+        raise TypeError("counts phải là dict[str, int].")
+
+    if not isinstance(target, dict):
+        raise TypeError("target phải là dict[str, int].")
+
+    if not isinstance(draws, int):
+        raise TypeError("draws phải là số nguyên.")
+
+    if draws < 0:
+        raise ValueError("draws không được âm.")
+
+    if not counts:
+        raise ValueError("counts không được rỗng.")
+
+    # Kiểm tra counts
+    for color, count in counts.items():
+        if not isinstance(color, str):
+            raise TypeError("Tất cả key trong counts phải là str.")
+
+        if not isinstance(count, int):
+            raise TypeError(f"Số lượng của màu {color!r} phải là int.")
+
+        if count < 0:
+            raise ValueError(f"Số lượng của màu {color!r} không được âm.")
+
+    # Kiểm tra target
+    for color, amount in target.items():
+        if not isinstance(color, str):
+            raise TypeError("Tất cả key trong target phải là str.")
+
+        if not isinstance(amount, int):
+            raise TypeError(f"Số lượng target của màu {color!r} phải là int.")
+
+        if amount < 0:
+            raise ValueError(f"Số lượng target của màu {color!r} không được âm.")
+
+        if color not in counts:
+            raise ValueError(f"Màu {color!r} xuất hiện trong target nhưng không có trong counts.")
+
+    total_balls = sum(counts.values())
+
+    if draws > total_balls:
+        raise ValueError("draws không được lớn hơn tổng số bi trong túi.")
+
+    target_total = sum(target.values())
+
+    if target_total != draws:
+        raise ValueError("Tổng số bi trong target phải bằng draws.")
+
+    # Nếu target yêu cầu nhiều hơn số bi đang có, xác suất bằng 0
+    for color, amount in target.items():
+        if amount > counts[color]:
+            return 0.0
+
+    numerator = 1
+
+    for color, count in counts.items():
+        chosen = target.get(color, 0)
+        numerator *= comb(count, chosen)
+
+    denominator = comb(total_balls, draws)
+
+    return numerator / denominator
+```
+
+---
+
+## Chạy thử
+
+```python
+counts = {"red": 3, "blue": 5, "yellow": 2}
+draws = 3
+target = {"red": 1, "blue": 2, "yellow": 0}
+
+p = probability_without_replacement(counts, draws, target)
+print(p)
+```
+
+Output:
+
+```python
+0.25
+```
+
+---
+
+## Một vài edge case
+
+```python
+# Rút 0 viên, target cũng rỗng hoặc toàn 0
+print(probability_without_replacement(
+    {"red": 3, "blue": 5},
+    0,
+    {}
+))
+# 1.0
+
+# Target yêu cầu nhiều hơn số bi có trong túi
+print(probability_without_replacement(
+    {"red": 3, "blue": 5},
+    4,
+    {"red": 4, "blue": 0}
+))
+# 0.0
+
+# Input không hợp lệ: draws lớn hơn tổng số bi
+# probability_without_replacement({"red": 3}, 5, {"red": 5})
+# ValueError
+
+# Input không hợp lệ: tổng target khác draws
+# probability_without_replacement({"red": 3, "blue": 5}, 3, {"red": 1})
+# ValueError
+```
+
+---
+
+## Độ phức tạp
+
+Gọi \(k\) là số loại bi trong `counts`.
+
+- Tính tổng số bi: \(O(k)\)
+- Duyệt qua `counts` và `target`: \(O(k)\), giả sử số key trong `target` không vượt quá \(k\)
+- Tính tích các tổ hợp: \(O(k)\)
+
+Vì vậy, độ phức tạp tổng quát là:
+
+\[
+O(k)
+\]
+
+Bộ nhớ phụ sử dụng:
+
+\[
+O(1)
+\]
+
+nếu không tính bộ nhớ đầu vào.

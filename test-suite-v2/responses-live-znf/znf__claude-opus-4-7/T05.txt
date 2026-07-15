@@ -1,0 +1,30 @@
+## Phân tích lỗi
+
+### Sai ở đâu
+Developer **cộng dồn (stack)** cả hai giảm giá: giảm 10% rồi lại giảm 15% trên phần còn lại. Vi phạm **Rule 3**: chỉ dùng mức cao hơn, không cộng dồn.
+
+### Kết quả sai
+```
+1.000.000 × 0.9 × 0.85 = 765.000đ
+```
+→ Giảm thực tế **23,5%** (sai).
+
+### Kết quả đúng
+```
+1.000.000 × 0,85 = 850.000đ
+```
+→ Giảm **15%** (coupon > VIP 10%).
+
+### Công thức đúng
+```python
+# Cách 1: so sánh trực tiếp
+final = price * max(0.9, 0.85)
+
+# Cách 2: tổng quát (dùng %)
+vip_rate     = 0.10
+coupon_rate  = 0.15
+best_rate    = max(vip_rate, coupon_rate)
+final        = price * (1 - best_rate)
+```
+
+**Logic:** Khi user vừa VIP vừa có coupon → lấy `max(10%, 15%) = 15%`, áp dụng **một lần** trên giá gốc.

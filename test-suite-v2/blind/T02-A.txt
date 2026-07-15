@@ -1,0 +1,84 @@
+Hàm dưới làm đúng thứ tự rule bạn đưa. Mình gộp bước 3 và 4 vào một vòng lặp vì `"-"` là ký tự được giữ lại, nên kết quả tương đương với việc làm tuần tự (replace whitespace → "-" rồi mới lọc).
+
+```csharp
+using System;
+using System.Text;
+
+public static class SkuHelper
+{
+    public static string NormalizeSku(string input)
+    {
+        if (input == null)
+            return null;
+
+        // 1. Trim đầu/cuối
+        string trimmed = input.Trim();
+
+        // 2. Uppercase invariant (tránh lỗi culture như Turkish "i")
+        string upper = trimmed.ToUpperInvariant();
+
+        var sb = new StringBuilder(upper.Length);
+        bool inWhitespaceRun = false;
+
+        foreach (char c in upper)
+        {
+            if (char.IsWhiteSpace(c))
+            {
+                // 3. Gộp chuỗi khoảng trắng liên tiếp thành một "-"
+                if (!inWhitespaceRun)
+                {
+                    sb.Append('-');
+                    inWhitespaceRun = true;
+                }
+            }
+            else
+            {
+                inWhitespaceRun = false;
+                // 4. Chỉ giữ A-Z, 0-9, '-', '_'
+                if ((c >= 'A' && c <= 'Z') ||
+                    (c >= '0' && c <= '9') ||
+                    c == '-' || c == '_')
+                {
+                    sb.Append(c);
+                }
+            }
+        }
+
+        string result = sb.ToString();
+
+        // 5. Rỗng -> null
+        return result.Length == 0 ? null : result;
+    }
+}
+```
+
+Giải thích edge case:
+- `null`: trả về `null` ngay, không gọi `.Trim()` để tránh `NullReferenceException`.
+- Chuỗi rỗng / toàn khoảng trắng: sau `Trim()` thành rỗng, kết quả rỗng → `null`.
+- Tab `\t`, newline `\n`, các loại whitespace Unicode: `char.IsWhiteSpace` bắt hết, một cụm whitespace liên tiếp chỉ sinh một `"-"`.
+- Unicode có dấu (vd `É`, `Ï`): `ToUpperInvariant` giữ nguyên dạng Unicode, nhưng chúng nằm ngoài `A-Z` nên bị bước 4 xóa. Chữ số Unicode/full-width cũng bị xóa vì không thuộc `0-9` ASCII.
+- Ký tự đặc biệt (`@`, `#`, `.`...): bị xóa, không sinh `"-"`.
+- `"-"` và `"_"` có sẵn trong input: được giữ nguyên, không bị gộp. Lưu ý chuỗi chỉ gồm dấu (vd `"---"`) là hợp lệ và được trả về nguyên trạng (không rỗng).
+- Whitespace nằm giữa các ký tự đặc biệt bị xóa có thể tạo ra `"-"` liền nhau, vd `"a @ b"` → `"A--B"` (đúng theo thứ tự rule: replace whitespace trước, lọc sau).
+
+Test case (input → expected, theo suy luận — chưa chạy thực tế):
+
+| Nhóm | Input | Expected |
+|---|---|---|
+| null | `null` | `null` |
+| chuỗi rỗng | `""` | `null` |
+| toàn khoảng trắng | `"   "` | `null` |
+| tab/newline only | `"\t\n "` | `null` |
+| tab/newline giữa chữ | `"a\tb\nc"` | `"A-B-C"` |
+| ví dụ đề bài | `" ab c "` | `"AB-C"` |
+| ký tự đặc biệt | `"a@b#c"` | `"ABC"` |
+| chỉ dấu gạch ngang | `"---"` | `"---"` |
+| khoảng trắng đề bài | `" "` | `null` |
+| dấu gạch dưới | `"a_b"` | `"A_B"` |
+| dấu ngang + dưới | `"-a_b-"` | `"-A_B-"` |
+| unicode có dấu | `"café"` | `"CAF"` |
+| unicode + space | `"naïve  test"` | `"NAVE-TEST"` |
+| nhiều space | `"  multiple   spaces  "` | `"MULTIPLE-SPACES"` |
+| space giữa special | `"a @ b"` | `"A--B"` |
+
+Không dùng thư viện ngoài; chỉ dùng `System` và `System.Text.StringBuilder` thuộc BCL. Nếu bạn muốn mình viết thêm bộ test bằng một framework cụ thể (xUnit, NUnit, MSTest), cho mình biết framework để mình theo đúng cú pháp của nó.

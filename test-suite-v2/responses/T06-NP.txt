@@ -1,0 +1,295 @@
+Có vài nguyên nhân **có thể xảy ra**, nhưng chưa thấy file `.razor` nên không thể khẳng định chắc chắn.
+
+## 1. `@ref` chỉ được gán sau khi component đã render
+
+Trong Blazor, biến được gán bởi `@ref` **không có giá trị ngay khi bạn đổi state**.
+
+Ví dụ:
+
+```razor
+@if (IsVip)
+{
+    <VipComponent @ref="vipRef" />
+}
+else
+{
+    <NormalComponent @ref="normalRef" />
+}
+```
+
+```csharp
+private VipComponent? vipRef;
+private NormalComponent? normalRef;
+```
+
+Khi bạn set:
+
+```csharp
+IsVip = true;
+```
+
+thì tại thời điểm đó Blazor **chưa render lại UI ngay lập tức**, nên:
+
+```csharp
+vipRef
+```
+
+có thể vẫn là `null`.
+
+`@ref` chỉ được gán **sau khi render hoàn tất**, tức là có thể dùng an toàn trong:
+
+```csharp
+protected override void OnAfterRender(bool firstRender)
+{
+}
+```
+
+hoặc sau một chu kỳ render kế tiếp.
+
+---
+
+## 2. Phân biệt lifecycle quan trọng
+
+### `OnInitialized`
+
+Chạy khi component được khởi tạo lần đầu.
+
+Ở đây **không nên kỳ vọng `@ref` đã có giá trị**.
+
+```csharp
+protected override void OnInitialized()
+{
+    // vipRef thường vẫn null
+}
+```
+
+---
+
+### `OnParametersSet`
+
+Chạy khi component nhận parameter mới hoặc parent render lại.
+
+Ở đây cũng **chưa đảm bảo `@ref` đã được gán**, vì render output chưa hoàn tất.
+
+```csharp
+protected override void OnParametersSet()
+{
+    // vipRef vẫn có thể null
+}
+```
+
+---
+
+### `OnAfterRender`
+
+Chạy sau khi render xong.
+
+Đây là nơi phù hợp để thao tác với `@ref`.
+
+```csharp
+protected override void OnAfterRender(bool firstRender)
+{
+    if (IsVip && vipRef is not null)
+    {
+        // Có thể gọi method trên VipComponent
+    }
+}
+```
+
+Nếu cần gọi async:
+
+```csharp
+protected override async Task OnAfterRenderAsync(bool firstRender)
+{
+    if (IsVip && vipRef is not null)
+    {
+        await vipRef.SomeMethodAsync();
+    }
+}
+```
+
+---
+
+## 3. Nguyên nhân thường gặp khiến `vipRef` null
+
+### Trường hợp 1: Gọi `vipRef` ngay sau khi đổi state
+
+Ví dụ:
+
+```csharp
+IsVip = true;
+await vipRef.LoadDataAsync(); // vipRef có thể null
+```
+
+Lúc này UI chưa render lại, nên `<VipComponent>` chưa được tạo.
+
+Cách đúng hơn là đánh dấu cần xử lý sau render:
+
+```csharp
+private bool shouldInitVip;
+
+private void SwitchToVip()
+{
+    IsVip = true;
+    shouldInitVip = true;
+}
+```
+
+```csharp
+protected override async Task OnAfterRenderAsync(bool firstRender)
+{
+    if (shouldInitVip && vipRef is not null)
+    {
+        shouldInitVip = false;
+        await vipRef.LoadDataAsync();
+    }
+}
+```
+
+---
+
+### Trường hợp 2: Điều kiện `@if` thực tế chưa render VIP
+
+Có thể bạn nghĩ `IsVip == true`, nhưng branch VIP chưa được render do điều kiện khác.
+
+Ví dụ:
+
+```razor
+@if (IsVip && User != null)
+{
+    <VipComponent @ref="vipRef" />
+}
+```
+
+Nếu `User == null`, thì `VipComponent` không tồn tại, nên `vipRef` vẫn null.
+
+Cần debug toàn bộ điều kiện render.
+
+---
+
+### Trường hợp 3: Component bị dispose do đổi branch
+
+Khi dùng `@if` để thay component:
+
+```razor
+@if (IsVip)
+{
+    <VipComponent @ref="vipRef" />
+}
+else
+{
+    <NormalComponent @ref="normalRef" />
+}
+```
+
+Blazor sẽ remove component cũ khỏi render tree và tạo component mới.
+
+Nghĩa là khi chuyển từ thường sang VIP:
+
+- `NormalComponent` bị bỏ khỏi UI
+- `VipComponent` mới được tạo
+- `vipRef` chỉ có sau render
+- ref cũ có thể không còn hợp lệ
+
+---
+
+### Trường hợp 4: Dùng `@key` hoặc thiếu `@key`
+
+Tùy cấu trúc thực tế, `@key` có thể ảnh hưởng đến việc Blazor tái sử dụng hay tạo mới component.
+
+Có thể thử dùng:
+
+```razor
+@if (IsVip)
+{
+    <VipComponent @key="'vip'" @ref="vipRef" />
+}
+else
+{
+    <NormalComponent @key="'normal'" @ref="normalRef" />
+}
+```
+
+Không thể nói chắc cần `@key` nếu chưa thấy code, nhưng đây là điểm nên kiểm tra khi component được render có điều kiện hoặc trong list.
+
+---
+
+## 4. Cách debug đề xuất
+
+### Debug trong parent
+
+In log tại các lifecycle:
+
+```csharp
+protected override void OnInitialized()
+{
+    Console.WriteLine($"Parent OnInitialized: IsVip={IsVip}, vipRef null={vipRef is null}");
+}
+
+protected override void OnParametersSet()
+{
+    Console.WriteLine($"Parent OnParametersSet: IsVip={IsVip}, vipRef null={vipRef is null}");
+}
+
+protected override void OnAfterRender(bool firstRender)
+{
+    Console.WriteLine($"Parent OnAfterRender: firstRender={firstRender}, IsVip={IsVip}, vipRef null={vipRef is null}");
+}
+```
+
+Kỳ vọng thường thấy:
+
+- `OnInitialized`: `vipRef` null
+- `OnParametersSet`: `vipRef` có thể vẫn null
+- `OnAfterRender`: nếu branch VIP thật sự render thì `vipRef` mới có giá trị
+
+---
+
+### Debug trong component VIP
+
+Trong `VipComponent`:
+
+```csharp
+protected override void OnInitialized()
+{
+    Console.WriteLine("VipComponent OnInitialized");
+}
+
+protected override void OnParametersSet()
+{
+    Console.WriteLine("VipComponent OnParametersSet");
+}
+
+protected override void OnAfterRender(bool firstRender)
+{
+    Console.WriteLine($"VipComponent OnAfterRender: firstRender={firstRender}");
+}
+
+public void Dispose()
+{
+    Console.WriteLine("VipComponent Dispose");
+}
+```
+
+Nếu không thấy log `VipComponent OnInitialized`, nghĩa là VIP chưa hề được render.
+
+---
+
+### Debug trực tiếp trong markup
+
+Tạm thời hiển thị state:
+
+```razor
+<p>IsVip: @IsVip</p>
+<p>vipRef is null: @(vipRef is null)</p>
+```
+
+Lưu ý: dòng `vipRef is null` trong markup cũng chỉ phản ánh trạng thái ở lần render hiện tại, không thay thế được debug trong `OnAfterRender`.
+
+---
+
+## Kết luận
+
+Khả năng phổ biến nhất là bạn đang truy cập `vipRef` **quá sớm**, ngay sau khi đổi trạng thái sang VIP. Trong Blazor, `@ref` chỉ được gán **sau khi component đã được render**, nên nên thao tác với ref trong `OnAfterRender` / `OnAfterRenderAsync`, hoặc dùng cờ để xử lý sau render.
+
+Nếu muốn kết luận chính xác hơn, cần xem phần `.razor` chứa `@if`, khai báo `@ref`, và đoạn code nơi bạn đổi trạng thái sang VIP rồi sử dụng `vipRef`.

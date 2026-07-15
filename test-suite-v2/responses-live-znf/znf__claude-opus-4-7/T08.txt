@@ -1,0 +1,59 @@
+## Plan triển khai MVP (2 ngày, 1 developer)
+
+### Scope MVP (giữ tối giản)
+- **Trạng thái PR**: `Draft`, `PendingApproval`, `Approved`, `Rejected`, `Cancelled`.
+- **Luồng chuyển trạng thái**:
+  - `Draft` → `PendingApproval` (requester submit)
+  - `PendingApproval` → `Approved` / `Rejected` / `Cancelled`
+  - `Approved` → **không cho sửa trực tiếp** → chỉ tạo `ChangeRequest` (CR) hoặc `Revision` mới.
+  - CR có trạng thái riêng: `Draft`, `PendingApproval`, `Approved`, `Rejected`. Nếu CR `Approved` → tạo revision mới của PR gốc.
+- **Audit log**: ghi lại mọi thay đổi trạng thái, field thay đổi, actor, timestamp.
+- **Export Excel**: danh sách PR, filter cơ bản (trạng thái, ngày tạo).
+- **Phân quyền**: `requester`, `approver`, `purchasing`, `admin` (dùng RBAC đơn giản, không cần menu động phức tạp).
+
+---
+
+### Ngày 1: Backend core (ưu tiên API + logic nghiệp vụ)
+
+| Task | Mô tả | Ước lượng |
+|------|-------|-----------|
+| **1.1. Schema & migration** | Thêm trạng thái vào bảng `purchase_requests`; tạo bảng `change_requests` (liên kết PR gốc, revision number, diff JSON); tạo bảng `audit_logs` (entity_type, entity_id, action, diff, actor, created_at). | 1.5h |
+| **1.2. Service layer** | - `PurchaseRequestService`: xử lý chuyển trạng thái, validate luồng (ví dụ: không cho `Draft` → `Approved` thẳng).<br>- `ChangeRequestService`: tạo CR từ PR `Approved`, apply CR → tạo revision mới.<br>- `AuditLogService`: ghi log tự động khi có thay đổi trạng thái hoặc field quan trọng. | 2h |
+| **1.3. API endpoints** | - CRUD PR (chỉ cho phép sửa khi `Draft`).<br>- `POST /pr/:id/submit` → `PendingApproval`.<br>- `POST /pr/:id/approve`, `/reject`, `/cancel`.<br>- `POST /pr/:id/change-request` (tạo CR từ PR `Approved`).<br>- `POST /cr/:id/approve`, `/reject`.<br>- `GET /audit-logs?entity_type=purchase_request&entity_id=:id`.<br>- `GET /pr/export-excel` (trả file Excel, filter cơ bản). | 2h |
+| **1.4. Phân quyền middleware** | Middleware đơn giản kiểm tra role trên từng endpoint:<br>- `requester`: chỉ thao tác trên PR của mình, chỉ sửa khi `Draft`.<br>- `approver`: được approve/reject PR ở `PendingApproval`.<br>- `purchasing`: được xem + export.<br>- `admin`: full quyền. | 1h |
+| **1.5. Unit test backend** | Test các luồng chuyển trạng thái, phân quyền, CR workflow, audit log được ghi đúng. | 1.5h |
+
+**Checkpoint ngày 1**: Backend API hoàn chỉnh, có thể test qua Postman/curl.
+
+---
+
+### Ngày 2: Frontend + tích hợp + test cơ bản
+
+| Task | Mô tả | Ước lượng |
+|------|-------|-----------|
+| **2.1. UI PR list + filter** | Danh sách PR, filter theo trạng thái, nút Export Excel, badge màu theo trạng thái. | 1h |
+| **2.2. UI PR detail + form** | - Form tạo/sửa PR (chỉ enable khi `Draft`).<br>- Nút `Submit` (chuyển sang `PendingApproval`).<br>- Nút `Cancel` (chuyển `Cancelled`).<br>- Khi `Approved`: ẩn nút Edit, hiện nút `Create Change Request` (chỉ requester của PR gốc). | 1.5h |
+| **2.3. UI Change Request** | Form tạo CR (chọn field muốn thay đổi, nhập giá trị mới, lý do).<br>Danh sách CR của PR, có thể approve/reject (approver).<br>Khi CR approved → tự động tạo revision mới, PR gốc được cập nhật. | 1.5h |
+| **2.4. UI Audit log** | Tab hiển thị timeline các thay đổi của PR (ai, khi nào, thay đổi gì). | 0.5h |
+| **2.5. Phân quyền UI** | Ẩn/hiện button theo role (dùng context/store đơn giản, không cần RBAC động phức tạp). | 0.5h |
+| **2.6. Tích hợp + smoke test** | Gọi API backend, kiểm tra luồng end-to-end: tạo PR → submit → approve → tạo CR → approve CR → xem revision. | 1h |
+| **2.7. Test cơ bản** | - Unit test các component chính (form PR, CR form).<br>- Kiểm tra phân quyền trên UI (đăng nhập từng role xem có đúng quyền không). | 1h |
+
+**Checkpoint ngày 2**: MVP chạy được trên môi trường dev/staging.
+
+---
+
+### Rủi ro lớn nhất
+
+1. **Codebase hiện tại chưa có base module PR**: Nếu module PR chưa tồn tại (chỉ có ý tưởng), việc tạo schema + API + UI trong 2 ngày là rất gấp, dễ bị trễ. **Giảm thiểu**: dùng scaffold đơn giản, không refactor code cũ, chỉ thêm field/migration tối thiểu.
+2. **Tích hợp với module khác** (Purchase Order, Inventory, Vendor): Nếu PR cần liên kết với các module khác (ví dụ: tạo PO từ PR approved), scope sẽ phình to. **Giảm thiểu**: MVP để PR độc lập, không tích hợp PO trong 2 ngày này.
+3. **Phân quyền phức tạp**: Nếu RBAC hiện tại dùng permission chi tiết (field-level), việc thêm quyền mới có thể ảnh hưởng module khác. **Giảm thiểu**: dùng role đơn giản (4 role cố định), không làm permission động.
+4. **Export Excel với dữ liệu lớn**: Nếu bảng PR có nhiều dữ liệu, export có thể chậm. **Giảm thiểu**: MVP export đơn giản, không có báo cáo phức tạp, giới hạn filter cơ bản.
+
+---
+
+### Lưu ý thực thi
+- **Không refactor code cũ**, chỉ thêm mới.
+- **Dùng transaction** khi chuyển trạng thái + ghi audit log để đảm bảo consistency.
+- **Revision**: MVP có thể đơn giản là copy toàn bộ PR thành bản mới, gắn `revision_number`, không cần diff view phức tạp.
+- **Change Request**: MVP có thể lưu `diff` dạng JSON đơn giản (field cũ → field mới), không cần UI diff view.

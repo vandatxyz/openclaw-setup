@@ -1,0 +1,160 @@
+## Phân tích code
+
+### 1. Danh sách vấn đề
+
+| # | Vấn đề | Loại | Mô tả |
+|---|--------|------|-------|
+| **1** | **N+1 query nghiêm trọng** | Performance | Mỗi order gọi riêng `OrderLines` (N queries), mỗi line gọi riêng `Products` (N×M queries), mỗi order gọi riêng `Customers` (N queries). Với 10 orders × 5 lines = **71 queries** thay vì 1-2 queries. |
+| **2** | **Static cache không thread-safe, không evict, không invalidate** | Correctness + Performance | `Dictionary<Guid, OrderDto>` không thread-safe (race condition khi concurrent write). Không có TTL/eviction → memory leak. Không có invalidation → stale data vĩnh viễn (đổi giá/tên khách hàng không reflect). |
+| **3** | **Cache lưu derived data dễ lệch** | Correctness | `CustomerName` và `Total` được cache theo `OrderId`. Nếu customer đổi tên hoặc product đổi giá, cache trả về giá trị cũ. |
+| **4** | **Bỏ qua navigation properties đã có** | Design | Giả định `Orders` có `Lines`, `Customer`; `Lines` có `Product`. Code không dùng `.Include()` hay projection, thay vào đó query thủ công từng bước. |
+| **5** | **Tính Total trong application thay vì DB** | Performance | `Total` tính bằng vòng lặp C# sau khi đã load hết data. Nên tính ở DB (SUM + JOIN) hoặc dùng computed column. |
+| **6** | **Silent catch + swallow exception** | Observability | `try { _cache[o.Id] = dto; } catch { /* ignore */ }` — nuốt exception, không log. Không biết cache bị lỗi gì (có thể do concurrent modification). |
+| **7** | **Không có pagination** | Performance | `.ToList()` load toàn bộ orders của customer. Với customer có 10,000 orders → OOM hoặc response timeout. |
+| **8** | **Sync all the way** | Performance | `.ToList()`, `.FirstOrDefault()`, `.First()` đều sync. Trong API context, block thread pool không cần thiết. |
+| **9** | **Inconsistent null handling** | Correctness | `Products` dùng `FirstOrDefault` + `?.Price ?? 0` (implicitly cho phép product null), `Customers` dùng `First` (throw nếu not found). Nên thống nhất. |
+| **10** | **Service instantiated trong endpoint** | Design | `new OrderService(_db)` trong controller — nếu `_db` là scoped thì OK, nhưng pattern này gây khó test, vi phạm DI principle. Nên inject qua constructor. |
+
+---
+
+### 2. Đề xuất refactor
+
+#### A. Thay thế toàn bộ query bằng single projection (giải quyết #1, #4, #5, #8)
+
+```csharp
+public async Task<List<OrderDto>> GetOrdersByCustomerAsync(
+    Guid customerId, 
+    CancellationToken ct = default)
+{
+    return await _db.Orders
+        .Where(o => o.CustomerId == customerId)
+        .Select(o => new OrderDto
+        {
+            Id = o.Id,
+            CustomerName = o.Customer.Name,
+            Total = o.Lines.Sum(l => l.Product.Price * l.Quantity),
+            LineCount = o.Lines.Count,
+            CreatedAt = o.CreatedAt
+        })
+        .AsNoTracking()
+        .ToListAsync(ct);
+}
+```
+
+**Tradeoff**: 
+- ✅ Giảm 71 queries → **1 query** (hoặc 2 nếu cần eager load)
+- ✅ Tính `Total` ở DB, consistent với business logic
+- ❌ Mất lazy loading capability — phải đảm bảo navigation properties được configure đúng (không null)
+- ❌ Nếu `Product.Price` thay đổi, `Total` trong DTO sẽ reflect giá mới (không còn "snapshot" như cache cũ). **→ Cần confirm với team xem Total có phải là snapshot tại thời điểm order không.**
+
+#### B. Xóa static cache hoặc thay bằng IMemoryCache có policy (giải quyết #2, #3, #6)
+
+**Lựa chọn 1: Xóa hoàn toàn** (recommended nếu DB query đã tối ưu)
+```csharp
+// Xóa _cache hoàn toàn
+// Query đã tối ưu → cache không cần thiết
+```
+
+**Lựa chọn 2: Dùng IMemoryCache với policy** (nếu team quyết định cache)
+```csharp
+private readonly IMemoryCache _cache;
+
+public async Task<List<OrderDto>> GetOrdersByCustomerAsync(...)
+{
+    // Cache ở level danh sách, không phải từng order
+    // Với sliding expiration 5 phút
+    // Hoặc dùng CacheTagHelper để invalidate theo customer
+}
+```
+
+**Tradeoff**:
+- ✅ Thread-safe, có eviction, có logging
+- ❌ Vẫn có rủi ro stale data → cần invalidation strategy rõ ràng
+- ❌ Thêm complexity, cần test cache hit/miss/eviction
+
+#### C. Thêm pagination (giải quyết #7)
+
+```csharp
+public async Task<PagedResult<OrderDto>> GetOrdersByCustomerAsync(
+    Guid customerId, 
+    int page = 1, 
+    int pageSize = 20,
+    CancellationToken ct = default)
+{
+    var query = _db.Orders
+        .Where(o => o.CustomerId == customerId)
+        .Select(o => new OrderDto { ... });
+    
+    var total = await query.CountAsync(ct);
+    var items = await query
+        .Skip((page - 1) * pageSize)
+        .Take(pageSize)
+        .ToListAsync(ct);
+    
+    return new PagedResult<OrderDto>(items, total, page, pageSize);
+}
+```
+
+**Tradeoff**:
+- ✅ Tránh OOM, response time predictable
+- ❌ Client phải handle pagination (frontend/API consumer cần update)
+
+#### D. Sửa endpoint + service registration (giải quyết #9, #10)
+
+```csharp
+// Controller
+[HttpGet("/customers/{id}/orders")]
+public async Task<IActionResult> Get(
+    Guid id, 
+    [FromQuery] int page = 1, 
+    [FromQuery] int pageSize = 20,
+    CancellationToken ct = default)
+{
+    var result = await _orderService.GetOrdersByCustomerAsync(id, page, pageSize, ct);
+    return Ok(result);
+}
+
+// Program.cs
+builder.Services.AddScoped<IOrderService, OrderService>();
+```
+
+#### E. Thêm logging + structured error handling (giải quyết #6)
+
+```csharp
+try {
+    // ... query
+}
+catch (Exception ex) {
+    _logger.LogError(ex, "Failed to load orders for customer {CustomerId}", customerId);
+    throw; // hoặc return Problem() tùy strategy
+}
+```
+
+---
+
+### 3. Câu hỏi cho team trước khi merge
+
+**Câu 1: Total là snapshot hay real-time?**
+> Hiện tại code tính `Total = Σ(Product.Price × Quantity)` tại runtime. Nếu product đổi giá, order cũ sẽ hiển thị total mới. Team có muốn `Total` là **snapshot tại thời điểm tạo order** (lưu trong DB) hay **real-time** (tính lại mỗi lần query)?  
+> → Ảnh hưởng đến: schema (có thêm cột `Total` trong Orders không?), logic projection, và consistency với cache nếu có.
+
+**Câu 2: Có cần cache không? Nếu có, invalidation strategy là gì?**
+> Code hiện tại có static cache nhưng không có eviction/invalidation. Team có muốn giữ cache không? Nếu có:
+> - Cache ở level nào: per-order hay per-customer?
+> - Invalidation: TTL? Event-driven (khi order/line/product thay đổi)? Manual?
+> - Nếu không cần cache → xóa hoàn toàn để giảm complexity và rủi ro stale data.
+
+---
+
+### Tóm tắt thay đổi ưu tiên
+
+| Priority | Thay đổi | Vấn đề giải quyết |
+|----------|----------|-------------------|
+| P0 | Single projection query + async | #1, #4, #5, #8 |
+| P0 | Xóa static cache | #2, #3, #6 |
+| P1 | Thêm pagination | #7 |
+| P1 | Inject service qua DI | #10 |
+| P2 | Thêm logging + structured error handling | #6, #9 |
+| P2 | Confirm Total semantics với team | #5 (tradeoff) |
+
+**[Tự kiểm tra]** - Đã kiểm lại: đếm queries (1+N+N×M+N → 1), kiểm tra thread safety của Dictionary, xác nhận navigation properties có tồn tại theo giả định. - Kết quả ổn định: Có. - Độ chắc chắn: Cao (vấn đề N+1 và static cache là chắc chắn). - Điểm chưa chắc: Semantics của `Total` (snapshot vs real-time) cần confirm với team → đã đặt thành câu hỏi #1.

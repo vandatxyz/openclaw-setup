@@ -1,0 +1,68 @@
+Trước khi vào plan, cần nói rõ phần thiếu dữ liệu, vì nó ảnh hưởng trực tiếp tới ước lượng 2 ngày:
+
+Thiếu thông tin:
+- Stack backend (ngôn ngữ/framework), DB, và liệu module Purchase Request đã tồn tại hay làm mới.
+- Stack frontend.
+- Hệ thống auth/phân quyền hiện có (role-based sẵn chưa, hay phải dựng).
+- Định nghĩa chính xác "Change Request vs revision mới": đây là điểm mơ hồ nhất và là rủi ro lớn nhất (nói rõ ở cuối).
+
+Plan dưới đây viết theo hướng stack-agnostic. Tôi đánh dấu rõ chỗ nào là giả định để bạn chỉnh.
+
+Giả định để vừa 2 ngày:
+- Module PR đã có sẵn entity + CRUD cơ bản, ta chỉ thêm approval lên trên.
+- Đã có sẵn cơ chế đăng nhập + role. Ta chỉ map quyền, không dựng auth từ đầu.
+- "Sửa khi đã Approved" được giải quyết bằng revision = clone bản ghi sang Draft mới (link parent_id), KHÔNG làm full Change Request workflow trong MVP.
+
+State machine (4 transition hợp lệ, chặn ở server):
+- Draft → PendingApproval (requester submit)
+- PendingApproval → Approved (approver)
+- PendingApproval → Rejected (approver)
+- Draft | PendingApproval → Cancelled (requester chủ sở hữu hoặc admin)
+- Approved: khóa edit; muốn đổi thì tạo revision mới
+
+Phân quyền (MVP):
+- requester: tạo, sửa draft của mình, submit, cancel của mình
+- approver: approve/reject các PR PendingApproval
+- purchasing: xem Approved, export
+- admin: full
+
+Ngày 1 — Backend
+
+1. Schema/migration (~1h)
+   - Thêm `status` (enum 5 giá trị, default Draft), `parent_id` (nullable, cho revision).
+   - Bảng `purchase_request_audit_log`: id, pr_id, actor_id, action, from_status, to_status, note, created_at.
+
+2. Transition service (~2-3h)
+   - 1 hàm `changeStatus(pr, action, actor)` kiểm tra: transition hợp lệ + quyền của actor. Trả lỗi rõ nếu sai.
+   - Chặn edit khi status = Approved (validate ở tầng service/handler, không chỉ ở UI).
+   - Ghi audit log trong cùng transaction với mỗi lần đổi status.
+
+3. Revision (~1-2h)
+   - Endpoint clone PR Approved → bản Draft mới, set `parent_id`, copy line items.
+
+4. Endpoints (~1-2h)
+   - submit / approve / reject / cancel / create-revision.
+   - GET list có filter theo status + role scoping (requester chỉ thấy của mình; approver thấy pending; v.v.).
+
+Ngày 2 — Frontend + Export + Test
+
+5. Frontend (~3-4h)
+   - Badge trạng thái + nút hành động hiển thị theo role và status (ẩn nút không hợp lệ; vẫn dựa vào server làm nguồn chân lý).
+   - Form readonly khi Approved + nút "Tạo revision".
+   - Tab/màn lịch sử audit log.
+
+6. Export Excel (~1-2h)
+   - Export list PR theo filter hiện tại, dùng thư viện export có sẵn trong stack của bạn (chưa biết stack nên không chỉ định thư viện cụ thể).
+
+7. Test (~2-3h)
+   - Unit test cho transition service: phủ các transition hợp lệ + bị chặn + check quyền từng role.
+   - Test "Approved không sửa được".
+   - Test audit log được ghi đúng from/to.
+   - 1 happy-path integration: Draft → submit → approve → export.
+
+Rủi ro lớn nhất:
+"Change Request vs revision mới" chưa được định nghĩa rõ. Nếu yêu cầu thật là một Change Request workflow đầy đủ (đối chiếu diff, duyệt riêng cho thay đổi, merge ngược về bản gốc), thì đó là một module riêng và không nằm vừa trong 2 ngày. MVP tôi đề xuất chỉ làm revision-by-clone. Cần bạn xác nhận hướng này trước khi code, nếu không phạm vi sẽ phình ra.
+
+Rủi ro phụ đáng lưu ý: race condition khi 2 approver duyệt cùng lúc (double approval). Cách rẻ để xử lý trong MVP: check status trong câu update có điều kiện (`WHERE status = 'PendingApproval'`) hoặc optimistic lock, để transition chỉ thành công 1 lần.
+
+Bạn cho tôi biết stack và làm rõ Change Request, tôi sẽ chuyển plan này thành task cụ thể đúng API/file của dự án.

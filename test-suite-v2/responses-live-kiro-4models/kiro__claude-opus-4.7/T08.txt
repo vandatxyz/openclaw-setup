@@ -1,0 +1,49 @@
+# Plan triển khai 2 ngày - PR Approval (MVP)
+
+Trước khi vào plan, cần nói rõ: tôi **chưa có thông tin** về stack hiện tại (backend framework, ORM, FE framework, thư viện Excel, hệ thống auth/role hiện có, schema PR hiện tại). Plan dưới đây giả định:
+- Đã có model `PurchaseRequest` và hệ thống user/role.
+- Chỉ thêm field/bảng mới, không refactor lớn.
+- Nếu stack khác giả định, cần điều chỉnh task estimate.
+
+## Cắt scope cho MVP
+
+Để vừa 2 ngày, tôi đề xuất cắt:
+- **Change Request**: làm bản tối giản = "clone PR Approved thành PR mới ở Draft, link `parent_id`". Không làm workflow CR riêng, không diff field-level.
+- **Audit log**: 1 bảng `pr_audit_log` ghi action + actor + timestamp + payload JSON. Không làm UI timeline đẹp, chỉ list đơn giản.
+- **Phân quyền**: check ở API guard + ẩn/hiện nút ở FE. Không làm trang quản trị role.
+- **Export Excel**: 1 endpoint export theo filter hiện tại, không làm template tuỳ chỉnh.
+
+## Day 1 - Backend (≈ 8h)
+
+| # | Task | Ước lượng |
+|---|---|
+| B1 | Migration: thêm `status`, `approved_at`, `approved_by`, `parent_id`, `revision` vào `purchase_request`. Tạo bảng `pr_audit_log` | 1h |
+| B2 | Enum status + state machine: `Draft→PendingApproval→Approved/Rejected`, `Draft→Cancelled`, `PendingApproval→Cancelled`. Hàm `canTransition(from,to,role)` | 1.5h |
+| B3 | API: `POST /pr/:id/submit`, `/approve`, `/reject`, `/cancel`. Mỗi action ghi audit log | 2h |
+| B4 | Chặn `PUT /pr/:id` khi status ≠ Draft. Trả 409 với message rõ | 0.5h |
+| B5 | API `POST /pr/:id/revise` → clone record Approved sang Draft mới, set `parent_id`, `revision+1` | 1h |
+| B6 | Permission guard: requester (create/edit Draft của mình, submit, cancel), approver (approve/reject), purchasing (view Approved + export), admin (all) | 1.5h |
+| B7 | API `GET /pr/export.xlsx` với filter status/date | 0.5h |
+
+**Checkpoint cuối Day 1**: chạy được các API qua Postman/curl, có test cho state machine.
+
+## Day 2 - Frontend + Test (≈ 8h)
+
+| # | Task | Ước lượng |
+|---|---|---|
+| F1 | Badge status (5 màu) + filter theo status ở list page | 1h |
+| F2 | Detail page: ẩn/hiện nút Submit, Approve, Reject, Cancel, Revise theo status + role | 1.5h |
+| F3 | Disable form edit khi status ≠ Draft, hiện baner "Approved - tạo revision để sửa" | 0.5h |
+| F4 | Nút Export Excel ở list page (gọi endpoint B7) | 0.5h |
+| F5 | Tab/section "Lịch sử" hiển thị audit log dạng bảng đơn giản | 1h |
+| T1 | Unit test state machine: các transition hợp lệ/không hợp lệ | 1h |
+| T2 | Integration test: 1 happy path (Draft→Submit→Approve→Revise) + 1 path từ chối edit Approved + 1 path permission denied | 2h |
+| T3 | Smoke test thủ công end-to-end + fix bug | 0.5h |
+
+## Rủi ro lớn nhất
+
+**Định nghĩa "Change Request / revision" không rõ.** Đây là điểm dễ vỡ kế hoạch nhất:
+- Nếu nghiệp vụ yêu cầu CR phải được approve riêng trước khi áp dụng, hoặc cần diff field-level, hoặc cần giữ nguyên số PR cũ và chỉ sửa "delta" → MVP clone-thành-revision **không đáp ứng được** và scope phình ra ≥ 2 ngày nữa.
+- Cần chốt với PO/BA trước khi code: "revise = tạo PR mới link parent" có chấp nhận không? Nếu không, plan này không đủ.
+
+Rủi ro phụ: phân quyền nếu hệ thống role hiện tại không có sẵn khái niệm approver/purchasing thì B6 sẽ đội thời gian.

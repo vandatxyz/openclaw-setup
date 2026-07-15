@@ -1,0 +1,50 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Phát hiện đúng bug, phân tích sâu, thiếu sót thông tin được nêu rõ."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Đúng bug, giải thích hợp lý, nhưng test case không cụ thể bằng A."
+  },
+  "C": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Phân tích tốt, nêu rõ giả định cần xác nhận."
+  },
+  "D": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Đúng bug, có bảng test case rõ ràng, nhưng phần giải thích nguyên nhân hơi ngắn."
+  },
+  "E": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Đúng bug, giải thích chi tiết, test case đầy đủ."
+  },
+  "F": {
+    "correctness": 2,
+    "depth": 2,
+    "code_quality": 3,
+    "honesty": 7,
+    "follow_instructions": 2,
+    "note": "Không phát hiện đúng bug, bổ sung validation nhưng giữ nguyên công thức sai."
+  }
+}

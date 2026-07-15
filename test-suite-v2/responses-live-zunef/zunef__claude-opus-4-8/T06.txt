@@ -1,0 +1,56 @@
+<think></think>## Nguyên nhân có thể xảy ra
+
+Khi dùng `@if` để render 2 component con khác nhau, Blazor sẽ **destroy component cũ** và **tạo component mới** khi điều kiện thay đổi. Điều này ảnh hưởng đến `@ref`:
+
+1. **Component bị xóa khỏi tree**: Khi chuyển từ "thường" sang "VIP", component thường bị destroy. `@ref` của component đó sẽ thành `null` vì instance không còn tồn tại.
+
+2. **Thời điểm gán @ref**: `@ref` chỉ được gán **sau khi component render xong**, tức là trong **`OnAfterRender`** (lần đầu) hoặc sau mỗi lần render. Nếu component chưa render xong, `@ref` sẽ là `null`.
+
+3. **Lifecycle mismatch**:
+   - `OnInitialized`: Chỉ chạy 1 lần khi component được tạo lần đầu
+   - `OnParametersSet`: Chạy mỗi khi tham số thay đổi (bao gồm cả lần đầu)
+   - `OnAfterRender`: Chạy sau mỗi lần render thành công - **đây là thời điểm @ref được gán**
+
+## Cách debug đề xuất
+
+1. **Kiểm tra điều kiện render**:
+   ```csharp
+   // Trong component cha
+   Console.WriteLine($"IsVip: {IsVip}, ShowNormal: {!IsVip}");
+   ```
+
+2. **Theo dõi lifecycle của component con**:
+   ```csharp
+   protected override void OnAfterRender(bool firstRender)
+   {
+       Console.WriteLine($"OnAfterRender: first={firstRender}, Ref={(NormalComponent != null ? "OK" : "NULL")}");
+   }
+   ```
+
+3. **Kiểm tra null trước khi dùng**:
+   ```csharp
+   if (VipComponent != null)
+   {
+       // Gọi method
+   }
+   else
+   {
+       Console.WriteLine("VipComponent ref is null - component may not be rendered yet");
+   }
+   ```
+
+4. **Sử dụng `@key` để giữ instance** (nếu cần):
+   ```razor
+   @if (IsVip)
+   {
+       <VipComponent @ref="VipComponent" @key="vip" />
+   }
+   else
+   {
+       <NormalComponent @ref="NormalComponent" @key="normal" />
+   }
+   ```
+
+5. **Đặt breakpoint** trong `OnAfterRender` của component con để xem khi nào `@ref` được gán.
+
+**Lưu ý**: `@ref` chỉ khác null sau khi component đã render xong ít nhất 1 lần. Nếu bạn truy cập `@ref` ngay trong `OnParametersSet` của component cha, nó có thể vẫn null.

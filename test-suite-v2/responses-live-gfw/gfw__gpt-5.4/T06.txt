@@ -1,0 +1,262 @@
+Có vài nguyên nhân có thể xảy ra, nhưng **không thể khẳng định chắc chắn nếu chưa thấy file `.razor` của component cha/con và chỗ đổi trạng thái**.
+
+## Điểm quan trọng nhất: `@ref` được gán khi nào?
+
+Trong Blazor, `@ref` **không có giá trị ngay lúc render tree đang được xây**. Nó thường chỉ được gán **sau khi component thực sự được render xong**, tức là sau chu kỳ render, và bạn thường chỉ nên tin cậy nó trong/ sau `OnAfterRender` / `OnAfterRenderAsync`.
+
+Nói ngắn gọn:
+
+- `OnInitialized`  
+  - Dùng để khởi tạo dữ liệu.
+  - **Chưa nên dùng `@ref`** ở đây.
+
+- `OnParametersSet`  
+  - Chạy khi parameter từ cha truyền xuống thay đổi.
+  - **Cũng chưa đảm bảo `@ref` đã có** cho nhánh UI mới.
+
+- `OnAfterRender(bool firstRender)`  
+  - Chạy sau khi UI đã render xong.
+  - Đây là nơi **`@ref` đã có thể được gán** nếu component đó thực sự đang hiện diện trong cây render.
+
+---
+
+## Vì sao đổi từ thường sang VIP mà ref VIP bị `null`?
+
+Nếu cha đang dùng kiểu:
+
+```razor
+@if (IsVip)
+{
+    <VipChild @ref="_vipRef" />
+}
+else
+{
+    <NormalChild @ref="_normalRef" />
+}
+```
+
+thì khi `IsVip` đổi từ `false` sang `true`, có vài khả năng:
+
+### 1. Bạn đang đọc `_vipRef` quá sớm
+Đây là nguyên nhân phổ biến nhất.
+
+Ví dụ:
+- bạn đổi `IsVip = true`
+- ngay sau đó gọi `_vipRef.SomeMethod()`
+
+thì lúc đó rất có thể Blazor **chưa render xong nhánh VIP**, nên `_vipRef` vẫn `null`.
+
+`@ref` của `VipChild` chỉ có sau khi render hoàn tất.
+
+---
+
+### 2. Việc đổi trạng thái chưa thực sự tạo ra lần render như bạn nghĩ
+Ví dụ:
+- state đổi ở chỗ nào đó nhưng không trigger re-render đúng cách
+- logic bất đồng bộ làm bạn kiểm tra ref trước khi render hoàn tất
+- có điều kiện khác khiến nhánh VIP chưa thực sự được render
+
+Nói cách khác, bạn nghĩ đã vào nhánh VIP nhưng thực tế UI cycle tại thời điểm đó chưa đến bước tạo `VipChild`.
+
+---
+
+### 3. Có logic trong `@if` phức tạp hơn bạn nghĩ
+Nếu file `.razor` thật có nhiều điều kiện lồng nhau, ví dụ:
+
+```razor
+@if (IsVip && Model != null && ShowVip)
+{
+    <VipChild @ref="_vipRef" />
+}
+```
+
+thì việc `IsVip = true` **chưa đủ** để ref có giá trị. Chỉ cần một điều kiện phụ chưa thỏa, component VIP sẽ không được render, nên `_vipRef` vẫn `null`.
+
+---
+
+### 4. Component bị render lại / thay thế theo cách khiến bạn giữ ref ở thời điểm cũ
+Trong UI có thể xảy ra:
+- đổi state
+- render nhánh cũ bị remove
+- nhánh mới chưa xong
+- bạn dùng ref trong giai đoạn chuyển tiếp
+
+Hoặc có thêm `@key`, conditional rendering khác, hoặc state cascade làm cây component bị tạo lại. Điều này không sai, nhưng dễ làm bạn hiểu nhầm thời điểm ref sẵn sàng.
+
+---
+
+### 5. Bạn đang gọi từ lifecycle không phù hợp
+Cần phân biệt rõ:
+
+#### `OnInitialized`
+- Chỉ chạy khi component được khởi tạo.
+- Nếu bạn mong đổi từ thường sang VIP rồi có `_vipRef` ở đây thì không đúng ngữ cảnh.
+
+#### `OnParametersSet`
+- Chạy khi parameter đổi.
+- Nếu trong lúc parameter đổi bạn kiểm tra `_vipRef`, thì vẫn có thể `null` vì render mới chưa hoàn thành.
+
+#### `OnAfterRender`
+- Đây là nơi hợp lý để kiểm tra nhánh mới đã render và ref đã được gán chưa.
+
+---
+
+## Cách debug
+
+## 1. Log ở cả 3 lifecycle của component cha
+Trong component cha, log rõ:
+
+- giá trị `IsVip`
+- `_normalRef` có null không
+- `_vipRef` có null không
+
+Ví dụ:
+
+```csharp
+protected override void OnInitialized()
+{
+    Console.WriteLine($"OnInitialized: IsVip={IsVip}, normalRef={_normalRef is null}, vipRef={_vipRef is null}");
+}
+
+protected override void OnParametersSet()
+{
+    Console.WriteLine($"OnParametersSet: IsVip={IsVip}, normalRef={_normalRef is null}, vipRef={_vipRef is null}");
+}
+
+protected override void OnAfterRender(bool firstRender)
+{
+    Console.WriteLine($"OnAfterRender: IsVip={IsVip}, normalRef={_normalRef is null}, vipRef={_vipRef is null}");
+}
+```
+
+Kỳ vọng thường là:
+- `OnInitialized`: ref null
+- `OnParametersSet`: có thể vẫn null
+- `OnAfterRender`: ref của nhánh đang hiện mới có giá trị
+
+---
+
+## 2. Log ngay tại chỗ đổi trạng thái
+Ví dụ trong event handler:
+
+```csharp
+private void SwitchToVip()
+{
+    IsVip = true;
+    Console.WriteLine($"After set IsVip=true: vipRef={_vipRef is null}");
+}
+```
+
+Nếu ở đây `vipRef` null thì **chưa chắc là lỗi**, vì thường lúc này render chưa hoàn tất.
+
+Nếu bạn muốn xác nhận sau render, cần theo dõi trong `OnAfterRender`.
+
+---
+
+## 3. Xác nhận nhánh VIP thật sự được render
+Trong file `.razor`, có thể tạm thêm marker:
+
+```razor
+@if (IsVip)
+{
+    <p>VIP branch rendered</p>
+    <VipChild @ref="_vipRef" />
+}
+else
+{
+    <p>Normal branch rendered</p>
+    <NormalChild @ref="_normalRef" />
+}
+```
+
+Nếu log/UI chưa hiện marker VIP thì đương nhiên `_vipRef` sẽ chưa có.
+
+---
+
+## 4. Log lifecycle trong chính component con VIP
+Trong `VipChild`, log:
+
+```csharp
+protected override void OnInitialized()
+{
+    Console.WriteLine("VipChild OnInitialized");
+}
+
+protected override void OnParametersSet()
+{
+    Console.WriteLine("VipChild OnParametersSet");
+}
+
+protected override void OnAfterRender(bool firstRender)
+{
+    Console.WriteLine($"VipChild OnAfterRender firstRender={firstRender}");
+}
+```
+
+Nếu `VipChild` chưa chạy lifecycle tương ứng, nghĩa là nó chưa được mount như bạn nghĩ.
+
+---
+
+## 5. Nếu cần gọi method trên child sau khi chuyển state, hãy dời sang sau render
+Mẫu thường dùng là:
+- set cờ
+- để render xảy ra
+- trong `OnAfterRender` kiểm tra điều kiện rồi mới dùng ref
+
+Ví dụ ý tưởng:
+
+```csharp
+private bool _pendingVipAction;
+
+private void SwitchToVip()
+{
+    IsVip = true;
+    _pendingVipAction = true;
+}
+
+protected override void OnAfterRender(bool firstRender)
+{
+    if (_pendingVipAction && IsVip && _vipRef is not null)
+    {
+        _pendingVipAction = false;
+        _vipRef.SomeMethod();
+    }
+}
+```
+
+Cách này giúp tránh gọi ref quá sớm.
+
+---
+
+## 6. Kiểm tra có async/state update nhiều bước không
+Nếu việc chuyển thường -> VIP diễn ra qua:
+- API call
+- `await`
+- callback
+- state container
+- event từ component khác
+
+thì nên log theo thứ tự thời gian:
+- trước khi đổi state
+- sau khi đổi state
+- trong `OnParametersSet`
+- trong `OnAfterRender`
+
+để xem ref null ở bước nào.
+
+---
+
+## Kết luận ngắn
+Khả năng cao nhất là:
+
+- **`VipChild` chỉ xuất hiện sau khi `@if` đổi nhánh và render hoàn tất**
+- **`@ref` của VIP chỉ được gán sau render**
+- nên nếu bạn đọc `_vipRef` trong `OnInitialized`, `OnParametersSet`, hoặc ngay sau khi set state, nó có thể vẫn là `null`
+
+Nhưng vì **chưa thấy file `.razor`**, chưa thể kết luận dứt điểm; vẫn cần kiểm tra:
+- điều kiện `@if` thực tế
+- vị trí bạn đang đọc `_vipRef`
+- lifecycle đang chạy
+- component VIP có thực sự được render không
+
+Nếu muốn, bạn có thể gửi đoạn `.razor` của component cha và phần code đổi trạng thái, tôi sẽ chỉ ra chính xác ref đang bị null ở thời điểm nào.

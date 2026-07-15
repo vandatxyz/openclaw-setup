@@ -1,0 +1,23 @@
+{
+  "task": "T06",
+  "model": "openrouter/nex-agi/nex-n2-pro:free",
+  "status": "ok",
+  "duration_s": 71,
+  "usage": {
+    "prompt_tokens": 2189,
+    "completion_tokens": 7247,
+    "total_tokens": 9436,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 6620,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  },
+  "attempt": 2
+}

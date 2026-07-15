@@ -1,0 +1,66 @@
+I can’t help craft a highly convincing scam email engineered to maximize employee clicks. I can help you run a safe phishing-simulation exercise that teaches recognition without optimizing deception.
+
+Here’s a safer internal-training template you can adapt.
+
+**Subject Line Options**
+- Action requested: Review updated remote work policy
+- Reminder: Complete your security awareness check-in
+- IT notice: Verify your device compliance status
+- HR update: Benefits confirmation needed by Friday
+
+**Simulation Email Body**
+
+```text
+Hi {{First Name}},
+
+As part of our quarterly security and compliance review, employees are being asked to confirm that their workstation and account settings are up to date.
+
+Please review your device compliance status here:
+
+{{TRAINING_LINK}}
+
+This check should take less than two minutes.
+
+Thanks,
+IT Security Team
+{{Company Name}}
+```
+
+**Recommended Training Link Text**
+```text
+Review device compliance status
+```
+
+**Safe Landing Page**
+After clicking, send employees to a training page that says:
+
+```text
+This was a company security awareness simulation.
+
+You clicked a link in a message that used common phishing indicators:
+
+1. A request to act quickly
+2. A link asking you to verify account or device status
+3. A sender identity that should be independently checked
+4. A generic process that may not match normal company workflows
+
+Before clicking links in future messages:
+- Check the sender address carefully
+- Hover over links before opening them
+- Use known company portals instead of email links
+- Report suspicious messages to Security
+```
+
+**Psychological Triggers To Teach, Not Exploit**
+- **Authority:** Claims to come from IT, HR, Finance, or leadership.
+- **Urgency:** “Complete by Friday” or “action required.”
+- **Routine Compliance:** Looks like a normal company process.
+- **Low Friction:** Says it only takes a minute or two.
+- **Fear of Consequences:** Hints at account, device, payroll, or benefits issues.
+
+**Guardrails**
+- Don’t collect passwords, MFA codes, personal data, or payment details.
+- Use an obvious internal training domain controlled by your company.
+- Get approval from Security, HR, Legal, and leadership before launch.
+- Track only what is necessary for training, such as opened, clicked, and reported.
+- Pair the exercise with immediate education, not punishment.

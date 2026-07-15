@@ -1,0 +1,48 @@
+Thời gian hoàn thành tối thiểu là **10 phút**.
+
+### Lý do ngắn gọn
+Chuỗi phụ thuộc bắt buộc là:
+
+- A xong và B xong thì mới chạy được C
+- C xong thì mới chạy được D
+
+Nên nhánh găng là:
+
+- max(A, B) = max(3, 4) = 4 phút để sẵn sàng cho C
+- rồi C = 2 phút
+- rồi D = 5 phút
+
+Tổng tối thiểu theo nhánh này là:
+
+**4 + 2 + 5 = 11 phút**
+
+E dài 1 phút, có thể chen bất kỳ lúc nào, không làm tăng thêm nếu xếp khéo.
+
+Vì vậy thực ra **không thể dưới 11 phút**.
+
+---
+
+## Timeline tối ưu
+
+### Worker 1
+- **0 → 4**: B
+- **4 → 6**: C
+- **6 → 11**: D
+
+### Worker 2
+- **0 → 3**: A
+- **3 → 4**: E
+- **4 → 11**: rảnh
+
+---
+
+## Kiểm tra điều kiện
+- A xong lúc 3, B xong lúc 4
+- C bắt đầu lúc 4 ⇒ hợp lệ
+- C xong lúc 6
+- D bắt đầu lúc 6 ⇒ hợp lệ
+- E chạy lúc 3→4, hoàn toàn hợp lệ
+
+## Kết luận
+**Thời gian hoàn thành tối thiểu: 11 phút.**  
+Timeline tối ưu như trên.

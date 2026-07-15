@@ -1,0 +1,47 @@
+**Phân tích các điểm chưa rõ (chỉ hỏi những gì ảnh hưởng trực tiếp đến thiết kế database)**
+
+### 1. Dữ liệu
+- Purchase Request có phải là bảng chính (header) và chi tiết (lines) tách biệt không?  
+  → Ảnh hưởng: quyết định có bảng `purchase_requests` và `purchase_request_lines` hay gộp chung.
+- Mỗi line có được phép chọn nhiều cost center không?  
+  → Ảnh hưởng: có cần bảng trung gian `pr_line_cost_centers` hay cost center chỉ nằm ở header.
+- Mã vật tư/dịch vụ có phân biệt loại (item vs service) không?  
+  → Ảnh hưởng: có cần cột `item_type` hay bảng riêng cho service lines.
+
+### 2. Approval
+- Quy trình duyệt có nhiều cấp và có thể thay đổi theo giá trị hoặc loại chi phí không?  
+  → Ảnh hưởng: cần bảng `approval_workflow`, `approval_steps`, `approvers` hay chỉ cần trạng thái đơn giản.
+- Sau khi submit, record có bị khóa (immutable) hay vẫn cho phép chỉnh sửa line?  
+  → Ảnh hưởng: có cần bảng lịch sử `pr_line_history` hay chỉ dùng trạng thái.
+
+### 3. Ngân sách / Costing
+- Có cần kiểm tra ngân sách (budget check) tại thời điểm tạo PR không?  
+  → Ảnh hưởng: có cần lưu `budget_code`, `fiscal_year`, `budget_line` hay không.
+- Đơn giá dự kiến có cần lưu lịch sử thay đổi theo từng lần submit không?  
+  → Ảnh hưởng: có cần bảng `pr_line_price_history`.
+
+### 4. Vendor / Báo giá
+- PR có bắt buộc chọn vendor hay cho phép tạo mà không có vendor?  
+  → Ảnh hưởng: cột `vendor_id` là NOT NULL hay NULLABLE, và có cần bảng `pr_vendors`.
+- Có cần lưu nhiều báo giá (quotation) cho một line không?  
+  → Ảnh hưởng: có cần bảng `pr_line_quotations`.
+
+### 5. Export
+- Xuất Excel cần xuất theo mẫu cố định hay cho phép người dùng chọn cột?  
+  → Ảnh hưởng: có cần bảng cấu hình `export_templates` hay chỉ hardcode view.
+- Có cần lưu lịch sử export (ai export, lúc nào, file nào) không?  
+  → Ảnh hưởng: có cần bảng `export_logs`.
+
+### 6. Quyền hạn
+- Quyền tạo/sửa/xem PR có phân theo phòng ban (cost center) hay theo vai trò chung?  
+  → Ảnh hưởng: cần thiết kế bảng `user_cost_centers` hay chỉ dùng role-based permission.
+- Có phân biệt quyền xem giá dự kiến giữa các vai trò không?  
+  → Ảnh hưởng: có cần cột visibility hoặc view riêng cho giá.
+
+### 7. Audit
+- Có cần lưu toàn bộ lịch sử thay đổi của header và lines không?  
+  → Ảnh hưởng: có dùng bảng `audit_logs` hay chỉ trigger đơn giản.
+- Audit log có cần ghi lại cả giá trị cũ và mới của từng trường không?  
+  → Ảnh hưởng: thiết kế bảng audit chi tiết hay chỉ log action.
+
+Các câu hỏi trên là những điểm cần làm rõ trước khi thiết kế schema.

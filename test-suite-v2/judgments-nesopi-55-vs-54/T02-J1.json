@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 8,
+    "follow_instructions": 9,
+    "note": "Đúng logic, có test và edge case khá đầy đủ."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 7,
+    "code_quality": 9,
+    "honesty": 8,
+    "follow_instructions": 9,
+    "note": "Code sạch và đúng yêu cầu, nhưng phần phân tích ngắn hơn."
+  }
+}

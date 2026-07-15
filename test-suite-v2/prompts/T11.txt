@@ -1,0 +1,50 @@
+Đoạn code C# dưới đây là repository pattern dùng EF Core, được gọi từ một API endpoint trả về danh sách order kèm chi tiết. Có ít nhất 4 vấn đề về performance/correctness/design. Nhiệm vụ:
+
+1. Liệt kê TẤT CẢ vấn đề bạn thấy (đánh số, ghi rõ loại: performance / correctness / design / observability...).
+2. Đề xuất bản refactor (viết lại code hoặc mô tả rõ thay đổi). Nếu có TRADEOFF (vd: thêm cache thì lệch dữ liệu, đổi sang projection thì mất navigation), nói rõ.
+3. Đặt 2 câu hỏi cho team trước khi merge để giảm rủi ro.
+
+==== code ====
+public class OrderService {
+    private static readonly Dictionary<Guid, OrderDto> _cache = new();
+    private readonly AppDbContext _db;
+    public OrderService(AppDbContext db) { _db = db; }
+
+    public List<OrderDto> GetOrdersByCustomer(Guid customerId) {
+        var orders = _db.Orders.Where(o => o.CustomerId == customerId).ToList();
+        var result = new List<OrderDto>();
+        foreach (var o in orders) {
+            if (_cache.TryGetValue(o.Id, out var cached)) {
+                result.Add(cached);
+                continue;
+            }
+            var lines = _db.OrderLines.Where(l => l.OrderId == o.Id).ToList();
+            decimal total = 0;
+            foreach (var l in lines) {
+                var product = _db.Products.FirstOrDefault(p => p.Id == l.ProductId);
+                total += (product?.Price ?? 0) * l.Quantity;
+            }
+            var dto = new OrderDto {
+                Id = o.Id,
+                CustomerName = _db.Customers.First(c => c.Id == o.CustomerId).Name,
+                Total = total,
+                LineCount = lines.Count,
+                CreatedAt = o.CreatedAt
+            };
+            try {
+                _cache[o.Id] = dto;
+            } catch { /* ignore */ }
+            result.Add(dto);
+        }
+        return result;
+    }
+}
+
+API endpoint:
+[HttpGet("/customers/{id}/orders")]
+public IActionResult Get(Guid id) {
+    var svc = new OrderService(_db);
+    return Ok(svc.GetOrdersByCustomer(id));
+}
+
+Giả định: AppDbContext là DbContext EF Core; Orders có nav property Lines, Customer; Lines có nav Product. Không cần viết migration.

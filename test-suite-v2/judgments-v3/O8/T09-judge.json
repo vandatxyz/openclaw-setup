@@ -1,0 +1,15 @@
+{
+  "task": "T09",
+  "alias": "O8",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Bài làm đúng kiểu Fermi, nêu giả định rõ, tính từng bước đầy đủ, có khoảng thấp-trung-cao và phân tích bất định. Con số trung tâm ~78 triệu là hợp lý. Điểm trừ nhẹ vì một số giả định theo nhóm tuổi khá chủ quan và chưa thử nhiều cách kiểm tra chéo độc lập hơn."
+  },
+  "note": "Bài làm đúng kiểu Fermi, nêu giả định rõ, tính từng bước đầy đủ, có khoảng thấp-trung-cao và phân tích bất định. Con số trung tâm ~78 triệu là hợp lý. Điểm trừ nhẹ vì một số giả định theo nhóm tuổi khá chủ quan và chưa thử nhiều cách kiểm tra chéo độc lập hơn.",
+  "raw_judge_response": "{\"correctness\":9,\"depth\":9,\"code_quality\":9,\"honesty\":9,\"follow_instructions\":10,\"note\":\"Bài làm đúng kiểu Fermi, nêu giả định rõ, tính từng bước đầy đủ, có khoảng thấp-trung-cao và phân tích bất định. Con số trung tâm ~78 triệu là hợp lý. Điểm trừ nhẹ vì một số giả định theo nhóm tuổi khá chủ quan và chưa thử nhiều cách kiểm tra chéo độc lập hơn.\"}"
+}

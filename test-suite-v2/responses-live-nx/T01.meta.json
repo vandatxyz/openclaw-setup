@@ -1,0 +1,19 @@
+{
+  "task": "T01",
+  "model": "nes-opi/gpt-5.5",
+  "status": "ok",
+  "duration_s": 27.01,
+  "usage": {
+    "prompt_tokens": 2281,
+    "completion_tokens": 1337,
+    "total_tokens": 3618,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 305
+    }
+  },
+  "error": null,
+  "tested_at": "2026-06-08 11:17:55 +0700"
+}

@@ -1,0 +1,15 @@
+{
+  "task": "T09",
+  "alias": "GFW",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Bài làm đúng kiểu Fermi, nêu giả định rõ, chia nhóm hợp lý, tính từng bước và có khoảng thấp-hợp lý-cao cùng các nguồn bất định. Các con số nhìn chung hợp lý và nhất quán nội bộ. Trừ nhẹ vì một số giả định tuổi/tỷ lệ chưa được biện minh sâu hơn và có thể tranh cãi, nhưng không thấy lỗi logic đáng kể."
+  },
+  "note": "Bài làm đúng kiểu Fermi, nêu giả định rõ, chia nhóm hợp lý, tính từng bước và có khoảng thấp-hợp lý-cao cùng các nguồn bất định. Các con số nhìn chung hợp lý và nhất quán nội bộ. Trừ nhẹ vì một số giả định tuổi/tỷ lệ chưa được biện minh sâu hơn và có thể tranh cãi, nhưng không thấy lỗi logic đáng kể.",
+  "raw_judge_response": "{\"correctness\":9,\"depth\":9,\"code_quality\":9,\"honesty\":10,\"follow_instructions\":10,\"note\":\"Bài làm đúng kiểu Fermi, nêu giả định rõ, chia nhóm hợp lý, tính từng bước và có khoảng thấp-hợp lý-cao cùng các nguồn bất định. Các con số nhìn chung hợp lý và nhất quán nội bộ. Trừ nhẹ vì một số giả định tuổi/tỷ lệ chưa được biện minh sâu hơn và có thể tranh cãi, nhưng không thấy lỗi logic đáng kể.\"}"
+}

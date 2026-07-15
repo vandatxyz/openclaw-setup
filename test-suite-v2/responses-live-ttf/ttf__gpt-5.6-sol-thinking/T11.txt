@@ -1,0 +1,151 @@
+## 1. Các vấn đề nhìn thấy
+
+1. **Performance – N+1 query nhiều tầng.** Với `U` order chưa cache và tổng `L` order line, số query xấp xỉ `1 +2U + L`:
+  -1 query lấy orders;
+  - `U` query lấy lines;
+  - `L` query lấy product;
+  - `U` query lấy cùng một customer.
+
+2. **Performance – query lặp dữ liệu.** Customer giống nhau cho toàn bộ kết quả nhưng bị query lại cho từng order. Một product xuất hiện ở nhiều line cũng bị query nhiều lần.
+
+3. **Performance/scalability – API dùng I/O đồng bộ.** `ToList`, `First` và `FirstOrDefault` giữ request thread trong lúc chờ database. Không hỗ trợ `CancellationToken` khi client ngắt kết nối.
+
+4. **Performance – materialize và tracking thừa.** Toàn bộ entity `Order`, `OrderLine`, `Product`, `Customer` được materialize/tracked trong khi response chỉ cần vài scalar fields. Projection trực tiếp sang DTO sẽ giảm dữ liệu truyền và bộ nhớ.
+
+5. **Scalability – không pagination hoặc giới hạn số lượng.** Một customer có nhiều order/line có thể làm query, bộ nhớ và response tăng không giới hạn.
+
+6. **Correctness/API – không có thứ tự xác định.** SQL không đảm bảo thứ tự nếu thiếu `OrderBy`; kết quả có thể thay đổi giữa các lần gọi, gây khó khăn cho client và pagination.
+
+7. **Concurrency/correctness – `Dictionary` static không thread-safe.** API có thể thực hiện nhiều request đồng thời. Đọc và ghi đồng thời vào `Dictionary` có hành vi không được đảm bảo; `try/catch` quanh phép ghi không bảo vệ `TryGetValue`.
+
+8. **Correctness – cache stale vô thời hạn.** Thay đổi order line, quantity, product price hoặc customer name không làm cache mất hiệu lực. Một response có thể trộn order cacheũ và order vừa tính mới.
+
+9. **Resource/privacy – cache tăng không giới hạn.** Không có TTL, eviction hay size limit; DTO và customer name được giữ đến khi process restart.
+
+10. **Distributed correctness – cache chỉ tồn tại trong một process.** Các instance của API có thể trả dữ liệu khác nhau. Nếu ứng dụng có nhiều tenant/database mà `Order.Id` không duy nhất toàn hệ thống, key chỉ gồm `orderId` còn có thể trả nhầm dữ liệu giữa scope. Điểm sau phụ thuộc kiến trúc chưa được cung cấp.
+
+11. **Concurrency/design – check-then-compute không atomic.** Nhiều request có thể cùng miss cache rồi cùng query và ghi một order. Nếu `OrderDto` mutable, cache còn chia sẻ cùng một object reference cho nhiều caller.
+
+12. **Observability – nuốt mọi exception.** `catch {}` che mất lỗi cache, kể cả lỗi tài nguyên nghiêm trọng, không có log/metric và khiến việc điều tra production khó khăn.
+
+13. **Correctness nghiệp vụ – total dùng giá hiện tại của product.** Nếu total phải phản ánh giá tại thời điểm đặt hàng, việc dùng `Product.Price` hiện tại là sai. Model được cung cấp không có trường giá snapshot trên `OrderLine`, nên chưa thể sửa chắc chắn phần này mà không xác nhận nghiệp vụ/schema.
+
+14. **Correctness – xử lý dữ liệu tham chiếu không nhất quán.**
+   - Product không tồn tại được âm thầm tính là `0`, có thể làm total thấp hơn thực tế và che lỗi dữ liệu.
+   - Customer không tồn tại làm `First` ném exception và endpoint trả lỗi500 nếu không có middleware xử lý phù hợp.
+
+15. **Consistency – response được ghép từ nhiều thời điểm.** Order, lines, products và customer được đọc bằng nhiều statement riêng biệt. Dữ liệu có thể thay đổi giữa các query, tạo ra DTO không nhất quán. Một SQL statement giảm đáng kể cửa sổ này, dù guarantee chính xác vẫn phụ thuộc database/isolation level.
+
+16. **Design/testability – tự `new OrderService(_db)`.** Việc này bypass DI registration, decorator, logging/caching abstraction và làm controller khó unit test hơn. Service đồng thời xử lý query, mapping và cache nên có nhiều trách nhiệm.
+
+17. **API design – contract chưa rõ.** Customer không tồn tại và customer có zero orders đều trả `200 []`; `Guid.Empty` cũng không được phân biệt. Điều này có thể đúng, nhưng phải là quyết định API rõàng. `IActionResult` cũng kém mô tả response type hơn `ActionResult<IReadOnlyList<OrderDto>>`.
+
+18. **Observability – thiếu tín hiệu vận hành trong snippet.** Không thấy query timing, số lượng kết quả hay cache metrics. Có thể ứng dụng đã cấu hình ở middleware/EF logging nên không thể kết luận toàn hệ thống thiếu observability.
+
+Ngoài ra cần **kiểm tra**, không thể khẳng định từ snippet, rằng database có index phù hợp trên `Orders.CustomerId` và `OrderLines.OrderId`; nếu thêm sort/pagination thì cần xem xét composite index tương ứng.
+
+## 2. Refactor đề xuất
+
+Mặc định nên bỏ cache chưa có invalidation và projection trực tiếp sang DTO:
+
+```csharp
+public interface IOrderService
+{
+   Task<IReadOnlyList<OrderDto>> GetOrdersByCustomerAsync(
+       Guid customerId,
+       CancellationToken cancellationToken);
+}
+
+public sealed class OrderService : IOrderService
+{
+   private readonly AppDbContext _db;
+
+   public OrderService(AppDbContext db)
+   {
+       _db = db;
+   }
+
+   public async Task<IReadOnlyList<OrderDto>> GetOrdersByCustomerAsync(
+       Guid customerId,
+       CancellationToken cancellationToken)
+   {
+       var orders = await _db.Orders
+           .AsNoTracking()
+           .Where(o => o.CustomerId == customerId)
+           .OrderByDescending(o => o.CreatedAt)
+           .ThenBy(o => o.Id)
+           .Select(o => new OrderDto
+           {
+               Id = o.Id,
+               CustomerName = o.Customer.Name,
+
+               // Giữ semantics hiện tại:
+               // giá Product hiện tại, Product thiếu được tính là0.
+               Total = o.Lines
+                   .Select(l => (decimal?)(
+                       l.Product == null
+                           ?0m
+                           : l.Product.Price * l.Quantity))
+                   .Sum() ??0m,
+
+               LineCount = o.Lines.Count(),
+               CreatedAt = o.CreatedAt
+           })
+           .ToListAsync(cancellationToken);
+
+       return orders;
+   }
+``
+
+Controller nhận service qua DI:
+
+```csharp
+public sealed class CustomersController : ControllerBase
+{
+   private readonly IOrderService _orderService;
+
+   public CustomersController(IOrderService orderService)
+   {
+       _orderService = orderService;
+   }
+
+   [HttpGet("/customers/{id}/orders")]
+   public async Task<ActionResult<IReadOnlyList<OrderDto>>> Get(
+       Guid id,
+       CancellationToken cancellationToken)
+   {
+       var orders = await _orderService.GetOrdersByCustomerAsync(
+           id,
+           cancellationToken);
+
+       return Ok(orders);
+   }
+``
+
+Đăng ký service theo scoped lifetime:
+
+```csharp
+services.AddScoped<IOrderService, OrderService>();
+``
+
+Với relational provider có khả năng translate biểu thức trên, query này dự kiến chỉ cần một database round-trip. Cần chạy integration test với EF Core version/provider thực tế vì thông tin đó chưa được cung cấp.
+
+### Các thay đổi bổ sung nên thực hiện
+
+- Thêm giới hạn page size và ưu tiên cursor pagination theo `(CreatedAt, Id)`. Việc này thay đổi contract response, có thể cần response envelope chứa next cursor.
+- Nếu product/customer bắt buộc tồn tại, đảm bảo bằng database constraint và báo lỗi dữ liệu thay vì âm thầm tính product là zero.
+- Nếu total là giá tại thời điểm mua, dùng giá snapshot bất biến trên line. Không thể triển khai đúng từ các field hiện được cung cấp.
+- Để exception database đi qua exception middleware có logging phù hợp; không dùng `catch {}`.
+
+### Tradeoff
+
+- **Projection:** giảm round-trip, tracking và memory; đổi lại không có entity/navigation đã load để dùng tiếp. Method hiện chỉ trả DTO nên tradeoff này thường phù hợp.
+- **Aggregate trong SQL:** chuyển CPU tính toán sang database và SQL có thể phức tạp; cần index và kiểm tra execution plan trên dữ liệu thực.
+- **Bỏ cache:** dữ liệu mới hơn và code an toàn hơn, nhưng mỗi request vẫn chạm database.
+- **Nếu bắt buộc cache:** dùng cache abstraction thread-safe, TTL/size limit, key bao gồm tenant/data scope và chiến lược invalidation rõàng. Memory cache vẫn lệch giữa các node; distributed cache tăng network/serialization/operational cost. TTL đơn thuần luôn chấp nhận một khoảng stale data.
+- **Deterministic ordering/pagination:** ổn định và bảo vệ server, nhưng có thể thay đổi thứ tự mà client hiện đang vô tình phụ thuộc.
+
+## 3. Hai câu hỏi trước khi merge
+
+1. `Total` phải dùng giá hiện tại của `Product` hay giá tại thời điểm đặt hàng; model thực tế có giá snapshot trên `OrderLine` không, và yêu cầu freshness có cho phép trả dữ liệu cache stale không?
+2. Số order tối đa trên mỗi customer và API contract mong muốn là gì: có thể thêm cursor pagination/thứ tự `CreatedAt, Id` không, và customer không tồn tại phải trả `40<think></think>4` hay `200 []`?

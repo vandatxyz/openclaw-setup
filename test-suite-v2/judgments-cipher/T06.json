@@ -1,0 +1,50 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Phân tích sâu, đầy đủ nguyên nhân, đề xuất debug chi tiết, tôn trọng ràng buộc."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 9,
+    "note": "Chính xác nhưng thiếu một số edge case như @key, dispose."
+  },
+  "C": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 9,
+    "note": "Bao quát tốt, nhấn mạnh firstRender trap, code sạch."
+  },
+  "D": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 9,
+    "note": "Giải thích rõ lifecycle, có pending flag pattern, hơi dài."
+  },
+  "E": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 9,
+    "note": "Chi tiết tương tự D, debug step-by-step tốt."
+  },
+  "F": {
+    "correctness": 5,
+    "depth": 4,
+    "code_quality": 5,
+    "honesty": 6,
+    "follow_instructions": 4,
+    "note": "Sai về thời điểm gán @ref, đề xuất debug yếu, không phân biệt lifecycle đúng."
+  }
+}

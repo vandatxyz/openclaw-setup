@@ -1,0 +1,14 @@
+{
+  "task": "T10",
+  "alias": "G52",
+  "model": "cmc/zai-org/GLM-5.1",
+  "duration_s": 43.8,
+  "usage": {
+    "prompt_tokens": 2309,
+    "completion_tokens": 2649,
+    "total_tokens": 4958
+  },
+  "status": "ok",
+  "chars": 2273,
+  "timestamp": "2026-07-05T13:09:52.134414Z"
+}

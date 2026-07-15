@@ -1,0 +1,34 @@
+## Lỗi trong code
+
+Code đang **cộng dồn** hai mức giảm (nhân liên tiếp 0.9 rồi 0.85), trong khi rule 3 nói rõ: chỉ được dùng **mức giảm cao hơn**, không cộng dồn.
+
+## Kết quả
+
+- **Sai (theo code):** `1.000.000 * 0.9 * 0.85 = 765.000đ` → tức là giảm 23.5%.
+- **Đúng (theo rule):** chọn mức cao hơn giữa 10% và 15% → giảm 15% → `1.000.000 * 0.85 = 850.000đ`.
+
+## Công thức đúng
+
+```text
+discount = max(VIP_discount, coupon_discount)
+final   = price * (1 - discount)
+```
+
+Cụ thể trong tình huống này:
+
+```text
+final = price * (1 - max(0.10, 0.15))
+      = 1.000.000 * 0.85
+      = 850.000đ
+```
+
+Nếu viết tổng quát hơn cho cả trường hợp chỉ có 1 trong 2 điều kiện:
+
+```text
+discounts = []
+if user.isVIP:        discounts.append(0.10)
+if user.hasCoupon:    discounts.append(0.15)
+
+discount = max(discounts) if discounts else 0
+final    = price * (1 - discount)
+```

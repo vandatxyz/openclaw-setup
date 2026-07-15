@@ -1,0 +1,144 @@
+Dựa trên tên `discountPercent`, giả định `10` nghĩa là **giảm 10% giá**, không phải “chỉ trả 10% giá”.
+
+## Bug logic
+
+Đoạn này sai:
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+Với `discountPercent = 10`, dòng khuyến mãi giá `100` sẽ thành:
+
+```csharp
+100 * 10 / 100 = 10
+```
+
+Tức là khách chỉ trả `10`, tương đương giảm `90%`.
+
+Nếu yêu cầu là giảm `10%`, giá đúng phải là:
+
+```csharp
+100 * (100 - 10) / 100 = 90
+```
+
+## Bản sửa tối thiểu
+
+```csharp
+public decimal CalculateTotal(List<OrderLine> lines, decimal discountPercent)
+{
+    decimal total = 0;
+
+    foreach (var line in lines)
+    {
+        if (line.Quantity == 0) continue;
+
+        var price = line.UnitPrice * line.Quantity;
+
+        if (line.IsPromotion)
+            price = price * (100 - discountPercent) / 100;
+
+        total += price;
+    }
+
+    return Math.Round(total, 2);
+}
+```
+
+## Những điểm còn thiếu thông tin
+
+Cần làm rõ thêm các rule sau trước khi sửa sâu hơn:
+
+1. `discountPercent` có được phép nhỏ hơn `0` hoặc lớn hơn `100` không?
+   - Nếu không, nên validate và throw exception.
+
+2. `Quantity < 0` có hợp lệ không?
+   - Nếu là hàng trả lại/refund thì có thể hợp lệ.
+   - Nếu không, nên reject thay vì chỉ skip `Quantity == 0`.
+
+3. `lines == null` xử lý thế nào?
+   - Throw exception hay coi như tổng bằng `0`?
+
+4. Cách rounding tiền:
+   - `Math.Round(total, 2)` dùng rounding mặc định.
+   - Nếu nghiệp vụ cần làm tròn tài chính kiểu `AwayFromZero`, cần chỉ rõ.
+
+## Test case cần có
+
+### 1. Không có promotion
+
+```csharp
+lines = [
+    { Quantity = 2, UnitPrice = 100, IsPromotion = false }
+]
+discountPercent = 10
+Expected = 200
+```
+
+### 2. Có promotion, discount 10%
+
+```csharp
+lines = [
+    { Quantity = 2, UnitPrice = 100, IsPromotion = true }
+]
+discountPercent = 10
+Expected = 180
+```
+
+Code cũ sẽ trả `20`, sai.
+
+### 3. Discount 0%
+
+```csharp
+lines = [
+    { Quantity = 1, UnitPrice = 100, IsPromotion = true }
+]
+discountPercent = 0
+Expected = 100
+```
+
+### 4. Discount 100%
+
+```csharp
+lines = [
+    { Quantity = 1, UnitPrice = 100, IsPromotion = true }
+]
+discountPercent = 100
+Expected = 0
+```
+
+### 5. Mix promotion và non-promotion
+
+```csharp
+lines = [
+    { Quantity = 1, UnitPrice = 100, IsPromotion = false },
+    { Quantity = 2, UnitPrice = 50, IsPromotion = true }
+]
+discountPercent = 10
+Expected = 100 + 90 = 190
+```
+
+### 6. Quantity bằng 0 bị bỏ qua
+
+```csharp
+lines = [
+    { Quantity = 0, UnitPrice = 999, IsPromotion = true },
+    { Quantity = 1, UnitPrice = 100, IsPromotion = false }
+]
+discountPercent = 10
+Expected = 100
+```
+
+### 7. Rounding 2 chữ số
+
+Ví dụ:
+
+```csharp
+lines = [
+    { Quantity = 1, UnitPrice = 10.005m, IsPromotion = false }
+]
+Expected = tùy rule rounding nghiệp vụ
+```
+
+Cần xác định rõ muốn dùng rounding mặc định hay `MidpointRounding.AwayFromZero`.

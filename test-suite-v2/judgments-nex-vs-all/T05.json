@@ -1,0 +1,42 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Đầy đủ, code Python rõ, có biến thể gọn."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 6,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Ngắn gọn, đúng trọng tâm, ít edge case."
+  },
+  "C": {
+    "correctness": 10,
+    "depth": 7,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Trình bày rõ, có tính chênh lệch 85.000đ."
+  },
+  "D": {
+    "correctness": 10,
+    "depth": 6,
+    "code_quality": 9,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Tương tự C nhưng thiếu phần chênh lệch."
+  },
+  "E": {
+    "correctness": 10,
+    "depth": 6,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 10,
+    "note": "Gọn, đủý, công thức Math.max chuẩn."
+  }
+}

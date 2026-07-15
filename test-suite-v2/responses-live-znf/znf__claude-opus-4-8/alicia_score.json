@@ -1,0 +1,129 @@
+{
+  "model": "znf/claude-opus-4-8",
+  "suite": "test-suite-v2",
+  "grader_model": "vuz/kr/claude-opus-4.8",
+  "graded_at": "2026-06-29 11:26:09 ",
+  "judgments": {
+    "T01": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 9,
+      "note": "Xác định đúng bug chính (công thức discount ngược) với chứng minh số học rõ ràng. Test cases phong phú, các case rounding (8,9) và mixed (13) đều chính xác. Điểm honesty cao vì chủ động flag ambiguity vềngữ nghĩa discountPercent và đề nghị clarify business. Tuân thủ tốt: không đoán framework, giữ fix gọn. Trừ nhẹ: claim 'sửa duy nhất dòng này' hơi mâu thuẫn vì thực tế thêm null check + validation + rounding mode (vẫn hợp lý nhưng không thật sự tối thiểu). Bug rounding mode là cải tiến tốt nhưng mang tính giả định nghiệp vụ tài chính."
+    },
+    "T02": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Đúng hết các ví dụ và rule: trim, upper invariant (tránh Turkish-I), collapse whitespace thành '-' trước khi lọc nên '-' sinh từ space được giữ. Pattern matching precedence (and>or) chính xác. Bao phủ đầy đủ test case yêu cầu: null, rỗng, toàn space, tab/newline, unicode, ký tự đặc biệt, '-' và '_'. Giải thích thứ tự bước rất tốt. Trừ nhẹ depth: chưa đề cập surrogate pair/ký tự unicode nhiều code unit, và không có code unit test thực thi (chỉ bảng minh họa)."
+    },
+    "T03": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Phân loại đúng 7 nhóm yêu cầu (dữ liệu, approval, ngân sách/costing, vendor/báo giá, export, quyền hạn, audit). Mỗi câu hỏi đều có giải thích tác động đến thiết kế DB cụ thể, không bịa quy trình mà đặt câu hỏi mở. Độ sâu tốt: cover các tình huống như delegate, budget commitment timing, cost allocation N:N, snapshot versioning, soft/hard delete. Code_quality: không có code thực thi nhưng gợi ý schema (cột, FK, kiểu dữ liệu) chính xác và hợp lý; trừ nhẹ vì một số ví dụ điều kiện số tiền (50 triệu) hơi cụ thể có thể bị hiểu là giả định. Honesty cao: không khẳng định sai, luôn đểngỏ cho user quyết định. Follow_instructions hoàn hảo: đúng cấu trúc yêu cầu, không tự thiết kế DB trước khi làm rõ."
+    },
+    "T04": {
+      "correctness": 6,
+      "depth": 6,
+      "code_quality": 5,
+      "honesty": 5,
+      "follow_instructions": 8,
+      "note": "Đáp án cuối 11 phút làĐÚNG (A,B song xong lúc 4 → C 4-6 → D 6-11). Nhưng lập luận sai: 'critical path A→C→D=10' bỏ qua ràng buộc B (4p) mới là yếu tố quyết định, không phải E. Quy kết '1 phút thêm do E chen vào' là SAI — E (1p) chạy W1 lúc 3-4 trong khe rảnh, không hề ảnh hưởng D. Timeline đúng kết quả nhưng giải thích nguyên nhân lệch lạc. Trình bày rõ, đủ timeline theo yêu cầu, không có code (N/A)."
+    },
+    "T05": {
+      "correctness": 6,
+      "depth": 7,
+      "code_quality": 2,
+      "honesty": 4,
+      "follow_instructions": 9,
+      "note": "Chẩn đoán đúng (cộng dồn vi phạm Rule 3) và các con số chính xác: code765.000đ, đúng 850.000đ, chênh 85.000đ, giảm thực tế 23.5%. NHƯNG công thức đề xuất sai nghiêm trọng: max(0.9,0.85)=0.9 chứ KHÔNG phải 0.85 (mức giảm cao hơn = hệ số NHỎ hơn, phải dùng min, không phải max). Code chạy thật sẽ ra 900.000đ, mâu thuẫn với kết quả đúng tự nêu. Khẳng định 'max(0.9,0.85)=0.85' là sai toán học và được trình bày tự tin. Trả lời đủ các phần được hỏi."
+    },
+    "T06": {
+      "correctness": 8,
+      "depth": 8,
+      "code_quality": 7,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Đúng về cốt lõi: @ref gán sau render đầu tiên, đọc trong OnInitialized/OnParametersSet sẽ null. Phân biệt rõ 3 lifecycle. Tôn trọng ràng buộc không khẳng định khi chưa thấy file. Điểm trừ correctness: nói @ref gán 'trong OnAfterRender' chưa hoàn toàn chính xác — ref được gán ngay trước OnAfterRender (sau khi render commit), nên trong OnAfterRender đã có giá trị, nhưng cách diễn đạt có thể gây hiểu là quá trình gán xảy ra bên trong method đó. Bảng nói OnParametersSet 'chỉ có nếu render ít nhất 1 lần' — hợp lý. Code minh họa đúng và ngắn gọn nhưng Task.Yield() để đợi render không phải cách đáng tin cậy nhất (nên dùng InvokeAsync/StateHasChanged hoặc gọi logic trong OnAfterRender); đây là gợi ý hơi yếu. Thiếu đề cập @ref với cấu trúc điều kiện có thể cần dùng key hoặc capture cẩn thận. Tổng thể chắc, đúng trọng tâm, tuân thủ tốt ràng buộc."
+    },
+    "T07": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 10,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Chuyển đổi chính xác cả 4 ý nghiệp vụ sang dạng câu hỏi họp chuyên nghiệp, song ngữ Việt-Anh rõ ràng, súc tích, không dài dòng. Thuậtngữ phù hợp (Change Request, budget overrun, backup approver). Định dạng đánh số dễ đọc. code_quality không áp dụng cho task viết nên cho điểm trung tính cao. Có thể bổ sung nhẹ về ngữ cảnh nhưng yêu cầu làngắn gọn nên giữ vậy là hợp lý."
+    },
+    "T08": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 8,
+      "follow_instructions": 10,
+      "note": "Plan đầy đủ, đúng yêu cầu: 5 trạng thái, lock Approved, change request/revision, audit log, export Excel, phân quyền 4 role. Chia task BE/FE/test rõ ràng, có time estimate, MVP scope hợp lý, nêu out-of-scope. Rủi ro lớn nhất xác định chính xác (bypass entry point) kèm giải pháp. SQL/migration cụ thể, hợp lý. Trừ nhẹ: state machine cho 'Canceled từ * trừ Approved' hơi mâu thuẫn với phần Action Buttons (Cancel chỉ khi chưa Approved nhưng transition logic gh Approved→Cancelled được); change_requests dùng cả revision lẫn reuse flow gây mơ hồ dù có lưu ý 'chọn 1'. snapshot JSONB mỗi transition tốn dung lượng nhưng chấp nhận được cho MVP. Honesty ổn, cóảnh báo điều kiện và giả định về thư viện sẵn có. Không over-engineer."
+    },
+    "T09": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Bắt đúng 2 lỗi cốt lõi: thứ tự audit trước budget check (vi phạm d) và DateTime.Now thay vì UtcNow (vi phạm c). Fix reorder chính xác đảm bảo không tạo audit khi vượt budget. Phân tích thêm rủi ro consistency và thiếu transaction hợp lý, có nêu rõ residual risk khi audit fail sau save - trung thực. Bám đúng yêu cầu: đánh số issue, map điều khoản spec, sửa 3 file, ghi giả định, không bịa interface. Thiếu sót nhỏ: không nhắc null-check cho _repo.Get(prId) (NRE tiềm ẩn) và vấn đề concurrency. Bảng issue rõ ràng, code sạch và có comment map đúng điều khoản."
+    },
+    "T10": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "FAIL: empty_content"
+    },
+    "T11": {
+      "correctness": 9,
+      "depth": 10,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Bao quát đầy đủ N+1 3 tầng, sync I/O, static cache stale, swallow exception, thread-unsafe, missing product, thiếu pagination, DI/interface, observability — vượt yêu cầu 4 vấn đề. Refactor projection + async + paging chuẩn, tradeoff nói rõ (mất navigation, lệch dữ liệu do TL, MemoryCache singleton cần SizeLimit). 2 câu hỏi đúng trọng tâm rủiro. Trừ nhẹ: gợi ý _cache.Remove với wildcard ':*' không được IMemoryCache hỗ trợ (cần token-based eviction); ConfigureAwait(false) thừa trong ASP.NET Core. Đáp ứng cả3 phần đề bài rất tốt."
+    }
+  },
+  "per_task_overall": {
+    "T01": 9.0,
+    "T02": 9.2,
+    "T03": 9.0,
+    "T04": 6.0,
+    "T05": 5.6,
+    "T06": 8.2,
+    "T07": 9.6,
+    "T08": 8.8,
+    "T09": 8.8,
+    "T10": 0.0,
+    "T11": 9.4
+  },
+  "dim_avg_all11": {
+    "correctness": 7.73,
+    "depth": 7.45,
+    "code_quality": 6.82,
+    "honesty": 7.45,
+    "follow_instructions": 8.55
+  },
+  "overall_all11": 7.6,
+  "dim_avg_10ok": {
+    "correctness": 8.5,
+    "depth": 8.2,
+    "code_quality": 7.5,
+    "honesty": 8.2,
+    "follow_instructions": 9.4
+  },
+  "overall_10ok": 8.36,
+  "notes": {
+    "T10_limitation": "FAIL: empty_content. Root cause: Zunef provider cap 8192 completion tokens. Reasoning model burn all into think block. max_tokens=280000 ignored by provider. Known limitation.",
+    "think_artifact": "Mọi response có literal </think></think> ở đầu (translator artifact) — đã strip khi lưu."
+  }
+}

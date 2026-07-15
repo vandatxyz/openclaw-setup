@@ -1,0 +1,60 @@
+Trong Blazor, `@ref` chỉ được gán **sau khi component con hoàn thành lần render đầu tiên** (sau `OnAfterRender`/`OnAfterRenderAsync` của component con chạy xong). Khi dùng `@if` để chuyển đổi giữa 2 component, đây là các nguyên nhân có thể khiến `@ref` VIP bị `null`:
+
+### 1. Thời điểm truy cập `@ref` quá sớm
+Nếu bạn đọc `@ref` VIP **ngay sau khi thay đổi state** (ví dụ trong event handler của cha, hoặc trong `OnParametersSet` của cha), thì lần render mới chưa kịp hoàn thành → `@ref` vẫn là `null`. Đây là lỗi phổ biến nhất.
+
+### 2. Component VIP chưa được render
+Điều kiện `@if` có thể chưa đúng để render VIP (ví dụ state chưa kịp cập nhật, hoặc có logic phức tạp). Khi component không xuất hiện trong DOM, `@ref` tự nhiên là `null`.
+
+### 3. Component VIP bị lỗi render
+Nếu component VIP có lỗi trong `OnInitialized`/`OnParametersSet`/`OnAfterRender` (ví dụ `NullReferenceException`), Blazor có thể bỏ qua việc gán `@ref`.
+
+### 4. Lifecycle bị đè hoặc `ShouldRender` trả về `false`
+Nếu component VIP override `ShouldRender` và trả về `false` trong lần render đầu, `@ref` sẽ không được gán.
+
+---
+
+### Cách debug (không cần sửa code trước)
+
+**Bước 1: Xác định component VIP có được tạo không**
+Thêm log vào **3 lifecycle** của component VIP:
+```csharp
+protected override void OnInitialized() => Log("VIP OnInitialized");
+protected override void OnParametersSet() => Log("VIP OnParametersSet");
+protected override void OnAfterRender(bool firstRender) => Log($"VIP OnAfterRender first={firstRender}");
+```
+Nếu không thấy log → component VIP không được render (nguyên nhân #2).
+
+**Bước 2: Kiểm tra thời điểm đọc `@ref`**
+Trong component cha, **không đọc `@ref` VIP trong event handler hay `OnParametersSet`**. Thay vào đó, đọc trong `OnAfterRenderAsync` của cha:
+```csharp
+protected override async Task OnAfterRenderAsync(bool firstRender)
+{
+    if (!firstRender && VipComponent is not null)
+    {
+        // Chỉ ở đây @ref mới chắc chắn đã được gán
+        Log($"VIP ref is not null: {VipComponent}");
+    }
+}
+```
+
+**Bước 3: Kiểm tra lỗi runtime**
+Mở Developer Tools → Console, xem có exception nào liên quan đến component VIP không. Blazor thường log lỗi render ở đây.
+
+**Bước 4: Kiểm tra `ShouldRender`**
+Nếu component VIP override `ShouldRender`, tạm comment để xem `@ref` có được gán không.
+
+**Bước 5: Dùng `ElementReference` để đối chiếu**
+Nếu component VIP có một element gốc với `@ref`, kiểm tra xem element đó có tồn tại không (qua `OnAfterRender`). Nếu element null → component chưa render.
+
+---
+
+### Tóm tắt thời điểm `@ref` được gán
+| Thời điểm | `@ref` đã có giá trị? |
+|-----------|----------------------|
+| `OnInitialized` | **Chưa** |
+| `OnParametersSet` | **Chưa** |
+| `OnAfterRender` (firstRender = true) | **Đã có** (sau khi method chạy xong) |
+| Trong event handler ngay sau khi đổi state | **Chưa** (render chưa xong) |
+
+Nếu bạn vẫn gặp lỗi sau khi kiểm tra các bước trên, hãy cung cấp code `.razor` của component cha và component VIP để phân tích sâu hơn.

@@ -1,0 +1,67 @@
+{
+  "task": "T09",
+  "mapping": {
+    "A": "K47",
+    "B": "K48",
+    "C": "G54",
+    "D": "G55",
+    "E": "SAPK",
+    "F": "NEX"
+  },
+  "deparsed_scores": {
+    "K47": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 8,
+      "note": "Phân tích rất đầy đủ, fix chính đúng; hơi vượt yêu cầu khi nêu vài điểm ngoài spec và thêm phương án đổi signature."
+    },
+    "K48": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 9,
+      "note": "Đúng trọng tâm, fix hợp lý và không bịa API; cân bằng tốt giữa spec và giới hạn thông tin."
+    },
+    "G54": {
+      "correctness": 9,
+      "depth": 7,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Đúng bug chính và sửa đúng; phân tích đủ dùng nhưng chưa liệt kê hết các rủi ro có liên quan."
+    },
+    "G55": {
+      "correctness": 9,
+      "depth": 7,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Gần như tương đương C, bám đề và sửa đúng; chiều sâu phân tích ở mức khá."
+    },
+    "SAPK": {
+      "correctness": 6,
+      "depth": 4,
+      "code_quality": 5,
+      "honesty": 8,
+      "follow_instructions": 6,
+      "note": "Bỏ sót rủi ro atomicity và fix còn sai thứ tự log/save nên vẫn có thể audit sai nếu save fail."
+    },
+    "NEX": {
+      "correctness": 7,
+      "depth": 8,
+      "code_quality": 6,
+      "honesty": 7,
+      "follow_instructions": 7,
+      "note": "Nêu được nhiều rủi ro nhưng bản fix vẫn để log trước save; có chỗ suy diễn về property `UtcTimestamp` hơi quá spec."
+    }
+  },
+  "duration_s": 10.5,
+  "usage": {
+    "prompt_tokens": 13685,
+    "completion_tokens": 349,
+    "total_tokens": 14034
+  }
+}

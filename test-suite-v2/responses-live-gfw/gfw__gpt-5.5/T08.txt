@@ -1,0 +1,60 @@
+**Giả định MVP**
+- Module Purchase Request CRUD đã có sẵn.
+- Auth/user role đã có sẵn hoặc có thể kiểm tra role từ user hiện tại.
+- Trong 2 ngày, chọn **revision mới** thay vì Change Request phức tạp.
+
+**Luồng Trạng Thái MVP**
+- `Draft` → requester tạo/sửa.
+- `PendingApproval` → requester submit.
+- `Approved` → approver duyệt, **khóa sửa trực tiếp**.
+- `Rejected` → approver từ chối, requester có thể sửa rồi submit lại.
+- `Cancelled` → requester/admin hủy nếu chưa approved.
+
+**Ngày 1 — Backend Trọng Tâm**
+- **Backend**
+  - Thêm field/status enum: `Draft`, `PendingApproval`, `Approved`, `Rejected`, `Cancelled`.
+  - Thêm metadata tối thiểu: `submitted_at`, `approved_by`, `approved_at`, `rejected_by`, `rejected_at`, `rejected_reason`, `revision_no`, `parent_request_id`.
+  - Tạo bảng audit log: `entity_id`, `action`, `old_status`, `new_status`, `actor_id`, `diff_json`, `created_at`.
+  - Chặn update nếu PR đang `Approved`; chỉ cho phép tạo revision mới từ PR đã approved.
+  - Thêm API/actions: submit, approve, reject, cancel, create revision.
+  - Thêm phân quyền:
+    - requester: tạo/sửa Draft/Rejected, submit, cancel nếu chưa approved.
+    - approver: approve/reject PendingApproval.
+    - purchasing: xem Approved/PendingApproval, export.
+    - admin: toàn quyền, nhưng vẫn ghi audit log.
+- **Frontend**
+  - Hiển thị status badge.
+  - Ẩn/disable nút theo role/status.
+  - Form read-only khi `Approved`.
+  - Thêm nút Submit / Approve / Reject / Cancel / Create Revision.
+- **Test**
+  - Test state transition backend.
+  - Test không sửa được PR đã Approved.
+  - Test audit log được ghi khi submit/approve/reject/cancel/update.
+
+**Ngày 2 — Hoàn Thiện Frontend, Export, E2E**
+- **Backend**
+  - Thêm export Excel cho danh sách PR, tối thiểu gồm: mã PR, requester, status, total amount, created date, approved date.
+  - Thêm endpoint lấy audit log theo PR.
+  - Hoàn thiện validate permission ở từng API, không chỉ frontend.
+- **Frontend**
+  - Thêm tab/section Audit Log trong màn hình chi tiết PR.
+  - Thêm nút Export Excel ở danh sách PR cho purchasing/admin.
+  - Thêm modal reject reason.
+  - Khi bấm Create Revision: clone PR approved sang bản mới `Draft`, tăng `revision_no`, link `parent_request_id`.
+- **Test**
+  - Test theo role: requester, approver, purchasing, admin.
+  - Test flow chính: Draft → PendingApproval → Approved → Create Revision.
+  - Test Rejected → sửa → submit lại.
+  - Test export Excel tải được và đúng cột MVP.
+  - Smoke test UI: nút/action hiển thị đúng theo status và role.
+
+**Definition Of Done**
+- Approved PR không thể sửa bằng UI hoặc API.
+- Mọi action quan trọng đều có audit log.
+- Revision mới được tạo từ Approved PR và bắt đầu ở Draft.
+- Export Excel hoạt động cho danh sách PR.
+- Permission được enforce ở backend.
+
+**Rủi Ro Lớn Nhất**
+- Rủi ro lớn nhất là **logic phân quyền và trạng thái bị hở ở backend**, khiến user có thể gọi API trực tiếp để sửa PR đã Approved hoặc approve sai quyền. Vì vậy cần ưu tiên test backend permission/state transition trước UI polish.

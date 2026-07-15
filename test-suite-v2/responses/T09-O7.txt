@@ -1,0 +1,76 @@
+## 1. Các vấn đề phát hiện
+
+1. **Sai thứ tự kiểm tra budget vs ghi audit (vi phạm điều (d))**  
+   Trong `Submit`, code gán `pr.Status = Submitted` và gọi `_audit.Log(...)` **trước khi** `EnsureWithinBudget` chạy. Nếu budget vượt, `BudgetExceededException` được ném ra **sau khi** audit entry "Draft->Submitted" đã được ghi. Spec (d) yêu cầu: nếu vượt budget thì KHÔNG được tạo audit entry "Submitted".
+
+2. **State của entity bị mutate dù transaction logic thất bại (vi phạm gián tiếp (b), (d))**  
+   `pr.Status` đã bị đổi sang `Submitted` trên object in-memory trước khi validate budget. Dù `_repo.Save(pr)` không được gọi khi exception, nếu repo trả về reference được cache/shared (ví dụ EF tracking, singleton cache), trạng thái "bẩn" này có thể bị quan sát hoặc bị flush ngoài ý muốn. Rủi ro tuỳ thuộc vào implementation của `IPrRepo` (xem giả định).
+
+3. **Audit dùng `DateTime.Now` thay vì UTC (vi phạm (c))**  
+   Spec (c) yêu cầu `UtcTimestamp`. `AuditLogger.Log` đang gán `At = DateTime.Now` (local time). Phải là `DateTime.UtcNow`.
+
+4. **Không có guard khi `_repo.Get(prId)` trả về null**  
+   `pr.Status` sẽ ném `NullReferenceException` thay vì lỗi miền có nghĩa. Không phải vi phạm spec trực tiếp nhưng là rủi ro robustness.
+
+5. **`_repo.Save(pr)` chạy sau audit log, không có transaction bao quanh**  
+   Nếu `Save` fail, audit entry "Draft->Submitted" vẫn tồn tại trong khi PR thực tế chưa được persist ở trạng thái Submitted → audit log nói dối. Spec (c) yêu cầu audit ghi "mọi thay đổi status" — ngụ ý audit phải khớp với thay đổi thực sự được commit. Đây là vấn đề atomicity.
+
+6. **Field naming trong `AuditEntry` không chứa "UtcTimestamp" rõ ràng**  
+   Field `At` mơ hồ về timezone. Không phải lỗi chức năng nếu giá trị là UTC, nhưng làm vi phạm tinh thần (c) khó phát hiện. (Lưu ý: tôi không tự đổi tên field vì `AuditEntry` không nằm trong code được cung cấp đầy đủ — xem giả định.)
+
+7. **`Change` là string tự do `"Draft->Submitted"`**  
+   Không phải bug theo spec (spec chỉ nói "ghi lại mọi thay đổi status"), nhưng dễ vỡ khi parse về sau. Đây là nhận xét, không phải vi phạm.
+
+## 2. Bản fix
+
+### File 1: `PurchaseRequestService.cs`
+
+```csharp
+public void Submit(Guid prId, Guid userId) {
+    var pr = _repo.Get(prId);
+    if (pr == null)
+        throw new InvalidOperationException($"PR {prId} not found");
+    if (pr.Status != PrStatus.Draft)
+        throw new InvalidOperationException("Only Draft can be submitted");
+
+    // (d) Validate budget TRƯỚC khi mutate state hoặc ghi audit.
+    // Nếu vượt budget, BudgetExceededException ném ra ở đây và
+    // không có audit entry "Submitted" nào được tạo.
+    _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);
+
+    var oldStatus = pr.Status;
+    pr.Status = PrStatus.Submitted;
+
+    // (b) + (c): persist trước, audit sau, để audit chỉ phản ánh
+    // thay đổi đã commit thành công. Nếu Save ném exception,
+    // không có audit entry sai lệch.
+    _repo.Save(pr);
+    _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");
+}
+```
+
+### File 2: `BudgetValidator.cs`
+
+Không thay đổi — logic đã đúng spec (a). Giữ nguyên.
+
+### File 3: `AuditLogger.cs`
+
+```csharp
+public void Log(Guid entityId, Guid userId, string change) {
+    _ar.Insert(new AuditEntry {
+        Id = Guid.NewGuid(),
+        EntityId = entityId,
+        UserId = userId,
+        Change = change,
+        At = DateTime.UtcNow   // (c) UtcTimestamp, không dùng DateTime.Now
+    });
+}
+```
+
+## 3. Giả định
+
+- **`AuditEntry` schema**: tôi giả định field `At` là kiểu `DateTime` và mục đích là lưu UTC timestamp. Nếu schema thực tế có field tên `UtcTimestamp` hoặc kiểu `DateTimeOffset`, cần map lại — tôi không thấy định nghĩa class `AuditEntry` trong code được cung cấp.
+- **`IPrRepo.Get` semantics**: tôi giả định trả về `null` khi không tìm thấy. Nếu nó tự throw, guard null ở mục (4) là dư thừa nhưng vô hại.
+- **`IPrRepo.Save` semantics**: tôi giả định `Save` là synchronous và ném exception khi thất bại. Nếu là async hoặc fire-and-forget, atomicity (vấn đề 5) cần giải pháp khác (unit-of-work / transaction).
+- **Thứ tự "persist rồi audit"**: đây là lựa chọn đánh đổi. Nếu `_audit.Log` fail sau khi `Save` thành công, ta mất audit entry cho một thay đổi đã xảy ra — vi phạm (c) ở chiều ngược lại. Giải pháp đúng nhất là gói cả hai trong một transaction (outbox pattern hoặc DB transaction chung). Vì spec không cung cấp interface transaction và yêu cầu không bịa API, tôi chọn thứ tự "Save trước, Log sau" để bảo toàn ưu tiên của (d): không có audit entry "Submitted" nào tồn tại khi việc submit chưa thực sự xảy ra. Cần xác nhận với stakeholder nếu họ muốn ưu tiên ngược lại.
+- **`PrStatus`, `BudgetExceededException`, `IPrRepo`, `IBudgetRepo`, `IAuditRepo`**: giả định đã tồn tại như được tham chiếu, không tạo mới.

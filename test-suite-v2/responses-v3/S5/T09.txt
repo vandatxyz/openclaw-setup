@@ -1,0 +1,226 @@
+Ta làm theo kiểu **Fermi estimation**: chia bài toán thành vài lượng dễ ước tính, nhân/chia dần để ra kết quả.
+
+## Mục tiêu
+Ước tính số **người Việt Nam dùng smartphone ít nhất 1 lần mỗi ngày** vào năm **2025**.
+
+---
+
+## 1) Khung tính
+
+Ta có thể viết gần đúng:
+
+**Số người dùng smartphone hằng ngày**  
+= **Dân số Việt Nam**  
+× **tỷ lệ có smartphone**  
+× **tỷ lệ trong số người có smartphone thực sự dùng mỗi ngày**
+
+Vì trẻ nhỏ và người rất cao tuổi có tỷ lệ thấp hơn nhiều, ta nên tách theo nhóm tuổi để ước tính hợp lý hơn.
+
+---
+
+## 2) Giả định chính
+
+### 2.1 Dân số Việt Nam năm 2025
+Không tra cứu, ta lấy tròn:
+
+- **Dân số ≈ 101 triệu người**
+
+Khoảng hợp lý: 100–102 triệu, nhưng sai số này không lớn so với các giả định khác.
+
+---
+
+## 3) Chia nhóm tuổi
+
+Ta chia thành 4 nhóm:
+
+1. **0–9 tuổi**
+2. **10–17 tuổi**
+3. **18–64 tuổi**
+4. **65+ tuổi**
+
+Một cơ cấu dân số hợp lý kiểu Fermi:
+
+- 0–9: **12%**
+- 10–17: **11%**
+- 18–64: **64%**
+- 65+: **13%**
+
+Tổng = 100%.
+
+Suy ra số người từng nhóm:
+
+- 0–9: 101 × 12% ≈ **12.1 triệu**
+- 10–17: 101 × 11% ≈ **11.1 triệu**
+- 18–64: 101 × 64% ≈ **64.6 triệu**
+- 65+: 101 × 13% ≈ **13.1 triệu**
+
+---
+
+## 4) Ước lượng tỷ lệ dùng smartphone hằng ngày theo nhóm
+
+Ta cần trực tiếp tỷ lệ **dùng smartphone ít nhất 1 lần mỗi ngày**, không chỉ là “có smartphone”.
+
+### Nhóm 0–9 tuổi
+- Nhiều em nhỏ chưa có smartphone riêng.
+- Một số có dùng điện thoại của bố mẹ, nhưng không phải ai cũng dùng hằng ngày.
+- Ước lượng hợp lý: **15%** dùng smartphone mỗi ngày.
+
+Số người:
+- 12.1 × 15% ≈ **1.8 triệu**
+
+### Nhóm 10–17 tuổi
+- Học sinh cấp 2/cấp 3 hiện nay dùng smartphone khá phổ biến.
+- Không phải 100% vì còn phụ thuộc gia đình, vùng nông thôn, kiểm soát thời gian dùng.
+- Ước lượng: **80%** dùng hằng ngày.
+
+Số người:
+- 11.1 × 80% ≈ **8.9 triệu**
+
+### Nhóm 18–64 tuổi
+- Đây là nhóm chính của lực lượng lao động và người trưởng thành.
+- Smartphone gần như là thiết bị mặc định cho liên lạc, ngân hàng, mạng xã hội, công việc.
+- Tuy nhiên vẫn có một phần nhỏ dùng điện thoại phổ thông hoặc ít dùng công nghệ.
+- Ước lượng: **88%** dùng hằng ngày.
+
+Số người:
+- 64.6 × 88% ≈ **56.8 triệu**
+
+### Nhóm 65+ tuổi
+- Tỷ lệ dùng smartphone đã tăng mạnh, nhưng vẫn thấp hơn nhóm trẻ hơn.
+- Ước lượng: **45%** dùng hằng ngày.
+
+Số người:
+- 13.1 × 45% ≈ **5.9 triệu**
+
+---
+
+## 5) Cộng lại
+
+Tổng số người dùng smartphone ít nhất 1 lần mỗi ngày:
+
+- 0–9: **1.8**
+- 10–17: **8.9**
+- 18–64: **56.8**
+- 65+: **5.9**
+
+Tổng ≈ **73.4 triệu người**
+
+### Kết quả hợp lý nhất
+**Khoảng 73 triệu người**
+
+---
+
+## 6) Khoảng thấp nhất — hợp lý nhất — cao nhất
+
+Để có khoảng tin cậy Fermi, ta thay đổi các giả định theo hướng bảo thủ/lạc quan.
+
+---
+
+### A. Kịch bản thấp
+Giả định thận trọng hơn:
+
+- Dân số: **100 triệu**
+- 0–9 chiếm 12%, dùng hằng ngày **8%**
+- 10–17 chiếm 11%, dùng hằng ngày **65%**
+- 18–64 chiếm 64%, dùng hằng ngày **82%**
+- 65+ chiếm 13%, dùng hằng ngày **30%**
+
+Tính:
+- 0–9: 12 × 8% = **1.0 triệu**
+- 10–17: 11 × 65% = **7.2 triệu**
+- 18–64: 64 × 82% = **52.5 triệu**
+- 65+: 13 × 30% = **3.9 triệu**
+
+Tổng ≈ **64.6 triệu**
+
+=> **Thấp nhất hợp lý: khoảng 65 triệu người**
+
+---
+
+### B. Kịch bản hợp lý nhất
+Như phần trên:
+
+=> **Khoảng 73 triệu người**
+
+---
+
+### C. Kịch bản cao
+Giả định lạc quan hơn:
+
+- Dân số: **102 triệu**
+- 0–9 dùng hằng ngày **22%**
+- 10–17 dùng hằng ngày **90%**
+- 18–64 dùng hằng ngày **93%**
+- 65+ dùng hằng ngày **60%**
+
+Dùng cùng cơ cấu tuổi gần đúng:
+- 0–9: 102 × 12% × 22% ≈ **2.7 triệu**
+- 10–17: 102 × 11% × 90% ≈ **10.1 triệu**
+- 18–64: 102 × 64% × 93% ≈ **60.7 triệu**
+- 65+: 102 × 13% × 60% ≈ **8.0 triệu**
+
+Tổng ≈ **81.5 triệu**
+
+=> **Cao nhất hợp lý: khoảng 82 triệu người**
+
+---
+
+# Kết luận cuối cùng
+
+Ước tính Fermi cho số người Việt Nam **dùng smartphone ít nhất 1 lần mỗi ngày vào năm 2025** là:
+
+## **65 triệu — 73 triệu — 82 triệu người**
+- **Thấp:** ~65 triệu
+- **Hợp lý nhất:** ~73 triệu
+- **Cao:** ~82 triệu
+
+Nếu cần gói gọn thành một con số duy nhất, tôi sẽ chọn:
+
+## **khoảng 70–75 triệu người, trung tâm là ~73 triệu**
+
+---
+
+## 7) Yếu tố làm kết quả không chắc chắn
+
+Các nguồn bất định lớn nhất là:
+
+### 1. Định nghĩa “dùng smartphone”
+- Có tính người dùng điện thoại của người thân không?
+- Có tính người chỉ mở 1 lần/ngày rất ngắn không?
+- Có tính người có smartphone nhưng hôm đó không dùng?
+
+Chỉ cần đổi định nghĩa là kết quả có thể lệch vài triệu.
+
+### 2. Nhóm trẻ em
+- Trẻ nhỏ ngày càng tiếp xúc smartphone sớm.
+- Nhưng “dùng hằng ngày” phụ thuộc mạnh vào cách nuôi dạy, trường học, thu nhập gia đình.
+
+### 3. Nhóm 65+
+- Đây là nhóm sai số lớn.
+- Tỷ lệ dùng smartphone ở người cao tuổi thay đổi mạnh theo thành thị/nông thôn, sức khỏe, nhu cầu liên lạc.
+
+### 4. Sự khác nhau giữa “sở hữu smartphone” và “dùng hằng ngày”
+- Nhiều người có smartphone nhưng không dùng thường xuyên.
+- Ngược lại, có người không sở hữu riêng nhưng vẫn dùng máy của người khác mỗi ngày.
+
+### 5. Chênh lệch vùng miền và thu nhập
+- Thành thị thường cao hơn nông thôn.
+- Hộ thu nhập thấp hoặc lao động lớn tuổi có thể vẫn dùng feature phone.
+
+---
+
+## 8) Sanity check nhanh
+
+Kiểm tra xem kết quả có “nghe hợp lý” không:
+
+- Nếu dân số khoảng 101 triệu,
+- mà khoảng 73 triệu dùng smartphone hằng ngày,
+- tức là khoảng **72% toàn dân số**.
+
+Con số này nghe khá hợp lý cho năm 2025 vì:
+- gần như đa số người trưởng thành dùng smartphone,
+- thiếu chủ yếu nằm ở trẻ nhỏ và một phần người cao tuổi.
+
+Nên kết quả **~73 triệu** là nhất quán với trực giác thị trường.
+
+Nếu muốn, tôi cũng có thể đưa ra **một cách ước lượng thứ hai độc lập** (ví dụ đi từ số hộ gia đình, số người trưởng thành mỗi hộ, và tỷ lệ sở hữu smartphone) để đối chiếu chéo kết quả.

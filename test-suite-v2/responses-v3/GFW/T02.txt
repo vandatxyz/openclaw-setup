@@ -1,0 +1,231 @@
+Dưới đây là lời giải Python cho bài toán: tìm độ dài chuỗi con ngoặc đơn cân bằng dài nhất.
+
+Ta cần tìm **substring liên tiếp** dài nhất sao cho chuỗi đó là chuỗi ngoặc hợp lệ.
+
+Ví dụ:
+
+```python
+"(()"    -> 2     # "()"
+")()())" -> 4     # "()()"
+""       -> 0
+```
+
+---
+
+## Cách 1: Dùng stack
+
+### Ý tưởng
+
+Ta duyệt chuỗi từ trái sang phải.
+
+- Stack lưu chỉ số của các dấu `'('` chưa được ghép cặp.
+- Ban đầu đưa `-1` vào stack để làm mốc tính độ dài.
+- Nếu gặp `'('`, đưa chỉ số vào stack.
+- Nếu gặp `')'`, pop stack:
+  - Nếu stack rỗng sau khi pop, nghĩa là dấu `')'` hiện tại không thể ghép được, ta đưa chỉ số hiện tại vào làm mốc mới.
+  - Nếu stack không rỗng, độ dài chuỗi hợp lệ hiện tại là:
+
+```python
+i - stack[-1]
+```
+
+---
+
+## Code Python
+
+```python
+def longest_valid_parentheses(s: str) -> int:
+    stack = [-1]
+    max_len = 0
+
+    for i, ch in enumerate(s):
+        if ch == '(':
+            stack.append(i)
+        else:  # ch == ')'
+            stack.pop()
+
+            if not stack:
+                stack.append(i)
+            else:
+                current_len = i - stack[-1]
+                max_len = max(max_len, current_len)
+
+    return max_len
+```
+
+---
+
+## Test cases
+
+```python
+def run_tests():
+    test_cases = [
+        ("", 0),              # chuỗi rỗng
+        ("((((", 0),          # toàn '('
+        ("))))", 0),          # toàn ')'
+        ("(()", 2),           # ví dụ cơ bản
+        (")()())", 4),        # ví dụ cơ bản
+        ("((()))", 6),        # chuỗi lồng nhau
+        ("()(()", 2),         # có đoạn hợp lệ nhưng không phải toàn chuỗi
+        ("()()()", 6),        # nhiều đoạn hợp lệ liền nhau
+        ("())(())", 4),       # nhiều đoạn, đoạn dài nhất là "(())"
+        ("())()(()())", 8),   # nhiều đoạn hợp lệ rời nhau
+    ]
+
+    for s, expected in test_cases:
+        result = longest_valid_parentheses(s)
+        print(f"{s!r} -> {result}, expected = {expected}")
+        assert result == expected
+
+    print("All tests passed!")
+
+
+if __name__ == "__main__":
+    run_tests()
+```
+
+---
+
+## Phân tích độ phức tạp
+
+Với chuỗi có độ dài `n`:
+
+### Thời gian
+
+```text
+O(n)
+```
+
+Vì ta duyệt chuỗi đúng một lần.
+
+### Không gian
+
+```text
+O(n)
+```
+
+Trong trường hợp xấu nhất, ví dụ:
+
+```python
+"((((("
+```
+
+stack có thể chứa gần như toàn bộ chỉ số của chuỗi.
+
+---
+
+## Cách tối ưu không gian: Duyệt hai lần
+
+Có thể tối ưu không gian từ `O(n)` xuống `O(1)` bằng cách duyệt hai lần:
+
+1. Duyệt trái sang phải:
+   - Đếm số `'('` là `left`
+   - Đếm số `')'` là `right`
+   - Nếu `left == right`, cập nhật kết quả.
+   - Nếu `right > left`, reset bộ đếm.
+
+2. Duyệt phải sang trái:
+   - Làm tương tự để xử lý trường hợp thừa dấu `'('`.
+
+Ví dụ `"(()"`:
+- Duyệt trái sang phải không tìm được đủ tốt vì thừa `'('`.
+- Duyệt phải sang trái sẽ tìm được `"()"`.
+
+---
+
+## Code tối ưu không gian `O(1)`
+
+```python
+def longest_valid_parentheses_optimized(s: str) -> int:
+    max_len = 0
+
+    left = right = 0
+
+    # Duyệt trái sang phải
+    for ch in s:
+        if ch == '(':
+            left += 1
+        else:
+            right += 1
+
+        if left == right:
+            max_len = max(max_len, 2 * right)
+        elif right > left:
+            left = right = 0
+
+    left = right = 0
+
+    # Duyệt phải sang trái
+    for ch in reversed(s):
+        if ch == '(':
+            left += 1
+        else:
+            right += 1
+
+        if left == right:
+            max_len = max(max_len, 2 * left)
+        elif left > right:
+            left = right = 0
+
+    return max_len
+```
+
+---
+
+## Độ phức tạp của cách tối ưu
+
+### Thời gian
+
+```text
+O(n)
+```
+
+Vì duyệt chuỗi hai lần, vẫn là tuyến tính.
+
+### Không gian
+
+```text
+O(1)
+```
+
+Chỉ dùng một số biến đếm.
+
+---
+
+## Kiểm thử với hàm tối ưu
+
+```python
+def run_tests_optimized():
+    test_cases = [
+        ("", 0),
+        ("((((", 0),
+        ("))))", 0),
+        ("(()", 2),
+        (")()())", 4),
+        ("((()))", 6),
+        ("()(()", 2),
+        ("()()()", 6),
+        ("())(())", 4),
+        ("())()(()())", 8),
+    ]
+
+    for s, expected in test_cases:
+        result = longest_valid_parentheses_optimized(s)
+        print(f"{s!r} -> {result}, expected = {expected}")
+        assert result == expected
+
+    print("All optimized tests passed!")
+
+
+if __name__ == "__main__":
+    run_tests_optimized()
+```
+
+---
+
+## Kết luận
+
+- Cách dùng stack dễ hiểu, phổ biến, chạy trong `O(n)` thời gian và `O(n)` không gian.
+- Cách duyệt hai lần tối ưu hơn về bộ nhớ, chạy trong `O(n)` thời gian và chỉ dùng `O(1)` không gian.
+- Nếu chỉ cần độ dài lớn nhất, nên dùng cách tối ưu hai lần.
+- Nếu cần truy vết vị trí substring hợp lệ dài nhất, cách stack sẽ dễ mở rộng hơn.

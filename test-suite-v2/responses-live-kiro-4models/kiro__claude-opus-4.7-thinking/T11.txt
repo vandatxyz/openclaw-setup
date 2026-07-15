@@ -1,0 +1,111 @@
+## 1. Các vấn đề
+
+1. **N+1 queries (performance)** — Với mỗi order: 1 query lấy lines, N queries lấy từng product, 1 query lấy customer. Tổng cộng `1 + O × (2 + L)` round-trips. Đây là vấn đề nặng nhất.
+
+2. **Static `Dictionary` không thread-safe (correctness)** — `_cache` là static, được dùng đồng thời bởi nhiều request. `Dictionary<,>` không an toàn cho ghi đồng thời, có thể gây `InvalidOperationException`, dữ liệu hỏng, hoặc lop vô hạn ở reader. Block `try/catch { /* ignore */ }` đang **che giấu chính bug này**.
+
+3. **Static cache không có eviction / TTL (design + memory leak)** — Cache phình mãi theo thời gian sống của process, không bao giờ giải phóng. Trên server long-running là memory leak.
+
+4. **Stale data trong cache (correctness)** — Cache key là `OrderId`, nhưng giá trị bao gồm `CustomerName` và `Total` (phụ thuộc `Product.Price`). Khi đổi tên customer hoặc giá product, cache không bao giờ refresh. Không có invalidation.
+
+5. **Tính `Total` từ `Product.Price` hiện tại (correctness — có thể là bug nghiệp vụ)** — Đơn hàng đã chốt thường phải dùng `OrderLine.UnitPrice` snapshot tại thời điểm đặt. Dùng `Product.Price` nghĩa là tổng đơn cũ thay đổi khi product đổi giá. Cần xác nhận với team (xem câu hỏi #1).
+
+6. **Không `AsNoTracking` (performance)** — Read-only nhưng EF vẫn build change tracker → tốn CPU và memory cho tập lớn.
+
+7. **Sync I/O trong API (performance / scalability)** — `ToList`, `First`, `FirstOrDefault` sync block thread pool. Nên dùng `ToListAsync`, `FirstAsync` v.v.
+
+8. **Không có `CancellationToken` (design / observability)** — Client disconnect vẫn để query chạy đến cùng.
+
+9. **Không pagination (performance / design)** — Trả về toàn bộ orders của customer. Customer lâu năm có thể hàng nghìn record.
+
+10. **Bypass DI ở controller (design)** — `new OrderService(_db)` thay vì inject. Khó test, khó thay implementation, dễ hold reference sai vòng đời.
+
+11. **Inconsistent null handling (correctness)** — Customer dùng `First` (throw nếu thiếu), product dùng `FirstOrDefault` (silent 0). Ít nhất nên thống nhất.
+
+12. **`try/catch` nuốt lỗi (observability)** — Che bug thread-safety, không log gì → vô cùng khó debug khi prod sai.
+
+---
+
+## 2. Refactor đề xuất
+
+Ý tưởng: một query duy nhất, projection thẳng vào DTO, để EF translate sang SQL. Bỏ static cache; nếu cần cache thì làm ở tầng riêng với TTL.
+
+```csharp
+public interface IOrderService
+{
+    Task<IReadOnlyList<OrderDto>> GetOrdersByCustomerAsync(
+        Guid customerId, int page, int pageSize, CancellationToken ct);
+}
+
+public sealed class OrderService : IOrderService
+{
+    private readonly AppDbContext _db;
+    private readonly ILogger<OrderService> _loger;
+
+    public OrderService(AppDbContext db, ILogger<OrderService> logger)
+    {
+        _db = db;
+        _logger = loger;
+    }
+
+    public async Task<IReadOnlyList<OrderDto>> GetOrdersByCustomerAsync(
+        Guid customerId, int page, int pageSize, CancellationToken ct)
+    {
+        if (page < 1) page = 1;
+        pageSize = Math.Clamp(pageSize, 1, 200);
+
+        return await _db.Orders
+            .AsNoTracking()
+            .Where(o => o.CustomerId == customerId)
+            .OrderByDescending(o => o.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(o => new OrderDto
+            {
+                Id           = o.Id,
+                CustomerName = o.Customer.Name,
+                CreatedAt    = o.CreatedAt,
+                LineCount    = o.Lines.Count,
+                // NOTE: dùng Product.Price hiện tại — xem câu hỏi #1
+                Total        = o.Lines.Sum(l => l.Product.Price * l.Quantity)
+            })
+            .ToListAsync(ct);
+    }
+}
+```
+
+```csharp
+public sealed class OrdersController : ControllerBase
+{
+    private readonly IOrderService _orders;
+    public OrdersController(IOrderService orders) => _orders = orders;
+
+    [HttpGet("/customers/{id}/orders")]
+    public async Task<IActionResult> Get(
+        Guid id,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50,
+        CancellationToken ct = default)
+    {
+        var data = await _orders.GetOrdersByCustomerAsync(id, pageSize, ct);
+        return Ok(data);
+    }
+}
+```
+
+Đăng ký DI: `services.AddScoped<IOrderService, OrderService>();`
+
+### Tradeoffs cần nói rõ
+
+- **Bỏ cache → tăng DB load.** Nếu profiling cho thấy cần cache, dùng `IMemoryCache` (single instance) hoặc `IDistributedCache` (Redis, nhiều instance) với TTL ngắn + invalidate khi order/product/customer thay đổi. Đừng dùng static dictionary.
+- **Projection trực tiếp vào DTO → mất navigation entity** ở tầng trên. Đây thường là điều ta muốn cho read API, nhưng nếu service khác cần entity thật thì phải có method khác.
+- **`o.Lines.Sum(...)` được EF translate thành subquery/JOIN.** Rẻ hơn N+1 rất nhiều, nhưng với order có cực nhiều line thì vẫn nên benchmark; nếu nóng có thể duy trì cột `Total` denormalized trên `Order` (đổi lại phải maintain khi line thay đổi).
+- **Đổi `Total` sang `OrderLine.UnitPrice`** (nếu team đồng ý) sẽ thay đổi ngữ nghĩa của response — orders cũ có thể ra số khác so với hiện tại. Cần thông báo cho consumer của API.
+- **Pagination thêm tham số mới vào API** — breaking với client đang dựa vào việc nhận hết. Có thể giữ default lớn ban đầu rồi siết dần.
+
+---
+
+## 3. Hai câu hỏi cho team trước khi merge
+
+1. **`Total` nên tính theo `Product.Price` hiện tại hay `OrderLine.UnitPrice` chốt tại thời điểm đặt hàng?** Câu trả lời quyết định cả correctness lẫn việc có cần đổi schema/DTO hay không.
+2. **Endpoint `/customers/{id}/orders` có yêu cầu trả về line items chi tiết không, hay aggregate (`Total`, `LineCount`) là đủ — và mức pagination/limit mặc định bao nhiêu là chấp nhận được cho client hiện tại?** Câu này chốt được shape DTO và tránh breaking change khi thêm paging.

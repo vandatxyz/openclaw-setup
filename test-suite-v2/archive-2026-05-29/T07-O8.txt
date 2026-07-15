@@ -1,0 +1,13 @@
+Câu hỏi họp triển khai (song ngữ):
+
+1. Sau khi đề nghị mua hàng đã được duyệt, người dùng có được chỉnh sửa trực tiếp không, hay bắt buộc tạo yêu cầu thay đổi?
+   *Once a purchase requisition is approved, can users edit it directly, or is a change request required?*
+
+2. Chức năng xuất Excel có giữ nguyên mẫu (template) hiện tại không?
+   *Does the Excel export retain the current template format?*
+
+3. Khi đề nghị vượt ngân sách, hệ thống xử lý như thế nào (chặn, cảnh báo, hay duyệt vượt cấp)?
+   *When a requisition exceeds the budget, how does the system handle it (block, warn, or escalate for higher approval)?*
+
+4. Khi người duyệt vắng mặt, ai là người duyệt thay và cơ chế ủy quyền ra sao?
+   *When an approver is unavailable, who acts as the backup approver, and how is delegation handled?*

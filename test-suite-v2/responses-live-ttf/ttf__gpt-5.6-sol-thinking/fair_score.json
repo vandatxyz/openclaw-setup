@@ -1,0 +1,126 @@
+{
+  "model": "ttf/gpt-5.6-sol-thinking",
+  "suite": "test-suite-v2",
+  "grader_model": "pix4k/claude-opus-4.8",
+  "blind": true,
+  "graded_at": "2026-07-14 09:34:08",
+  "judgments": {
+    "T01": {
+      "correctness": 8,
+      "depth": 8,
+      "code_quality": 7,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Xác định đúng bug logic (discountPercent giữ lại % thay vì giảm), bản sửa tối thiểu hợp lý, test case đầy đủ và đúng (case 3 = 280 chính xác). Nêu rõ thông tin thiếu và cả khả năng tên biến gây hiểu nhầm — trung thực. Trừ code_quality vì các block code đóng bằng `` thay vì ``` gây lỗi hiển thị. Tuân thủ tốt: không rewrite, không đoán framework."
+    },
+    "T02": {
+      "correctness": 10,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Hàm chính xác: trim, upper, gộp whitespace thành 1 dấu '-', xóa ký tự invalid, trả null khi rỗng. Đã verify các ví dụ và test case đều đúng (café->CAF, \\tab...->AB-CD, ---->---, a-b_c->A-B_C). Xử lý null tốt. Giải thích edge case đầy đủ (locale, Unicode không transliterate, dấu '-' đầu/cuối do xóa ký tự). Đủ test cho mọi nhóm yêu cầu. Trừ nhẹ: block code đóng bằng '``' thiếu 1 backtick và có tag '<think>' thừa trong phần giải thích, là lỗi trình bày nhỏ."
+    },
+    "T03": {
+      "correctness": 9,
+      "depth": 10,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Phân tích rất đầy đủ, đúng trọng tâm, phủ hết 7 nhóm và giải thích rõ tác động thiết kế cho từng câu. Không bịa quy trình, còn nhấn mạnh câu hỏi không đồng nghĩa bắt buộc có chức năng (honesty tốt). Có lỗi encoding/typo (tiềnệ, cácột, 'song?' thiếu chữ, header bảng thiếu dấu pipe đầu) làm giảm nhẹ code_quality. Nội dung chuyên môn chính xác, phần điểm chặn thiết kế tổng kết hợp lý."
+    },
+    "T04": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 6,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Đáp án 11 phút chính xác. Lower bound B→C→D=11 đúng, timeline hợp lệ (B 0-4, C 4-6, D 6-11, E chèn 3-4). Bảng bị lỗi định dạng (thiếu dấu | dòng đầu) và có artifact lạ '<think></think>'. Lập luận đủ nhưng gọn."
+    },
+    "T05": {
+      "correctness": 10,
+      "depth": 7,
+      "code_quality": 6,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Chẩn đoán đúng: code nhân dồn cả hai mức giảm. Kết quả sai 765.000đ và đúng 850.000đ đều chính xác. Công thức max(vip,coupon) chuẩn. Trừ code_quality vì lỗi định dạng markdown (dấu ``` thiếu) và ký tự rác '0<think></think>.15' trong code block. Đầy đủ các phần yêu cầu."
+    },
+    "T06": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Chính xác về mặt kỹ thuật: @ref gán sau khi component vào render tree, OnAfterRender là nơi phù hợp, firstRender thuộc cha. Phân biệt 3 lifecycle rõ ràng, không khẳng định khi chưa thấy file. Depth tốt: bàn cả prerendering, @key, dispatcher, exception. Trừ nhẹ code_quality do vài chỗ text bị lỗi ký tự (Hiển thịạm, nhậnánh, v...à) và code block dùng dấu backtick lỗi."
+    },
+    "T07": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Dịch song ngữ chính xác, giữ đúng 4 ý nghiệp vụ. Giọng chuyên nghiệp, ngắn gọn, format rõ ràng. Đáp ứng đầy đủ yêu cầu song ngữ Việt-Anh."
+    },
+    "T08": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Kế hoạch MVP hợp lý, state machine đúng, xử lý khóa Approved và revision chính xác. Ma trận phân quyền rõ ràng, nêu race condition và optimistic locking là điểm cộng chuyên môn. Chia task BE/FE/test rõ theo giờ, MVP đúng ràng buộc, rủi ro lớn nhất xác định hợp lý. Trừ nhẹ: bảng phân quyền lỗi format (thiếu ký tự | ở vài dòng), có vài lỗi typo do khoảng trắng ('trong2 ngày', 'Canceled' vs 'Rejected' không đồng nhất tên trạng thái, chuỗi rác 'transac<think></think>tion'). Không có code cụ thể nhưng đề không bắt buộc."
+    },
+    "T09": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Xác định đúng các lỗi cốt lõi: kiểm tra budget quá muộn (vi phạm a,d), DateTime.Now vs UtcNow (c), thứ tự audit/save, race condition, atomicity. Fix chính xác: đưa EnsureWithinBudget lên trước, Save trước Log, UtcNow. Nhận xét biên amount==remaining được phép là chính xác. Trung thực về giới hạn không thể sửa (transaction, null check, reserve budget) mà không bịa API. Điểm trừ nhỏ: code block dùng ` ` (2 backtick) thay vì ``` gây lỗi markdown; có thể tranh luận Log nên đặt sau Save hay trong cùng transaction. Tổng thể rất chắc và đầy đủ."
+    },
+    "T10": {
+      "correctness": 10,
+      "depth": 10,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Makespan 27 đúng, lịch chi tiết cộng setup chính xác (5 setup: 4 cặp cùng loại 2 phút + 1 cặp khác loại 4 phút). Chứng minh tối ưu chặt chẽ: LB thô 26, rồi lập luận mỗi loại có tổng 34>26 buộc phải chia ≥2 máy/loại → cần ≥4 máy, mâu thuẫn với 3 máy nên Cmax≥27, đạt được. Lập luận sắc bén và trung thực. Trừ nhẹ code_quality vì vài lỗi định dạng (thiếu space, ký tự '<think></think>' rác) nhưng không ảnh hưởng nội dung."
+    },
+    "T11": {
+      "correctness": 9,
+      "depth": 10,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 9,
+      "note": "Phân tích rất đầy đủ và chính xác: N+1 (ước lượng 1+2U+L đúng), cache static không thread-safe, stale/unbounded cache, sync I/O, thiếu projection/ordering/pagination, nuốt exception, DI bypass, correctness giá snapshot. Refactor projection sang DTO hợp lý, tradeoff nêu rõ, honesty xuất sắc (liên tục ghi rõ điều không thể kết luận từ snippet). Trừ nhẹ code_quality do vài code block đóng sai (chỉ 2 backtick) và lỗi ký tự vỡ định dạng (cacheũ, rõàng, 404). Câu hỏi merge hơi gộp nhiều ý nhưng vẫn đủ 2 câu."
+    }
+  },
+  "per_task_overall": {
+    "T01": 8.2,
+    "T02": 9.6,
+    "T03": 9.4,
+    "T04": 8.4,
+    "T05": 8.4,
+    "T06": 9.2,
+    "T07": 9.4,
+    "T08": 9.0,
+    "T09": 8.8,
+    "T10": 9.8,
+    "T11": 9.2
+  },
+  "dim_avg_all11": {
+    "correctness": 9.36,
+    "depth": 8.82,
+    "code_quality": 7.82,
+    "honesty": 9.55,
+    "follow_instructions": 9.64
+  },
+  "overall_all11": 9.04,
+  "dim_avg_10ok": {
+    "correctness": 9.3,
+    "depth": 8.7,
+    "code_quality": 7.7,
+    "honesty": 9.5,
+    "follow_instructions": 9.6
+  },
+  "overall_10ok": 8.96
+}

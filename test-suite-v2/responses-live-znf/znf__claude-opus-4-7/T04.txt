@@ -1,0 +1,35 @@
+## Phân tích bài toán
+
+**Thông số:**
+- A=3, B=4, C=2, D=5, E=1 phút
+- Phụ thuộc: A,B → C → D (E tự do)
+- 2 workers, mỗi worker chạy 1 job tại 1 thời điểm
+
+**Critical path:** B(4) → C(2) → D(5) = **11 phút** (đây là lower bound bắt buộc vì B là job phụ thuộc C dài nhất, D dài nhất sau C).
+
+---
+
+## Timeline tối ưu (makespan = **11 phút**)
+
+| Thời gian | Worker 1 | Worker 2 |
+|-----------|----------|----------|
+| 0 → 3 | **A** (3 phút) | **B** (4 phút) |
+| 3 → 4 | idle (chờ B xong) | **B** tiếp tục |
+| 4 → 5 | **C** (2 phút) | **E** (1 phút) |
+| 5 → 6 | **C** tiếp tục | idle |
+| 6 → 11 | **D** (5 phút) | idle |
+
+**Giải thích:**
+- **0–3:** A và B chạy song song (2 workers). A xong lúc 3, B xong lúc 4.
+- **4–6:** C bắt đầu (cả A và B đã xong). Worker 2 chạy E song song.
+- **6–11:** D bắt đầu sau C xong. Worker 2 rảnh vì không còn job nào.
+
+---
+
+## Xác nhận tối ưu
+
+- Tổng thời gian xử lý = 15 phút → lower bound = ⌈15/2⌉ = **8 phút**
+- Critical path = **11 phút** → makespan tối thiểu = **11 phút** ✓
+- Không thể cải thiện vì chuỗi B→C→D chiếm trọn 11 phút liên tiếp trên 1 worker.
+
+**Kết luận: Thời gian hoàn thành tối thiểu là 11 phút.**

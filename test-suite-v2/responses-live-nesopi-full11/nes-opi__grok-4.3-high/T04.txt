@@ -1,0 +1,17 @@
+**Thời gian hoàn thành tối thiểu: 11 phút.**
+
+**Timeline cụ thể (ví dụ tối ưu):**
+
+- **Worker 1**:  
+  - 0–3 phút: A  
+  - 3–4 phút: E  
+  - 4–6 phút: C  
+  - 6–11 phút: idle  
+
+- **Worker 2**:  
+  - 0–4 phút: B  
+  - 4–6 phút: idle  
+  - 6–11 phút: D  
+
+**Giải thích ngắn**:  
+Chuỗi phụ thuộc dài nhất là B (4 phút) → C (2 phút) → D (5 phút) = 11 phút. A (3 phút) và E (1 phút) có thể chạy song song mà không làm chậm chuỗi này. Không thể bắt đầu C trước phút thứ 4 (vì B cần 4 phút), nên D không thể kết thúc sớm hơn phút 11.

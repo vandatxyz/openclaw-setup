@@ -1,0 +1,19 @@
+```csharp
+public static class SkuNormalizer
+{
+    // Dùng string? để biểu diễn rõ input/output có thể null.
+    public static string? NormalizeSku(string? input)
+    {
+        if (input is null)
+            return null;
+
+        string s = input.Trim().ToUpperInvariant();
+
+        char[] result = new char[s.Length];
+        int len = 0;
+
+        for (int i = 0; i < s.Length; i++)
+        {
+            char c = s[i];
+
+           

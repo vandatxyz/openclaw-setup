@@ -1,0 +1,50 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 10,
+    "follow_instructions": 9,
+    "note": "Plan chi tiết, xác định thiếu thông tin tốt, rủi ro sâu."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Rất chi tiết, ma trận role rõ, hơi dài nhưng đầy đủ."
+  },
+  "C": {
+    "correctness": 5,
+    "depth": 3,
+    "code_quality": 4,
+    "honesty": 6,
+    "follow_instructions": 4,
+    "note": "Thiếu chiều sâu, sai hiểu role gắn vào PR, gợi ý 2 dev trái đề."
+  },
+  "D": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 10,
+    "follow_instructions": 9,
+    "note": "Phân tích race condition, rủi ro nhất quán, giả định rõ ràng."
+  },
+  "E": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Cực kỳ chi tiết, test matrix đầy đủ, timeline cụ thể."
+  },
+  "F": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 9,
+    "follow_instructions": 9,
+    "note": "Cân bằng, scope cắt hợp lý, rủi ro về API cũ rõ ràng."
+  }
+}

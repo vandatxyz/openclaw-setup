@@ -1,0 +1,63 @@
+## Bug logic chính
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+Với `discountPercent = 10` (ý nghĩa "giảm 10%"), dòng này tính:
+
+```
+price = price * 10 / 100 = price * 0.1
+```
+
+Nghĩa là nó **lấy 10% giá trị**, chứ không phải **giảm đi 10%**. Đây là lỗi đảo ngược ý nghĩa: thay vì bớt phần trăm chiết khấu, code lại biến giá thành đúng bằng phần trăm chiết khấu.
+
+Kết quả: khách được "giảm 90%" thay vì giảm 10%.
+
+## Bản sửa tối thiểu
+
+```csharp
+if (line.IsPromotion)
+    price = price * (100 - discountPercent) / 100;
+```
+
+Hoặc tương đ:
+
+```csharp
+if (line.IsPromotion)
+    price = price * (1 - discountPercent / 100m);
+```
+
+Chỉ sửa đúng dòng tính chiết khấu, không đụng phần còn lại.
+
+## Thiếu thông tin cần làm rõ
+
+Tôi đang **giả định** `discountPercent` nghĩa là "phần trăm cần giảm" (vd 10 = giảm 10%). Cần xác nhận:
+
+1. `discountPercent` là "phần trăm giảm" hay "phần trăm giá còn lại"? Nếu là cái thứ hai thì code gốc đúng và không có bug. Đây là điểm quyết định toàn bộ.
+2. Phạm vi hợp lệ của `discountPercent` (0–100? cho phép âm? >100?). Hiện không validate.
+3. `lines` có thể `null` không? Hiện sẽ ném `NullReferenceException`.
+4. `Quantity` âm có hợp lệ không? Code chỉ `continue` khi `== 0`, quantity âm vẫn được cộng.
+5. Quy tắc làm tròn: `Math.Round` mặc định dùng banker's rounding (làm tròn về số chẵn). Nếu nghiệp vụ tiền tệ yêu cầu `MidpointRounding.AwayFromZero` thì cần chỉ định rõ.
+
+Những điểm 2–5 là vấn đề robustness/nghiệp vụ, không chắc là bug nếu chưa biết yêu cầu. Tôi không tự sửa để tránh đoán sai.
+
+## Test case cần có
+
+Giả định ý nghĩa "giảm X%":
+
+- Line thường, không promotion → total = `UnitPrice * Quantity`, không chiết khấu.
+- Line promotion với `discountPercent = 10` → kiểm tra giá = `unit*qty*0.9` (đây là test bắt được bug gốc).
+- Mix nhiều line: vừa promotion vừa không, kiểm tra chỉ line promotion bị giảm.
+- `discountPercent = 0` → promotion không thay đổi giá.
+- `discountPercent = 100` → giá line promotion = 0.
+- `Quantity == 0` → line bị bỏ qua hoàn toàn.
+- Làm tròn: giá trị có phần thập phân >2 chữ số (vd `0.125`) → xác nhận hành vi rounding khớp yêu cầu nghiệp vụ.
+- `lines` rỗng → total = 0.
+
+Các test sau chỉ thêm khi đã làm rõ yêu cầu (điểm 2–4):
+
+- `lines` null → kỳ vọng hành vi gì (throw vs trả 0).
+- `discountPercent` âm hoặc >100 → kỳ vọng gì.
+- `Quantity` âm → kỳ vọng gì.

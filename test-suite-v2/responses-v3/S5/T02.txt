@@ -1,0 +1,283 @@
+Dưới đây là cách giải bài toán “độ dài chuỗi con ngoặc đơn cân bằng dài nhất”.
+
+## Ý tưởng
+
+Ta cần tìm **chuỗi con liên tiếp** dài nhất sao cho:
+
+- số lượng `(` bằng số lượng `)`
+- với mọi prefix của chuỗi con đó, số `(` không ít hơn số `)`
+
+Đây chính là bài toán **Longest Valid Parentheses**.
+
+## Cách làm tối ưu bằng stack
+
+Dùng stack để lưu **chỉ số**:
+
+- Khởi tạo stack với `-1` để làm mốc.
+- Duyệt từng ký tự:
+  - Nếu là `(`: đẩy chỉ số vào stack.
+  - Nếu là `)`:
+    - pop 1 phần tử.
+    - Nếu stack rỗng sau khi pop, đẩy chỉ số hiện tại vào làm mốc mới.
+    - Nếu stack chưa rỗng, độ dài đoạn hợp lệ kết thúc tại vị trí hiện tại là:
+      `i - stack[-1]`
+    - Cập nhật đáp án lớn nhất.
+
+### Vì sao đúng?
+
+- Stack lưu các vị trí chưa được ghép.
+- Khi gặp `)`, ta ghép với một `(` gần nhất nếu có.
+- Nếu không còn mốc nào để ghép, vị trí hiện tại trở thành “ranh giới lỗi” mới.
+- `i - stack[-1]` cho biết độ dài đoạn hợp lệ dài nhất kết thúc ở `i`.
+
+---
+
+## Code Python
+
+```python
+def longest_valid_parentheses(s: str) -> int:
+    stack = [-1]  # mốc ban đầu
+    max_len = 0
+
+    for i, ch in enumerate(s):
+        if ch == '(':
+            stack.append(i)
+        else:  # ch == ')'
+            stack.pop()
+            if not stack:
+                # không còn mốc để tính độ dài, đặt mốc mới
+                stack.append(i)
+            else:
+                # độ dài chuỗi hợp lệ kết thúc tại i
+                max_len = max(max_len, i - stack[-1])
+
+    return max_len
+```
+
+---
+
+## Ví dụ chạy thử
+
+```python
+print(longest_valid_parentheses("(()"))      # 2
+print(longest_valid_parentheses(")()())"))   # 4
+print(longest_valid_parentheses(""))         # 0
+```
+
+---
+
+## Phân tích từng ví dụ
+
+### 1. `"(()"`
+
+- `(` → push
+- `(` → push
+- `)` → pop, còn stack nên tính được đoạn `"()"` dài 2
+
+Kết quả: `2`
+
+### 2. `")()())"`
+
+Các đoạn hợp lệ:
+- `"()"`
+- `"()()"`
+
+Dài nhất là `4`.
+
+### 3. `""`
+
+Chuỗi rỗng, không có chuỗi con hợp lệ.
+
+Kết quả: `0`
+
+---
+
+## Độ phức tạp
+
+### Thời gian
+- Duyệt chuỗi đúng 1 lần: **O(n)**
+
+### Không gian
+- Stack trong trường hợp xấu nhất chứa toàn bộ chỉ số: **O(n)**
+
+---
+
+## Edge cases cần chú ý
+
+### 1. Chuỗi rỗng
+```python
+""
+```
+Kết quả: `0`
+
+### 2. Toàn `(`
+```python
+"(((("
+```
+Không có dấu `)` để khép cặp. Kết quả: `0`
+
+### 3. Toàn `)`
+```python
+"))))"
+```
+Không có đoạn hợp lệ. Kết quả: `0`
+
+### 4. Chuỗi lồng nhau
+```python
+"((()))"
+```
+Toàn bộ chuỗi hợp lệ. Kết quả: `6`
+
+### 5. Nhiều đoạn hợp lệ rời nhau
+```python
+"()(()))()()"
+```
+Có nhiều đoạn, cần lấy đoạn dài nhất.
+
+---
+
+## Bộ test case đề xuất
+
+Ít nhất 5 test, dưới đây là 8 test:
+
+```python
+test_cases = [
+    ("", 0),              # chuỗi rỗng
+    ("((((", 0),          # toàn '('
+    ("))))", 0),          # toàn ')'
+    ("((()))", 6),        # lồng nhau
+    ("()()()", 6),        # nhiều cặp liên tiếp
+    ("(()", 2),           # ví dụ 1
+    (")()())", 4),        # ví dụ 2
+    ("()(())", 6),        # kết hợp nối tiếp + lồng nhau
+]
+```
+
+Code test:
+
+```python
+def longest_valid_parentheses(s: str) -> int:
+    stack = [-1]
+    max_len = 0
+
+    for i, ch in enumerate(s):
+        if ch == '(':
+            stack.append(i)
+        else:
+            stack.pop()
+            if not stack:
+                stack.append(i)
+            else:
+                max_len = max(max_len, i - stack[-1])
+
+    return max_len
+
+
+test_cases = [
+    ("", 0),
+    ("((((", 0),
+    ("))))", 0),
+    ("((()))", 6),
+    ("()()()", 6),
+    ("(()", 2),
+    (")()())", 4),
+    ("()(())", 6),
+]
+
+for s, expected in test_cases:
+    result = longest_valid_parentheses(s)
+    print(f"s={s!r}, result={result}, expected={expected}, pass={result == expected}")
+```
+
+---
+
+## Có cách khác không?
+
+Có, một số cách khác:
+
+### 1. Dynamic Programming
+Ta có thể dùng mảng `dp[i]` là độ dài chuỗi hợp lệ dài nhất kết thúc tại vị trí `i`.
+
+- Nếu `s[i] == ')'`:
+  - Nếu `s[i-1] == '('` thì `dp[i] = dp[i-2] + 2`
+  - Nếu `s[i-1] == ')'`, kiểm tra xem có thể ghép với `(` trước đó không
+
+Cách này cũng:
+- thời gian: **O(n)**
+- không gian: **O(n)**
+
+### 2. Quét hai chiều, tối ưu không gian O(1)
+Dùng hai lượt quét:
+
+- trái → phải:
+  - đếm `left`, `right`
+  - nếu `left == right`: cập nhật độ dài
+  - nếu `right > left`: reset
+
+- phải → trái:
+  - tương tự để xử lý trường hợp thừa `(`
+
+Cách này:
+- thời gian: **O(n)**
+- không gian: **O(1)**
+
+---
+
+## Cách tối ưu nếu cần
+
+Nếu mục tiêu là **giảm bộ nhớ**, có thể dùng cách quét hai chiều thay cho stack.
+
+### Code O(1) không gian
+
+```python
+def longest_valid_parentheses_optimized(s: str) -> int:
+    max_len = 0
+
+    # Quét trái -> phải
+    left = right = 0
+    for ch in s:
+        if ch == '(':
+            left += 1
+        else:
+            right += 1
+
+        if left == right:
+            max_len = max(max_len, 2 * right)
+        elif right > left:
+            left = right = 0
+
+    # Quét phải -> trái
+    left = right = 0
+    for ch in reversed(s):
+        if ch == '(':
+            left += 1
+        else:
+            right += 1
+
+        if left == right:
+            max_len = max(max_len, 2 * left)
+        elif left > right:
+            left = right = 0
+
+    return max_len
+```
+
+### Độ phức tạp
+- Thời gian: **O(n)**
+- Không gian: **O(1)**
+
+### Khi nào nên dùng cách này?
+- Khi chuỗi rất dài và muốn tiết kiệm bộ nhớ.
+- Nếu chỉ cần độ dài, không cần biết vị trí cụ thể của chuỗi con.
+
+---
+
+## Kết luận
+
+- Cách stack là trực quan, phổ biến, dễ hiểu: **O(n)** thời gian, **O(n)** không gian.
+- Nếu muốn tối ưu bộ nhớ: dùng quét hai chiều: **O(n)** thời gian, **O(1)** không gian.
+
+Nếu bạn muốn, mình có thể viết thêm:
+1. phiên bản **DP**,
+2. phiên bản trả về **chính chuỗi con dài nhất** chứ không chỉ độ dài,
+3. hoặc giải thích chi tiết từng bước chạy trên một ví dụ cụ thể.

@@ -1,0 +1,15 @@
+{
+  "task": "T08",
+  "model": "pix4k/claude-opus-4.8",
+  "status": "ok",
+  "duration_s": 35.37935423851013,
+  "usage": {
+    "prompt_tokens": 2276,
+    "completion_tokens": 951,
+    "total_tokens": 3227
+  },
+  "attempt": 1,
+  "content_length": 2977,
+  "finished_at": "2026-07-13T15:50:53+07:00",
+  "retry_of": "weak-tasks-rerun"
+}

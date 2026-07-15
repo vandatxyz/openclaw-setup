@@ -1,0 +1,95 @@
+## Lưu ý dữ liệu thiếu
+
+Bạn chưa nói rõ:
+- Stack backend/frontend (Spring Boot? .NET? Node? React? Vue?)
+- Đã có sẵn module Purchase Request chưa, hay làm mới?
+- Đã có hệ thống auth/role chưa?
+- Multi-level approval hay 1 cấp?
+- Có cần email notification trong MVP không?
+
+Plan dưới đây giả định: **module PR đã tồn tại (CRUD cơ bản)**, **đã có auth + role**, **approval 1 cấp**, **không gửi email trong MVP**. Nếu khác, scope 2 ngày sẽ vỡ.
+
+---
+
+## Plan 2 ngày (1 dev)
+
+### Ngày 1 — Backend + nền tảng
+
+**BE-1. State machine (2h)**
+- Enum: `Draft, PendingApproval, Approved, Rejected, Cancelled`.
+- Hàm `canTransition(from, to, role)` tập trung 1 chỗ. Transition hợp lệ:
+  - Draft → PendingApproval (requester: Submit)
+  - Draft → Cancelled (requester)
+  - PendingApproval → Approved / Rejected (approver)
+  - PendingApproval → Draft (requester: Recall) — optional, cắt nếu thiếu giờ
+  - Approved → (khoá, không sửa)
+
+**BE-2. Khoá edit khi Approved (1h)**
+- Trong service `updatePR`: nếu status ∈ {Approved, Rejected, Cancelled} → throw 409.
+- Chỉ cho update khi Draft.
+
+**BE-3. Revision / Change Request — chọn 1 hướng đơn giản (2h)**
+- MVP: thêm field `parentId`, `revision` (int), `originalId`. API `POST /pr/{id}/revise` → clone bản Approved sang bản mới status=Draft, revision+1, parentId=id cũ. Không làm Change Request flow tách riêng (để v2).
+
+**BE-4. Audit log (1.5h)**
+- 1 bảng `pr_audit_log(id, pr_id, actor_id, action, from_status, to_status, payload_diff_json, created_at)`.
+- Ghi log ở: create, submit, approve, reject, cancel, revise, update.
+- Không cần diff sâu — lưu snapshot field thay đổi là đủ cho MVP.
+
+**BE-5. Phân quyền (1.5h)**
+- Map role → action:
+  - requester: create, update(Draft), submit, cancel(own Draft), revise(own Approved)
+  - approver: approve, reject (PendingApproval)
+  - purchasing: read all Approved
+  - admin: full
+- Check ở service layer, không chỉ ở route.
+
+**BE-6. API endpoints**
+- `POST /pr/{id}/submit`
+- `POST /pr/{id}/approve`
+- `POST /pr/{id}/reject` (kèm reason)
+- `POST /pr/{id}/cancel`
+- `POST /pr/{id}/revise`
+- `GET  /pr/{id}/audit-log`
+- `GET  /pr/export?filter=...` → Excel
+
+**BE-7. Export Excel (1h)**
+- Dùng thư viện sẵn có của stack (Apache POI / EPPlus / exceljs — tuỳ stack bạn dùng).
+- Cột: PR No, Requester, Status, Total, Created, Approved By, Approved At, Revision.
+- MVP: export theo filter hiện tại, không cần streaming.
+
+### Ngày 2 — Frontend + Test
+
+**FE-1. Status badge + state-driven UI (1.5h)**
+- Hiển thị badge màu theo status.
+- Ẩn/hiện nút theo (status, role). Tập trung trong 1 helper `getAvailableActions(pr, user)` — mirror state machine BE.
+
+**FE-2. Action buttons (2h)**
+- Submit / Approve / Reject (modal nhập reason) / Cancel / Revise.
+- Form edit disable toàn bộ khi status ≠ Draft.
+
+**FE-3. Trang Audit log (1h)**
+- Tab/drawer trong PR detail. Bảng đơn giản: time, actor, action, from→to.
+
+**FE-4. Nút Export (0.5h)**
+- Gắn vào trang list, truyền filter hiện tại.
+
+**FE-5. Test (3h)**
+- BE unit test cho `canTransition` (bảng truth table đầy đủ — quan trọng nhất).
+- BE integration test: submit → approve → cố update → 409; revise → tạo bản mới Draft.
+- BE test phân quyền: requester không approve được, approver không sửa được.
+- FE: smoke test 1 happy path (Draft → Submit → Approve) + 1 negative (Approved không edit được).
+
+**Buffer (1h)**: bug fix, polish.
+
+---
+
+## Rủi ro lớn nhất
+
+**Định nghĩa "Revision / Change Request" mơ hồ.** Đây là phần dễ vỡ scope nhất:
+- Nếu business muốn Change Request là 1 entity riêng có approval flow của nó (chứ không chỉ clone PR mới), thì 2 ngày **không đủ**.
+- Cần chốt với stakeholder trước khi code: **"Revise = tạo PR mới clone từ bản cũ"** hay **"Change Request là object riêng cần duyệt delta"**?
+
+Rủi ro phụ: nếu chưa có sẵn role/permission framework, BE-5 sẽ phình ra và ăn mất nửa ngày 2.
+
+Bạn confirm giúp stack và 2 giả định (module đã có CRUD, approval 1 cấp) để mình chốt plan hoặc điều chỉnh nhé.

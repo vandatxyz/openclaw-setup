@@ -1,0 +1,60 @@
+Trước khi vào plan, vài dữ liệu chưa có mà tôi sẽ giả định (bạn xác nhận lại nếu khác):
+
+- Stack: chưa biết backend/frontend/DB. Plan dưới đây viết theo dạng task chung, không gắn framework cụ thể.
+- Đã có sẵn module Purchase Request CRUD và hệ thống user/role. Nếu chưa có, 2 ngày sẽ không đủ.
+- "Change Request / revision mới" ở MVP tôi hiểu là tạo bản PR mới link về bản gốc, không phải workflow CR đầy đủ.
+
+Nếu các giả định này sai, đặc biệt là chưa có CRUD và auth sẵn, hãy báo lại vì nó đổi toàn bộ scope.
+
+## Phạm vi MVP (cắt bớt cho vừa 2 ngày)
+
+- State machine 5 trạng thái với transition cố định, không cấu hình động.
+- Approval 1 cấp (1 approver duyệt là xong). Multi-level để sau.
+- Audit log dạng append-only, ghi ai/làm gì/khi nào/từ state nào sang state nào.
+- Export Excel: 1 endpoint xuất danh sách PR theo filter hiện tại.
+- Phân quyền theo 4 role, check ở backend.
+
+## Transition hợp lệ (chốt trước khi code)
+
+- Draft → PendingApproval (requester submit)
+- Draft → Cancelled (requester)
+- PendingApproval → Approved (approver)
+- PendingApproval → Rejected (approver)
+- PendingApproval → Cancelled (requester/admin)
+- Approved → (khóa, không transition, không edit field nghiệp vụ)
+- Rejected → Draft (requester sửa lại) hoặc tạo revision mới
+- Approved muốn đổi → tạo revision mới (PR mới, field `parent_id`, `revision_no`)
+
+## Day 1 — Backend
+
+1. Migration: thêm `status`, `parent_id`, `revision_no` vào bảng PR. Tạo bảng `pr_audit_log` (pr_id, actor_id, action, from_status, to_status, note, created_at).
+2. Enum/constant cho status + bảng transition hợp lệ. Hàm `canTransition(from, to, role)` tập trung 1 chỗ.
+3. Endpoint chuyển trạng thái: submit, approve, reject, cancel. Mỗi cái validate transition + role rồi ghi audit log trong cùng transaction.
+4. Chặn edit khi status = Approved (và PendingApproval nếu muốn): trả 409/403 ở update endpoint.
+5. Endpoint tạo revision: clone PR Approved sang bản Draft mới, set `parent_id` + `revision_no + 1`.
+6. Phân quyền: requester chỉ thao tác PR của mình; approver duyệt; purchasing xem/xử lý sau duyệt; admin full.
+
+## Day 2 — Export, Frontend, Test
+
+Backend (sáng):
+7. Export Excel: endpoint nhận filter, trả file. Dùng thư viện Excel có sẵn trong stack (chưa biết là gì nên chưa chốt — xác nhận giúp).
+8. Endpoint đọc audit log theo pr_id.
+
+Frontend (sáng–chiều):
+9. Badge trạng thái + ẩn/hiện nút theo state và role (Submit/Approve/Reject/Cancel/Create Revision).
+10. Disable form edit khi Approved, hiện banner "đã duyệt, tạo revision để sửa".
+11. Tab/panel audit log.
+12. Nút Export Excel gọi endpoint filter hiện tại.
+
+Test (chiều):
+13. Unit test cho `canTransition`: phủ các cặp hợp lệ và không hợp lệ, theo từng role.
+14. Integration test: submit → approve, chặn edit sau Approved, tạo revision, reject → về Draft.
+15. Test phân quyền: requester không approve được, approver không sửa PR người khác.
+
+## Rủi ro lớn nhất
+
+Rủi ro số một là điều kiện race và tính nhất quán của state + audit log. Nếu hai người cùng approve/cancel một PR, hoặc audit log ghi nhưng đổi status fail (hoặc ngược lại), dữ liệu sẽ sai lệch và mất khả năng kiểm toán. Bắt buộc: đổi status và ghi audit log trong cùng một transaction, và check trạng thái hiện tại ngay trong câu update (optimistic lock hoặc `WHERE status = ?`).
+
+Rủi ro phụ: nếu chưa có sẵn CRUD + auth, hoặc yêu cầu thực tế là multi-level approval, thì 2 ngày không khả thi và cần cắt thêm hoặc giãn thời gian.
+
+Cho tôi biết stack và tình trạng module hiện có, tôi sẽ chốt lại task số 7 (thư viện Excel) và ước lượng lại nếu cần.

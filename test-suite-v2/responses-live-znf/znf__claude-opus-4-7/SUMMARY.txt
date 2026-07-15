@@ -1,0 +1,16 @@
+SUMMARY for znf/claude-opus-4-7
+============================================================
+
+T01: ok | 207.7s | 4182 chars | attempt 1 | tokens=9285
+T02: ok | 102.1s | 4163 chars | attempt 1 | tokens=6316
+T03: ok | 96.7s | 7534 chars | attempt 1 | tokens=7364
+T04: ok | 23.3s | 1146 chars | attempt 1 | tokens=3924
+T05: ok | 7.4s | 712 chars | attempt 1 | tokens=3134
+T06: ok | 46.1s | 2978 chars | attempt 1 | tokens=4926
+T07: ok | 40.9s | 865 chars | attempt 1 | tokens=3906
+T08: ok | 91.9s | 5027 chars | attempt 1 | tokens=5470
+T09: ok | 73.5s | 4751 chars | attempt 1 | tokens=6700
+T10: ok | 360.1s | 7 chars | attempt 5 | tokens=?
+T11: ok | 172.7s | 8486 chars | attempt 1 | tokens=7746
+
+Total: 11/11 ok | 1222.5s total | 39851 total chars

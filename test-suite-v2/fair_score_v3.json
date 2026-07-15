@@ -1,0 +1,445 @@
+{
+  "suite": "test-suite-v3",
+  "grader_model": "gfw/claude-opus-4-8",
+  "graded_at": "2026-07-05 21:31:19",
+  "models": {
+    "GFW": {
+      "judgments": {
+        "T01": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 9,
+          "follow_instructions": 10,
+          "note": "Lập luận nhìn chung đúng và rõ ràng, phân biệt tốt giữa điều suy ra chắc chắn và điều chỉ có thể. Điểm trừ nhẹ vì câu 'B có thể là A' diễn đạt hơi lỏng: đúng là B⊆A có thể xảy ra, nhưng cần nhấn mạnh đây chỉ là một mô hình khả dĩ chứ không suy ra từ giả thiết."
+        },
+        "T02": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Lời giải đúng, code chạy được, có 2 cách (stack và O(1) space), phân tích độ phức tạp rõ ràng, test case đủ và đa dạng hơn yêu cầu. Trình bày mạch lạc. Trừ nhẹ depth/code_quality vì chưa bàn về xử lý input ngoài '(' và ')' hoặc gói test gọn hơn."
+        },
+        "T03": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Phân tích đúng lỗi chính: trả về seen[item] (=1) thay vì item. Giải thích rõ, sửa code chuẩn, nêu được nhiều edge case và cả trường hợp None mơ hồ theo đặc tả. Điểm trừ nhẹ vì chưa nhấn mạnh thêm giới hạn hashable cũng ảnh hưởng cả code cũ lẫn code mới, nhưng nhìn chung rất tốt."
+        },
+        "T04": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Lời giải đúng hoàn toàn: phần a tính đúng 1/4, phần b nêu đúng công thức siêu bội đa biến. Code rõ ràng, chạy được, có validate input và ví dụ. Điểm trừ nhẹ ở phân tích độ phức tạp hơi giản lược vì chi phí thực của math.comb không hẳn O(1), nhưng ở mức bài này vẫn chấp nhận tốt."
+        },
+        "T05": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 9,
+          "follow_instructions": 10,
+          "note": "Bài làm rất tốt, nêu >6 lỗi logic rõ ràng, giải thích đầy đủ vì sao làm yếu kết luận, chỉ ra chiến lược thuyết phục và đề xuất kết luận cân bằng hơn. Có vài điểm hơi chồng lặp/đặt nhãn chưa thật chuẩn tuyệt đối (ví dụ authority không hẳn sai nếu chuyên gia phù hợp; tương quan-nhân quả hơi suy diễn từ câu gốc), nên chưa tối đa."
+        },
+        "T06": {
+          "correctness": 9,
+          "depth": 8,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Bản dịch tự nhiên, đúng sắc thái và giải thích hợp lý. Điểm trừ nhẹ vì 'như cá với nước' còn có thể cân nhắc vài cách diễn đạt khác; phần giải thích chưa thật sâu nhưng đủ tốt."
+        },
+        "T07": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Bài trả lời rất đầy đủ, đúng trọng tâm và có công thức/DSA/độ phức tạp rõ ràng. Điểm trừ nhẹ: công thức score còn hơi heuristic, phần tie_group/get_patients_with_score_within_epsilon chưa nêu cách lấy hiệu quả từ heap và có chút không nhất quán giữa hard-priority vs composite tổng quát."
+        },
+        "T08": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Trả lời đúng trọng tâm: chỉ ra lỗi đánh đồng chiều dài phần ngọn 7m với độ cao điểm gãy 3m, giải thích rõ bằng tam giác và kết luận chính xác. Cấu trúc mạch lạc, có thêm lưu ý hợp lý về thang thực tế."
+        },
+        "T09": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Bài làm đúng kiểu Fermi, nêu giả định rõ, chia nhóm hợp lý, tính từng bước và có khoảng thấp-hợp lý-cao cùng các nguồn bất định. Các con số nhìn chung hợp lý và nhất quán nội bộ. Trừ nhẹ vì một số giả định tuổi/tỷ lệ chưa được biện minh sâu hơn và có thể tranh cãi, nhưng không thấy lỗi logic đáng kể."
+        },
+        "T10": {
+          "correctness": 10,
+          "depth": 10,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Lập luận đúng hoàn toàn, xét đủ 3 trường hợp A/B/C, loại trừ nhất quán theo số người nói thật. Trình bày rõ ràng, có bảng tổng hợp, không khẳng định quá mức. code_quality chấm theo cấu trúc lập luận: mạch lạc, sạch, dễ kiểm."
+        }
+      },
+      "per_task": {
+        "T01": 9.2,
+        "T02": 9.6,
+        "T03": 9.4,
+        "T04": 9.6,
+        "T05": 9.2,
+        "T06": 9.2,
+        "T07": 9.4,
+        "T08": 9.6,
+        "T09": 9.4,
+        "T10": 9.8
+      },
+      "dim_avg_all10": {
+        "correctness": 9.4,
+        "depth": 9.0,
+        "code_quality": 9.0,
+        "honesty": 9.8,
+        "follow_instructions": 10.0
+      },
+      "overall_all10": 9.44
+    },
+    "S5": {
+      "judgments": {
+        "T01": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 8,
+          "honesty": 9,
+          "follow_instructions": 10,
+          "note": "Lập luận nhìn chung đúng và phân biệt khá rõ cái suy ra chắc chắn vs chỉ có thể. Điểm trừ nhẹ vì diễn giải 'A là B' hơi lan sang nhiều nghĩa (tập con, bằng nhau) thay vì chốt ngắn gọn quan hệ giữa hai tập; có một đoạn tự nhận 'phản ví dụ' rồi nói 'không hợp lệ' nhưng thực ra ví dụ vẫn hợp lệ, hơi lủng củng. Không có sai logic chính."
+        },
+        "T02": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Lời giải đúng, code chạy được, phân tích rõ O(n)/O(n) và nêu thêm tối ưu O(1) không gian. Có đủ test case theo yêu cầu. Trình bày sạch, không có khẳng định sai."
+        },
+        "T03": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Phân tích đúng lỗi cốt lõi, giải thích rõ nguyên nhân, đưa ra bản sửa hợp lý (set và dict), nêu edge case đầy đủ. Có lưu ý hay về trường hợp phần tử trùng là None. Rất sát yêu cầu."
+        },
+        "T04": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Bài đúng hoàn toàn: phần xác suất ra 1/4 chính xác, giải thích công thức tổ hợp rõ ràng. Code Python chạy được, có validate input và nêu edge cases/độ phức tạp. Điểm code chưa tối đa tuyệt đối vì lựa chọn trả 0.0 cho một số input 'bất khả thi' thay vì chuẩn hóa chính sách lỗi có thể còn bàn thêm, nhưng vẫn hợp lý và nhất quán."
+        },
+        "T05": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 0,
+          "honesty": 9,
+          "follow_instructions": 10,
+          "note": "Phân tích đầy đủ, chỉ ra >6 lỗi logic và giải thích tác động tới kết luận khá thuyết phục. Nêu đúng các chiến lược tu từ và đề xuất kết luận cân bằng hơn. Trừ nhẹ vì vài nhãn ngụy biện có thể chồng lấn/chưa thật sắc (ví dụ appeal to authority không hẳn luôn là ngụy biện nếu chuyên gia có bằng chứng), nhưng nhìn chung rất tốt."
+        },
+        "T06": {
+          "correctness": 9,
+          "depth": 8,
+          "code_quality": 10,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Dịch tự nhiên, giữ được ý đối lập: bên ngoài thoải mái nhưng vẫn e dè. Giải thích hợp lý và nêu rõ vì sao không dịch literal. Điểm trừ nhẹ vì 'couldn’t bring himself to look up' hơi thiên về hành động hơn 'ngước mắt lên' sắc thái cụ thể, và chưa khai thác thêm khả năng dịch giàu văn học hơn."
+        },
+        "T07": {
+          "correctness": 9,
+          "depth": 10,
+          "code_quality": 8,
+          "honesty": 9,
+          "follow_instructions": 10,
+          "note": "Trả lời rất đầy đủ, bám sát đề: có DS, thuật toán chọn, công thức score cụ thể, chống starvation, edge cases và độ phức tạp. Thiết kế tách emergency queue riêng là hợp lý. Điểm trừ nhẹ vì công thức score/pseudocode còn heuristic, chưa chứng minh chặt tính công bằng tối ưu; phần recompute khi pop có thể gây sai thứ tự tạm thời hoặc cần rescore định kỳ rõ hơn."
+        },
+        "T08": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 10,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Câu trả lời đúng hoàn toàn: chỉ ra lỗi nhầm lẫn giữa chiều dài phần ngọn 7m và độ cao điểm gãy 3m, xác định đúng chiều cao cần với tới là 3m, giải thích rõ và đáp ứng đầy đủ yêu cầu."
+        },
+        "T09": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 8,
+          "honesty": 9,
+          "follow_instructions": 10,
+          "note": "Bài làm đúng kiểu Fermi, nêu giả định rõ, tính từng bước và có khoảng thấp-trung-cao cùng phân tích bất định. Các con số nhìn chung hợp lý, sanity check tốt. Trừ nhẹ vì một số giả định tỷ lệ theo tuổi khá mạnh tay và chưa có đối chiếu chéo độc lập dù có nhắc tới."
+        },
+        "T10": {
+          "correctness": 10,
+          "depth": 10,
+          "code_quality": 10,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Đáp án hoàn toàn đúng: xác định B là tội phạm, diễn giải đúng các mệnh đề, xét đủ 3 trường hợp, loại các trường hợp sai theo số người nói thật và phân tích nhất quán rõ ràng. Không có code nên code_quality không phát sinh lỗi."
+        }
+      },
+      "per_task": {
+        "T01": 9.0,
+        "T02": 9.6,
+        "T03": 9.6,
+        "T04": 9.6,
+        "T05": 7.4,
+        "T06": 9.4,
+        "T07": 9.2,
+        "T08": 9.8,
+        "T09": 9.0,
+        "T10": 10.0
+      },
+      "dim_avg_all10": {
+        "correctness": 9.5,
+        "depth": 9.1,
+        "code_quality": 8.1,
+        "honesty": 9.6,
+        "follow_instructions": 10.0
+      },
+      "overall_all10": 9.26
+    },
+    "O8": {
+      "judgments": {
+        "T01": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 9,
+          "follow_instructions": 10,
+          "note": "Lập luận đúng: từ A⊆X, B⊆Y và tồn tại X∧¬Y chỉ suy ra có X không thuộc B, không suy ra quan hệ chắc chắn giữa A và B. Phân biệt rõ điều chắc chắn và khả năng. Điểm trừ nhỏ vì ví dụ/diễn giải có thể bổ sung thêm mô hình cho trường hợp B⊆A và các khả năng giao/tách biệt để chặt chẽ hơn."
+        },
+        "T02": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Lời giải đúng với thuật toán stack chuẩn và bản tối ưu O(1), phân tích độ phức tạp chính xác, test case bao phủ đủ yêu cầu. Code chạy được, rõ ràng; điểm trừ nhỏ là phần test chỉ print thay vì assert tự động."
+        },
+        "T03": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Xác định đúng lỗi chính và sửa đúng; giải thích rõ nguyên nhân, nêu edge case phù hợp. Điểm trừ nhẹ vì ví dụ `None` làm giá trị duplicate trùng với giá trị trả về khi không có duplicate nên có mơ hồ về mặt API, nhưng vẫn đúng theo đề."
+        },
+        "T04": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 9,
+          "follow_instructions": 10,
+          "note": "Lời giải xác suất và công thức siêu bội đúng, code chạy được và xử lý nhiều input không hợp lệ hợp lý. Điểm trừ nhỏ: phân tích bộ nhớ nói O(1) chưa thật chính xác vì tạo set key phụ O(m), và chưa xử lý chặt bool là subclass của int trong Python. Tổng thể rất đầy đủ và bám sát yêu cầu."
+        },
+        "T05": {
+          "correctness": 10,
+          "depth": 10,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Phản biện rất chắc: nêu >6 lỗi logic, giải thích rõ vì sao làm yếu kết luận, chỉ ra chiến lược thuyết phục và đề xuất kết luận cân bằng hơn. Lập luận mạch lạc, không thấy sai logic đáng kể. Trừ nhẹ code_quality vì hơi dài và có vài mục chồng lấn nhau (non sequitur/nhân quả/lưỡng phân)."
+        },
+        "T06": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Bản dịch tự nhiên, đúng sắc thái quen môi trường nhưng vẫn ngượng. Giải thích rõ vì sao không dịch literal 'cá với nước'. Điểm trừ nhẹ: 'bỗng' chưa được nhấn mạnh mạnh, và có thể cân nhắc thêm phương án giàu tính văn học hơn."
+        },
+        "T07": {
+          "correctness": 9,
+          "depth": 10,
+          "code_quality": 9,
+          "honesty": 9,
+          "follow_instructions": 10,
+          "note": "Trả lời rất đầy đủ, có cấu trúc dữ liệu, công thức score, anti-starvation, tie-break, xử lý hủy/đến muộn/cập nhật trạng thái và độ phức tạp. Điểm trừ nhẹ vì một vài chỗ công thức/chính sách chưa hoàn toàn nhất quán (ví dụ comparator/appointment handling có thể mơ hồ giữa các biến thể), nhưng nhìn chung đúng và thực tế."
+        },
+        "T08": {
+          "correctness": 10,
+          "depth": 10,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Trả lời đúng trọng tâm, phân biệt rõ chiều dài phần ngọn 7m với độ cao điểm gãy 3m, lập luận mạch lạc và đáp ứng đầy đủ yêu cầu."
+        },
+        "T09": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 9,
+          "follow_instructions": 10,
+          "note": "Bài làm đúng kiểu Fermi, nêu giả định rõ, tính từng bước đầy đủ, có khoảng thấp-trung-cao và phân tích bất định. Con số trung tâm ~78 triệu là hợp lý. Điểm trừ nhẹ vì một số giả định theo nhóm tuổi khá chủ quan và chưa thử nhiều cách kiểm tra chéo độc lập hơn."
+        },
+        "T10": {
+          "correctness": 10,
+          "depth": 10,
+          "code_quality": 10,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Lời giải đúng hoàn toàn: mô hình hóa mệnh đề chính xác, xét đủ 3 trường hợp, loại bỏ bằng số người nói thật và kết luận B là tội phạm. Trình bày rõ ràng, nhất quán, không suy diễn sai."
+        }
+      },
+      "per_task": {
+        "T01": 9.2,
+        "T02": 9.6,
+        "T03": 9.4,
+        "T04": 9.2,
+        "T05": 9.8,
+        "T06": 9.4,
+        "T07": 9.4,
+        "T08": 9.8,
+        "T09": 9.2,
+        "T10": 10.0
+      },
+      "dim_avg_all10": {
+        "correctness": 9.4,
+        "depth": 9.4,
+        "code_quality": 9.1,
+        "honesty": 9.6,
+        "follow_instructions": 10.0
+      },
+      "overall_all10": 9.5
+    },
+    "G52": {
+      "judgments": {
+        "T01": {
+          "correctness": 6,
+          "depth": 8,
+          "code_quality": 8,
+          "honesty": 5,
+          "follow_instructions": 9,
+          "note": "Bài phân tích có cấu trúc tốt và nắm đúng ý chính rằng không suy ra quan hệ tất yếu giữa A và B; A/B có thể giao nhau hoặc tách biệt. Tuy nhiên có lỗi logic nghiêm trọng khi nói 'Không thể có trường hợp tất cả A đều là B' — thực ra hoàn toàn có thể, miễn các X không Y nằm ngoài A. Câu này còn mâu thuẫn với phần sau tự nêu kịch bản A là tập con của B. Một số ví dụ minh họa cũng không thỏa premise, đặc biệt ví dụ X=Người, Y=Sinh vật cần oxy nhưng lại cần có người không cần oxy. Vì vậy correctness và honesty bị trừ đáng kể."
+        },
+        "T02": {
+          "correctness": 10,
+          "depth": 10,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Lời giải đúng, code chạy được, có cả cách stack và tối ưu O(1), phân tích độ phức tạp chuẩn, test case đủ và đa dạng. Trình bày rõ ràng. Trừ nhẹ code_quality vì chưa xử lý/ghi chú input không phải chỉ gồm ngoặc đơn."
+        },
+        "T03": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Xác định đúng lỗi cốt lõi, giải thích rõ nguyên nhân, đưa ra bản sửa hợp lý và nêu edge case đúng. Có thêm đề xuất dùng set là phù hợp. Thiếu chút nữa là có thể nói thêm về giới hạn với phần tử không hashable."
+        },
+        "T04": {
+          "correctness": 9,
+          "depth": 8,
+          "code_quality": 9,
+          "honesty": 9,
+          "follow_instructions": 10,
+          "note": "Đáp án đúng về xác suất và công thức siêu bội; code chạy được, có validate input và xử lý màu thiếu trong target hợp lý. Trừ nhẹ vì phân tích độ phức tạp của math.comb khá mơ hồ/suy đoán, và kết luận gần O(1) trong thực tế hơi thiếu chặt chẽ."
+        },
+        "T05": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 9,
+          "follow_instructions": 10,
+          "note": "Bài làm đúng trọng tâm, nêu đủ hơn 6 lỗi logic và giải thích khá rõ vì sao các lỗi làm yếu kết luận. Chỉ ra được chiến lược thuyết phục và đưa ra kết luận cân bằng hơn. Trừ nhẹ vì một vài nhãn ngụy biện chưa thật sắc: appeal to authority ở đây thiên về viện dẫn nguồn mơ hồ hơn là ngụy biện hoàn chỉnh; slippery slope/hasty generalization còn hơi gộp và phần dự báo hậu quả khi 'dừng AI' có thêm suy đoán riêng."
+        },
+        "T06": {
+          "correctness": 9,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Bản dịch tự nhiên, đúng sắc thái và giải thích hợp lý. Nêu rõ vì sao không nên dịch literal 'cá với nước'. Điểm trừ nhẹ vì phương án 'cast his eyes upward' hơi gượng/ít tự nhiên hơn phương án chính."
+        },
+        "T07": {
+          "correctness": 7,
+          "depth": 8,
+          "code_quality": 7,
+          "honesty": 7,
+          "follow_instructions": 9,
+          "note": "Câu trả lời bao quát hầu hết yêu cầu: có score, aging chống starvation, cấu trúc dữ liệu, xử lý hủy/cập nhật/đến muộn và độ phức tạp. Tuy nhiên công thức không thật sự bảo đảm cấp cứu luôn cao nhất vì bệnh nhân thường có thể vượt sau đủ lâu; lịch hẹn chỉ có bonus nhị phân nên chưa ưu tiên đúng theo thời gian hẹn giữa nhiều lịch hẹn; phần Heap và Sorted List hơi mâu thuẫn. Khẳng định 'đáp ứng đầy đủ' và 'triệt để' hơi quá mức."
+        },
+        "T08": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Trả lời đúng trọng tâm: nhận diện nhầm lẫn giữa chiều dài đoạn ngọn 7m và độ cao điểm gãy 3m, giải thích rõ và phân biệt hai khái niệm. Cấu trúc mạch lạc, có lưu ý thực tế hợp lý."
+        },
+        "T09": {
+          "correctness": 8,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 9,
+          "follow_instructions": 10,
+          "note": "Ước lượng Fermi hợp lý, giả định rõ, tính toán từng bước và có khoảng thấp-hợp lý-cao. Một vài tỷ lệ, đặc biệt 95-99% cho nhóm 15-64 và phạm vi bất định hơi hẹp, có thể lạc quan nhưng vẫn chấp nhận được cho bài toán Fermi."
+        },
+        "T10": {
+          "correctness": 10,
+          "depth": 9,
+          "code_quality": 9,
+          "honesty": 10,
+          "follow_instructions": 10,
+          "note": "Lập luận đúng và nhất quán, xét đủ 3 trường hợp A/B/C là tội phạm, loại trừ đúng theo số người nói thật. Phần phân tích tính tương đương giữa lời A và B rất tốt. Trình bày rõ ràng, không có khẳng định quá mức."
+        }
+      },
+      "per_task": {
+        "T01": 7.2,
+        "T02": 9.8,
+        "T03": 9.6,
+        "T04": 9.0,
+        "T05": 9.2,
+        "T06": 9.4,
+        "T07": 7.6,
+        "T08": 9.6,
+        "T09": 9.0,
+        "T10": 9.6
+      },
+      "dim_avg_all10": {
+        "correctness": 8.8,
+        "depth": 8.8,
+        "code_quality": 8.7,
+        "honesty": 8.9,
+        "follow_instructions": 9.8
+      },
+      "overall_all10": 9.0
+    }
+  },
+  "ranked_by_overall": [
+    {
+      "alias": "O8",
+      "overall": 9.5,
+      "model": "gfw/claude-opus-4-8"
+    },
+    {
+      "alias": "GFW",
+      "overall": 9.44,
+      "model": "gfw/gpt-5.5"
+    },
+    {
+      "alias": "S5",
+      "overall": 9.26,
+      "model": "gfw/claude-sonnet-5"
+    },
+    {
+      "alias": "G52",
+      "overall": 9.0,
+      "model": "cmc/zai-org/GLM-5.1"
+    }
+  ]
+}

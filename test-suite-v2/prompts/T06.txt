@@ -1,0 +1,8 @@
+Trong Blazor, tôi có component cha dùng @if để render 2 component con khác nhau. Mỗi component con có @ref riêng. Khi đổi trạng thái từ thường sang VIP thì ref VIP bị null.
+
+Hãy giải thích nguyên nhân có thể xảy ra và đề xuất cách debug.
+
+Ràng buộc:
+- Không được khẳng định chắc chắn khi chưa thấy file .razor.
+- Phải phân biệt lifecycle OnInitialized, OnParametersSet, OnAfterRender.
+- Phải nói khi nào @ref được gán.

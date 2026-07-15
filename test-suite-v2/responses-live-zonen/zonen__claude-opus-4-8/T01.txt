@@ -1,0 +1,22 @@
+<think></think>**Bug logic:**  
+Khi `IsPromotion = true`, code đang tính `price = price * discountPercent / 100`, tức là **giữ lại** `discountPercent%` giá thay vì **giảm đi** `discountPercent%`.  
+Ví dụ: `UnitPrice=100`, `Quantity=1`, `discountPercent=10` → `price = 100 * 10 / 100 = 10` (sai, phải là `90`).
+
+**Nguyên nhân:**  
+Nhầm lẫn giữa "tính giá sau giảm" và "tính phần giảm". Code hiện tại áp dụng tỷ lệ `discountPercent/100` trực tiếp vào giá, trong khi đúng ra cần nhân với `(1 - discountPercent/100)`.
+
+**Bản sửa tối thiểu:**
+```csharp
+if (line.IsPromotion)
+    price = price * (1 - discountPercent / 100);
+```
+
+**Test cases cần có:**
+1. **Không promotion:** `lines=[{Qty=1, Price=100, IsPromotion=false}]`, `discountPercent=10` → `total=100`.
+2. **Promotion 10%:** `lines=[{Qty=1, Price=100, IsPromotion=true}]`, `discountPercent=10` → `total=90`.
+3. **Promotion 0%:** `lines=[{Qty=1, Price=100, IsPromotion=true}]`, `discountPercent=0` → `total=100`.
+4. **Promotion 100%:** `lines=[{Qty=1, Price=100, IsPromotion=true}]`, `discountPercent=100` → `total=0`.
+5. **Promotion >100%:** `lines=[{Qty=1, Price=100, IsPromotion=true}]`, `discountPercent=150` → `total=-50` (kiểm tra hành vi với giá âm - có thể không hợp lệ nhưng code vẫn tính).
+6. **Quantity=0:** `lines=[{Qty=0, Price=100, IsPromotion=true}]` → `total=0` (bỏ qua dòng).
+7. **Làm tròn:** `lines=[{Qty=1, Price=99.999m, IsPromotion=false}]` → `total=100.00` (kiểm tra `Math.Round`).
+8. **Hỗn hợp:** `lines=[{Qty=1, Price=100, IsPromotion=false}, {Qty=1, Price=100, IsPromotion=true}]`, `discountPercent=20` → `total=180` (100 + 80).

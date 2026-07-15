@@ -1,0 +1,62 @@
+Dưới đây là các điểm tôi thấy chưa rõ. Tôi chỉ liệt kê những gì chưa được mô tả trong yêu cầu của bạn, không suy diễn quy trình.
+
+## 1. Dữ liệu (data model)
+
+- **Mã vật tư/dịch vụ lấy từ đâu?** Có sẵn master data (bảng Item/Service) hay user tự nhập textự do? → Quyết định có FK `item_id` hay chỉ là `item_code VARCHAR`, và cóần snapshot tên/mô tả tại thời điểm tạo PR không (vì master có thể đổi sau).
+- **Vật tư và dịch vụ chung 1 catalog hay tách bảng?** → Một bảng `items` có cột `type` so với hai bảng riêng; ảnh hưởng FK ở PR line.
+- **1 PR có nhiều dòng (multi-line) không?** → Quyết định có tách `purchase_request` (header) và `purchase_request_line` (detail) hay chỉ một bảng phẳng.
+- **UOM (đơn vị tính) cố định theo item hay user chọn khi tạo PR?** → Cột `uom` nằm ở master item hay copy xuống line.
+- **Quantity là integer hay decimal?** → Kiểu `INT` vs `NUMERIC(p,s)`; sai sẽ mất số lẻ với hàng đo lường (kg, m³…).
+- **Currency: đồng nhất toàn PR hay từng line khác nhau?** Có cần tỉ giá quy đổi snapshot tại thời điểm submit? → Cần cột `currency`, `exchange_rate`, `base_amount` hay không.
+- **Đơn giá dự kiến đã gồm thuế (VAT) chưa?** → Cần tách `unit_price`, `tax_rate`ax_amount`, `line_total_before_tax`, `line_total_after_tax` hay chỉ một cột tổng.
+- **Need-by date (ngày cần hàng) ở header hay từng line?** → Vị trí cột; ảnh hưởng việc gộp PR thành PO sau này.
+- **Đính kèm file (spec, báo giá scan)?** → Cần bảng `pr_attachments` hay không.
+
+## 2. Approval
+
+- **Luồng duyệt cố định hay theo rule động?** Theo số tiền, theo phòng ban, theo loại item? → Hardcode `status` enum vs xây bảng `approval_matrix` / `approval_step` cấu hình được. Đây là quyết định kiến trúc lớn nhất.
+- **Bao nhiêu cấp duyệt và sequential hay parallel?** → Bảng `pr_approval_history` cần mô hình hóa thứ tự bước, hay đ người duyệt cùng lúc.
+- **Approve theo PR hay theo từng line?** → Nếu theo line thì `status` phải nằm ở `purchase_request_line`, không phải header.
+- **Reject rồi có resubmit được không?** Có lưu version/revision? → Cần `version_no` hoặc bảng lịch sử revision.
+- **Có cơ chế delegation/ủy quyền khi approver vắng?** → Cần bảng `delegation` (from_user, to_user, from_date, to_date).
+- **Ai được recall PR đang pending?** → Ảnh hưởng state machine và permission check.
+
+## 3. Ngân sách / costing
+
+- **Cost center lấy từ master nào?** Có sẵn trong hệ thống hay đồng bộ từ HR/ERP? → FK `cost_center_id` vs text; có cần bảng `cost_center` riêng không.
+- **Cost center gắn ở header hay line?** → Một PR có thể chia chi phí cho nhiều cost center không.
+- **Có check budget tại thời điểm submit không?** → Cần tích hợp với module budget; nếu có, schema phải có cột tham chiếu `budget_period`, `budget_line`.
+- **Có cần thêm project / WBS / GL account ngoài cost center?** → Số cột chiều phân tích chi phí.
+
+## 4. Vendor / báo giá
+
+- **Đơn giá dự kiến nguồn từ đâu?** Giá lịch sử, báo giá thực tế đính kèm, hay user ước tính? → Có cần FK tới bảng `quotation` không, hay chỉ là số tự nhập.
+- **PR có đề xuất vendor không?** → Cột `suggested_vendor_id` ở line/header.
+- **Sau khi duyệt PR thì ra RFQ hay ra thẳng PO?** → Ảnh hưởng các bảng/trạng thái downstream cần được schema PR chừa chỗ tham chiếu (`po_id`, `rfq_id`).
+
+Bạn chỉ mô tả tới bước "submit để duyệt và export Excel" nên tôi không rõ phần này có nằm trong scope không.
+
+## 5. Export Excel
+
+- **Template cố định hay nhiều template theo loại PR / phòng ban?** → Có cần bảng `report_template` không.
+- **Export 1 PR hay nhiều PR (dạng báo cáo tổng hợp)?** → Hai use case khác nhau, ảnh hưởng query và có thể cần view tổng hợp.
+- **Có cần nhúng chữ ký / logo / dấu công ty?** → Lưu metadata công ty ở đâu, có bảng `company_profile` không.
+- **Locale format (d/mm/yyyy, dấu phẩy thập phân, currency symbol)?** → Không phải schema nhưng ảnh hưởng cột `locale` / config.
+
+## 6. Quyền hạn
+
+- **Ai được tạo PR?** Mọi user hay chỉ vài role? → Cần bảng `role` / `permission` hay đủ với `user.role` enum.
+- **User có thấy PR của đồng nghiệp cùng phòng ban không?** → Quyết định có row-level security theo `department_id` / `created_by`.
+- **Có multi-company / multi-branch không?** → Nếu có, **mọi bảng nghiệp vụ phải có `company_id`** ngay từ đầu, thêm sau rất tốn.
+- **Approver có quyền sửa nội dung PR khi duyệt không?** → Nếu có thì cần audit ai sửa cái gì.
+
+## 7. Audit
+
+- **Phạm vi audit: chỉ status hay full field-level?** → Một bảng `pr_status_history` đơn giản vs bảng `audit_log` tổng quát (entity, field, old_value, new_value).
+- **Cần lưu gì cho mỗi action?** user_id, timestamp là bắt buộc; còn IP, user_agent, lý do (reject reason)? → Số cột bảng audit.
+- **Data retention bao lâu?** → Có cần partition theo năm / cơ chế archive.
+- **Chữ ký điện tử có giá trị pháp lý hay chỉ ghi nhận click approve?** → Nếu pháp lý, cần lưu hash, certificate, không cho sửa record.
+
+---
+
+Tôi đề xuất bạn ưu tiên trả lời trước các câu in đậm vì chúng thay đổi cấu trúc bảng cốt lõi (master-detail, multi-company, approval matrix, cost center cấp header/line). Các câu còn lại có thể quyết sau khi đã có khung schema mà không phải refactor lớn.

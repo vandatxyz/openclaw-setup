@@ -1,0 +1,23 @@
+Câu đó sai vì **đánh đồng chiều dài phần ngọn cây với chiều cao điểm gãy**.
+
+- Cây ban đầu cao **10m**.
+- Điểm gãy cách mặt đất **3m**, nên phần thân còn đứng thẳng cao **3m**.
+- Phần ngọn cây dài **7m** vì:  
+  \[
+  10 - 3 = 7
+  \]
+  Nhưng **7m là chiều dài dọc theo thân cây bị đổ**, không phải độ cao cần với tới.
+
+Khi phần ngọn cây đổ xuống chạm đất, nó nằm nghiêng, tạo thành một tam giác:
+
+- Cạnh đứng: độ cao điểm gãy = **3m**
+- Cạnh nghiêng: phần ngọn cây = **7m**
+- Cạnh ngang: khoảng cách từ gốc đến nơi ngọn chạm đất
+
+Vì vậy, **điểm gãy vẫn chỉ cao 3m so với mặt đất**.
+
+Kết luận:
+
+> Chiều cao cần với tới là **3m**, không phải 7m.
+
+Nếu nói về **chiều dài thang thực tế** thì còn phụ thuộc thang dựng thẳng hay đặt nghiêng. Nhưng về mặt “điểm gãy cao bao nhiêu so với mặt đất”, đáp án là **3m**.

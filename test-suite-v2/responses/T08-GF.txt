@@ -1,0 +1,39 @@
+**Plan triển khai 2 ngày (1 dev) - MVP**
+
+### Phạm vi MVP (giữ tối thiểu)
+- Thêm trạng thái + workflow cơ bản (Draft → PendingApproval → Approved/Rejected/Cancelled)
+- Chặn sửa trực tiếp khi Approved → chỉ cho tạo Revision mới
+- Audit log đơn giản (1 bảng)
+- Export Excel (danh sách PR)
+- Phân quyền theo 4 role (requester, approver, purchasing, admin)
+- Không làm Change Request phức tạp, chỉ làm Revision (tạo bản mới)
+
+### Phân chia Task
+
+**Ngày 1 - Backend (Ưu tiên)**
+- Tạo migration: thêm `status`, `current_revision`, `approved_at`, `approved_by`
+- Tạo bảng `pr_audit_logs` (action, old_value, new_value, user_id, created_at)
+- Implement state machine + logic chặn update khi Approved
+- API:
+  - `POST /purchase-requests/{id}/submit` (→ PendingApproval)
+  - `POST /purchase-requests/{id}/approve`
+  - `POST /purchase-requests/{id}/reject`
+  - `POST /purchase-requests/{id}/revisions` (tạo bản mới từ Approved)
+  - `GET /purchase-requests/{id}/audit-logs`
+- Middleware phân quyền theo role (dùng decorator hoặc policy)
+- Export Excel endpoint (dùng pandas/openpyxl)
+
+**Ngày 2 - Frontend + Tích hợp + Test**
+- Cập nhật form + danh sách: hiển thị trạng thái + disable nút sửa khi Approved
+- Thêm nút "Submit for Approval", "Approve", "Reject", "Create Revision"
+- Hiển thị audit log (timeline đơn giản)
+- Thêm nút Export Excel
+- Kiểm tra phân quyền UI (ẩn/hiện nút theo role)
+- Test luồng chính: tạo → submit → approve → thử sửa → tạo revision
+
+### Phân công theo ngày
+- **Ngày 1**: Backend + DB + API (8-9 tiếng)
+- **Ngày 2**: Frontend + Export + Test luồng (8 tiếng)
+
+### Rủi ro lớn nhất
+**Logic "chặn sửa khi Approved + tạo revision"** dễ bị sai (đặc biệt khi có dữ liệu cũ hoặc concurrent update). Đây là điểm dễ gây bug dữ liệu và tốn thời gian debug nhất trong 2 ngày.

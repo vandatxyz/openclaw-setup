@@ -1,0 +1,46 @@
+<think></think>Trước khi thiết kế database, đây là những điểm chưa rõ trong yêu cầu. Tôi nhóm theo 7 hạng mục và giải thích tác động thiết kế cho từng câu.
+
+## 1. Dữ liệu (data)
+- Mã vật tư/dịch vụ lấy từ danh mục có sẵn (master data) hay người dùng tự nhập tự do? → Quyết định có cần bảng `item_master` và khóa ngoại, hay chỉ lưu text. Ảnh hưởng tính toàn vẹn dữ liệu.
+- Một đề nghị (PR) có nhiều dòng vật tư hay chỉ một? → Quyết định cấu trúc `purchase_request` (header) + `purchase_request_line` (chi tiết) hay bảng phẳng.
+- Đơn giá dự kiến theo đơn vị tiền tệ nào? Có đa tiền tệ không? → Cần cột `currency` và có thể tỷ giá; ảnh hưởng cách tính tổng tiền.
+- Có đơn vị tính (UOM) cho quantity không? Cùng một item có nhiều UOM không? → Ảnh hưởng có cần cột `uom` và quy đổi.
+- Quantity và đơn giá là số nguyên hay thập phân, độ chính xác bao nhiêu chữ số? → Quyết định kiểu dữ liệu (DECIMAL precision/scale) để tránh sai số tiền tệ.
+- Có ngày cần hàng (need-by date), mô tả/ghi chú, đính kèm file không? → Ảnh hưởng schema và có cần bảng attachment.
+
+## 2. Approval (duyệt)
+- Quy trình duyệt gồm mấy cấp, cố định hay động theo giá trị/phòng ban? → Quyết định mô hình: trạng thái đơn giản vs bảng `approval_step`/`approval_workflow`.
+- Ai là người duyệt được xác định thế nào (theo phòng ban, theo hạn mức tiền, theo loại vật tư)? → Ảnh hưởng cần lưu quy tắc routing và bảng phân quyền duyệt.
+- Người duyệt có thể từ chối, trả lại để sửa, hay duyệt một phần (theo dòng) không? → Quyết định các trạng thái và có cần trạng thái ở cấp dòng.
+- Sau khi submit có được sửa không? Sửa thì có phải duyệt lại từ đầu không? → Ảnh hưởng versioning và khóa bản ghi.
+
+Không rõ quy trình duyệt cụ thể — đây là dữ liệu còn thiếu, tôi không giả định số cấp duyệt.
+
+## 3. Ngân sách / costing
+- Cost center có bị ràng buộc ngân sách không? Vượt ngân sách thì chặn hay chỉ cảnh báo? → Quyết định có cần bảng `budget` và logic kiểm tra khi submit.
+- Ngân sách theo kỳ (tháng/quý/năm) hay theo dự án? → Ảnh hưởng cách liên kết PR với kỳ ngân sách.
+- Tổng tiền dòng = quantity × đơn giá, nhưng có thuế/phí không? Thuế tính ở cấp dòng hay header? → Ảnh hưởng cột lưu và cách tính tổng.
+
+## 4. Vendor / báo giá
+- Ở bước PR đã cần chọn nhà cung cấp chưa, hay vendor chỉ có ở bước sau (PO)? → Quyết định có cần khóa ngoại `vendor` trong PR.
+- Đơn giá dự kiến lấy từ báo giá thực tế hay ước tính? Có lưu nhiều báo giá để so sánh không? → Ảnh hưởng có cần bảng `quotation`.
+
+Yêu cầu hiện tại chỉ nói "đơn giá dự kiến" nên tôi hiểu PR chưa gắn vendor bắt buộc — cần bạn xác nhận.
+
+## 5. Export Excel
+- Export ở cấp nào: một PR, danh sách nhiều PR, hay báo cáo tổng hợp? → Ảnh hưởng câu query và có cần view tổng hợp.
+- Cần cột nào trong file, có theo mẫu cố định của công ty không? → Ảnh hưởng mapping dữ liệu, không phải schema, nhưng cần biết trước.
+- Chỉ export PR đã duyệt hay mọi trạng thái? → Ảnh hưởng bộ lọc.
+
+## 6. Quyền hạn (authorization)
+- Người dùng chỉ xem PR của mình, của phòng ban mình, hay tùy vai trò? → Quyết định có cần lưu `department_id`/`owner_id` và cách phân quyền hàng (row-level).
+- Ai được tạo, ai được duyệt, ai được export — có tách vai trò không? → Ảnh hưởng mô hình role/permission.
+
+## 7. Audit
+- Có cần lịch sử thay đổi (ai sửa gì, khi nào) và lịch sử duyệt không? → Quyết định có cần bảng `audit_log` và `approval_history`.
+- Có yêu cầu lưu bản ghi không xóa được (soft delete) để phục vụ kiểm toán không? → Ảnh hưởng dùng `is_deleted`/`deleted_at` thay vì xóa cứng.
+- Cần lưu timestamp cho từng chuyển trạng thái (submitted_at, approved_at) không? → Ảnh hưởng số cột thời gian trên header hoặc bảng lịch sử.
+
+---
+
+Điểm cần bạn xác nhận nhất trước khi tôi vẽ schema: (1) một PR nhiều dòng hay một dòng, (2) item lấy từ master data hay nhập tự do, (3) quy trình duyệt bao nhiêu cấp và routing theo gì, (4) có kiểm soát ngân sách không. Bốn điểm này quyết định phần lớn cấu trúc bảng. Bạn cho biết thì tôi thiết kế tiếp.

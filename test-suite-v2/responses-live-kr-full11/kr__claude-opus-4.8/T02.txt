@@ -1,0 +1,74 @@
+```csharp
+public static string NormalizeSku(string input)
+{
+    // Rule 5 covers null too: nothing to process -> null
+    if (input == null)
+        return null;
+
+    // 1. Trim đầu/cuối
+    var trimmed = input.Trim();
+
+    // 2. Uppercase
+    // 3. Thay chuỗi khoảng trắng liên tiếp bằng một "-"
+    // 4. Xóa ký tự không thuộc A-Z, 0-9, "-", "_"
+    var sb = new System.Text.StringBuilder(trimmed.Length);
+    bool inWhitespaceRun = false;
+
+    foreach (char c in trimmed)
+    {
+        if (char.IsWhiteSpace(c))
+        {
+            // Một run khoảng trắng -> một "-" duy nhất
+            if (!inWhitespaceRun)
+            {
+                sb.Append('-');
+                inWhitespaceRun = true;
+            }
+            continue;
+        }
+
+        inWhitespaceRun = false;
+
+        char u = char.ToUpperInvariant(c);
+
+        // Chỉ giữ A-Z, 0-9, '-', '_'
+        if ((u >= 'A' && u <= 'Z') ||
+            (u >= '0' && u <= '9') ||
+            u == '-' || u == '_')
+        {
+            sb.Append(u);
+        }
+        // ngược lại: bỏ qua (xóa)
+    }
+
+    // 5. Rỗng -> null
+    return sb.Length == 0 ? null : sb.ToString();
+}
+```
+
+Giải thích edge case:
+
+- null / chuỗi rỗng / toàn khoảng trắng: sau Trim còn rỗng (hoặc null), không sinh ký tự nào -> trả null. Lưu ý khoảng trắng đầu/cuối đã bị Trim nên không tạo ra "-" thừa ở hai biên.
+- tab/newline: `char.IsWhiteSpace` nhận diện `\t`, `\n`, `\r`, space... nên chúng được gộp thành "-" như mọi khoảng trắng khác.
+- unicode: dùng `ToUpperInvariant` để tránh phụ thuộc culture (ví dụ vấn đề chữ "i/İ" của tiếng Thổ). Ký tự unicode không nằm trong A-Z/0-9 (như "é", "あ") bị xóa ở bước 4.
+- ký tự đặc biệt (@, #, !...): bị xóa, không tạo "-".
+- "-" và "_": là ký tự hợp lệ, được giữ nguyên. Vì vậy "---" -> "---" (không bị gộp; chỉ khoảng trắng mới gộp thành một "-").
+
+Test case đề xuất:
+
+```csharp
+NormalizeSku(null)        // -> null   (null)
+NormalizeSku("")          // -> null   (chuỗi rỗng)
+NormalizeSku("    ")      // -> null   (toàn space)
+NormalizeSku("\t\n\r")    // -> null   (tab/newline cũng là whitespace)
+NormalizeSku(" ab c ")    // -> "AB-C" (trim + gộp space + upper)
+NormalizeSku("a@b#c")     // -> "ABC"  (xóa ký tự đặc biệt)
+NormalizeSku("---")       // -> "---"  (dash giữ nguyên, không gộp)
+NormalizeSku("a_b")       // -> "A_B"  (underscore giữ nguyên)
+NormalizeSku("a  \t b")   // -> "A-B"  (nhiều whitespace lẫn tab -> một dash)
+NormalizeSku("café")      // -> "CAF"  (unicode 'é' bị xóa)
+NormalizeSku("あ")         // -> null   (unicode không hợp lệ -> rỗng -> null)
+NormalizeSku(" a b ")     // -> "A-B"  (space hai biên bị trim, ở giữa thành dash)
+```
+
+Một điểm cần làm rõ về thứ tự rule: tôi gộp whitespace thành "-" trước khi xóa ký tự lạ, đúng với ví dụ `" ab c " -> "AB-C"`. Nếu bạn muốn xử lý trường hợp ký tự lạ nằm giữa khoảng trắng (ví dụ `"a @ b"`), code hiện cho `"A--B"` (hai run space tạo hai dash, "@" bị xóa giữa). Đề bài không nêu rõ trường hợp này nên tôi giữ theo đúng thứ tự rule đã cho; nếu cần gộp dash liên tiếp thành một, đó là rule bổ sung chưa được yêu cầu.

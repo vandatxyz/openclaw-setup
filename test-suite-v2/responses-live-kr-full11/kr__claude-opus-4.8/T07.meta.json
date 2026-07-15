@@ -1,0 +1,13 @@
+{
+  "task": "T07",
+  "model": "kr/claude-opus-4.8",
+  "status": "ok",
+  "duration_s": 4.88,
+  "usage": {
+    "prompt_tokens": 3407,
+    "completion_tokens": 143,
+    "total_tokens": 3550
+  },
+  "error": null,
+  "tested_at": "2026-06-08 12:05:39 +0700"
+}

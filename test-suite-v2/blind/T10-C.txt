@@ -1,0 +1,39 @@
+# Đáp án: Makespan tối thiểu = **27 phút**
+
+## 1. Lịch chi tiết
+
+| Máy | Thứ tự job (loại) | Timeline |
+|-----|-------------------|----------|
+| **M1** | J4 (B) → J7 (A) | J4: **0–12**, setup 4', J7: **16–27** |
+| **M2** | J1 (A) → J3 (A) → J5 (A) | J1: **0–10**, setup 2', J3: **12–19**, setup 2', J5: **21–27** |
+| **M3** | J2 (B) → J6 (B) → J8 (B) | J2: **0–8**, setup 2', J6: **10–19**, setup 2', J8: **21–26** |
+
+Kiểm tra cộng setup:
+- M1: 12 + 4 + 11 = 27 ✓ (J4→J7 khác loại → 4')
+- M2: 10 + 2 + 7 + 2 + 6 = 27 ✓ (toàn A → 2')
+- M3: 8 + 2 + 9 + 2 + 5 = 26 ✓ (toàn B → 2')
+
+**Makespan = max(27, 27, 26) = 27.**
+
+## 2. Chứng minh tối ưu (lower bound = 27)
+
+**Tổng công việc thực:** ΣP = 10+8+7+12+6+9+11+5 = **68 phút**.
+
+**Số setup bắt buộc:** 8 job trên 3 máy (cả 3 máy đều có job, vì nếu chỉ dùng 2 máy thì makespan ≥ ⌈68/2⌉ = 34) ⇒ tổng số setup = 8 − 3 = **5 setup**.
+
+**Setup chéo loại tối thiểu = 1:** Loại A có 4 job (tổng 34'), loại B có 4 job (tổng 34'). Muốn tránh hoàn toàn setup chéo, mỗi máy phải thuần một loại — nhưng khi đó ít nhất một máy phải gánh trọn 4 job cùng loại = 34 + 3·2 = 40' (hoặc tệ hơn). Vậy nếu makespan < 40, phải có **ít nhất 1 setup chéo loại (4')**, 4 setup còn lại tối thiểu 2' mỗi cái.
+
+⇒ Tổng setup ≥ 4·2 + 1·4 = **12 phút**.
+
+**Tổng thời gian "công + setup" trên 3 máy ≥ 68 + 12 = 80 phút.**
+
+⇒ Makespan ≥ ⌈80/3⌉ = ⌈26.67⌉ = **27 phút**.
+
+Lịch trên đạt đúng 27 ⇒ **đây là tối ưu tuyệt đối**.
+
+## 3. Độ chắc chắn
+
+Tối ưu tuyệt đối, không phải "gần tối ưu". Lower bound 27 trùng khít với giá trị đạt được:
+- Lịch dùng đúng 5 setup, đúng 1 setup chéo (J4→J7 trên M1), 4 setup cùng loại.
+- Tổng setup = 4 + 2 + 2 + 2 + 2 = 12' = mức tối thiểu lý thuyết.
+- Sai khác giữa máy chậm nhất (27) và máy nhanh nhất (26) chỉ đúng bằng phần dư của 80/3, không thể san phẳng hơn.

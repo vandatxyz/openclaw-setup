@@ -1,0 +1,93 @@
+```csharp
+using System.Text;
+
+public static class SkuHelper
+{
+    public static string NormalizeSku(string input)
+    {
+        if (input is null) return null;
+
+        // 1) Trim
+        input = input.Trim();
+        if (input.Length == 0) return null;
+
+        var sb = new StringBuilder(input.Length);
+        bool pendingWhitespace = false;
+
+        foreach (char c in input)
+        {
+            if (char.IsWhiteSpace(c))
+            {
+                // Gom mọi whitespace liên tiếp thành 1 dấu '-' (sẽ append khi gặp ký tự kế tiếp)
+                pendingWhitespace = true;
+                continue;
+            }
+
+            if (pendingWhitespace)
+            {
+                sb.Append('-');
+                pendingWhitespace = false;
+            }
+
+            // 2) Uppercase
+            char u = char.ToUpperInvariant(c);
+
+            // 4) Chỉ giữ A-Z, 0-9, '-', '_'
+            bool keep =
+                (u >= 'A' && u <= 'Z') ||
+                (u >= '0' && u <= '9') ||
+                u == '-' || u == '_';
+
+            if (keep) sb.Append(u);
+        }
+
+        // Vì đã Trim() ở đầu nên không thể có pendingWhitespace ở cuối -> bỏ qua
+
+        // 5) Rỗng -> null
+        return sb.Length == 0 ? null : sb.ToString();
+    }
+}
+```
+
+Logic trong một lượt duyệt: gom whitespace bằng cờ `pendingWhitespace`, chỉ phát ra `-` khi gặp ký tự non-whitespace tiếp theo. Cách này tôn trọng đúng thứ tự rule (replace whitespace trước, lọc ký tự sau) mà không cần regex hay alloc trung gian.
+
+Edge cases đáng chú ý:
+
+- `null` đầu vào: trả `null` luôn, không ném exception.
+- Chuỗi rỗng hoặc toàn whitespace (gồm tab `\t`, newline `\n`, `\r`, NBSP...): sau `Trim()` thành rỗng → `null`. Dùng `char.IsWhiteSpace` nên bao quát mọi loại whitespace Unicode, không chỉ space.
+- Unicode chữ cái có dấu (`café`, `ñ`, chữ Hán): `ToUpperInvariant` không map về A-Z, nên bị loại ở bước 4. `"café"` → `"CAF"`, `"ñ"` → `null`.
+- Whitespace nằm giữa ký tự sẽ-bị-xóa: ví dụ `"a @ b"` → trim `"a @ b"` → theo rule: upper `"A @ B"` → replace ws `"A-@-B"` → lọc `"A--B"`. Dấu `-` sinh ra từ whitespace được giữ lại đúng theo thứ tự rule.
+- `-` và `_` có sẵn: được giữ nguyên (`"---"` → `"---"`, `"a_b-c"` → `"A_B-C"`).
+- Whitespace ở rìa: đã `Trim()` nên không tạo `-` ở đầu/cuối. Không cần xử lý hậu kỳ.
+- Whitespace liên tiếp: chỉ thành 1 dấu `-` nhờ cờ.
+- Không xử lý đặc biệt cho dãy `-` liên tiếp do người dùng nhập (giữ nguyên), vì rule không yêu cầu collapse `-`.
+
+Test cases gợi ý (xUnit-style, có thể chạy với bất kỳ runner nào):
+
+```csharp
+[Theory]
+[InlineData(null, null)]
+[InlineData("", null)]
+[InlineData("   ", null)]
+[InlineData("\t\n\r ", null)]
+[InlineData(" ab c ", "AB-C")]
+[InlineData("a@b#c", "ABC")]
+[InlineData("---", "---")]
+[InlineData("___", "___")]
+[InlineData("a_b-c", "A_B-C")]
+[InlineData("a\tb\nc", "A-B-C")]          // tab + newline coi là whitespace
+[InlineData("a  b   c", "A-B-C")]         // nhiều space liên tiếp -> 1 dấu '-'
+[InlineData("  hello   world  ", "HELLO-WORLD")]
+[InlineData("abc123", "ABC123")]
+[InlineData("café", "CAF")]               // unicode bị loại
+[InlineData("ñ", null)]                   // chỉ còn ký tự bị loại -> null
+[InlineData("a @ b", "A--B")]             // ws giữa ký tự bị xóa
+[InlineData("--a--b--", "--A--B--")]      // dash có sẵn không bị collapse
+[InlineData("SKU-001_v2", "SKU-001_V2")]  // case thực tế
+public void NormalizeSku_Works(string input, string expected)
+{
+    Assert.Equal(expected, SkuHelper.NormalizeSku(input));
+}
+```
+
+Một điểm tôi muốn nói thẳng vì đề có nhắc "trung thực": với input `"a @ b"`, kết quả `"A--B"` (hai dấu `-`) là hệ quả trực tiếp của thứ tự rule bạn đưa (replace whitespace trước, lọc sau). Nếu bạn muốn collapse các dấu `-` liên tiếp hoặc bỏ `-` rìa, đó là rule bổ sung — hiện code không làm vì đề không yêu cầu.

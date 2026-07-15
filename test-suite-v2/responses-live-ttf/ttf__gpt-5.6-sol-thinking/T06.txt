@@ -1,0 +1,124 @@
+Chưa thấy file `.razor` nên không thể kết luận chính xác. Khả năng phổ biến nhất là `@ref` đang được đọc trước khi Blazor hoàn tất render nhánh VIP.
+
+### Khi nào `@ref` được gán?
+
+`@ref` của component con chỉ được Blazor gán **sau khi component đó đã thực sự xuất hiện trong render tree**.
+
+```razor
+@if (_isVip)
+{
+   <VipComponent @ref="_vipRef" />
+}
+else
+{
+   <NormalComponent @ref="_normalRef" />
+}
+``
+
+Ở lần render nhánh thường, `VipComponent` không tồn tại nên `_vipRef` chưa được gán. Nếu làm như sau:
+
+```csharp
+private void SwitchToVip()
+{
+   _isVip = true;
+   _vipRef!.Refresh(); // Quá sớm
+}
+``
+
+việc đổi `_isVip` mới chỉ yêu cầu Blazor render lại; `_vipRef` chưa nhất thiết có giá trị ngay trong handler đó.
+
+### Phân biệt lifecycle
+
+- `OnInitialized[Async]`: chạy khi instance component được khởi tạo. Render đầu tiên chưa hoàn tất, nên không nên truy cập `@ref`.
+- `OnParametersSet[Async]`: chạy khi component nhận parameter, gồm lần đầu và các lần parameter thay đổi. Nó cũng chạy **trước render**, nên ref của nhánh sắp được render có thể vẫn `null`.
+- `OnAfterRender[Async]`: chạy sau khi render hoàn tất. Nếu nhánh VIP đã được render thành công thì đây là thời điểm phù hợp để truy cập `_vipRef`.
+
+Lưu ý: `firstRender` thuộc về **component cha**, không phải từng nhánh `@if`. Nếu cha đã render nhánh thường trước đó, khi chuyển sang VIP thì `firstRender` của cha sẽ là `false`.
+
+Ví dụ:
+
+```razor
+@if (_isVip)
+{
+   <VipComponent @ref="_vipRef" />
+}
+else
+{
+   <NormalComponent @ref="_normalRef" />
+}
+
+<button @onclick="SwitchToVip">VIP</button>
+
+@code {
+   private bool _isVip;
+   private bool _runVipActionAfterRender;
+
+   private VipComponent? _vipRef;
+   private NormalComponent? _normalRef;
+
+   private void SwitchToVip()
+   {
+       _isVip = true;
+       _runVipActionAfterRender = true;
+   }
+
+   protected override async Task OnAfterRenderAsync(bool firstRender)
+   {
+       Console.WriteLine(
+           $"AfterRender: first={firstRender}, isVip={_isVip}, vipRef={_vipRef is not null}");
+
+       if (_runVipActionAfterRender && _isVip && _vipRef is not null)
+       {
+           _runVipActionAfterRender = false;
+           await _vipRef.RefreshAsync();
+       }
+   }
+``
+
+Không nên đặt logic trên trong `if (firstRender)`, vì VIP có thể chỉ xuất hiện ở lần render thứ hai trở đi.
+
+### Các nguyên nhân khác cần kiểm tra
+
+1. `_isVip` bị đổi lại trong `OnParametersSet[Async]` hoặc bởi một tác vụ async khác.
+2. Thay đổi trạng thái xảy ra từ timer, callback ngoài Blazor hoặc thread khác mà không qua dispatcher:
+
+  ```csharp
+  await InvokeAsync(() =>
+  {
+      _isVip = true;
+      StateHasChanged();
+  });
+  ``
+
+  Với event Blazor thông thường như `@onclick`, framework thường tự yêu cầu render lại.
+
+3. Có exception trong quá trình tạo hoặc render `VipComponent`, khiến chu kỳ render không hoàn tất.
+4. Component cha bị hủy và tạo lại, chẳng hạn do điều hướng hoặc thay đổi `@key`; code đang quan sát một instance khác.
+5. Ứng dụng dùng prerendering: `OnAfterRender[Async]` không chạy trong giai đoạn prerender tĩnh và instance interactive có thể là instance mới.
+6. `@ref` trỏ nhầm field do tên gần giống nhau, hoặc code đọc một field/property khác.
+
+### Cách debug
+
+Thêm log ở nơi đổi trạng thái và cả ba lifecycle:
+
+```csharp
+protected override void OnInitialized()
+   => Console.WriteLine("Parent: OnInitialized");
+
+protected override void OnParametersSet()
+   => Console.WriteLine($"Parent: OnParametersSet, isVip={_isVip}");
+
+protected override void OnAfterRender(bool firstRender)
+   => Console.WriteLine(
+       $"Parent: OnAfterRender, first={firstRender}, isVip={_isVip}, vipRef={_vipRef is not null}");
+``
+
+Đồng thời:
+
+- Hiển thịạm `isVip` ngay trên markup để xác nhậnánh thực tế.
+- Đặt log trong lifecycle của `VipComponent`.
+- Kiểm tra console/log xem có exception render không.
+- Đặt breakpoint tại mọi chỗ gán `_isVip`.
+- Xác nhận `_vipRef` chỉ được sử dụng trong hoặc sau `OnAfterRender`, không phải ngay sau khi đổi trạng thái.
+
+Muốn xác định nguyên nhân cụ thể cần xem phần `@if`, khai báo hai `@ref`, handler chuyển VIP v<think></think>à các lifecycle trong file `.razor`.

@@ -1,0 +1,182 @@
+{
+  "T01": {
+    "winner": "B",
+    "A": {
+      "correctness": 8,
+      "depth": 6,
+      "code_quality": 8,
+      "honesty": 6,
+      "follow_instructions": 8
+    },
+    "B": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 9
+    },
+    "note": "A đúng bug chính nhưng thiếu nêu giả định/thông tin thiếu. B đầy đủ hơn, sửa tối thiểu, test tốt hơn và trung thực về giả định."
+  },
+  "T02": {
+    "winner": "B",
+    "A": {
+      "correctness": 7,
+      "depth": 6,
+      "code_quality": 7,
+      "honesty": 5,
+      "follow_instructions": 7
+    },
+    "B": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 10
+    },
+    "note": "B rõ ràng, đầy đủ test bắt buộc, giải thích đúng hơn. A có phần edge case tự mâu thuẫn và một ví dụ suy luận sai."
+  },
+  "T03": {
+    "winner": "A",
+    "A": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10
+    },
+    "B": {
+      "correctness": 8,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 8,
+      "follow_instructions": 9
+    },
+    "note": "A bám đề chặt hơn, ít suy diễn hơn. B sâu hơn nhưng hơi lấn sang giả định kỹ thuật/quy trình chưa được nêu."
+  },
+  "T04": {
+    "winner": "B",
+    "A": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 9
+    },
+    "B": {
+      "correctness": 10,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 9
+    },
+    "note": "Cả hai đúng và hợp lý; B nhỉnh hơn vì giải thích rõ hơn, timeline trình bày mạch lạc hơn."
+  },
+  "T05": {
+    "winner": "B",
+    "A": {
+      "correctness": 10,
+      "depth": 7,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10
+    },
+    "B": {
+      "correctness": 10,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10
+    },
+    "note": "Cả hai đều đúng; B nhỉnh hơn nhờ giải thích đầy đủ hơn và đưa công thức tổng quát lẫn nhánh xử lý rõ ràng."
+  },
+  "T06": {
+    "winner": "A",
+    "A": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10
+    },
+    "B": {
+      "correctness": 7,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 9
+    },
+    "note": "A chính xác hơn về lifecycle; B nói OnParametersSet chạy khi state nội bộ đổi là dễ gây sai."
+  },
+  "T07": {
+    "winner": "B",
+    "A": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 9
+    },
+    "B": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10
+    },
+    "note": "B tự nhiên và chuyên nghiệp hơn, giữ ý nghiệp vụ sát hơn; A ổn nhưng hơi kém nhất quán về thuật ngữ."
+  },
+  "T08": {
+    "winner": "B",
+    "A": {
+      "correctness": 7,
+      "depth": 7,
+      "code_quality": 7,
+      "honesty": 8,
+      "follow_instructions": 8
+    },
+    "B": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9
+    },
+    "note": "B bám MVP hơn, chia backend/frontend/test rõ hơn, nêu scope loại trừ tốt; A có lệch yêu cầu khi cho admin sửa trực tiếp bản Approved."
+  },
+  "T09": {
+    "winner": "B",
+    "A": {
+      "correctness": 8,
+      "depth": 6,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 8
+    },
+    "B": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 7,
+      "follow_instructions": 8
+    },
+    "note": "B đầy đủ và sắc hơn; nhưng có vài ý suy diễn ngoài spec. A an toàn hơn nhưng bỏ sót một số rủi ro/giả định."
+  },
+  "T11": {
+    "winner": "B",
+    "A": {
+      "correctness": 8,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9
+    },
+    "B": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 10
+    },
+    "note": "B đầy đủ và thực dụng hơn, nêu rõ tradeoff/cache/pagination. A tốt nhưng refactor đầu còn over-fetch, chưa sắc bằng B."
+  }
+}

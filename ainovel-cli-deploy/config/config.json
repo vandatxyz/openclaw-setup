@@ -1,0 +1,35 @@
+{
+  "provider": "zonen-proxy",
+  "model": "zonen/claude-sonnet-4-6",
+  "providers": {
+    "zonen-proxy": {
+      "type": "openai",
+      "api_key": "sk-dummy",
+      "base_url": "http://127.0.0.1:20131/v1",
+      "models": [
+        "zonen/claude-sonnet-4-6",
+        "zonen/claude-sonnet-4-5-lite",
+        "zonen/claude-haiku-4-5"
+      ]
+    }
+  },
+  "roles": {
+    "coordinator": {
+      "provider": "zonen-proxy",
+      "model": "zonen/claude-sonnet-4-6"
+    },
+    "architect": {
+      "provider": "zonen-proxy",
+      "model": "zonen/claude-sonnet-4-6"
+    },
+    "writer": {
+      "provider": "zonen-proxy",
+      "model": "zonen/claude-sonnet-4-5-lite"
+    },
+    "editor": {
+      "provider": "zonen-proxy",
+      "model": "zonen/claude-haiku-4-5"
+    }
+  },
+  "style": "default"
+}

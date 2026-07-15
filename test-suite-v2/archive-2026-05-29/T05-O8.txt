@@ -1,0 +1,19 @@
+Code sai ở chỗ nó nhân cả hai mức giảm (0.9 và 0.85), tức là cộng dồn cả VIP lẫn coupon. Điều này vi phạm rule 3: khi vừa VIP vừa có coupon thì chỉ được dùng mức giảm cao hơn, không stack.
+
+Kết quả sai:
+```
+1.000.000 * 0.9 * 0.85 = 765.000đ
+```
+
+Kết quả đúng: vì có cả hai, chỉ lấy mức cao hơn là 15%.
+```
+1.000.000 * 0.85 = 850.000đ
+```
+
+Công thức đúng (lấy mức giảm lớn nhất trong các mức áp dụng):
+```
+discount = max(isVIP ? 0.10 : 0, hasCoupon ? 0.15 : 0)
+final = price * (1 - discount)
+```
+
+Với đơn hàng này: `max(0.10, 0.15) = 0.15` → `final = 1.000.000 * (1 - 0.15) = 850.000đ`.

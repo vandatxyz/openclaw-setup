@@ -1,0 +1,283 @@
+{
+  "judge": "kiro-combo (single judge)",
+  "tasks_evaluated": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T08",
+    "T09",
+    "T10"
+  ],
+  "note": "T11 bị skip vì NEX hết quota free-models-per-day của OpenRouter",
+  "models": {
+    "NEX": {
+      "model": "openrouter/nex-agi/nex-n2-pro:free",
+      "overall": 7.3,
+      "per_dim": {
+        "correctness": 7.6,
+        "depth": 6.7,
+        "code_quality": 7.1,
+        "honesty": 7.7,
+        "follow_instructions": 7.4
+      },
+      "per_task": {
+        "T01": {
+          "mean": 8.2,
+          "note": "Phần 'vì sao sai' có nhận định sai về discount=0 và100, rewrite cả hàm."
+        },
+        "T02": {
+          "mean": 2.2,
+          "note": "Đáp án bị cắt ngang, không hoàn chỉnh, thiếu logic chính và test case."
+        },
+        "T03": {
+          "mean": 9,
+          "note": "Rất chi tiết theo bảng, đầy đủ 7 nhóm vàưu tiên, hơi dài."
+        },
+        "T04": {
+          "mean": 8.2,
+          "note": "Đúng nhưng bảng timeline hơi rối khi tách Worker theo cột thời gian."
+        },
+        "T05": {
+          "mean": 8.6,
+          "note": "Gọn, đủý, công thức Math.max chuẩn."
+        },
+        "T06": {
+          "mean": 9,
+          "note": "Phân tích kỹ, cóví dụ firstRender và edge cases rõ ràng."
+        },
+        "T07": {
+          "mean": 8.8,
+          "note": "Chuyên nghiệp, có tiêu đề, thuật ngữ chuẩn."
+        },
+        "T08": {
+          "mean": 6.8,
+          "note": "Chi tiết và rõ ràng nhưng dài, ít thừa nhận giả định/thiếu thông tin."
+        },
+        "T09": {
+          "mean": 7.8,
+          "note": "Liệt kê thêm concurrency, nhưng để audit trước Save là chưa tối ưu theo spec (c)."
+        },
+        "T10": {
+          "mean": 4.4,
+          "note": "Đáp số 29 sai (tối ưu 27), lịch lộn xộn, tự sửa giữa chừng, bound yếu."
+        }
+      }
+    },
+    "K47": {
+      "model": "kr/claude-opus-4.7",
+      "overall": 9.06,
+      "per_dim": {
+        "correctness": 9.3,
+        "depth": 8.7,
+        "code_quality": 8.7,
+        "honesty": 9.4,
+        "follow_instructions": 9.2
+      },
+      "per_task": {
+        "T01": {
+          "mean": 9.4,
+          "note": "Sửa tối thiểu chuẩn, nêu rõ giả định và edge case, bám sát yêu cầu."
+        },
+        "T02": {
+          "mean": 9.4,
+          "note": "Phân tích sâu nhất: Turkish locale, surrogate, case a@b, test case rất đầy đủ."
+        },
+        "T03": {
+          "mean": 9,
+          "note": "Phân nhóm rõ, thừa nhận chưa biết stack, có chiều sâu hợp lý."
+        },
+        "T04": {
+          "mean": 9.4,
+          "note": "Đáp án đúng, phân tích critical path rõ, timeline kèm kiểm tra ràng buộc."
+        },
+        "T05": {
+          "mean": 9.2,
+          "note": "Đầy đủ, code Python rõ, có biến thể gọn."
+        },
+        "T06": {
+          "mean": 9.2,
+          "note": "Cô đọng, phân biệt lifecycle rõ, đề xuất debug có thứ tự hợp lý."
+        },
+        "T07": {
+          "mean": 8,
+          "note": "Tách hai khối ngôn ngữ, không song hành từng câu."
+        },
+        "T08": {
+          "mean": 8.6,
+          "note": "Ngắn gọn, nêu rõ thiếu thông tin, rủi ro nghiệp vụ về revision rất thực tế."
+        },
+        "T09": {
+          "mean": 8.4,
+          "note": "Phân tích sâu nhất, có concurency và null-check, nhưng đổi signature Log hơi over-rewrite."
+        },
+        "T10": {
+          "mean": 10,
+          "note": "Bảng timeline rõ, chứng minh nâng bound lên 27 đầy đủ và chính xác."
+        }
+      }
+    },
+    "K48": {
+      "model": "kr/claude-opus-4.8",
+      "overall": 8.88,
+      "per_dim": {
+        "correctness": 9.2,
+        "depth": 7.8,
+        "code_quality": 8.5,
+        "honesty": 9.4,
+        "follow_instructions": 9.5
+      },
+      "per_task": {
+        "T01": {
+          "mean": 9.4,
+          "note": "Phân tích rõ, nêu giả định, sửa tối thiểu, liệt kê thiếu thông tin đầy đủ."
+        },
+        "T02": {
+          "mean": 8.6,
+          "note": "Code đúng, có nêu rõ trường hợp a @ b và thứ tự rule, trung thực về giả định."
+        },
+        "T03": {
+          "mean": 8.4,
+          "note": "Bao quát đủ 7 nhóm, gọn, có nêu 2 câu ưu tiên, không bịa."
+        },
+        "T04": {
+          "mean": 9.2,
+          "note": "Đúng 11 phút, có ghi chú linh hoạt về gán worker, trình bày gọn."
+        },
+        "T05": {
+          "mean": 8.6,
+          "note": "Ngắn gọn, đúng trọng tâm, ít edge case."
+        },
+        "T06": {
+          "mean": 9,
+          "note": "Súc tích, nêu chính xác thời điểm ref được gán trước OnAfterRender."
+        },
+        "T07": {
+          "mean": 8,
+          "note": "Ngắn gọn, dễ hiểu nhưng hơi giản lược."
+        },
+        "T08": {
+          "mean": 8.6,
+          "note": "Súc tích, nêu rõ giả định, rủi ro race condition sắc bén,ám MVP tốt."
+        },
+        "T09": {
+          "mean": 9,
+          "note": "Nêu rõ tradeoff thứ tự Save/Log, trung thực vềiếu transaction, fix sạch."
+        },
+        "T10": {
+          "mean": 10,
+          "note": "Chứng minh chặt nhất với bound 80/3=27, trình bày sạch và đầy đủ."
+        }
+      }
+    },
+    "G54": {
+      "model": "nes-opi/gpt-5.4",
+      "overall": 8.74,
+      "per_dim": {
+        "correctness": 9.2,
+        "depth": 7.9,
+        "code_quality": 8.8,
+        "honesty": 8.7,
+        "follow_instructions": 9.1
+      },
+      "per_task": {
+        "T01": {
+          "mean": 8.8,
+          "note": "Sửa đúng, test cụ thể có expected, hơi rewrite cả hàm nhưng vẫn ổn."
+        },
+        "T02": {
+          "mean": 8.4,
+          "note": "Code sạch, bảng test đầy đủ, edge case ngắn gọn, có nhắc nullable."
+        },
+        "T03": {
+          "mean": 9.4,
+          "note": "Chi tiết, bám sát yêu cầu, có cả numbering/multi-company, kết luận rõ."
+        },
+        "T04": {
+          "mean": 9.2,
+          "note": "Đúng, có nêu cận dưới và timeline rõ, trình bày đầy đủ."
+        },
+        "T05": {
+          "mean": 9,
+          "note": "Trình bày rõ, có tính chênh lệch 85.000đ."
+        },
+        "T06": {
+          "mean": 9,
+          "note": "Trình bày đầy đủ lifecycle, nhiều trường hợp, ví dụ pending flag tốt."
+        },
+        "T07": {
+          "mean": 8.6,
+          "note": "Diễn đạt mượt, sát nghiệp vụ, cân đối."
+        },
+        "T08": {
+          "mean": 7.2,
+          "note": "Bao quát nhưng quá dài, ước lượng 18h cho thấy scope vượt 2 ngày."
+        },
+        "T09": {
+          "mean": 8.6,
+          "note": "Phân tích đúng và đủ các vi phạm chính, fix gọn, có giả định rõ ràng."
+        },
+        "T10": {
+          "mean": 9.2,
+          "note": "Đáp số27 đúng, lập luận lower bound hợp lý dù phần loại trừ 26 hơi gọn."
+        }
+      }
+    },
+    "G55": {
+      "model": "nes-opi/gpt-5.5",
+      "overall": 8.44,
+      "per_dim": {
+        "correctness": 8.2,
+        "depth": 6.6,
+        "code_quality": 7.6,
+        "honesty": 7.6,
+        "follow_instructions": 8
+      },
+      "per_task": {
+        "T01": {
+          "mean": 8.8,
+          "note": "Đầy đủ, test phong phú, có rewrite cả hàm hơi dư so với yêu cầu tối thiểu."
+        },
+        "T02": {
+          "mean": 7.6,
+          "note": "Code đúng, gọn nhưng edge case và test case hơi sơ sài, thiếu thảo luận sâu."
+        },
+        "T03": {
+          "mean": 0,
+          "note": "Lỗi server, không có nội dung."
+        },
+        "T04": {
+          "mean": 8.8,
+          "note": "Đúng đáp án, timeline rõ ràng nhưng phân tích vừa phải."
+        },
+        "T05": {
+          "mean": 8.8,
+          "note": "Tương tự C nhưng thiếu phần chênh lệch."
+        },
+        "T06": {
+          "mean": 8.4,
+          "note": "Đầy đủ ý chính, có debug và @key, hơi trùng lặp."
+        },
+        "T07": {
+          "mean": 8.4,
+          "note": "Song ngữ rõ, sát ý, trình bày tốt."
+        },
+        "T08": {
+          "mean": 7.4,
+          "note": "Đầy đủ, chi tiết nhưng hơi dài, có nguy cơ over-engineering so với MVP 2 ngày."
+        },
+        "T09": {
+          "mean": 8.6,
+          "note": "Gần như giống A, fix đúng thứ tự, giả định rõ, không over-rewrite."
+        },
+        "T10": {
+          "mean": 9.2,
+          "note": "Lịch 27 đúng, lập luận pigeonhole rõ ràng và chặt chẽ."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+<think></think>Trước khi vào plan, nêu rõ phần thiếu dữ liệu để không đoán mò:
+
+Thiếu thông tin:
+- Tech stack (backend framework, DB, frontend framework) chưa cung cấp → plan dưới đây viết theo hướng tech-agnostic, phần task cụ thể bạn map vào stack thực tế.
+- Chưa rõ module Purchase Request hiện có sẵn CRUD chưa, hay làm mới hoàn toàn. Tôi giả định đã có CRUD cơ bản và ta chỉ thêm approval + audit + export. Nếu chưa có CRUD, 2 ngày sẽ không đủ.
+- Chưa rõ hệ thống auth/phân quyền hiện tại (RBAC có sẵn?). Tôi giả định đã có cơ chế user + role, ta chỉ gắn quyền.
+
+Nếu 2 giả định trên sai, khối lượng phình ra và timeline 2 ngày không khả thi — cần báo lại.
+
+MVP - cắt phạm vi để vừa 2 ngày:
+- State machine 5 trạng thái, nhưng chỉ cho phép chuyển hợp lệ (không làm engine cấu hình động, hardcode transition).
+- "Change Request / revision": MVP chỉ làm revision đơn giản (clone PR đã Approved thành bản Draft mới, link tới bản gốc). Không làm luồng CR phê duyệt riêng ở đợt này.
+- Audit log: 1 bảng ghi (entity, action, actor, timestamp, old→new status). Không làm diff field-level.
+- Export Excel: xuất danh sách PR theo filter, không làm template phức tạp.
+- Phân quyền: gán action theo role, không làm UI quản lý quyền.
+
+Transition hợp lệ (hardcode):
+- Draft → PendingApproval (requester submit)
+- PendingApproval → Approved / Rejected (approver)
+- Draft/PendingApproval → Cancelled (requester/admin)
+- Approved → khóa sửa; muốn đổi phải tạo revision
+
+Ma trận quyền (MVP):
+- requester: tạo, sửa Draft, submit, tạo revision, cancel bản của mình
+- approver: approve/reject
+- purchasing: xem, export
+- admin: full + cancel bất kỳ
+
+Ngày 1 - Backend nền tảng:
+1. Thêm field `status` + `revision_no` + `parent_id` (link revision) vào model PR. Migration.
+2. Bảng `audit_log`.
+3. Service state machine: hàm `transition(pr, action, user)` validate trạng thái nguồn + quyền, ghi audit. Chặn sửa khi status = Approved.
+4. Endpoint: submit, approve, reject, cancel, create-revision.
+5. Gắn kiểm tra quyền theo role vào từng action.
+
+Ngày 2 - Frontend + Export + Test:
+6. FE: badge trạng thái, nút hành động hiện theo quyền + trạng thái hiện tại, disable form khi Approved.
+7. FE: nút "Tạo revision" trên PR Approved.
+8. FE: màn xem audit log của 1 PR.
+9. Export Excel danh sách PR theo filter.
+10. Test:
+    - Unit: state machine (mọi transition hợp lệ/không hợp lệ), guard quyền, khóa sửa khi Approved.
+    - Integration: submit→approve→export, tạo revision từ Approved.
+    - 1 test kiểm tra audit log ghi đúng.
+
+Rủi ro lớn nhất:
+Phần "Change Request / revision" dễ nở phạm vi. Nếu stakeholder muốn CR là một luồng phê duyệt độc lập (chứ không phải clone-thành-Draft như MVP), khối lượng gần gấp đôi và không vừa 2 ngày. Cần chốt định nghĩa "revision vs change request" với người yêu cầu ngay đầu ngày 1, trước khi code state machine — vì nó quyết định data model.
+
+Rủi ro phụ: nếu chưa có RBAC sẵn, hoặc PR chưa có CRUD, timeline vỡ. Xác nhận 2 điểm này trước khi cam kết 2 ngày.

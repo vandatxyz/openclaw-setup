@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Rất đầy đủ, phân loại đúng, mỗi câu đều nêu rõ tác động đến thiết kế và không tự bịa quy trình."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đáp ứng rất tốt yêu cầu, phân tích rõ và thực tế, chỉ kém A một chút về độ bao phủ edge case."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 8,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đầy đủ, đúng hướng, bám yêu cầu và không tự bịa quy trình."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Rất đầy đủ và sâu, nêu rõ nhiều điểm ảnh hưởng schema như snapshot và line-level audit."
+  }
+}

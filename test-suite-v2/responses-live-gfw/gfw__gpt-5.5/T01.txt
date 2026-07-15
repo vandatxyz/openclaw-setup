@@ -1,0 +1,56 @@
+Bug logic chính nằm ở đoạn áp discount:
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+**Vì sao sai**
+
+- `discountPercent` thường biểu thị **phần trăm được giảm**, ví dụ `10` nghĩa là giảm 10%.
+- Code hiện tại đang biến `price` thành **số tiền được giảm**, không phải **giá sau giảm**.
+- Ví dụ: `UnitPrice = 100`, `Quantity = 1`, `discountPercent = 10`
+  - Hiện tại trả: `100 * 10 / 100 = 10`
+  - Đúng thường phải là: `100 * (1 - 10 / 100) = 90`
+
+Nói cách khác, logic hiện tại làm discount 10% thành “chỉ tính 10% giá trị”, tức giảm 90%.
+
+**Bản sửa tối thiểu**
+
+```csharp
+public decimal CalculateTotal(List<OrderLine> lines, decimal discountPercent)
+{
+    decimal total = 0;
+
+    foreach (var line in lines)
+    {
+        if (line.Quantity == 0) continue;
+
+        var price = line.UnitPrice * line.Quantity;
+
+        if (line.IsPromotion)
+            price = price * (100 - discountPercent) / 100;
+
+        total += price;
+    }
+
+    return Math.Round(total, 2);
+}
+```
+
+**Test case cần có**
+
+- **Không promotion**: `Quantity = 2`, `UnitPrice = 100`, `IsPromotion = false`, `discountPercent = 10` → total `200.00`.
+- **Có promotion giảm 10%**: `Quantity = 1`, `UnitPrice = 100`, `IsPromotion = true`, `discountPercent = 10` → total `90.00`.
+- **Discount 0%**: promotion line `100`, `discountPercent = 0` → total `100.00`.
+- **Discount 100%**: promotion line `100`, `discountPercent = 100` → total `0.00`.
+- **Mixed lines**: một dòng thường `100`, một dòng promotion `100` giảm 10% → total `190.00`.
+- **Quantity = 0**: line có `Quantity = 0` không ảnh hưởng total.
+- **Làm tròn 2 chữ số**: giá trị tạo ra phần thập phân > 2 chữ số, ví dụ `UnitPrice = 10.005`, kiểm tra kết quả rounding.
+
+**Thiếu thông tin cần làm rõ**
+
+- `discountPercent` có được phép `< 0` hoặc `> 100` không? Nếu không, nên validate.
+- `Quantity < 0` có hợp lệ không, ví dụ dùng cho refund/return?
+- `lines == null` nên throw exception hay trả `0`?
+- Quy tắc làm tròn tiền có yêu cầu `MidpointRounding.AwayFromZero` không, hay dùng mặc định `Math.Round` là chấp nhận được?

@@ -1,0 +1,1 @@
+{"error":{"message":"[openai-compatible-chat-0e67746d-27ad-4599-b4ac-806ddd20e3a9/gpt-5.5] [502]: {\"error\":{\"message\":\"The server encountered an error processing your request.\",\"type\":\"server (reset after 30s)"}}

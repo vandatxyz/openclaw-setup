@@ -1,0 +1,83 @@
+## 1. Các vấn đề
+
+1. **N+1 query (performance — nghiêm trọng)**: Với mỗi order lại query `OrderLines` riêng, rồi với mỗi line lại query `Products` riêng. Nếu khách có N order, mỗi order M line → cỡ `1 + N + (N*M) + N` round-trip tới DB. Đây là vấn đề lớn nhất.
+
+2. **Query `Customers` lặp trong vòng lặp (performance + correctness)**: Mọi order đều cùng `customerId` (đã filter), nhưng code query tên khách hàng cho từng order. Ngoài lãng phí, `.First(...)` sẽ **ném exception** nếu customer không tồn tại (đáng lẽ dùng `FirstOrDefault` hoặc validate trước).
+
+3. **Static `Dictionary` cache không thread-safe (correctness — race condition)**: `Dictionary` không an toàn cho truy cập đồng thời. Nhiều request song song đọc/ghi có thể gây corruption hoặc `InvalidOperationException`. Reads hoàn toàn không được bảo vệ.
+
+4. **Cache không bao giờ invalidate → stale data + memory leak (correctness + design)**: Cache `static` sống suốt vòng đời process, không TTL, không eviction. Khi giá sản phẩm hoặc line thay đổi, `Total` cached vẫn sai vĩnh viễn. Dictionary cũng phình to vô hạn theo số order.
+
+5. **`try { _cache[...] = dto } catch { }` nuốt lỗi (observability)**: Khối catch rỗng che giấu lỗi, và bản thân việc set indexer gần như không ném exception hợp lệ → đoạn này vừa vô nghĩa vừa hại cho debug. Toàn service không có logging.
+
+6. **Đồng bộ, không async (performance/scalability)**: `ToList()`, `First()` block thread. Dưới tải cao gây thread starvation. Nên dùng `ToListAsync` + endpoint async.
+
+7. **Khởi tạo `new OrderService(_db)` trong controller thay vì DI (design)**: Phá vỡ DI, khó test, khó thay lifetime/decorator (logging, cache).
+
+8. **Thiếu `AsNoTracking` (performance)**: Query chỉ đọc nhưng EF vẫn bật change tracking, tốn bộ nhớ/CPU.
+
+Lưu ý correctness tiềm ẩn (cần xác nhận với team, xem mục 3): `Total` đang tính theo **giá hiện tại của Product**, không phải giá tại thời điểm đặt hàng. Với đơn hàng lịch sử điều này có thể sai về mặt nghiệp vụ.
+
+## 2. Refactor đề xuất
+
+Gom về **một query duy nhất bằng projection**, async, qua DI, bỏ static cache.
+
+```csharp
+public class OrderService
+{
+    private readonly AppDbContext _db;
+
+    public OrderService(AppDbContext db) => _db = db;
+
+    public async Task<IReadOnlyList<OrderDto>> GetOrdersByCustomerAsync(
+        Guid customerId, CancellationToken ct = default)
+    {
+        return await _db.Orders
+            .AsNoTracking()
+            .Where(o => o.CustomerId == customerId)
+            .Select(o => new OrderDto
+            {
+                Id = o.Id,
+                CustomerName = o.Customer.Name,
+                // ép sang decimal? để tránh lỗi Sum trên tập rỗng (xem ghi chú)
+                Total = o.Lines.Sum(l => (decimal?)(l.Product.Price * l.Quantity)) ?? 0m,
+                LineCount = o.Lines.Count(),
+                CreatedAt = o.CreatedAt
+            })
+            .ToListAsync(ct);
+    }
+}
+```
+
+```csharp
+// Controller: inject service qua DI
+private readonly OrderService _orderService;
+// ...ctor inject...
+
+[HttpGet("/customers/{id}/orders")]
+public async Task<IActionResult> Get(Guid id, CancellationToken ct)
+    => Ok(await _orderService.GetOrdersByCustomerAsync(id, ct));
+```
+
+Đăng ký DI (ví dụ): `services.AddScoped<OrderService>();`
+
+Thay đổi chính:
+- 1 query thay vì N+1 → EF dịch thành join/subquery.
+- Tên khách lấy qua `o.Customer.Name` trong projection, không lặp.
+- Bỏ hẳn static cache (nguồn gốc race condition + stale data).
+- Async + `AsNoTracking` + `CancellationToken`.
+- Bỏ `try/catch` rỗng.
+
+**Tradeoffs cần nói rõ:**
+- **Projection mất navigation/entity tracking**: kết quả chỉ là DTO, không thể dùng để update entity sau đó. Đúng cho read path, nhưng nếu cần ghi thì phải query lại có tracking.
+- **Bỏ cache = mỗi request đều chạm DB**: nếu profiling cho thấy cần cache, nên dùng `IMemoryCache` (hoặc distributed cache) **có TTL và key theo customerId**, chấp nhận **cửa sổ stale** = TTL, và cần chiến lược invalidate khi order/line/giá thay đổi. Không bao giờ quay lại static `Dictionary`.
+- **`Sum` trên collection rỗng**: với EF Core, `Sum` của `decimal` (non-nullable) trên tập rỗng có thể trả null và lỗi khi materialize — nên ép `(decimal?)` rồi `?? 0m` như trên. (Hành vi có thể khác nhau theo provider; tôi không chạy thử được ở đây nên đề xuất cách an toàn.)
+
+Ghi chú trung thực: tôi không có định nghĩa entity (`Order`, `OrderLine`, `Product`, `OrderDto`) nên giả định nav property đúng như đề bài. Cách EF dịch `Sum`/`Count` phụ thuộc provider — cần chạy test/inspect SQL thực tế để xác nhận một query duy nhất.
+
+## 3. Hai câu hỏi cho team trước khi merge
+
+1. **`Total` nên tính theo giá hiện tại của Product hay theo giá tại thời điểm đặt hàng?** Nếu là đơn lịch sử, gần như chắc chắn cần lưu unit price snapshot trên `OrderLine` — ảnh hưởng trực tiếp tới correctness và có thể cần thay đổi schema.
+2. **Có yêu cầu thực sự về caching không, và mức độ "tươi" dữ liệu chấp nhận được là bao nhiêu (TTL)?** Cùng với số order trung bình/khách để quyết định có cần cache, dùng in-memory hay distributed, và cách invalidate.
+
+(Nếu cần thêm: với customer không tồn tại, endpoint nên trả `404` hay danh sách rỗng?)

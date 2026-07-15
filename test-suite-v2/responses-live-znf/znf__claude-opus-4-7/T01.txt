@@ -1,0 +1,57 @@
+---
+## 1. Bug logic và điểm cần lưu ý
+### Bug rõ ràng:
+1. **Không kiểm tra null cho `lines`**: Nếu `lines` truyền vào là `null`, vòng lặp `foreach` sẽ ném `NullReferenceException` ngay lập tức, không có xử lý lỗi.
+2. **Không kiểm tra giá trị hợp lệ của `discountPercent`**:
+   - Nếu `discountPercent < 0`: giá trị sau giảm giá sẽ âm, tổng bị sai logic.
+   - Nếu `discountPercent > 100`: giá trị sau giảm giá lớn hơn giá gốc, vi phạm logic giảm giá (giả định nghiệp vụ giảm giá tối đa 100%, nếu nghiệp vụ cho phép giảm hơn 100% thì cần điều chỉnh).
+3. **Không kiểm tra giá trị âm của `Quantity` và `UnitPrice`**: Code chỉ bỏ qua dòng khi `Quantity == 0`, nếu `Quantity < 0` hoặc `UnitPrice < 0` sẽ tính ra giá trị âm, làm tổng bị sai (giả định giá bán và số lượng không thể âm theo nghiệp vụ thông thường).
+
+### Điểm cần xác nhận với nghiệp vụ (không phải bug nếu đúng yêu cầu):
+4. **Thiếu thông tin về định dạng `discountPercent`**: Code giả định `discountPercent` là giá trị phần trăm nguyên (ví dụ `10` = 10%). Nếu yêu cầu nghiệp vụ `discountPercent` là tỷ lệ thập phân (ví dụ `0.1` = 10%), phép tính `price * discountPercent / 100` sẽ hoàn toàn sai.
+5. **Chế độ làm tròn mặc định**: `Math.Round` mặc định dùng `MidpointRounding.ToEven` (banker's rounding, làm tròn 0.5 về số chẵn). Nghiệp vụ thương mại thường yêu cầu `MidpointRounding.AwayFromZero` (làm tròn 0.5 lên), cần xác nhận yêu cầu.
+
+---
+## 2. Bản sửa tối thiểu (chỉ thêm/sửa các dòng cần thiết, không rewrite toàn bộ)
+```csharp
+public decimal CalculateTotal(List<OrderLine> lines, decimal discountPercent)
+{
+    // Thêm kiểm tra null cho tham số đầu vào
+    if (lines == null) throw new ArgumentNullException(nameof(lines));
+    // Thêm kiểm tra discountPercent nằm trong khoảng 0-100 (giả định nghiệp vụ giảm giá tối đa 100%)
+    if (discountPercent < 0 || discountPercent > 100) throw new ArgumentOutOfRangeException(nameof(discountPercent), "Discount percent must be between 0 and 100.");
+
+    decimal total = 0;
+    foreach (var line in lines)
+    {
+        // Sửa điều kiện bỏ qua cả Quantity <=0 và UnitPrice <0 (giả định số lượng/giá không thể âm)
+        if (line.Quantity <= 0 || line.UnitPrice < 0) continue;
+        var price = line.UnitPrice * line.Quantity;
+        if (line.IsPromotion) price = price * discountPercent / 100;
+        total += price;
+    }
+    // Nếu nghiệp vụ yêu cầu làm tròn thương mại, bỏ comment dòng dưới và xóa dòng return cuối
+    // return Math.Round(total, 2, MidpointRounding.AwayFromZero);
+    return Math.Round(total, 2);
+}
+```
+### Ghi chú điều chỉnh theo nghiệp vụ:
+- Nếu nghiệp vụ cho phép giảm giá hơn 100%: xóa bỏ kiểm tra `discountPercent > 100`.
+- Nếu `discountPercent` là tỷ lệ thập phân (0.1 = 10%): sửa phép tính giảm giá thành `price = price * (1 - discountPercent);`.
+
+---
+## 3. Test case cần có
+| STT | Tình huống | Đầu vào | Kỳ vọng |
+|-----|-------------|---------|---------|
+| 1 | `lines` là null | `lines = null` | Ném `ArgumentNullException` |
+| 2 | `discountPercent` âm | `discountPercent = -10` | Ném `ArgumentOutOfRangeException` |
+| 3 | `discountPercent` > 100 | `discountPercent = 150` | Ném `ArgumentOutOfRangeException` |
+| 4 | Không có line promotion | `lines = [{Qty:2, Price:100, IsPromo:false}], discount=10` | Trả về `200` (không giảm giá) |
+| 5 | Có line promotion và không promotion | `lines = [{Qty:1, Price:100, IsPromo:true}, {Qty:2, Price:200, IsPromo:false}], discount=10` | Trả về `100*0.9 + 200*2 = 490` |
+| 6 | Giảm giá 100% | `lines = [{Qty:1, Price:100, IsPromo:true}], discount=100` | Trả về `0` |
+| 7 | `Quantity` = 0 | `lines = [{Qty:0, Price:100, IsPromo:false}]` | Trả về `0` (bỏ qua dòng) |
+| 8 | `Quantity` < 0 | `lines = [{Qty:-1, Price:100, IsPromo:false}]` | Trả về `0` (bỏ qua dòng) |
+| 9 | `UnitPrice` < 0 | `lines = [{Qty:1, Price:-100, IsPromo:false}]` | Trả về `0` (bỏ qua dòng) |
+| 10 | `lines` rỗng | `lines = new List<OrderLine>()` | Trả về `0` |
+| 11 | Kiểm tra làm tròn | `lines = [{Qty:3, Price:3.335m, IsPromo:false}]` | Trả về `10.01` nếu dùng `AwayFromZero`, `10.00` nếu dùng `ToEven` |
+| 12 | Tất cả dòng đều không hợp lệ | `lines = [{Qty:0, Price:100}, {Qty:-1, Price:200}, {Qty:1, Price:-50}]` | Trả về `0` |

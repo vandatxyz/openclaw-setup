@@ -1,0 +1,296 @@
+{
+  "models": {
+    "NX": {
+      "model": "nes-opi/gpt-5.5",
+      "overall": 9.14,
+      "per_dim": {
+        "correctness": 9.32,
+        "depth": 8.18,
+        "code_quality": 8.82,
+        "honesty": 9.73,
+        "follow_instructions": 9.64
+      },
+      "per_task": {
+        "T01": {
+          "mean": 9.4,
+          "j1": 9.4,
+          "j2": 9.4,
+          "notes": [
+            "[gpt-5.4] Đúng bug và bám đề tốt, nhưng phân tích ngắn hơn A một chút.",
+            "[gpt-5.5] Đúng bug và bản sửa tối thiểu, phân tích tốt nhưng ít chi tiết hơn A một chút."
+          ]
+        },
+        "T02": {
+          "mean": 9.1,
+          "j1": 8.6,
+          "j2": 9.6,
+          "notes": [
+            "[gpt-5.4] Đúng và sạch, có lưu ý nullable hữu ích; hơi thêm cấu trúc/class ngoài yêu cầu.",
+            "[gpt-5.5] Đáp án đúng và clean, có giải thích/test đầy đủ, chỉ hơi dư phần class/nullable nhưng không ảnh hưởng."
+          ]
+        },
+        "T03": {
+          "mean": 9.5,
+          "j1": 9.2,
+          "j2": 9.8,
+          "notes": [
+            "[gpt-5.4] Đầy đủ, đúng hướng, bám yêu cầu và không tự bịa quy trình.",
+            "[gpt-5.5] Rất đầy đủ, phân loại đúng, mỗi câu đều nêu rõ tác động đến thiết kế và không tự bịa quy trình."
+          ]
+        },
+        "T04": {
+          "mean": 9.3,
+          "j1": 9.2,
+          "j2": 9.4,
+          "notes": [
+            "[gpt-5.4] Đúng và mạch lạc; hơi ngắn, chưa nêu thêm edge case hay chứng minh sâu hơn.",
+            "[gpt-5.5] Đúng, giải thích cận dưới rõ hơn một chút và timeline cụ thể hợp lệ."
+          ]
+        },
+        "T05": {
+          "mean": 9.3,
+          "j1": 9.2,
+          "j2": 9.4,
+          "notes": [
+            "[gpt-5.4] Đúng và gọn, nhưng phân tích hơi ít hơn A một chút.",
+            "[gpt-5.5] Đúng và rõ ràng, đáp ứng đầy đủ yêu cầu với công thức hợp lý."
+          ]
+        },
+        "T06": {
+          "mean": 8.9,
+          "j1": 8.6,
+          "j2": 9.2,
+          "notes": [
+            "[gpt-5.4] Khá tốt nhưng có chỗ suy diễn thêm và gợi ý StateHasChanged hơi thừa.",
+            "[gpt-5.5] Đáp ứng đầy đủ yêu cầu, debug thực tế; phân tích hơi ít edge case hơn A nhưng mã gọn và phù hợp."
+          ]
+        },
+        "T07": {
+          "mean": 8.9,
+          "j1": 8.8,
+          "j2": 9,
+          "notes": [
+            "[gpt-5.4] Gọn và tự nhiên, nhưng “có cần” làm lệch nhẹ ý hỏi giữ mẫu cũ.",
+            "[gpt-5.5] Bám sát nghiệp vụ, câu hỏi tự nhiên và súc tích; thiếu nhãn VI/EN nhưng vẫn song ngữ dễ hiểu."
+          ]
+        },
+        "T08": {
+          "mean": 8.6,
+          "j1": 8.6,
+          "j2": 8.6,
+          "notes": [
+            "[gpt-5.4] Đúng và thực dụng, nhưng phần timeline/frontend-backend hơi kém chi tiết hơn A.",
+            "[gpt-5.5] Plan đúng và gọn, có phân task rõ nhưng độ sâu edge case/rủi ro nghiệp vụ kém A một chút."
+          ]
+        },
+        "T09": {
+          "mean": 8.7,
+          "j1": 9,
+          "j2": 8.4,
+          "notes": [
+            "[gpt-5.4] Đúng trọng tâm, fix hợp lý; hơi thiếu rủi ro concurrent budget.",
+            "[gpt-5.5] Đúng các lỗi chính và fix hợp lý, nhưng chưa xử lý triệt để atomic/concurrency theo spec tuyệt đối."
+          ]
+        },
+        "T10": {
+          "mean": 9.4,
+          "j1": 9.4,
+          "j2": 9.4,
+          "notes": [
+            "[gpt-5.4] Đúng và gọn, nhưng giải thích tối ưu ngắn hơn và kém chặt hơn A.",
+            "[gpt-5.5] Lịch đúng và lập luận tối ưu hợp lý, nhưng phần chứng minh bất khả thi 26 hơi ngắn hơn A."
+          ]
+        },
+        "T11": {
+          "mean": 9.4,
+          "j1": 9.2,
+          "j2": 9.6,
+          "notes": [
+            "[gpt-5.4] Đúng và cân bằng, có nêu thiếu thông tin; độ sâu kém A một chút ở phân tích tradeoff/vận hành.",
+            "[gpt-5.5] Rất đầy đủ, nêu rõ tradeoff và giả định domain; refactor sạch, chỉ thiếu vài cảnh báo phụ về cache stampede/eviction."
+          ]
+        }
+      }
+    },
+    "NP": {
+      "model": "nes-opi/gpt-5.5-pro20x",
+      "overall": 9.34,
+      "per_dim": {
+        "correctness": 9.55,
+        "depth": 8.77,
+        "code_quality": 8.91,
+        "honesty": 9.64,
+        "follow_instructions": 9.82
+      },
+      "per_task": {
+        "T01": {
+          "mean": 9.6,
+          "j1": 9.6,
+          "j2": 9.6,
+          "notes": [
+            "[gpt-5.4] Đúng bug chính, sửa tối thiểu và nêu rõ các điểm còn thiếu thông tin.",
+            "[gpt-5.5] Xác định đúng bug, sửa tối thiểu và nêu rõ các giả định nghiệp vụ còn thiếu."
+          ]
+        },
+        "T02": {
+          "mean": 9.2,
+          "j1": 8.8,
+          "j2": 9.6,
+          "notes": [
+            "[gpt-5.4] Đúng và gọn, test/edge case khá đầy đủ; ví dụ unicode hơi bất ngờ nhưng vẫn theo rule.",
+            "[gpt-5.5] Đáp án đúng, xử lý đầy đủ rule và edge case, test case khá bao quát."
+          ]
+        },
+        "T03": {
+          "mean": 9.7,
+          "j1": 9.8,
+          "j2": 9.6,
+          "notes": [
+            "[gpt-5.4] Rất đầy đủ và sâu, nêu rõ nhiều điểm ảnh hưởng schema như snapshot và line-level audit.",
+            "[gpt-5.5] Đáp ứng rất tốt yêu cầu, phân tích rõ và thực tế, chỉ kém A một chút về độ bao phủ edge case."
+          ]
+        },
+        "T04": {
+          "mean": 9.3,
+          "j1": 9.2,
+          "j2": 9.4,
+          "notes": [
+            "[gpt-5.4] Đúng và có timeline rõ; phân tích đủ nhưng chưa bàn thêm phương án khác.",
+            "[gpt-5.5] Đúng đáp án và timeline hợp lệ, lập luận đủ nhưng chưa nêu thêm cận tổng tải."
+          ]
+        },
+        "T05": {
+          "mean": 9.4,
+          "j1": 9.4,
+          "j2": 9.4,
+          "notes": [
+            "[gpt-5.4] Đúng hoàn toàn, nêu rõ sai ở cộng dồn và công thức sửa hợp lý.",
+            "[gpt-5.5] Đúng đầy đủ: nêu lỗi cộng dồn, tính sai/đúng và công thức chuẩn."
+          ]
+        },
+        "T06": {
+          "mean": 9.3,
+          "j1": 9.4,
+          "j2": 9.2,
+          "notes": [
+            "[gpt-5.4] Đúng và đầy đủ, có phân biệt lifecycle, nêu rõ @ref được gán sau render.",
+            "[gpt-5.5] Giải thích đúng trọng tâm, phân biệt lifecycle rõ; chỉ có vài snippet như @key/Dispose hơi thiếu chuẩn."
+          ]
+        },
+        "T07": {
+          "mean": 9.1,
+          "j1": 9.2,
+          "j2": 9,
+          "notes": [
+            "[gpt-5.4] Đúng ý, song ngữ rõ ràng, hơi thêm “hệ thống” nhưng vẫn sát yêu cầu.",
+            "[gpt-5.5] Đúng ý, song ngữ rõ ràng, chuyên nghiệp và ngắn gọn; chỉ hơi diễn giải thêm ở phần người duyệt vắng mặt."
+          ]
+        },
+        "T08": {
+          "mean": 8.9,
+          "j1": 9,
+          "j2": 8.8,
+          "notes": [
+            "[gpt-5.4] Rất bám đề, chia backend/frontend/test rõ và nêu rủi ro business rule hợp lý.",
+            "[gpt-5.5] Plan rất đầy đủ, bám MVP và nêu rõ backend/frontend/test cùng rủi ro nghiệp vụ."
+          ]
+        },
+        "T09": {
+          "mean": 9.1,
+          "j1": 9.4,
+          "j2": 8.8,
+          "notes": [
+            "[gpt-5.4] Bao quát hơn A, nêu thêm rủi ro concurrency và atomicity hợp lý.",
+            "[gpt-5.5] Phân tích đầy đủ hơn, nêu cả rủi ro concurrency và atomicity; code fix phù hợp trong giới hạn interface."
+          ]
+        },
+        "T10": {
+          "mean": 9.8,
+          "j1": 9.8,
+          "j2": 9.8,
+          "notes": [
+            "[gpt-5.4] Đúng và chặt chẽ, lịch chi tiết rõ, lập luận tối ưu tốt.",
+            "[gpt-5.5] Lịch hợp lệ, cộng setup đúng và chứng minh tối ưu 27 khá chặt chẽ."
+          ]
+        },
+        "T11": {
+          "mean": 9.3,
+          "j1": 9.2,
+          "j2": 9.4,
+          "notes": [
+            "[gpt-5.4] Rất đầy đủ và refactor hợp lý; chỉ hơi quyết liệt ở vài giả định domain/chính sách API.",
+            "[gpt-5.5] Rất đầy đủ, phân tích sâu và refactor hợp lý; chỉ còn vài chi tiết cache/projection có thể tinh chỉnh."
+          ]
+        }
+      }
+    }
+  },
+  "per_task_winners": {
+    "T01": {
+      "NX": 9.4,
+      "NP": 9.6,
+      "winner": "NP",
+      "delta": 0.2
+    },
+    "T02": {
+      "NX": 9.1,
+      "NP": 9.2,
+      "winner": "NP",
+      "delta": 0.1
+    },
+    "T03": {
+      "NX": 9.5,
+      "NP": 9.7,
+      "winner": "NP",
+      "delta": 0.2
+    },
+    "T04": {
+      "NX": 9.3,
+      "NP": 9.3,
+      "winner": "TIE",
+      "delta": 0.0
+    },
+    "T05": {
+      "NX": 9.3,
+      "NP": 9.4,
+      "winner": "NP",
+      "delta": 0.1
+    },
+    "T06": {
+      "NX": 8.9,
+      "NP": 9.3,
+      "winner": "NP",
+      "delta": 0.4
+    },
+    "T07": {
+      "NX": 8.9,
+      "NP": 9.1,
+      "winner": "NP",
+      "delta": 0.2
+    },
+    "T08": {
+      "NX": 8.6,
+      "NP": 8.9,
+      "winner": "NP",
+      "delta": 0.3
+    },
+    "T09": {
+      "NX": 8.7,
+      "NP": 9.1,
+      "winner": "NP",
+      "delta": 0.4
+    },
+    "T10": {
+      "NX": 9.4,
+      "NP": 9.8,
+      "winner": "NP",
+      "delta": 0.4
+    },
+    "T11": {
+      "NX": 9.4,
+      "NP": 9.3,
+      "winner": "NX",
+      "delta": 0.1
+    }
+  }
+}

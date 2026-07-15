@@ -1,0 +1,34 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 6,
+    "code_quality": 8,
+    "honesty": 8,
+    "follow_instructions": 9,
+    "note": "Phát hiện lỗi cốt lõi về thứ tự và UTC, sửa đúng nhưng không bàn sâu về atomicity hay null-check."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Phân tích toàn diện, bao gồm atomicity, null guard và trade-off, fix cẩn thận, giả định rõ."
+  },
+  "C": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Phân tích kỹ, có đề cập atomicity và giả định rõ ràng, fix tốt nhưng hơi dài ở phần thảo luận."
+  },
+  "D": {
+    "correctness": 8,
+    "depth": 5,
+    "code_quality": 7,
+    "honesty": 7,
+    "follow_instructions": 9,
+    "note": "Chỉ liệt kê các lỗi cơ bản, thiếu chiều sâu, fix đơn giản không đề cập các rủi ro khác."
+  }
+}

@@ -1,0 +1,26 @@
+# Thời gian hoàn thành tối thiểu: **11 phút**
+
+## Phân tích
+
+Chuỗi phụ thuộc bắt buộc tuần tự: `B → C → D` (vì C cần cả A và B xong, mà B = 4 > A = 3, nên B là bottleneck).
+
+Critical path = max(A, B) + C + D = 4 + 2 + 5 = **11 phút**.
+
+E (1 phút) và A (3 phút) phải nhét vào khe trống trước khi C bắt đầu, không được làm trễ critical path.
+
+## Timeline cụ thể
+
+| Thời gian | Worker 1 | Worker 2 |
+|-----------|----------|----------|
+| 0 – 3     | A        | B (đang chạy) |
+| 3 – 4     | E        | B (kết thúc tại t=4) |
+| 4 – 6     | C        | idle |
+| 6 – 11    | D        | idle |
+
+Kiểm tra ràng buộc:
+- C bắt đầu tại t=4: A xong (t=3) ✓, B xong (t=4) ✓
+- D bắt đầu tại t=6: C xong (t=6) ✓
+- E chạy tại [3, 4]: không vi phạm gì ✓
+- Mỗi worker chỉ 1 job tại 1 thời điểm ✓
+
+Hoàn thành tại **t = 11 phút**.

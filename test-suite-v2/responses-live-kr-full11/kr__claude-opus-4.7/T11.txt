@@ -1,0 +1,99 @@
+# 1. Danh sách vấn đề
+
+1. **N+1 query (performance, nghiêm trọng)** — Với mỗi order: 1 query lấy lines + 1 query lấy customer + N query lấy product theo từng line. Với navigation properties đã có sẵn, đây là lỗi kinh điển. Có thể thay bằng `Include` hoặc projection 1 lần.
+
+2. **Static `Dictionary` dùng làm cache (correctness + design + thread-safety)**:
+   - `Dictionary<,>` **không thread-safe**. Web request chạy concurrent → race condition, có thể corrupt internal state hoặc throw `InvalidOperationException`. Cái `try/catch` nuốt lỗi chính là dấu hiệu tác giả "biết mà cố tình lờ".
+   - Cache **không bao giờ invalidate**: order update giá, đổi customer name, thêm line mới → vẫn trả DTO cũ → **stale data**.
+   - Cache **không bounded** → memory leak theo thời gian.
+   - Cache key là `OrderId` nhưng giá trị phụ thuộc cả `Product.Price` và `Customer.Name` (dữ liệu ngoài Order) → invalidation càng phức tạp.
+
+3. **Nuốt exception (`catch { }`) (correctness + observability)** — Che giấu bug, không log. Vi phạm nguyên tắc fail-fast / observability.
+
+4. **`First` thay vì `FirstOrDefault` cho Customer (correctness)** — Nếu order mồ côi customer (data lỗi/soft-delete) → throw `InvalidOperationException` giữa vòng lặp, đã có một số DTO vào cache → state không nhất quán.
+
+5. **Tính `Total` ở application layer thay vì DB (performance)** — Có thể `SUM` ngay trong projection, đỡ kéo toàn bộ `OrderLines` + `Products` về memory.
+
+6. **Không `AsNoTracking` (performance)** — Read-only path nhưng EF vẫn track entity, tốn memory + CPU cho change tracker.
+
+7. **Sync I/O (performance/scalability)** — `ToList`, `First` chặn thread. ASP.NET Core nên dùng `async`/`await` + `ToListAsync` để giải phóng thread pool.
+
+8. **`new OrderService(_db)` trong controller (design)** — Bypass DI container. Service nên được inject. Hiện tại còn đỡ vì `_db` được DI, nhưng pattern này sẽ vỡ khi `OrderService` có thêm dependency.
+
+9. **Trả `List<OrderDto>` trực tiếp, không phân trang (design + performance)** — Customer có 10k orders → response khổng lồ, timeout, tốn bandwidth.
+
+10. **Không có `CancellationToken` (design)** — Client hủy request thì server vẫn chạy tiếp.
+
+11. **Không validate `customerId` tồn tại (design)** — Customer không tồn tại và customer có 0 order đều trả `[]` giống nhau, khó debug. Tùy contract API có thể là vấn đề hoặc không.
+
+12. **Repository pattern bị đặt sai tên (design, nhẹ)** — Class tên `OrderService` nhưng đề bài nói "repository pattern". Service và repository là 2 layer khác nhau; ở đây đang trộn cả truy vấn lẫn business mapping.
+
+---
+
+# 2. Refactor đề xuất
+
+Bỏ in-memory cache (lợi ít, rủi ro nhiều), dùng **single projection query** + `AsNoTracking` + async + pagination.
+
+```csharp
+public sealed class OrderQueryService
+{
+    private readonly AppDbContext _db;
+    public OrderQueryService(AppDbContext db) => _db = db;
+
+    public async Task<IReadOnlyList<OrderDto>> GetOrdersByCustomerAsync(
+        Guid customerId,
+        int page,
+        int pageSize,
+        CancellationToken ct)
+    {
+        return await _db.Orders
+            .AsNoTracking()
+            .Where(o => o.CustomerId == customerId)
+            .OrderByDescending(o => o.CreatedAt)
+            .Skip(page * pageSize)
+            .Take(pageSize)
+            .Select(o => new OrderDto
+            {
+                Id           = o.Id,
+                CustomerName = o.Customer.Name,                       // JOIN tự sinh
+                Total        = o.Lines.Sum(l => l.Product.Price * l.Quantity),
+                LineCount    = o.Lines.Count,
+                CreatedAt    = o.CreatedAt
+            })
+            .ToListAsync(ct);
+    }
+}
+```
+
+Controller:
+
+```csharp
+[HttpGet("/customers/{id:guid}/orders")]
+public async Task<IActionResult> Get(
+    Guid id,
+    [FromQuery] int page = 0,
+    [FromQuery] int pageSize = 50,
+    CancellationToken ct = default)
+{
+    if (pageSize is <= 0 or > 200) return BadRequest("pageSize 1..200");
+    var data = await _svc.GetOrdersByCustomerAsync(id, page, pageSize, ct);
+    return Ok(data);
+}
+```
+(`_svc` được inject qua constructor, đăng ký scoped trong DI.)
+
+### Tradeoffs cần ghi chú
+
+- **Bỏ cache → mỗi request đều hit DB.** Nếu endpoint thực sự hot và dữ liệu chấp nhận stale vài giây/phút, nên thay bằng **cache có TTL + thread-safe** (`IMemoryCache` hoặc Redis), key gồm `customerId + page + pageSize`, kèm chiến lược invalidate khi order/product/customer đổi. Không khuyến nghị cache per-order như code cũ vì DTO phụ thuộc nhiều bảng.
+- **Total tính bằng `SUM` ở DB** dùng giá hiện tại của Product. Nếu nghiệp vụ yêu cầu giá **tại thời điểm đặt hàng**, phải có `OrderLine.UnitPriceSnapshot` — đây là **correctness bug tiềm ẩn của schema**, cần xác nhận (xem câu hỏi 1 bên dưới).
+- **Projection thay vì `Include`**: nhanh hơn, nhẹ hơn, nhưng mất navigation entity nếu downstream cần. Ở đây chỉ cần DTO nên OK.
+- **Pagination** thay đổi shape response → **breaking change** nếu client cũ đang đọc array trực tiếp. Cần version API hoặc bọc `{ items, page, total }`.
+- **`AsNoTracking`**: an toàn vì chỉ đọc, nhưng nếu sau này ai đó tái sử dụng query này để update sẽ ngạc nhiên — đặt tên method `...Async` + class `QueryService` để rõ ý đồ.
+
+---
+
+# 3. Hai câu hỏi cho team trước khi merge
+
+1. **`Total` lấy theo giá hiện tại của `Product` hay giá tại thời điểm đặt hàng?** Nếu là giá tại thời điểm đặt, schema cần có `UnitPrice` snapshot trên `OrderLine`; nếu không, mọi lần đổi giá sẽ làm "lệch" lịch sử doanh thu — đây là vấn đề nghiệp vụ, không phải kỹ thuật.
+
+2. **Endpoint này có yêu cầu hiệu năng/độ tươi cụ thể không (ví dụ p95 < 200ms, dữ liệu ≤ 30s stale)?** Câu trả lời quyết định: bỏ cache hoàn toàn, hay thêm cache có TTL + invalidation, và mức độ pagination/giới hạn `pageSize`. Đồng thời cần biết kích cỡ thực tế (một customer có thể có bao nhiêu order) để chốt default `pageSize` và chỉ mục DB cần thiết (`(CustomerId, CreatedAt DESC)`).

@@ -1,0 +1,40 @@
+## Kết quả
+
+Makespan tối thiểu = **27 phút**. Tôi chứng minh được đây là tối ưu tuyệt đối (xem mục 2).
+
+## 1. Lịch chi tiết
+
+Nhắc lại loại: A = {J1, J3, J5, J7}, B = {J2, J4, J6, J8}. Setup cùng loại = 2, khác loại = 4. Job đầu máy không setup.
+
+| Máy | Thứ tự | Timeline (start–end) |
+|-----|--------|----------------------|
+| M1 | J1 → J3 → J5 (toàn A) | J1: 0–10, setup 2, J3: 12–19, setup 2, J5: 21–**27** |
+| M2 | J6 → J2 → J8 (toàn B) | J6: 0–9, setup 2, J2: 11–19, setup 2, J8: 21–**26** |
+| M3 | J7 → J4 (A rồi B) | J7: 0–11, setup 4 (khác loại), J4: 15–**27** |
+
+Kiểm tra cộng setup:
+- M1: proc 10+7+6 = 23, setup 2+2 = 4 → 27 ✓
+- M2: proc 9+8+5 = 22, setup 2+2 = 4 → 26 ✓
+- M3: proc 11+12 = 23, setup 4 → 27 ✓
+
+Makespan = max(27, 26, 27) = **27**.
+
+## 2. Vì sao đây là tối ưu (chứng minh chặt, không phải phỏng đoán)
+
+Dữ liệu: tổng thời gian xử lý = 10+8+7+12+6+9+11+5 = **68**. Loại A tổng 34, loại B tổng 34.
+
+Bước 1 — Số setup tối thiểu. 8 job chia trên 3 máy. Số setup trên một máy = (số job − 1), nên tổng setup = 8 − (số máy dùng). Dùng cả 3 máy → đúng **5 setup** (dùng ít máy hơn chỉ làm makespan tệ hơn).
+
+Bước 2 — Không thể tránh hết setup loại 4.
+Nếu **không** có setup nào = 4, mọi máy phải thuần một loại. Với 2 loại và 3 máy, theo pigeonhole một loại phải dồn vào 1 máy duy nhất → máy đó gánh trọn 34 phút + setup ≥ 6 = **40 phút**. Vậy mọi lịch có makespan ≤ 39 buộc phải có **ít nhất một setup = 4**.
+
+Bước 3 — Lower bound.
+Với ≥1 setup = 4 và 5 setup tổng cộng (4 cái còn lại ≥ 2 mỗi cái): tổng setup ≥ 4 + 2·4 = **12**.
+Tổng khối lượng công việc ≥ 68 + 12 = **80**.
+Makespan ≥ ⌈80 / 3⌉ = ⌈26.67⌉ = **27**.
+
+Bước 4 — Đạt được. Lịch trên cho đúng 27, đúng cấu hình bound: 1 setup = 4 (trên M3), 4 setup = 2, tổng work = 80, chia gần đều 27/26/27.
+
+Vì lower bound = 27 và tồn tại lịch đạt 27, makespan tối ưu **bằng đúng 27**. Đây là tối ưu tuyệt đối, không chỉ gần đúng.
+
+Ghi chú nhỏ: lịch tối ưu không duy nhất (ví dụ có thể đổi chỗ J7↔J1, J4↔các B khác miễn giữ cấu trúc "một máy thuần A, một máy thuần B, một máy 2 job khác loại có tổng ≤ 23+4"), nhưng giá trị makespan tối ưu là 27.

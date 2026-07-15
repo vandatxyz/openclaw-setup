@@ -1,0 +1,93 @@
+Dưới đây là các điểm chưa rõ cần làm rõ trước khi chốt schema. Tôi không giả định quy trình; mỗi câu hỏi đi kèm lý do ảnh hưởng thiết kế.
+
+## 1. Dữ liệu (master data & line item)
+
+- **Mã vật tư/dịch vụ lấy từ đâu?** Có sẵn bảng `items`/`materials` hay phải tạo mới? Có phân biệt vật tư (stockable) và dịch vụ (non-stockable) không?
+  → Quyết định FK tới bảng nào, có cần cột `item_type`, có cần `uom_id` (đơn vị tính) hay không.
+- **Một PR có nhiều dòng (line items) không?** Gần như chắc chắn là có, nhưng cần xác nhận.
+  → Quyết định tách `purchase_request_lines` riêng hay gộp.
+- **Đơn giá dự kiến nhập theo currency nào?** Đa tiền tệ hay chỉ VND?
+  → Cần `currency_code`, `exchange_rate`, `amount_local` hay không.
+- **Quantity có cho số lẻ không (kg, m³, giờ công)?** 
+  → Kiểu `DECIMAL(p,s)` với precision/scale cụ thể, không dùng `INT`.
+- **Có cần ngày cần hàng (required_date), địa điểm giao (delivery_location), ghi chú từng dòng không?**
+  → Ảnh hưởng cột trong line item.
+- **Đính kèm file (báo giá, spec kỹ thuật) có cần không?**
+  → Cần bảng `purchase_request_attachments`.
+
+## 2. Approval (luồng duyệt)
+
+- **Quy trình duyệt cố định hay cấu hình được?** Ví dụ: trưởng phòng → giám đốc → CEO, hay phụ thuộc giá trị/loại hàng?
+  → Quyết định hard-code status hay làm `approval_workflows` + `approval_steps` động.
+- **Có ngưỡng giá trị (threshold) quyết định cấp duyệt không?** Ví dụ < 10tr trưởng phòng duyệt, > 100tr cần CEO.
+  → Cần bảng cấu hình rule theo amount.
+- **Cho phép duyệt song song hay tuần tự?** Có ủy quyền (delegate) khi vắng mặt không?
+  → Ảnh hưởng cấu trúc `approval_instances` + `approval_actions`.
+- **Trạng thái cụ thể gồm những gì?** Draft, Submitted, Approved, Rejected, Cancelled, Returned-for-edit?
+  → Định nghĩa enum/lookup cho `status`.
+- **Reject xong có cho sửa & resubmit không, hay phải tạo PR mới?**
+  → Ảnh hưởng việc lưu version/history.
+
+## 3. Ngân sách / Costing
+
+- **Cost center và phòng ban là một hay hai khái niệm tách biệt?** Một số tổ chức tách `department` và `cost_center` riêng.
+  → Một FK hay hai FK.
+- **Có check ngân sách (budget control) tại thời điểm submit/approve không?** Nếu có, ngân sách theo năm/quý/tháng, theo cost center, theo account?
+  → Cần tích hợp bảng `budgets` và logic kiểm tra; ảnh hưởng cột `account_code`, `budget_period`.
+- **Có cần account/tài khoản kế toán (chart of accounts) trên từng dòng không?**
+  → Thêm `gl_account_id` ở line.
+- **Có gắn PR với project/contract/WBS không?**
+  → Có thể cần FK `project_id`.
+
+## 4. Vendor / Báo giá
+
+- **Người tạo PR có chọn nhà cung cấp gợi ý không, hay vendor được chọn ở bước PO sau đó?** 
+  → Có/không cột `suggested_vendor_id`.
+- **Có lưu nhiều báo giá so sánh trên 1 PR không?**
+  → Cần bảng `purchase_request_quotations` riêng.
+- **PR sau khi duyệt sẽ chuyển thành PO (Purchase Order) hay RFQ?** Module PO có nằm trong scope không?
+  → Quyết định có FK `po_id` ngược lại không, có cột `converted_at` không.
+
+## 5. Export Excel
+
+- **Export ở cấp nào: 1 PR ra 1 file, hay danh sách nhiều PR ra 1 file?** Hay cả hai?
+  → Ảnh hưởng API/endpoint, không ảnh hưởng schema nhiều, nhưng ảnh hưởng query/index.
+- **Template Excel có sẵn (form công ty đang dùng) hay tự thiết kế?** Có cần chữ ký, logo, header cố định?
+  → Quyết định dùng thư viện điền template (vd. fill placeholder) hay generate từ đầu. Cần user cung cấp file mẫu.
+- **Export trước hay sau khi duyệt?** Có watermark "Draft/Approved" không?
+  → Cần lưu `approved_at`, `approved_by` để in lên file.
+- **Ngôn ngữ/định dạng số, ngày tháng?**
+  → Không ảnh hưởng schema, nhưng cần xác nhận để tránh làm lại.
+
+## 6. Quyền hạn (authorization)
+
+- **Ai được tạo PR?** Mọi nhân viên hay chỉ một số role?
+- **Người duyệt có được sửa nội dung PR không, hay chỉ approve/reject?**
+  → Ảnh hưởng audit log và versioning.
+- **Người dùng chỉ thấy PR của mình, của phòng ban mình, hay tất cả?**
+  → Ảnh hưởng cách query (cần `created_by`, `department_id` đánh index) và policy.
+- **Có khái niệm "requestor" khác "creator" không?** Ví dụ thư ký tạo hộ sếp.
+  → Cần tách `created_by` và `requested_for`.
+
+## 7. Audit
+
+- **Cần lưu lịch sử thay đổi ở mức nào?** Chỉ log hành động (submit/approve/reject) hay log từng field thay đổi?
+  → Bảng `purchase_request_history` đơn giản, hay audit table theo dạng (entity, field, old_value, new_value).
+- **Có yêu cầu compliance cụ thể không (ISO, SOX, nội bộ)?** Thời gian giữ log?
+  → Ảnh hưởng retention và việc soft-delete vs hard-delete.
+- **Soft delete hay hard delete?** PR đã submit có được xóa không?
+  → Cần `deleted_at` hay không.
+- **Số PR (PR number) sinh thế nào?** Theo năm, theo phòng ban, có reset hằng năm không?
+  → Ảnh hưởng việc dùng sequence DB, bảng counter, hay format string riêng.
+
+---
+
+## Thiếu dữ liệu cần bạn cung cấp thêm
+
+Để thiết kế chuẩn, tôi cần ít nhất:
+- Stack công nghệ (DB là gì: PostgreSQL/MySQL/SQL Server/Oracle?), framework backend.
+- Có hệ thống ERP/HRM hiện hữu để liên kết master data (item, department, employee) không?
+- File mẫu Excel export (nếu có).
+- Quy trình duyệt thực tế của công ty (sơ đồ hoặc mô tả).
+
+Bạn muốn tôi tiếp tục theo hướng nào: chốt từng nhóm câu hỏi rồi mới thiết kế, hay bạn đưa giả định mặc định để tôi đề xuất schema bản v1 rồi tinh chỉnh sau?

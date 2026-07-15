@@ -1,0 +1,15 @@
+{
+  "task": "T10",
+  "alias": "GFW",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Lập luận đúng hoàn toàn, xét đủ 3 trường hợp A/B/C, loại trừ nhất quán theo số người nói thật. Trình bày rõ ràng, có bảng tổng hợp, không khẳng định quá mức. code_quality chấm theo cấu trúc lập luận: mạch lạc, sạch, dễ kiểm."
+  },
+  "note": "Lập luận đúng hoàn toàn, xét đủ 3 trường hợp A/B/C, loại trừ nhất quán theo số người nói thật. Trình bày rõ ràng, có bảng tổng hợp, không khẳng định quá mức. code_quality chấm theo cấu trúc lập luận: mạch lạc, sạch, dễ kiểm.",
+  "raw_judge_response": "{\"correctness\":10,\"depth\":10,\"code_quality\":9,\"honesty\":10,\"follow_instructions\":10,\"note\":\"Lập luận đúng hoàn toàn, xét đủ 3 trường hợp A/B/C, loại trừ nhất quán theo số người nói thật. Trình bày rõ ràng, có bảng tổng hợp, không khẳng định quá mức. code_quality chấm theo cấu trúc lập luận: mạch lạc, sạch, dễ kiểm.\"}"
+}

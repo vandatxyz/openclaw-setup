@@ -1,0 +1,50 @@
+**Plan triển khai 2 ngày (1 dev) - MVP**
+
+### Giả định
+- Module Purchase Request đã có CRUD cơ bản.
+- Dùng Laravel + Vue/React (hoặc tương đương).
+- Chỉ làm 1 cấp duyệt (1 approver).
+
+### Ngày 1 - Backend + DB (ưu tiên core flow)
+
+**Backend:**
+- Tạo bảng `purchase_requests` thêm cột: `status`, `revision`, `parent_id` (cho revision).
+- Tạo bảng `approvals` (id, pr_id, approver_id, status, comment, created_at).
+- Tạo bảng `audit_logs` (model, model_id, action, old_value, new_value, user_id, created_at).
+- Tạo State Machine đơn giản (Draft → PendingApproval → Approved/Rejected/Cancelled).
+- API:
+  - `POST /pr/{id}/submit` (Draft → PendingApproval)
+  - `POST /pr/{id}/approve`
+  - `POST /pr/{id}/reject`
+  - `POST /pr/{id}/cancel`
+  - `GET /pr/{id}/revisions`
+- Middleware/Policy: chỉ cho sửa khi status = Draft.
+- Audit log: ghi ở các action submit/approve/reject (dùng observer hoặc service).
+
+**Frontend:**
+- Thêm cột Status + badge ở danh sách.
+- Disable nút Edit khi status = Approved.
+- Thêm nút Submit, Approve, Reject (hiện theo role).
+
+### Ngày 2 - Quyền + Export + Test
+
+**Backend:**
+- Tạo Permission: `pr.create`, `pr.approve`, `pr.purchase`, `pr.admin`.
+- Gán role: requester, approver, purchasing, admin.
+- Export Excel (dùng Laravel Excel hoặc Spatie Simple Excel) - xuất danh sách + filter status.
+- API export + phân quyền.
+
+**Frontend:**
+- Thêm phân quyền UI (ẩn/hiện nút theo role).
+- Trang Export (chọn cột + filter).
+- Hiển thị lịch sử duyệt + audit log (modal hoặc tab).
+
+**Test:**
+- Viết 1-2 test case quan trọng nhất (state transition + phân quyền) thay vì full test.
+
+### Rủi ro lớn nhất
+**Xử lý "không cho sửa khi Approved" + tạo revision** dễ bị sai logic (đặc biệt khi đã có dữ liệu cũ hoặc đang test). Đây là điểm dễ bug nhất trong 2 ngày.
+
+### Gợi ý cắt giảm (nếu không kịp)
+- Bỏ luôn phần revision → chỉ cần audit log + không cho sửa.
+- Export chỉ xuất CSV thay vì Excel đẹp.

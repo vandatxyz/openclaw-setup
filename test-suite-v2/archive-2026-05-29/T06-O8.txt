@@ -1,0 +1,38 @@
+Vì chưa thấy file `.razor` của bạn nên tôi không khẳng định nguyên nhân chính xác, chỉ nêu các khả năng và cách kiểm chứng.
+
+## Khi nào @ref được gán
+
+Đây là điểm mấu chốt: `@ref` (component reference) chỉ được Blazor gán **sau khi component đó đã được render**, không phải lúc khai báo. Cụ thể trong code sinh ra, lệnh gán ref nằm trong quá trình build render tree, nên field `@ref` chỉ có giá trị **kể từ sau lần render đầu tiên của component con**, và được đảm bảo có giá trị khi `OnAfterRender`/`OnAfterRenderAsync` chạy.
+
+Hệ quả: nếu component con (VIP) chưa từng được render, hoặc bạn đọc ref ngay trong cùng luồng đồng bộ vừa đổi trạng thái (trước khi render kịp xảy ra), thì ref sẽ là `null`.
+
+## Phân biệt lifecycle (xét trên component cha)
+
+- `OnInitialized`/`OnInitializedAsync`: chạy **một lần** khi cha được tạo. Tại đây component con chưa render → mọi `@ref` con đều `null`. Không bao giờ dựa vào ref ở đây.
+- `OnParametersSet`/`OnParametersSetAsync`: chạy mỗi khi parameter thay đổi, **trước render**. Ref con vẫn chưa chắc có giá trị (đặc biệt với con vừa mới xuất hiện do `@if`).
+- `OnAfterRender`/`OnAfterRenderAsync`: chạy **sau render**. Đây là nơi duy nhất `@ref` được đảm bảo đã gán. Lưu ý `firstRender == true` chỉ đúng cho lần đầu của *cha*, không phản ánh việc con VIP vừa mới được tạo.
+
+## Các nguyên nhân có thể (chưa khẳng định)
+
+1. Bạn đọc `vipRef` ngay trong event handler vừa set trạng thái VIP (hoặc trong `OnParametersSet`), tức là **trước khi VIP component render xong** → ref còn `null`. Đây là khả năng phổ biến nhất.
+2. Khi `@if` lật từ thường sang VIP, instance "thường" bị dispose và instance VIP mới được tạo. Ở lần render đầu tiên của VIP, nếu bạn truy cập ref trong cùng chu kỳ đó, nó chưa kịp gán.
+3. Logic đọc ref nằm ở nhánh không tương ứng (ví dụ đọc `vipRef` nhưng điều kiện `@if` thực tế chưa cho render VIP).
+4. Một điểm tôi **không chắc** và cần bạn kiểm chứng: liệu Blazor có tự set ref về `null` khi component bị gỡ khỏi render tree hay không. Tôi không khẳng định hành vi này; cần xác minh bằng thực nghiệm thay vì tin vào trí nhớ.
+
+## Cách debug
+
+- Log trạng thái ref ở từng lifecycle để xác định thời điểm ref được gán:
+  ```csharp
+  protected override void OnParametersSet()
+      => Console.WriteLine($"OnParametersSet: vipRef null? {vipRef is null}");
+
+  protected override void OnAfterRender(bool firstRender)
+      => Console.WriteLine($"OnAfterRender firstRender={firstRender}: vipRef null? {vipRef is null}");
+  ```
+  Nếu ref `null` ở `OnParametersSet` nhưng có giá trị ở `OnAfterRender`, thì nguyên nhân là đọc quá sớm.
+
+- Đặt breakpoint ngay tại chỗ bạn dùng `vipRef` và kiểm tra: điều kiện `@if` lúc đó đang render nhánh nào? Component VIP đã render chưa?
+
+- Nếu cần thao tác với ref ngay sau khi đổi trạng thái, hãy chuyển việc đó sang `OnAfterRenderAsync`, hoặc gọi sau khi render hoàn tất thay vì trong handler. Trong nhiều trường hợp, giải pháp đúng hơn là **không dùng ref** mà truyền dữ liệu xuống con qua `[Parameter]` (cách khai báo của Blazor), vì ref dễ vỡ với cấu trúc `@if`.
+
+Bạn gửi nội dung file `.razor` của cha và chỗ bạn truy cập `vipRef` thì tôi xác định được nguyên nhân cụ thể thay vì liệt kê khả năng.

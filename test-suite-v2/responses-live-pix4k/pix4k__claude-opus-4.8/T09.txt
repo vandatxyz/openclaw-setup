@@ -1,0 +1,58 @@
+<think></think>## 1. Các vấn đề so với spec
+
+1. Sai thứ tự: audit ghi TRƯỚC khi kiểm tra budget. `_audit.Log(...)` chạy trước `_budget.EnsureWithinBudget(...)`. Vi phạm điều (d) — nếu vượt budget, entry "Draft->Submitted" đã được insert rồi mới throw. Đây là lỗi nghiêm trọng nhất.
+
+2. Đổi status trước khi validate. `pr.Status = PrStatus.Submitted` được gán trước budget check. Nếu vượt budget thì object PR đã bị mutate (dù chưa Save). Rủi ro trạng thái bẩn nếu object được dùng lại. Liên quan (a)(b)(d).
+
+3. `At = DateTime.Now` dùng giờ local, spec yêu cầu UtcTimestamp. Vi phạm (c). Phải là `DateTime.UtcNow`.
+
+4. Không atomic giữa audit và save. Audit được insert trong khi `_repo.Save(pr)` nằm ở cuối. Nếu Save fail thì audit đã tồn tại nhưng PR chưa lưu → dữ liệu không nhất quán. Rủi ro (không có interface transaction trong code nên chỉ nêu, xem giả định).
+
+5. Không kiểm tra `pr` null từ `_repo.Get(prId)`. Nếu không tìm thấy PR → `NullReferenceException` khó debug. Không nằm trong spec nhưng là rủi ro robustness.
+
+Ghi chú: các điều (a)(b)(c) bản thân logic có thực hiện, chỉ sai ở thứ tự và nguồn thời gian.
+
+## 2. Bản fix
+
+File 1: PurchaseRequestService.cs — chỉ sửa method `Submit`:
+
+```csharp
+public void Submit(Guid prId, Guid userId) {
+    var pr = _repo.Get(prId);
+    if (pr == null)
+        throw new InvalidOperationException("PR not found");
+    if (pr.Status != PrStatus.Draft)
+        throw new InvalidOperationException("Only Draft can be submitted");
+
+    // (a)(d): validate TRƯỚC khi mutate hoặc ghi audit.
+    // Nếu vượt budget sẽ throw ở đây, chưa có entry "Submitted" nào được tạo.
+    _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);
+
+    var oldStatus = pr.Status;
+    pr.Status = PrStatus.Submitted;                 // (b)
+    _repo.Save(pr);
+    _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}"); // (c)
+}
+```
+
+File 2: BudgetValidator.cs — không đổi. Logic `amount > remaining` đã đúng với (a) và throw đúng exception cho (d). Giữ nguyên.
+
+File 3: AuditLogger.cs — chỉ sửa timestamp:
+
+```csharp
+public void Log(Guid entityId, Guid userId, string change) {
+    _ar.Insert(new AuditEntry {
+        Id = Guid.NewGuid(),
+        EntityId = entityId,
+        UserId = userId,
+        Change = change,
+        At = DateTime.UtcNow   // (c): UTC thay vì DateTime.Now
+    });
+}
+```
+
+## 3. Giả định
+
+- Tôi đặt `_audit.Log(...)` SAU `_repo.Save(pr)`. Điều này thoả (d) và (c) trong luồng thành công. Tuy nhiên nếu `Save` thành công mà `Log` fail thì có status change không được log. Để đảm bảo atomic thật sự cần bọc Save + Log trong một transaction, nhưng trong code không có interface transaction nào được cung cấp nên tôi không bịa thêm. Nếu chỉ được chọn 1 thứ tự không transaction, thứ tự này ưu tiên đúng điều (d) là bất biến quan trọng nhất.
+- `_repo.Get` trả về `null` khi không tìm thấy (giả định theo convention thông thường của repository). Nếu thực tế nó throw thay vì trả null thì bỏ nhánh null check.
+- Giữ nguyên format chuỗi change `"Draft->Submitted"` vì spec chỉ yêu cầu "ghi lại mọi thay đổi status", không quy định format cụ thể.

@@ -1,0 +1,134 @@
+```csharp
+using System;
+using System.Text;
+
+public static class SkuNormalizer
+{
+    /// <summary>
+    /// Chuẩn hóa SKU theo rule:
+    /// 1. Trim đầu/cuối
+    /// 2. Uppercase
+    /// 3. Khoảng trắng liên tiếp → 1 dấu "-"
+    /// 4. Xóa ký tự không phải A-Z, 0-9, "-", "_"
+    /// 5. Rỗng → null
+    /// </summary>
+    public static string? NormalizeSku(string? input)
+    {
+        // --- Edge case: null ---
+        if (input is null) return null;
+
+        // Bước 1: Trim
+        string trimmed = input.Trim();
+        if (trimmed.Length == 0) return null; // "   ", "\t\t", "\n" → null
+
+        // Bước 2: Uppercase
+        string upper = trimmed.ToUpperInvariant();
+
+        // Bước 3: Khoảng trắng liên tiếp → "-"
+        // Duyệt qua chuỗi, gom cụm whitespace thành 1 dấu "-"
+        var sb = new StringBuilder();
+        bool inWhitespace = false;
+
+        foreach (char c in upper)
+        {
+            if (char.IsWhiteSpace(c))
+            {
+                if (!inWhitespace)
+                {
+                    sb.Append('-');
+                    inWhitespace = true;
+                }
+            }
+            else
+            {
+                sb.Append(c);
+                inWhitespace = false;
+            }
+        }
+
+        // Bước 4: Lọc ký tự hợp lệ A-Z, 0-9, "-", "_"
+        var filtered = new StringBuilder();
+        foreach (char c in sb.ToString())
+        {
+            if (IsValidChar(c))
+                filtered.Append(c);
+        }
+
+        // Bước 5: Rỗng → null
+        return filtered.Length == 0 ? null : filtered.ToString();
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(
+        System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    private static bool IsValidChar(char c)
+    {
+        return (c >= 'A' && c <= 'Z')   // A-Z
+            || (c >= '0' && c <= '9')   // 0-9
+            || c == '-'                  // gạch ngang
+            || c == '_';                 // gạch dưới
+    }
+}
+```
+
+---
+
+## Giải thích các Edge Case
+
+| Input | Output | Lý do |
+|---|---|---|
+| `null` | `null` | Input null → trả null ngay |
+| `""` | `null` | Trim → rỗng → null |
+| `"   "` | `null` | Trim → rỗng → null |
+| `"\t\n "` | `null` | `char.IsWhiteSpace` bắt cả tab/newline → trim hết → null |
+| `" ab c "` | `"AB-C"` | Trim → `"ab c"` → upper → `"AB C"` → whitespace → `"AB-C"` |
+| `"a@b#c"` | `"ABC"` | `@` `#` bị lọc bỏ ở bước 4 |
+| `"---"` | `"---"` | Không có whitespace, không có ký tự lạ → giữ nguyên |
+| `"a  @  b"` | `"A-B"` | Khoảng trắng liên tiếp → `-`, `@` bị lọc |
+| `"a_b"` | `"A_B"` | `_` là ký tự hợp lệ, giữ nguyên |
+| `"ábc"` | `"BC"` | `á` không phải A-Z ASCII → bị lọc |
+| `"@@##$$"` | `null` | Tất cả ký tự đặc biệt bị lọc → rỗng → null |
+| `"A--B__C"` | `"A--B__C"` | `-` và `_` đều hợp lệ, giữ nguyên |
+
+---
+
+## Test Cases (xUnit)
+
+```csharp
+using Xunit;
+
+public class NormalizeSkuTests
+{
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("", null)]
+    [InlineData("   ", null)]
+    [InlineData("\t\n\r ", null)]          // tab, newline, carriage return
+    [InlineData(" ab c ", "AB-C")]
+    [InlineData("a@b#c", "ABC")]
+    [InlineData("---", "---")]
+    [InlineData(" ", null)]
+    [InlineData("a  @  b", "A-B")]         // khoảng trắng liên tiếp + ký tự đặc biệt
+    [InlineData("a_b", "A_B")]             // gạch dưới được giữ
+    [InlineData("A--B__C", "A--B__C")]     // gạch ngang/dưới liên tiếp
+    [InlineData("ábc", "BC")]              // unicode không phải ASCII
+    [InlineData("@@##$$", null)]           // toàn ký tự đặc biệt
+    [InlineData("  a   b   c  ", "A-B-C")] // nhiều khoảng trắng
+    [InlineData("123_abc-456", "123_ABC-456")] // giữ nguyên số, _, -
+    [InlineData("a\nb\tc", "A-B-C")]       // newline + tab → -
+    [InlineData("___", "___")]             // toàn gạch dưới
+    [InlineData("a!b?c*d", "ABCD")]        // nhiều ký tự đặc biệt
+    public void Test_NormalizeSku(string? input, string? expected)
+    {
+        Assert.Equal(expected, SkuNormalizer.NormalizeSku(input));
+    }
+}
+```
+
+---
+
+## Lưu ý thiết kế
+
+- **Thứ tự bước quan trọng**: Trim → Uppercase → Collapse whitespace → Filter. Nếu đổi thứ tự (vd: filter trước whitespace), kết quả có thể khác với các input như `"a @ b"`.
+- **`ToUpperInvariant()`** thay vì `ToUpper()` để tránh phụ thuộc culture (vd: `"i"` trong tiếng Thổ → `"İ"` thay vì `"I"`).
+- **`char.IsWhiteSpace`** bắt mọi loại khoảng trắng (space, tab `\t`, newline `\n`, carriage return `\r`, v.v.) — đúng yêu cầu "mọi chuỗi khoảng trắng liên tiếp".
+- **`---` → `---`** vì không có whitespace nào để collapse, và `-` là ký tự hợp lệ.

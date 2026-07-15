@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 9,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Rất đầy đủ, phân biệt lifecycle rõ và giải thích đúng thời điểm @ref được gán; chỉ có vài chi tiết nhỏ cần thận trọng về ref cũ."
+  },
+  "B": {
+    "correctness": 8,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 10,
+    "follow_instructions": 9,
+    "note": "Đúng trọng tâm và bám yêu cầu, nhưng phần Dispose thiếu nhắc implement IDisposable và gợi ý @key hơi kém chính xác trong ngữ cảnh này."
+  }
+}

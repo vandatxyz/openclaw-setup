@@ -1,0 +1,35 @@
+1. **Vấn đề 1 (vi phạm d)**: Audit log được gọi trước `_budget.EnsureWithinBudget`, nên khi vượt budget sẽ vẫn tạo entry "Submitted" (audit đã persist trước khi exception).
+2. **Vấn đề 2 (vi phạm c)**: `AuditLogger.Log` dùng `DateTime.Now` (local time) thay vì `DateTime.UtcNow` (UtcTimestamp).
+3. **Vấn đề 3 (rủi ro b + d)**: Status được set thành Submitted trước khi kiểm tra budget; nếu exception xảy ra thì trạng thái object đã bị thay đổi dù không được save.
+4. **Vấn đề 4 (rủi ro a)**: Kiểm tra budget được thực hiện sau khi đã thay đổi trạng thái và ghi audit, vi phạm thứ tự bắt buộc (phải đảm bảo ngân sách trước khi chuyển trạng thái và log).
+
+**Bản sửa (chỉ phần quan trọng):**
+
+```csharp
+// PurchaseRequestService.cs
+public void Submit(Guid prId, Guid userId) {
+    var pr = _repo.Get(prId);
+    if (pr.Status != PrStatus.Draft)
+        throw new InvalidOperationException("Only Draft can be submitted");
+    _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount); // check trước
+    var oldStatus = pr.Status;
+    pr.Status = PrStatus.Submitted;
+    _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");
+    _repo.Save(pr);
+}
+```
+
+```csharp
+// AuditLogger.cs
+public void Log(Guid entityId, Guid userId, string change) {
+    _ar.Insert(new AuditEntry {
+        Id = Guid.NewGuid(),
+        EntityId = entityId,
+        UserId = userId,
+        Change = change,
+        At = DateTime.UtcNow   // sửa thành Utc
+    });
+}
+```
+
+BudgetValidator.cs giữ nguyên.

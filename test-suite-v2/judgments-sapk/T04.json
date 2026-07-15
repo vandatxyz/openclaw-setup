@@ -1,0 +1,67 @@
+{
+  "task": "T04",
+  "mapping": {
+    "A": "K48",
+    "B": "K47",
+    "C": "G55",
+    "D": "G54",
+    "E": "SAPK",
+    "F": "NEX"
+  },
+  "deparsed_scores": {
+    "K48": {
+      "correctness": 10,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đúng hoàn toàn, timeline hợp lệ và giải thích chặt chẽ."
+    },
+    "K47": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Đúng kết quả; câu 'A phải nhét trước C' hơi diễn đạt quá tay nhưng không sai bản chất."
+    },
+    "G55": {
+      "correctness": 10,
+      "depth": 7,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đúng và gọn, nhưng phân tích khá cơ bản, ít bàn thêm cận dưới/cận trên."
+    },
+    "G54": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đúng, có nêu rõ cận dưới đạt được nên tối ưu."
+    },
+    "SAPK": {
+      "correctness": 2,
+      "depth": 4,
+      "code_quality": 3,
+      "honesty": 6,
+      "follow_instructions": 7,
+      "note": "Sai nghiêm trọng vì cho D chạy trên cả hai worker, vi phạm job không được chia nhỏ."
+    },
+    "NEX": {
+      "correctness": 10,
+      "depth": 7,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đúng, timeline hợp lệ; phân tích đủ dùng nhưng chưa sâu."
+    }
+  },
+  "duration_s": 19.6,
+  "usage": {
+    "prompt_tokens": 9327,
+    "completion_tokens": 301,
+    "total_tokens": 9628
+  }
+}

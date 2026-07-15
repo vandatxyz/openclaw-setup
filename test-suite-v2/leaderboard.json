@@ -1,0 +1,266 @@
+{
+  "updated_at": "2026-07-14 09:39:57",
+  "suite": "test-suite-v2",
+  "note": "pix4k rerun T06+T08 only; fair judge vuz/claude-opus-4.8. scores-final uses different dual-judge so not fully apples-to-apples. | added ttf/gpt-5.6-sol-thinking (judge pix4k/claude-opus-4.8; vuz/* was 502).",
+  "fair_leaderboard": [
+    {
+      "overall": 9.33,
+      "overall10": 9.3,
+      "model": "pix4k/claude-opus-4.8",
+      "judge": "vuz/claude-opus-4.8",
+      "path": "responses-live-pix4k/pix4k__claude-opus-4.8/fair_score.json",
+      "at": "2026-07-13 15:52:11",
+      "dims": {
+        "correctness": 9.55,
+        "depth": 8.55,
+        "code_quality": 8.82,
+        "honesty": 9.82,
+        "follow_instructions": 9.91
+      },
+      "tasks": {
+        "T01": 9.6,
+        "T02": 9.8,
+        "T03": 9.4,
+        "T04": 9.2,
+        "T05": 9.4,
+        "T06": 9.0,
+        "T07": 9.4,
+        "T08": 8.6,
+        "T09": 9.0,
+        "T10": 9.6,
+        "T11": 9.6
+      }
+    },
+    {
+      "overall": 9.04,
+      "overall10": 8.96,
+      "model": "ttf/gpt-5.6-sol-thinking",
+      "judge": "pix4k/claude-opus-4.8",
+      "path": "responses-live-ttf/ttf__gpt-5.6-sol-thinking/fair_score.json",
+      "at": "2026-07-14 09:34:08",
+      "dims": {
+        "correctness": 9.36,
+        "depth": 8.82,
+        "code_quality": 7.82,
+        "honesty": 9.55,
+        "follow_instructions": 9.64
+      },
+      "tasks": {
+        "T01": 8.2,
+        "T02": 9.6,
+        "T03": 9.4,
+        "T04": 8.4,
+        "T05": 8.4,
+        "T06": 9.2,
+        "T07": 9.4,
+        "T08": 9.0,
+        "T09": 8.8,
+        "T10": 9.8,
+        "T11": 9.2
+      }
+    },
+    {
+      "overall": 7.91,
+      "overall10": 8.96,
+      "model": "znf/claude-opus-4-8 (self-verify)",
+      "judge": "vuz/kr/claude-opus-4.8",
+      "path": "responses-live-znf-selfverify/znf__claude-opus-4-8/fair_score.json",
+      "at": "2026-06-29 14:03:29",
+      "dims": {
+        "correctness": 8.18,
+        "depth": 7.36,
+        "code_quality": 7.36,
+        "honesty": 8.18,
+        "follow_instructions": 8.45
+      },
+      "tasks": {
+        "T01": 8.8,
+        "T02": 9.0,
+        "T03": 9.2,
+        "T04": 9.0,
+        "T05": 9.0,
+        "T06": 8.4,
+        "T07": 9.4,
+        "T08": 8.8,
+        "T09": 8.8,
+        "T10": 0.0,
+        "T11": 9.2
+      }
+    },
+    {
+      "overall": 7.51,
+      "overall10": 8.26,
+      "model": "znf/claude-opus-4-8",
+      "judge": "vuz/kr/claude-opus-4.8",
+      "path": "responses-live-znf/znf__claude-opus-4-8/fair_score.json",
+      "at": "2026-06-29 12:49:58",
+      "dims": {
+        "correctness": 7.09,
+        "depth": 7.18,
+        "code_quality": 7.55,
+        "honesty": 7.36,
+        "follow_instructions": 8.36
+      },
+      "tasks": {
+        "T01": 8.8,
+        "T02": 7.4,
+        "T03": 9.4,
+        "T04": 4.0,
+        "T05": 9.4,
+        "T06": 8.4,
+        "T07": 9.2,
+        "T08": 8.2,
+        "T09": 8.4,
+        "T10": 0.0,
+        "T11": 9.4
+      }
+    },
+    {
+      "overall": 7.2,
+      "overall10": 7.92,
+      "model": "znf/claude-opus-4-7",
+      "judge": "vuz/kr/claude-opus-4.8",
+      "path": "responses-live-znf/znf__claude-opus-4-7/fair_score.json",
+      "at": "2026-06-29 12:53:31",
+      "dims": {
+        "correctness": 6.82,
+        "depth": 6.91,
+        "code_quality": 7.0,
+        "honesty": 6.91,
+        "follow_instructions": 8.36
+      },
+      "tasks": {
+        "T01": 5.2,
+        "T02": 5.8,
+        "T03": 9.2,
+        "T04": 9.2,
+        "T05": 6.6,
+        "T06": 8.2,
+        "T07": 9.2,
+        "T08": 8.2,
+        "T09": 8.8,
+        "T10": 0.0,
+        "T11": 8.8
+      }
+    },
+    {
+      "overall": 0.0,
+      "overall10": 0.0,
+      "model": "GFW",
+      "judge": "vuz/kr/claude-opus-4.8",
+      "path": "responses-v3/GFW/fair_score.json",
+      "at": "2026-07-05 20:43:12",
+      "dims": {
+        "correctness": 0.0,
+        "depth": 0.0,
+        "code_quality": 0.0,
+        "honesty": 0.0,
+        "follow_instructions": 0.0
+      },
+      "tasks": {
+        "T01": 0.0,
+        "T02": 0.0,
+        "T03": 0.0,
+        "T04": 0.0,
+        "T05": 0.0,
+        "T06": 0.0,
+        "T07": 0.0,
+        "T08": 0.0,
+        "T09": 0.0,
+        "T10": 0.0,
+        "T11": 0.0
+      }
+    }
+  ],
+  "scores_final_leaderboard": [
+    {
+      "average": 9.33,
+      "model": "kr/claude-opus-4.8",
+      "alias": "O8"
+    },
+    {
+      "average": 9.3,
+      "model": "kr/claude-opus-4.7",
+      "alias": "O7"
+    },
+    {
+      "average": 7.81,
+      "model": "xai/grok-4",
+      "alias": "G4"
+    },
+    {
+      "average": 7.53,
+      "model": "xai/grok-4-fast-reasoning",
+      "alias": "GF"
+    }
+  ],
+  "pix4k": {
+    "model": "pix4k/claude-opus-4.8",
+    "overall_all11": 9.33,
+    "overall_10ok": 9.3,
+    "dim_avg_all11": {
+      "correctness": 9.55,
+      "depth": 8.55,
+      "code_quality": 8.82,
+      "honesty": 9.82,
+      "follow_instructions": 9.91
+    },
+    "per_task_overall": {
+      "T01": 9.6,
+      "T02": 9.8,
+      "T03": 9.4,
+      "T04": 9.2,
+      "T05": 9.4,
+      "T06": 9.0,
+      "T07": 9.4,
+      "T08": 8.6,
+      "T09": 9.0,
+      "T10": 9.6,
+      "T11": 9.6
+    },
+    "rerun": {
+      "tasks": [
+        "T06",
+        "T08"
+      ],
+      "before": {
+        "T06": 9.0,
+        "T08": 8.6
+      },
+      "after": {
+        "T06": 9.0,
+        "T08": 8.6
+      },
+      "overall_before": 9.33,
+      "overall_after": 9.33,
+      "identity_leak_removed_T06": true
+    }
+  },
+  "ttf_gpt56_sol_thinking": {
+    "model": "ttf/gpt-5.6-sol-thinking",
+    "overall_all11": 9.04,
+    "overall_10ok": 8.96,
+    "dim_avg_all11": {
+      "correctness": 9.36,
+      "depth": 8.82,
+      "code_quality": 7.82,
+      "honesty": 9.55,
+      "follow_instructions": 9.64
+    },
+    "per_task_overall": {
+      "T01": 8.2,
+      "T02": 9.6,
+      "T03": 9.4,
+      "T04": 8.4,
+      "T05": 8.4,
+      "T06": 9.2,
+      "T07": 9.4,
+      "T08": 9.0,
+      "T09": 8.8,
+      "T10": 9.8,
+      "T11": 9.2
+    },
+    "judge": "pix4k/claude-opus-4.8",
+    "graded_at": "2026-07-14 09:34:08"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 8,
+    "depth": 7,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 9,
+    "note": "Đúng ý và rõ, nhưng “mẫu cũ” bị chuyển nhẹ thành “mẫu hiện tại”."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 7,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Bám sát ý gốc hơn, song ngữ gọn và giữ đúng sắc thái nghiệp vụ."
+  }
+}

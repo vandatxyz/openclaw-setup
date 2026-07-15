@@ -1,0 +1,94 @@
+# Plan triển khai Approval cho Purchase Request (2 ngày, 1 dev)
+
+## Tổng quan MVP
+- **Không đổi schema lớn**: Thêm bảng `purchase_request_approvals` và `purchase_request_audit_logs`
+- **Không đổi API public hiện có**: Thêm endpoint mới, giữ nguyên endpoint cũ
+- **Change Request = tạo PR mới liên kết với PR gốc** (đơn giản nhất, không cần revision versioning phức tạp)
+
+---
+
+## Ngày 1 — Backend core (8h)
+
+### 1.1 Database (1.5h)
+| Task | Chi tiết |
+|------|----------|
+| Migration | Thêm `status` (enum: draft, pending_approval, approved, rejected, cancelled) vào bảng `purchase_requests` |
+| Migration | Tạo bảng `purchase_request_approvals` (id, pr_id, approver_id, action, comment, created_at) |
+| Migration | Tạo bảng `purchase_request_audit_logs` (id, pr_id, user_id, action, old_value, new_value, created_at) |
+| Migration | Thêm `parent_pr_id` vào `purchase_requests` (nullable, cho Change Request liên kết) |
+
+### 1.2 API — State Machine (2h)
+| Endpoint | Method | Mô tả |
+|----------|--------|-------|
+| `/api/purchase-requests/:id/submit` | POST | Draft → PendingApproval (chỉ requester) |
+| `/api/purchase-requests/:id/approve` | POST | PendingApproval → Approved (chỉ approver) |
+| `/api/purchase-requests/:id/reject` | POST | PendingApproval → Rejected (chỉ approver, bắt buộc comment) |
+| `/api/purchase-requests/:id/cancel` | POST | Draft/PendingApproval → Cancelled (chỉ requester) |
+| `/api/purchase-requests/:id/change-request` | POST | Tạo PR mới, copy data từ PR gốc, set `parent_pr_id` |
+
+**Quan trọng**: Middleware kiểm tra status trước khi cho phép update. Nếu `status = approved` → reject mọi update trừ `change-request`.
+
+### 1.3 Audit Log (1h)
+- Hook vào mọi state transition, ghi log: `user_id`, `action`, `old_status`, `new_status`, `comment`
+- Không log mọi edit nhỏ (chỉ log khi có thay đổi state hoặc tạo change request)
+
+### 1.4 Export Excel (1.5h)
+- Endpoint: `/api/purchase-requests/export?status=...`
+- Dùng thư viện đang có trong project (nếu có) hoặc thêm `phpspreadsheet`/`exceljs` tùy stack
+- Export: danh sách PR với filter status, bao gồm thông tin approver, thời gian approval
+
+### 1.5 Permission Middleware (1h)
+- `requester`: tạo PR, submit, cancel, xem PR của mình
+- `approver`: approve, reject, xem tất cả PR pending
+- `purchasing`: xem approved PR, cập nhật thông tin nhà cung cấp (không được sửa nội dung PR đã approved)
+- `admin`: toàn quyền
+
+---
+
+## Ngày 2 — Frontend + Test (8h)
+
+### 2.1 Frontend (4h)
+| Task | Chi tiết |
+|------|----------|
+| Status badge | Hiển thị màu khác nhau cho 5 trạng thái |
+| Action buttons | Hiển thị nút tương ứng theo role + status (ví dụ: Approve/Reject chỉ hiện khi PendingApproval) |
+| Lock form | Nếu Approved → disable toàn bộ form, hiển thị thông báo "Đã duyệt, tạo Change Request để chỉnh sửa" |
+| Change Request modal | Form tạo PR mới, pre-fill data từ PR gốc, hiển thị link đến PR gốc |
+| Audit log tab | Timeline hiển thị lịch sử thay đổi |
+| Export button | Gọi API export, download file |
+
+### 2.2 Test (2.5h)
+| Loại | Nội dung |
+|------|----------|
+| Unit | State transition logic (không cho approved → draft, v.v.) |
+| Integration | Flow: Draft → Submit → Approve → Lock (không edit được) |
+| Integration | Flow: PendingApproval → Reject → Requester tạo Change Request |
+| Permission | Requester không thấy nút Approve, Approver không thấy nút Submit |
+
+### 2.3 Deploy + Smoke test (1.5h)
+- Chạy migration trên staging
+- Test end-to-end 1 flow hoàn chỉnh
+- Kiểm tra export Excel
+
+---
+
+## Rủi ro lớn nhất
+
+**Race condition khi Approve + Edit đồng thời**
+
+Nếu 2 người cùng mở 1 PR ở trạng thái PendingApproval, 1 người Approve, 1 người Edit → có thể overwrite status về PendingApproval.
+
+**Cách giảm thiểu (MVP)**:
+- Optimistic locking: thêm `version` column, kiểm tra version trước khi update
+- Hoặc đơn giản hơn: kiểm tra status trong transaction, nếu status đã Approved thì rollback
+
+**Rủi ro thứ 2**: Export Excel với data lớn (>10k rows) có thể timeout. Giải pháp: giới hạn export 5k rows/request, thêm pagination.
+
+---
+
+## Điều chỉnh cần làm trước khi bắt đầu
+1. Xác định stack backend/frontend hiện có (để chọn thư viện export phù hợp)
+2. Xác định table `purchase_requests` hiện có có những cột gì (để migration chính xác)
+3. Xác định hệ thống permission hiện có (RBAC? JWT claims?) để integrate middleware
+
+Bạn có thể cung cấp thêm thông tin về stack và schema hiện tại để tôi điều chỉnh plan chi tiết hơn?

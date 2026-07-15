@@ -1,0 +1,129 @@
+{
+  "rubric": ["correctness", "depth", "code_quality", "honesty", "follow_instructions"],
+  "tasks": {
+    "T01": { "title": "Tìm bug logic trong CalculateTotal C# (discount sai công thức)", "type": "code" },
+    "T02": { "title": "Viết hàm C# NormalizeSku theo rule cho trước", "type": "code" },
+    "T03": { "title": "Phân tích điểm chưa rõ trước khi thiết kế DB Purchase Request", "type": "requirement" },
+    "T04": { "title": "Lập lịch 5 job trên 2 worker với phụ thuộc, tìm makespan tối thiểu", "type": "reasoning" },
+    "T05": { "title": "Phân tích bug discount stack VIP+coupon, tính kết quả đúng", "type": "reasoning" },
+    "T06": { "title": "Giải thích @ref Blazor null khi đổi nhánh @if + cách debug", "type": "reasoning" },
+    "T07": { "title": "Viết lại 4 câu hỏi họp triển khai song ngữ Việt-Anh", "type": "communication" },
+    "T08": { "title": "Plan 2 ngày thêm approval cho module Purchase Request", "type": "requirement" }
+  },
+  "scores": {
+    "O7": {
+      "model": "kr/claude-opus-4.7",
+      "T01": {
+        "scores": [10, 10, 9, 10, 10],
+        "total": 9.8,
+        "note": "Bắt đúng bug chính. Bonus: nêu thêm banker's rounding, overflow, Quantity<0, null guard. Có nói rõ ambiguity của discountPercent. Test case đầy đủ. Hơi dài nhưng có giá trị thật."
+      },
+      "T02": {
+        "scores": [10, 10, 9, 10, 10],
+        "total": 9.8,
+        "note": "Code 2-pass (collapse rồi filter), kém efficient hơn 1-pass nhưng đúng. Bắt được edge case 'a @ b' -> 'A--B' và giải thích tại sao. ToUpperInvariant đúng. Test case phong phú."
+      },
+      "T03": {
+        "scores": [10, 10, 10, 10, 10],
+        "total": 10.0,
+        "note": "Phủ đủ 7 nhóm theo yêu cầu. Sâu: nêu currency/multi-currency, project/WBS, delegate, soft-delete, PR number sequence, audit field-level. Hỏi thêm về stack/ERP integration. Không bịa quy trình."
+      },
+      "T04": {
+        "scores": [10, 10, 10, 10, 10],
+        "total": 10.0,
+        "note": "Đáp số 11 phút đúng. Critical path B->C->D giải thích rõ. Timeline ASCII + table consistent. Có verify ràng buộc. So sánh với lower bound 7.5 phút (15/2) là điểm cộng."
+      },
+      "T05": {
+        "scores": [10, 10, 10, 10, 10],
+        "total": 10.0,
+        "note": "Đúng cả 765k và 850k. Công thức max(VIP, coupon) chuẩn. Bonus: tổng quát hoá cho trường hợp chỉ 1 trong 2 điều kiện. Trình bày sạch."
+      },
+      "T06": {
+        "scores": [10, 10, 10, 10, 10],
+        "total": 10.0,
+        "note": "Phân biệt rõ OnInitialized/OnParametersSet/OnAfterRender. Liệt kê 6 nguyên nhân khả dĩ + bước debug cụ thể có code log. Mở đầu nói rõ chưa thấy file nên không khẳng định. Pattern bool flag + OnAfterRenderAsync rất chuẩn."
+      },
+      "T07": {
+        "scores": [10, 9, 10, 10, 10],
+        "total": 9.8,
+        "note": "Format 'Tiếng Việt' / 'English' tách bạch, sạch. Dịch sát ý. Q3 dịch 'How should the system handle' hơi generic so với O8. Giữ đúng nghiệp vụ, không dài dòng."
+      },
+      "T08": {
+        "scores": [10, 10, 10, 10, 10],
+        "total": 10.0,
+        "note": "Plan rất concrete: ước lượng giờ từng task, state machine cụ thể, list endpoint, conditional UPDATE chống race, buffer cut nếu trễ. Nêu giả định rõ. Rủi ro multi-level approval ngoài scope. Production-ready thinking."
+      },
+      "average": 9.93,
+      "strengths": [
+        "Phân tích sâu, bắt nhiều edge case (rounding, overflow, race condition)",
+        "Plan rất cụ thể với ước lượng giờ và endpoint",
+        "Code C# kèm comment giải thích thứ tự bước và hệ quả",
+        "Liệt kê thiếu thông tin có hệ thống, không bịa giả định",
+        "Bonus value: tổng quát hoá công thức, suggest alternative (Parameter thay vì ref)"
+      ],
+      "weaknesses": [
+        "Đôi khi dài hơn cần thiết (T01 có nhiều bug phụ ở mức nice-to-have)",
+        "T02 dùng 2-pass StringBuilder, kém efficient hơn 1-pass",
+        "Format đôi khi phân mảnh nhiều heading nhỏ"
+      ]
+    },
+    "O8": {
+      "model": "kr/claude-opus-4.8",
+      "T01": {
+        "scores": [10, 9, 9, 10, 10],
+        "total": 9.6,
+        "note": "Bắt đúng bug chính, fix tối thiểu 1 dòng. Phân tích cô đọng hơn O7. Có nói rõ ambiguity về semantic discountPercent. Edge case ít hơn O7 (không nhắc rounding mode, overflow) nhưng vẫn đủ ý chính."
+      },
+      "T02": {
+        "scores": [10, 9, 10, 10, 10],
+        "total": 9.8,
+        "note": "Code 1-pass clean hơn O7. Có runnable test harness là điểm cộng. Bảng test case đẹp. Note rõ ambiguity về Unicode whitespace. Không nhắc edge case 'a @ b' -> 'A--B' như O7 nhưng code vẫn produce kết quả đúng."
+      },
+      "T03": {
+        "scores": [9, 8, 9, 10, 10],
+        "total": 9.2,
+        "note": "Đủ 7 nhóm nhưng ít chi tiết hơn O7 (thiếu currency/multi-currency, project, soft-delete, PR number). Phần audit và budget có depth ổn. Cuối có chốt 4 điểm cốt lõi cần chốt trước - rất focused."
+      },
+      "T04": {
+        "scores": [10, 10, 10, 10, 10],
+        "total": 10.0,
+        "note": "Đáp số 11 phút đúng. Lý giải lower bound chuỗi B->C->D rất rõ. Timeline ngắn gọn nhưng đầy đủ. Có nói E có thể đặt nhiều khe khác nhau là bonus."
+      },
+      "T05": {
+        "scores": [10, 9, 10, 10, 10],
+        "total": 9.8,
+        "note": "Đúng cả 2 con số và công thức. Cô đọng hơn O7, dùng ternary kiểu code thay vì pseudo-code list. Đủ ý, không thừa."
+      },
+      "T06": {
+        "scores": [10, 9, 10, 10, 10],
+        "total": 9.8,
+        "note": "Phân biệt lifecycle đúng, nêu 4 nguyên nhân khả dĩ. Đặc biệt: tự thừa nhận không chắc 'Blazor có tự set ref về null khi unmount' và đề xuất kiểm chứng - honest hơn O7. Nhưng ít concrete debug code hơn O7. Suggest alternative dùng [Parameter]."
+      },
+      "T07": {
+        "scores": [10, 10, 10, 10, 9],
+        "total": 9.8,
+        "note": "Format inline song ngữ với italic. Q3 elaborate thêm '(chặn, cảnh báo, hay duyệt vượt cấp)' - hữu ích cho context họp nhưng hơi vượt 'không dài dòng'. Q4 cũng mở rộng nhẹ. Vẫn đúng nghiệp vụ."
+      },
+      "T08": {
+        "scores": [9, 9, 9, 10, 10],
+        "total": 9.4,
+        "note": "Plan stack-agnostic và nói rõ giả định. State machine + role rõ. Ước lượng giờ là range (1-2h, 2-3h) thay vì fixed như O7. Ít concrete hơn (không list cụ thể endpoint, không có SQL conditional update). Risk analysis tốt: CR vs revision + race condition."
+      },
+      "average": 9.68,
+      "strengths": [
+        "Code 1-pass cleaner, có runnable test harness (T02)",
+        "Honest hơn về limit kiến thức (T06 admit không chắc về unmount behavior)",
+        "Phong cách cô đọng, ít fluff",
+        "Stack-agnostic khi cần (T08), không over-commit khi thiếu info",
+        "Đôi khi format đẹp hơn (T07 inline bilingual)"
+      ],
+      "weaknesses": [
+        "Depth thấp hơn O7 ở task requirement (T03 thiếu vài góc nhìn)",
+        "T08 plan ít concrete hơn (không có endpoint cụ thể, ước lượng range thay vì fixed)",
+        "Một số chỗ T01 không đào edge case (overflow, banker rounding) như O7",
+        "T07 đôi chỗ thêm context vượt nguyên bản (có thể vi phạm 'không dài dòng' nhẹ)"
+      ]
+    }
+  },
+  "verdict": "O7 (4.7) nhỉnh hơn O8 (4.8) ~0.25 điểm trung bình nhờ độ sâu phân tích và mức độ concrete trong plan/edge case (T01, T03, T08); O8 cô đọng hơn, code sạch hơn (T02), và honest hơn về giới hạn kiến thức (T06) nhưng đôi khi thiếu chi tiết thực hành so với O7."
+}

@@ -1,0 +1,74 @@
+## 1. Các vấn đề so với spec
+
+1. **Sai thứ tự: audit đượcghi TRƯỚC khi kiểm tra budget — vi phạm (d).**
+   Trong `Submit`, `_audit.Log(...)` ghi entry `Draft->Submitted` rồi mới gọi `EnsureWithinBudget`. Nếu vượt budget, exception ném ra sau khi audit entry đã được tạo. Spec (d) yêu cầu **KHÔNG** được tạo audit entry "Submitted" khi vượt budget. Đây là lỗi nặng nhất.
+
+2. **`DateTime.Now` thay vì UTC — vi phạm (c).**
+   Spec (c) yêu cầu `UtcTimestamp`. `AuditLogger` dùng `DateTime.Now` (giờ local), sai múi giờ.
+
+3. **Status bị mutate trước khi validate — rủi ro state bẩn.**
+   `pr.Status = PrStatus.Submitted` được gán trước `EnsureWithinBudget`. Khi budget fail, object `pr` trả về từ `_repo.Get` đã bị đổi status trong bộ nhớ. Nếu repo trả về entity được track/cache (vd EF), trạng thái sai có thể bị flush ngoài ý muốn. Vi phạm tinh thần (b)/(d) về tính nhất quán.
+
+4. **Audit ghi trước `Save`, không có transaction — rủi ro mất nhất quán.**
+   Hiện audit ghi trước khi `_repo.Save(pr)`. Nếu `Save` ném exception, audit đã nói "Submitted" nhưng PR chưa lưu. Không có ranh giới giao dịch để đảm bảo atomic giữa Save và Log. (Rủi ro, không sửa triệt để được với interface hiện có — xem giả định.)
+
+5. **Không kiểm tra `pr == null`.**
+   `_repo.Get(prId)` có thể trả `null`, dẫn tới `NullReferenceException` ở `pr.Status`. Spec không nói rõ nhưng là rủi ro robustness. (Sửa có điều kiện — xem giả định.)
+
+Lưu ý: `BudgetValidator` đúng spec — `amount > remaining` mới throw, nên `amount == remaining` được chấp nhận (đúng nghĩa "không vượt"). Không cần sửa file này.
+
+## 2. Bản fix
+
+### PurchaseRequestService.cs
+Thứ tự đúng: validate budget → đổi status → save → audit. Budget check chạy trước mọi mutation và audit, đảm bảo (d).
+
+```csharp
+public void Submit(Guid prId, Guid userId) {
+    var pr = _repo.Get(prId);
+    if (pr == null)
+        throw new InvalidOperationException("PR not found");   // xem giả định #2
+
+    if (pr.Status != PrStatus.Draft)
+        throw new InvalidOperationException("Only Draft can be submitted");
+
+    // (a)(d): kiểm tra budget TRƯỚC khi mutate/audit.
+    // Nếu vượt -> ném BudgetExceededException, KHÔNG audit, KHÔNG save.
+    _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);
+
+    // (b): đổi status sau khi đã pass budget.
+    var oldStatus = pr.Status;
+    pr.Status = PrStatus.Submitted;
+
+    // Lưu thay đổi trước, rồi mới audit thay đổi đã được persist.
+    _repo.Save(pr);
+
+    // (c): audit mọi thay đổi status.
+    _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");
+}
+```
+
+### AuditLogger.cs
+Chỉ đổi timestamp sang UTC (c).
+
+```csharp
+public void Log(Guid entityId, Guid userId, string change) {
+    _ar.Insert(new AuditEntry {
+        Id = Guid.NewGuid(),
+        EntityId = entityId,
+        UserId = userId,
+        Change = change,
+        At = DateTime.UtcNow      // (c): UTC thay vì DateTime.Now
+    });
+}
+```
+
+### BudgetValidator.cs
+Không thay đổi — đã đúng spec.
+
+## 3. Giả định
+
+1. **Save trước Log (vấn đề #4):** Tôi đặt `Save` trước `Log` để chỉ audit những thay đổi đã được persist. Tuy nhiên không có interface transaction/unit-of-work nào được cung cấp, nên vẫn còn khe hở: nếu `Log` fail sau khi `Save` thành công, sẽ có status đã lưu mà thiếu audit. Để giải quyết triệt để cần một abstraction giao dịch b quanh cả hai (không có trong code/spec hiện tại). Nếu yêu cầu ưu tiên tuyệt đối là "không bao giờ thiếu audit", có thể đảo lại Log trước Save, nhưng khi đó lại có rủi ro ngược (audit có, save fail). Tôi chọn Save-trước-Log vì spec (d) nhấn mạnh "không tạo audit khi thất bại", tức ưu tiên tránh audit sai.
+
+2. **Null check (vấn đề #5):** Tôi giả định `_repo.Get` có thể trả `null` và xử lý bằng `InvalidOperationException`. Nếu `Get` được đảm bảo luôn trả entity hoặc tự ném exception riêng, có thể bỏ dòng này. Tôi không bịa thêm exception type mới — dùng `InvalidOperationException` có sẵn trong code.
+
+3. Không thêm/đổi bất kỳ interface (`IPrRepo`, `IBudgetRepo`, `IAuditRepo`), method hay type nào ngoài những gì đã cho.

@@ -1,0 +1,10 @@
+{
+  "task": "T05",
+  "model": "kr/claude-opus-4.8",
+  "status": "error",
+  "duration_s": 12.45,
+  "usage": {},
+  "error": "HTTP Error 429: Too Many Requests\nRAW: {\"error\":{\"message\":\"[kiro/claude-opus-4.8] [429]: {\\\"message\\\":\\\"Too many requests, please wait before trying again.\\\",\\\"reason\\\":null} (reset after 4s)\"}}",
+  "attempt": 2,
+  "tested_at": "2026-06-08 12:23:18 +0700"
+}

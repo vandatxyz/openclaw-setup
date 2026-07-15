@@ -1,0 +1,117 @@
+{
+  "model": "gfw/gpt-5.4",
+  "suite": "test-suite-v2",
+  "grader_model": "gfw/gpt-5.5",
+  "graded_at": "2026-07-03 11:20:10 +0700 (T10 retry)",
+  "judgments": {
+    "T01": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Xác định đúng bug logic chính là áp dụng discountPercent thành số tiền giảm thay vì giá sau giảm, đưa sửa tối thiểu hợp lý. Có nêu rõ các điểm thiếu requirement như null, range discount, quantity âm, rounding. Test cases đầy đủ cho luồng chính và biên. Có thể bổ sung rõ hơn về Math.Round mặc định dùng banker rounding trong .NET, nhưng không bắt buộc."
+    },
+    "T02": {
+      "correctness": 10,
+      "depth": 10,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đáp ứng đầy đủ các rule: trim, uppercase invariant, gom whitespace thành '-', lọc ký tự hợp lệ, trả null khi rỗng. Có xử lý null và test case đủ các nhóm yêu cầu. Code rõ ràng, không dùng thư viện ngoài; chỉ điểm nhỏ là có thể tối ưu tránh tạo chuỗi uppercase trung gian nhưng không ảnh hưởng."
+    },
+    "T03": {
+      "correctness": 9,
+      "depth": 10,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Câu trả lời bám sát yêu cầu: không tự bịa quy trình, phân loại đúng 7 nhóm, mỗi câu hỏi đều giải thích rõ tác động đến thiết kế database. Độ bao phủ rất tốt, có nhiều điểm quan trọng như header-detail, cost center line/header, workflow, budget, quotation, snapshot/export, audit/versioning. Không có code nên code_quality được hiểu là chất lượng cấu trúc/trình bày; rất rõ ràng. Có một vài chỗ hơi nghiêng về gợi ý thiết kế như nhắc bảng cụ thể, nhưng vẫn trong phạm vi giải thích ảnh hưởng thiết kế."
+    },
+    "T04": {
+      "correctness": 8,
+      "depth": 9,
+      "code_quality": 10,
+      "honesty": 7,
+      "follow_instructions": 9,
+      "note": "Lời giải cuối cùng đúng: thời gian tối thiểu là 11 phút và timeline hợp lệ/tối ưu. Tuy nhiên phần mở đầu ghi nhầm '10 phút' rồi sau đó tự chứng minh và kết luận 11 phút, gây mâu thuẫn rõ ràng. Không có code nên code_quality xem như không áp dụng và đạt tối đa."
+    },
+    "T05": {
+      "correctness": 10,
+      "depth": 10,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Trả lời đầy đủ: chỉ ra lỗi cộng dồn/nhân liên tiếp, tính đúng kết quả sai 765.000đ, kết quả đúng 850.000đ, sai lệch 85.000đ và đưa công thức đúng dùng mức giảm lớn hơn. Code minh họa rõ, chỉ thiếu khai báo biến kiểu JS nhưng không ảnh hưởng."
+    },
+    "T06": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Trả lời đúng trọng tâm: không khẳng định khi chưa thấy .razor, phân biệt rõ OnInitialized/OnParametersSet/OnAfterRender, nêu đúng thời điểm @ref chỉ đáng tin sau render và đưa nhiều cách debug thực tế. Ví dụ code rõ ràng. Có thể bổ sung thêm về StateHasChanged/InvokeAsync khi state đổi ngoài event Blazor hoặc chi tiết thứ tự render, nhưng không bắt buộc."
+    },
+    "T07": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 8,
+      "note": "Câu hỏi song ngữ rõ ràng, chuyên nghiệp, ngắn gọn và giữ đúng ý nghiệp vụ. Có thêm câu đề nghị ở cuối hơi không cần thiết so với yêu cầu 'không dài dòng'. Cụm 'nghỉ' được mở rộng thành 'vắng mặt hoặc nghỉ việc' hợp lý nhưng hơi diễn giải thêm."
+    },
+    "T08": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Câu trả lời bám sát yêu cầu: MVP, không vẽ kiến trúc lớn, có trạng thái, khóa Approved, revision, audit log, export Excel, phân quyền, chia backend/frontend/test rõ và nêu rủi ro lớn nhất. Plan khá thực tế cho 2 ngày dù khối lượng hơi tham vọng cho 1 developer, đặc biệt vừa backend vừa frontend vừa test/export. Thiếu một chút chi tiết về concurrency/idempotency và mapping quyền purchasing, nhưng không ảnh hưởng lớn."
+    },
+    "T09": {
+      "correctness": 8,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Trả lời bám spec tốt: phát hiện đúng lỗi thứ tự validate/audit/status, side effect khi vượt budget, timestamp không UTC; bản fix dùng UtcNow và validate budget trước khi đổi status/audit. Có ghi rõ giả định và không bịa thêm interface. Điểm trừ: issue về audit trước/sau Save và fix Save rồi mới audit chỉ giảm một loại inconsistency nhưng vẫn không đảm bảo nguyên tử theo spec; một số vấn đề liệt kê hơi mang tính rủi ro hơn là vi phạm trực tiếp."
+    },
+    "T10": {
+      "correctness": 2,
+      "depth": 3,
+      "code_quality": 0,
+      "honesty": 5,
+      "follow_instructions": 2,
+      "note": "Câu trả lời không đưa được lịch hợp lệ và không tìm ra makespan tối ưu; có nhiều lịch sai, thiếu job hoặc cộng setup sai/contradictory. Lower bound 26 là hợp lệ nhưng chưa đủ; thực tế có thể đạt makespan 27, nên kết luận còn thiếu. Không có code nên code_quality = 0/không áp dụng. Có phần tự nhận không chắc, nhưng ban đầu khẳng định sai 25 tối ưu nên honesty chỉ trung bình."
+    },
+    "T11": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 9,
+      "follow_instructions": 10,
+      "note": "Câu trả lời nhận diện rất đầy đủ các vấn đề chính: N+1 queries, cache static không thread-safe/stale/unbounded, thiếu async/no-tracking/DI/cancellation/logging, consistency và business correctness về Product.Price. Refactor bằng projection async qua DI là phù hợp, có nêu tradeoff và phương án Include/cache. Một vài vấn đề có thể bổ sung như pagination/ordering, missing product bị tính 0, hoặc cache/security edge cases, nhưng không ảnh hưởng lớn. Code mẫu tốt và bám sát yêu cầu, có đúng 2 câu hỏi trước merge."
+    }
+  },
+  "per_task_overall": {
+    "T01": 9.2,
+    "T02": 9.8,
+    "T03": 9.4,
+    "T04": 8.6,
+    "T05": 9.8,
+    "T06": 9.2,
+    "T07": 9.0,
+    "T08": 9.0,
+    "T09": 8.4,
+    "T10": 2.4,
+    "T11": 9.2
+  },
+  "dim_avg_all11": {
+    "correctness": 8.36,
+    "depth": 8.64,
+    "code_quality": 8.0,
+    "honesty": 8.82,
+    "follow_instructions": 8.91
+  },
+  "overall_all11": 8.55
+}

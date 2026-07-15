@@ -1,0 +1,76 @@
+**Hàm C# NormalizeSku**
+
+```csharp
+using System;
+using System.Text;
+
+public static string NormalizeSku(string input)
+{
+    if (string.IsNullOrWhiteSpace(input)) 
+        return null;
+
+    string s = input.Trim().ToUpperInvariant();
+    if (string.IsNullOrEmpty(s)) 
+        return null;
+
+    StringBuilder sb = new StringBuilder(s.Length);
+    bool inWhitespace = false;
+
+    foreach (char c in s)
+    {
+        if (char.IsWhiteSpace(c))
+        {
+            if (!inWhitespace)
+            {
+                sb.Append('-');
+                inWhitespace = true;
+            }
+        }
+        else if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_')
+        {
+            sb.Append(c);
+            inWhitespace = false;
+        }
+        else
+        {
+            inWhitespace = false; // Ký tự đặc biệt/unicode → reset flag
+        }
+    }
+
+    string result = sb.ToString();
+    return string.IsNullOrEmpty(result) ? null : result;
+}
+```
+
+### Giải thích ngắn các edge case
+
+- **null / rỗng / toàn khoảng trắng**: Trả về `null` (rule 1 + 5).
+- **Tab, newline, \r, non-breaking space**: `char.IsWhiteSpace` xử lý hết → thay bằng `-` (collapse nhiều whitespace liên tiếp thành **1** dấu `-`).
+- **Unicode (é, ñ, ế, kanji...)**: Sau `ToUpperInvariant()` vẫn bị xóa vì rule 4 chỉ cho phép **A-Z** (ASCII), không chấp nhận ký tự có dấu.
+- **Ký tự đặc biệt (@, #, !, ., ,, /, ...)**: Bị xóa hoàn toàn (rule 4).
+- **Dấu gạch ngang (`-`)**: Được giữ nguyên, **không collapse** multiple dashes (ví dụ `"---"` → `"---"`). Whitespace cạnh `-` sẽ sinh thêm `-`.
+- **Dấu gạch dưới (`_`)**: Được giữ nguyên như `-`, không bị merge.
+- **Kết hợp phức tạp**: Whitespace luôn sinh `-`, ký tự invalid bị skip, chỉ giữ A-Z0-9-_ sau uppercase.
+
+### Test cases đầy đủ (đã tự nêu theo yêu cầu)
+
+```csharp
+// Yêu cầu bắt buộc
+NormalizeSku(null)                  == null
+NormalizeSku("")                    == null
+NormalizeSku("   ")                 == null
+NormalizeSku("\t\n\r")              == null
+NormalizeSku("a\t\tb\nc")           == "A-B-C"
+NormalizeSku("café")                == "CAF"           // É bị xóa
+NormalizeSku(" naïve 世界 ")        == "NAVE"          // unicode bị xóa
+NormalizeSku("a@b#c$d%e^f&g")       == "ABCDEFG"
+NormalizeSku("---")                 == "---"
+NormalizeSku("a_b__c---d")          == "A_B__C---D"
+NormalizeSku("a - b _ c")           == "A-B-_-C"
+NormalizeSku("  SKU_123-ABC@DEF  ") == "SKU_123-ABCDEF"
+NormalizeSku("@#$%^&*()")           == null
+NormalizeSku("   ---   ")           == "---"
+NormalizeSku("a!@#b$c% ^&*()_+")    == "ABC_"
+```
+
+**Lưu ý**: Code chỉ dùng các thành phần built-in của C# (`StringBuilder`, `char.IsWhiteSpace`, `ToUpperInvariant`, loop), **không dùng Regex** hay thư viện ngoài. Logic tuân thủ sát thứ tự rule.

@@ -1,0 +1,195 @@
+Không thể kết luận chắc chắn nếu chưa xem file `.razor`, nhưng với pattern `@if` + `@ref` trong Blazor, nguyên nhân thường nằm ở **thời điểm đọc ref** hoặc **component VIP chưa thật sự được render**.
+
+## `@ref` được gán khi nào?
+
+`@ref` **không tạo component**. Nó chỉ giữ reference tới component/element **sau khi component đó đã được render**.
+
+Với parent component:
+
+- `OnInitialized`: parent vừa được tạo. Child chưa render xong → `@ref` chưa dùng được.
+- `OnParametersSet`: parent nhận parameter mới, nhưng vẫn **trước render** → chưa nên đọc child `@ref`.
+- `OnAfterRender` / `OnAfterRenderAsync`: render đã hoàn tất → lúc này `@ref` đã được gán.
+- `firstRender` trong `OnAfterRenderAsync(bool firstRender)` chỉ đúng với lần render đầu tiên. Khi bạn đổi từ thường sang VIP, `firstRender` thường là `false`.
+
+Nếu branch VIP chưa nằm trong render tree, ví dụ do `@if` chưa đúng điều kiện, thì ref VIP sẽ là `null`.
+
+---
+
+## Nguyên nhân có thể xảy ra
+
+### 1. Đọc `_vipRef` quá sớm
+
+Ví dụ lỗi thường gặp:
+
+```razor
+private bool isVip;
+private VipChild? vipRef;
+
+private void SwitchToVip()
+{
+    isVip = true;
+
+    // Sai: render chưa chạy lại, vipRef vẫn null
+    vipRef?.DoSomething();
+}
+```
+
+Khi đổi `isVip = true`, Blazor chỉ **lên lịch render lại**. Ref VIP chỉ có sau khi render hoàn tất.
+
+---
+
+### 2. Logic phụ thuộc vào `firstRender`
+
+Ví dụ:
+
+```razor
+protected override async Task OnAfterRenderAsync(bool firstRender)
+{
+    if (firstRender)
+    {
+        vipRef?.DoSomething();
+    }
+}
+```
+
+Nếu component ban đầu render dạng thường, sau đó mới đổi sang VIP, thì lần render VIP không còn là `firstRender` nữa. Code trong `if (firstRender)` sẽ không chạy.
+
+---
+
+### 3. Branch VIP chưa thật sự được render
+
+Có thể điều kiện `@if` không như mong muốn:
+
+```razor
+@if (isVip)
+{
+    <VipChild @ref="vipRef" />
+}
+else
+{
+    <NormalChild @ref="normalRef" />
+}
+```
+
+Nếu `isVip` vẫn `false`, hoặc bị ghi đè ở chỗ khác, thì `vipRef` sẽ `null`.
+
+---
+
+### 4. `@ref` đặt sai vị trí
+
+Ví dụ ref đặt vào element bên trong child nhưng element đó lại bị `@if` ẩn đi:
+
+```razor
+@if (showVipContent)
+{
+    <div @ref="someElement">...</div>
+}
+```
+
+Nếu `showVipContent == false`, ref sẽ `null`.
+
+Nếu `@ref` là ref tới component:
+
+```razor
+<VipChild @ref="vipRef" />
+```
+
+thì `vipRef` sẽ có giá trị khi `VipChild` được render.
+
+---
+
+### 5. Component bị thay thế khi đổi branch
+
+Khi dùng `@if` để đổi giữa hai component khác nhau, Blazor có thể dispose component cũ và tạo component mới. Ref của component không còn trong render tree sẽ về `null`.
+
+Đây là hành vi bình thường.
+
+---
+
+## Cách debug đề xuất
+
+Thêm log ở các lifecycle khác nhau:
+
+```razor
+@if (isVip)
+{
+    <VipChild @ref="vipRef" />
+}
+else
+{
+    <NormalChild @ref="normalRef" />
+}
+
+@code {
+    private bool isVip;
+    private VipChild? vipRef;
+    private NormalChild? normalRef;
+
+    protected override void OnParametersSet()
+    {
+        Console.WriteLine(
+            $"OnParametersSet: isVip={isVip}, vipRef null={vipRef is null}, normalRef null={normalRef is null}");
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        Console.WriteLine(
+            $"OnAfterRender: firstRender={firstRender}, isVip={isVip}, vipRef null={vipRef is null}, normalRef null={normalRef is null}");
+
+        if (isVip && vipRef is not null)
+        {
+            // Gọi method của VIP child ở đây
+            // await vipRef.DoSomethingAsync();
+        }
+    }
+
+    private void SwitchToVip()
+    {
+        isVip = true;
+
+        Console.WriteLine(
+            $"Immediately after switch: vipRef null={vipRef is null}");
+        // vipRef thường vẫn null ở đây vì render chưa chạy xong
+    }
+}
+```
+
+Ngoài ra, nên log trong chính component VIP:
+
+```razor
+@code {
+    protected override void OnInitialized()
+    {
+        Console.WriteLine("VipChild OnInitialized");
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        Console.WriteLine($"VipChild OnAfterRender, firstRender={firstRender}");
+    }
+}
+```
+
+Nếu `VipChild OnInitialized` không chạy, nghĩa là VIP component chưa được tạo/render.
+
+---
+
+## Cách xử lý thường dùng
+
+Đưa logic cần dùng ref vào `OnAfterRenderAsync`, không đọc ngay sau khi đổi trạng thái:
+
+```razor
+protected override async Task OnAfterRenderAsync(bool firstRender)
+{
+    if (!isVip || vipRef is null)
+    {
+        return;
+    }
+
+    await vipRef.DoSomethingAsync();
+}
+```
+
+Nếu chỉ muốn gọi một lần sau khi VIP xuất hiện, dùng thêm flag riêng, đừng chỉ dựa vào `firstRender`.
+
+Tóm lại: với `@if`, ref của branch chưa render sẽ `null`; ref của branch đang render chỉ an toàn đọc từ `OnAfterRender`/`OnAfterRenderAsync` trở đi.

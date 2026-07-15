@@ -1,0 +1,53 @@
+## Bug logic chính
+
+Dòng xử lý promotion sai về mặt ngữ nghĩa:
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+Tên biến là `discountPercent` (phần trăm **giảm giá**), nhưng công thức lại lấy `price * discountPercent / 100`, tức là giữ lại đúng `discountPercent`% của giá gốc.
+
+Ví dụ `discountPercent = 10`:
+- Mong đợi: giảm 10% → khách trả 90% giá.
+- Code thực tế: khách chỉ trả 10% giá.
+
+Sai số càng lớn khi discount nhỏ. Với `discountPercent = 0`, dòng promotion thành 0 đồng (giảm 100%), gần như chắc chắn không phải ý định.
+
+## Bản sửa tối thiểu
+
+```csharp
+if (line.IsPromotion)
+    price = price * (100 - discountPercent) / 100;
+```
+
+Chỉ sửa đúng dòng công thức, không động phần còn lại.
+
+## Giả định cần xác nhận (thiếu thông tin)
+
+Tôi đang giả định `discountPercent` nghĩa là "phần trăm được giảm" (10 = giảm 10%). Nếu ý định thật sự là "phần trăm khách phải trả" thì code gốc đúng và không có bug. Đây là điểm mơ hồ về spec, cần bạn xác nhận.
+
+Ngoài ra các điểm sau **không xác định được vì thiếu yêu cầu nghiệp vụ**, nên tôi không tự sửa:
+- `lines == null` → ném `NullReferenceException`. Không rõ contract có cho phép null không.
+- Không validate khoảng giá trị `discountPercent` (âm, > 100). Không rõ ràng buộc đầu vào.
+- `Math.Round(total, 2)` mặc định dùng banker's rounding (`MidpointRounding.ToEven`). Với tiền tệ thường muốn `AwayFromZero`, nhưng tùy quy ước kế toán của hệ thống — chưa có thông tin.
+- `Quantity` âm: hiện vẫn được tính (chỉ `== 0` mới skip). Không rõ có hợp lệ không.
+
+## Test case cần có
+
+Cho phần đã sửa (giả định discount = giảm giá):
+
+- Không promotion, không discount: 1 line, `Quantity=2, UnitPrice=100, IsPromotion=false` → 200.
+- Có promotion: `discountPercent=10`, 1 line `Qty=1, Price=100, IsPromotion=true` → 90.
+- `discountPercent=0` trên line promotion → giữ nguyên giá (100), không bị về 0 (đây là case bắt chính bug).
+- `discountPercent=100` → line promotion = 0.
+- Mix line promotion và non-promotion trong cùng đơn → chỉ áp giảm cho line promotion.
+- `Quantity=0` → line bị bỏ qua, không cộng vào total.
+- Kiểm tra làm tròn 2 chữ số: input cho ra số lẻ (vd `Price=10.005, Qty=1`) → xác nhận hành vi rounding khớp quy ước mong muốn.
+- List rỗng → trả về 0.
+
+Các test phụ thuộc spec (chỉ thêm sau khi chốt yêu cầu):
+- `lines == null` → hành vi mong đợi (throw có chủ đích hay trả 0?).
+- `discountPercent` âm hoặc > 100 → reject hay clamp?
+- `Quantity` âm → hợp lệ hay reject?

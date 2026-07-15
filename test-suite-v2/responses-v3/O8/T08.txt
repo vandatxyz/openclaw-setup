@@ -1,0 +1,51 @@
+Sai ở chỗ đã **nhầm giữa độ dài của đoạn cây** và **độ cao theo phương thẳng đứng**.
+
+## 1) Lỗi suy luận là gì?
+
+Người đó nói:
+
+- Cây cao 10m
+- Gãy tại điểm cách đất 3m
+- Phần ngọn dài 7m
+- Vậy cần thang 7m để chạm điểm gãy
+
+Sai vì:
+
+- **7m là chiều dài của phần ngọn cây**
+- còn **điểm gãy chỉ nằm ở độ cao 3m so với mặt đất**
+
+Sau khi cây gãy, đoạn ngọn dài 7m có thể nghiêng xuống chạm đất, nhưng **gốc chỗ gãy vẫn ở đúng vị trí cao 3m**. Nó không biến thành điểm cao 7m.
+
+## 2) Chiều cao cần với tới là bao nhiêu?
+
+Vì cây gãy tại điểm **cách mặt đất 3m**, nên nếu muốn chạm tới **điểm gãy**, ta chỉ cần với tới **độ cao 3m**.
+
+**Đáp án: 3m**
+
+## 3) Phân biệt hai khái niệm
+
+### a) Chiều dài phần ngọn cây
+Đó là độ dài của đoạn cây bị gãy ra phía trên:
+
+- Tổng cây: 10m
+- Gãy ở mức 3m
+- Nên phần ngọn dài: **10 - 3 = 7m**
+
+Đây là **độ dài dọc theo thân cây**, không phải độ cao thẳng đứng.
+
+### b) Độ cao điểm gãy so với mặt đất
+Đây là vị trí của chỗ gãy tính từ mặt đất lên theo phương thẳng đứng.
+
+- Điểm gãy ở **3m**
+
+Dù phần ngọn dài 7m có đổ xuống đất, **chỗ gãy vẫn ở cao 3m**.
+
+## Kết luận
+
+Câu trên sai vì đánh đồng:
+
+- **đoạn cây dài 7m**
+với
+- **điểm gãy cao 3m**
+
+Nên **không cần thang 7m để chạm điểm gãy**, mà chỉ cần thang đủ để với tới **3m**.

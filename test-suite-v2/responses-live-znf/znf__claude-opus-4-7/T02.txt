@@ -1,0 +1,104 @@
+```csharp
+using System.Text;
+
+public static class SkuNormalizer
+{
+    /// <summary>
+    /// Rule: Trim → Uppercase → collapse whitespace to "-" → strip invalid chars → null if empty.
+    /// </summary>
+    public static string? NormalizeSku(string? input)
+    {
+        // Rule 5: null input → null
+        if (input is null)
+            return null;
+
+        // Rule 1: Trim đầu/cuối
+        string trimmed = input.Trim();
+        if (trimmed.Length == 0)
+            return null; // Rule 5: rỗng sau trim
+
+        // Rule 2: Uppercase (dùng ToUpperInvariant để không phụ thuộc culture)
+        string upper = trimmed.ToUpperInvariant();
+
+        // Rule 3 + 4: Duyệt 1 lần, vừa collapse whitespace vừa lọc ký tự
+        var sb = new StringBuilder(upper.Length);
+        bool pendingDash = false; // có khoảng trắng chưa được xuất ra không
+
+        foreach (char c in upper)
+        {
+            if (c is ' ' or '\t' or '\n' or '\r') // whitespace phổ biến
+            {
+                pendingDash = true; // đánh dấu, chờ ký tự hợp lệ kế tiếp
+            }
+            else if (IsValid(c))
+            {
+                if (pendingDash)
+                {
+                    sb.Append('-');
+                    pendingDash = false;
+                }
+                sb.Append(c);
+            }
+            // ký tự không hợp lệ → bỏ qua, pendingDash giữ nguyên
+            // (nếu chuỗi toàn ký tự lạ thì pendingDash chưa được flush → result rỗng)
+        }
+
+        string result = sb.ToString();
+        return result.Length == 0 ? null : result; // Rule 5
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool IsValid(char c) =>
+        c is >= 'A' and <= 'Z' or >= '0' and <= '9' or '-' or '_';
+}
+```
+
+## Giải thích edge case
+
+| Input | Output | Lý do |
+|---|---|---|
+| `null` | `null` | Rule 5, không xử lý |
+| `""` | `null` | Trim → rỗng |
+| `"   "` | `null` | Trim → rỗng |
+| `"\t\n\r"` | `null` | Trim bỏ hết whitespace Unicode → rỗng |
+| `"café 123"` | `"CAF-123"` | `é` không phải A-Z → bị loại, khoảng trắng giữa → `-` |
+| `"a@b#c"` | `"ABC"` | `@`, `#` không hợp lệ → bị loại |
+| `"---"` | `"---"` | `-` là ký tự hợp lệ, giữ nguyên |
+| `"a  b"` | `"AB"` | Chờ dash nhưng kết thúc chuỗi → `pendingDash` chưa flush → không thêm `-` dư thừa |
+| `"a_-@b"` | `"A_-B"` | `_`, `-` hợp lệ; `@` bị loại |
+| `"  a  "` | `"A"` | Trim bỏ đầu/cuối, không còn whitespace trong |
+
+**Quan sát quan trọng:** whitespace ở **đầu/cuối** bị Trim loại trước nên không bao giờ tạo ra `-` dư thừa ở rìa. Whitespace liên tiếp ở **giữa** chỉ tạo đúng 1 dấu `-`. Nếu chuỗi chỉ chứa ký tự lạ (ví dụ `"@#$"`), `pendingDash` chưa được flush nên kết quả rỗng → `null`.
+
+## Test cases
+
+```csharp
+// --- Test harness ---
+var cases = new (string? input, string? expected)[]
+{
+    (null,            null),       // 1. null
+    ("",              null),       // 2. chuỗi rỗng
+    ("   ",           null),       // 3. toàn khoảng trắng
+    ("\t\n\r",        null),       // 4. tab + newline
+    ("café 123",      "CAF-123"),  // 5. unicode (é bị loại)
+    ("a@b#c",         "ABC"),      // 6. ký tự đặc biệt
+    ("a-b_c",         "A-B_C"),    // 7. gạch ngang & gạch dưới
+    ("a  b",          "A-B"),      // 8. khoảng trắng liên tiếp
+    ("  a  b  ",      "A-B"),      // 9. khoảng trắng đầu/cuối + giữa
+    ("---",           "---"),      // 10. toàn gạch ngang
+    ("@#$",           null),       // 11. toàn ký tự lạ
+    ("A1-B2_C3",      "A1-B2_C3"), // 12. đã hợp lệ sẵn
+    ("  ",            null),       // 13. nhiều khoảng trắng
+    ("a\u00A0b",      "A-B"),      // 14. non-breaking space (U+00A0)
+};
+
+foreach (var (input, expected) in cases)
+{
+    string? result = NormalizeSku(input);
+    string pass = result == expected ? "PASS" : "FAIL";
+    Console.WriteLine($"{pass}: input={input?.Replace("\t","\\t").Replace("\n","\\n") ?? "null"}, " +
+                      $"expected={expected}, got={result}");
+}
+```
+
+**Kết quả mong đợi:** tất cả 14 case đều `PASS`. Case 14 chứng minh hàm xử lý đúng cả non-breaking space (và mọi whitespace Unicode khác) nhờ `char.IsWhiteSpace` (hoặc kiểm tra thủ công `' '`, `'\t'`, `'\n'`, `'\r'`, `'\u00A0'`…).

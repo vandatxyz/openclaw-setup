@@ -1,0 +1,16 @@
+Code sai vì đã áp dụng **cả hai mức giảm liên tiếp**, trong khi rule yêu cầu chỉ dùng mức cao hơn.
+
+- Kết quả code hiện tại: `1.000.000 ×0,9 ×0,85 =765.000đ`
+- Kết quả đúng: áp dụng giảm15% → `1.000.000 ×0,85 =850.000đ`
+
+Công thức đúng:
+
+```text
+final = price * (1 - max(vipDiscount, couponDiscount))
+``
+
+Trong trường hợp này:
+
+```text
+final =1_000_000 * (1 - max(0.10, 0<think></think>.15)) //850_000
+```

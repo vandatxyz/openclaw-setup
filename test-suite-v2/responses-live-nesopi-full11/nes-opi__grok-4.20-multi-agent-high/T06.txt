@@ -1,0 +1,34 @@
+**Giải thích nguyên nhân có thể xảy ra (không khẳng định chắc chắn vì chưa thấy file .razor):**
+
+Một nguyên nhân phổ biến là **thời điểm truy cập `vipRef` không đúng với lifecycle**. Khi component cha thay đổi trạng thái (từ thường sang VIP), `@if` sẽ loại bỏ component Normal khỏi render tree và tạo instance **mới** của VIP component. 
+
+**@ref được gán khi nào?**  
+`@ref` chỉ được Blazor runtime gán **sau khi** component con đã được instantiate, tham gia vào render tree (sau `BuildRenderTree`), và render pass hoàn tất. Giá trị ref chỉ an toàn để sử dụng bắt đầu từ phương thức `OnAfterRender`/`OnAfterRenderAsync` của **component cha**.
+
+Phân biệt rõ các lifecycle:
+
+- **`OnInitialized`/`OnInitializedAsync`**: Chỉ chạy **một lần** khi instance component được tạo. Lúc này component con (VIP) chưa render → `vipRef` gần như chắc chắn là `null`.
+- **`OnParametersSet`/`OnParametersSetAsync`**: Chạy **mỗi lần** parameter hoặc state thay đổi (kể cả khi bạn set `isVip = true` và gọi `StateHasChanged()`). Đây là giai đoạn **trước khi render tree được cập nhật hoàn chỉnh** → `vipRef` của component VIP mới thường vẫn là `null`.
+- **`OnAfterRender`/`OnAfterRenderAsync(bool firstRender)`**: Chạy **sau khi** render và DOM update hoàn tất. Đây là nơi đầu tiên bạn có thể tin tưởng `vipRef` đã được gán (nếu component VIP đang được render bởi `@if`).
+
+Do đó, nếu code của bạn đang đọc/ sử dụng `vipRef` trong `OnParametersSet`, trong event handler ngay sau khi đổi state, hoặc trong logic render synchronous, thì việc ref bị `null` là hành vi bình thường.
+
+**Đề xuất cách debug:**
+
+1. Thêm logging chi tiết (sử dụng `Console.WriteLine` hoặc ILogger) trong **cả 3 component** (cha, Normal, VIP):
+   - `OnInitialized`/`OnInitializedAsync`
+   - `OnParametersSet`/`OnParametersSetAsync`
+   - `OnAfterRender`/`OnAfterRenderAsync` (in cả `firstRender` và giá trị `normalRef != null`, `vipRef != null`)
+
+2. Trong `OnAfterRenderAsync` của component cha, log rõ ràng:
+   ```csharp
+   Console.WriteLine($"AfterRender - isVip: {isVip}, vipRef: {vipRef != null}");
+   ```
+
+3. Quan sát thứ tự log khi chuyển trạng thái từ thường sang VIP để thấy chính xác ref được gán ở giai đoạn nào.
+
+4. Thử di chuyển logic sử dụng `vipRef` vào `OnAfterRenderAsync` (với kiểm tra `firstRender` nếu cần) để kiểm tra xem vấn đề có hết không.
+
+5. Có thể bổ sung `@key="Guid.NewGuid()"` hoặc `@key="someStableId"` lên hai component con để kiểm soát việc tạo/destroy instance rõ ràng hơn (dù điều này không thay đổi timing của `@ref`).
+
+Hãy cung cấp nội dung 3 file `.razor` (hoặc đoạn code chính của component cha và khai báo ref + lifecycle methods) nếu muốn phân tích cụ thể hơn.

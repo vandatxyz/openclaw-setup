@@ -1,0 +1,225 @@
+Bug logic chính nằm ở đoạn áp dụng discount:
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+## Vì sao sai
+
+Nếu `discountPercent` nghĩa là phần trăm giảm giá, ví dụ `10%`, thì dòng hiện tại đang tính:
+
+```csharp
+100 * 10 / 100 = 10
+```
+
+Tức là lấy **số tiền được giảm**, không phải **giá sau khi giảm**.
+
+Kết quả đúng thường phải là:
+
+```csharp
+100 * (100 - 10) / 100 = 90
+```
+
+Vì vậy đơn promotion đang bị tính thiếu tiền.
+
+Ví dụ:
+
+```csharp
+Quantity = 1
+UnitPrice = 100
+IsPromotion = true
+discountPercent = 10
+```
+
+Hiện tại trả về `10`, đúng ra nên là `90`.
+
+---
+
+## Bản sửa tối thiểu
+
+Giữ nguyên cấu trúc code, chỉ sửa công thức discount:
+
+```csharp
+public decimal CalculateTotal(List<OrderLine> lines, decimal discountPercent)
+{
+    decimal total = 0;
+
+    foreach (var line in lines)
+    {
+        if (line.Quantity == 0) continue;
+
+        var price = line.UnitPrice * line.Quantity;
+
+        if (line.IsPromotion)
+            price = price * (100 - discountPercent) / 100;
+
+        total += price;
+    }
+
+    return Math.Round(total, 2);
+}
+```
+
+---
+
+## Các điểm còn thiếu thông tin
+
+Cần business rule để biết có nên xử lý thêm các case sau không:
+
+1. `lines == null` thì throw exception hay trả `0`?
+2. `Quantity < 0` có hợp lệ không? Ví dụ dùng cho trả hàng?
+3. `UnitPrice < 0` có hợp lệ không?
+4. `discountPercent < 0` hoặc `> 100` có hợp lệ không?
+5. `Math.Round(total, 2)` dùng mặc định banker's rounding. Có yêu cầu làm tròn tài chính kiểu `AwayFromZero` không?
+
+Không nên tự sửa các phần này nếu chưa có yêu cầu nghiệp vụ rõ ràng.
+
+---
+
+## Test case cần có
+
+### 1. Không có promotion, không discount
+
+Input:
+
+```csharp
+lines = [
+    new OrderLine { Quantity = 2, UnitPrice = 100, IsPromotion = false }
+]
+discountPercent = 10
+```
+
+Expected:
+
+```csharp
+200.00
+```
+
+---
+
+### 2. Có promotion với discount 10%
+
+Input:
+
+```csharp
+lines = [
+    new OrderLine { Quantity = 1, UnitPrice = 100, IsPromotion = true }
+]
+discountPercent = 10
+```
+
+Expected:
+
+```csharp
+90.00
+```
+
+---
+
+### 3. Promotion với discount 0%
+
+Input:
+
+```csharp
+lines = [
+    new OrderLine { Quantity = 3, UnitPrice = 50, IsPromotion = true }
+]
+discountPercent = 0
+```
+
+Expected:
+
+```csharp
+150.00
+```
+
+---
+
+### 4. Promotion với discount 100%
+
+Input:
+
+```csharp
+lines = [
+    new OrderLine { Quantity = 2, UnitPrice = 80, IsPromotion = true }
+]
+discountPercent = 100
+```
+
+Expected:
+
+```csharp
+0.00
+```
+
+---
+
+### 5. Mixed promotion và non-promotion
+
+Input:
+
+```csharp
+lines = [
+    new OrderLine { Quantity = 1, UnitPrice = 100, IsPromotion = true },
+    new OrderLine { Quantity = 2, UnitPrice = 50, IsPromotion = false }
+]
+discountPercent = 10
+```
+
+Expected:
+
+```csharp
+190.00
+```
+
+Vì:
+
+```text
+Promotion: 100 * 90% = 90
+Normal: 2 * 50 = 100
+Total = 190
+```
+
+---
+
+### 6. Quantity bằng 0 bị bỏ qua
+
+Input:
+
+```csharp
+lines = [
+    new OrderLine { Quantity = 0, UnitPrice = 100, IsPromotion = true },
+    new OrderLine { Quantity = 1, UnitPrice = 50, IsPromotion = false }
+]
+discountPercent = 10
+```
+
+Expected:
+
+```csharp
+50.00
+```
+
+---
+
+### 7. Làm tròn 2 chữ số
+
+Input:
+
+```csharp
+lines = [
+    new OrderLine { Quantity = 1, UnitPrice = 10.005m, IsPromotion = false }
+]
+discountPercent = 0
+```
+
+Expected phụ thuộc vào rule làm tròn.
+
+Với code hiện tại dùng:
+
+```csharp
+Math.Round(total, 2)
+```
+
+Cần xác nhận expected theo mặc định của runtime/C# đang dùng, hoặc business rule yêu cầu rounding mode nào.

@@ -1,0 +1,108 @@
+# Phân tích vấn đề `@ref` null khi switch component bằng `@if`
+
+Tôi chưa thấy file `.razor` của bạn nên những điểm dưới đây là **các nguyên nhân khả dĩ**, không phải kết luận chắc chắn. Cần xem code mới xác định chính xác.
+
+## Khi nào `@ref` được gán
+
+Đây là điểm mấu chốt: **`@ref` chỉ được gán *sau khi* component con đã được render xong**. Cụ thể, giá trị của biến `@ref` có hiệu lực **từ `OnAfterRender(firstRender: true)` của component cha trở đi**, không phải ngay khi bạn viết `@ref` trong markup.
+
+Thứ tự lifecycle liên quan ở component cha:
+1. `OnInitialized` / `OnInitializedAsync` — `@ref` **chưa được gán** (component con chưa tồn tại).
+2. `OnParametersSet` / `OnParametersSetAsync` — `@ref` **vẫn chưa được gán** ở lần đầu; ở các lần sau thì giá trị đang là ref **của lần render trước** (có thể stale).
+3. Render diễn ra → Blazor tạo/huỷ component con theo cây render mới.
+4. `OnAfterRender` / `OnAfterRenderAsync` — đây là lúc `@ref` đã được cập nhật theo cây render hiện tại.
+
+## Các nguyên nhân khả dĩ khiến ref VIP null
+
+### 1. Truy cập ref quá sớm trong lifecycle
+Nếu bạn đang đọc `vipRef` trong `OnParametersSet` hoặc ngay trong event handler đổi trạng thái (trước khi re-render hoàn tất), thì component VIP **chưa được dựng**, nên ref vẫn null. Phải đợi đến `OnAfterRenderAsync` kế tiếp.
+
+```csharp
+// Ví dụ SAI: đọc ref ngay trong handler đổi trạng thái
+void SwitchToVip()
+{
+    isVip = true;
+    vipRef.DoSomething(); // null - component VIP chưa render
+}
+```
+
+Cách đúng: set một flag rồi xử lý trong `OnAfterRenderAsync`:
+```csharp
+bool _pendingVipAction;
+
+void SwitchToVip()
+{
+    isVip = true;
+    _pendingVipAction = true;
+}
+
+protected override async Task OnAfterRenderAsync(bool firstRender)
+{
+    if (_pendingVipAction && vipRef is not null)
+    {
+        _pendingVipAction = false;
+        await vipRef.DoSomethingAsync();
+    }
+}
+```
+
+### 2. Block `@if/@else` không có cấu trúc rõ ràng khiến diff lẫn lộn
+Trường hợp viết kiểu:
+```razor
+@if (isVip) {
+    <VipComponent @ref="vipRef" />
+} else {
+    <NormalComponent @ref="normalRef" />
+}
+```
+Về nguyên tắc đây là hai branch khác nhau, Blazor sẽ huỷ component cũ và tạo component mới — ref cũ trở về null là **đúng hành vi**. Nhưng nếu có thêm điều kiện lồng nhau, hoặc có `@key` không phù hợp, ref có thể không được gán lại như mong đợi. Cần xem markup thực tế.
+
+### 3. Nhầm kiểu khai báo ref
+Nếu khai báo sai kiểu (ví dụ khai báo `NormalComponent? vipRef` rồi gán `@ref="vipRef"` lên `<VipComponent>`), compiler đôi khi vẫn chấp nhận qua interface chung và bạn nhận về null hoặc giá trị không như kỳ vọng. Kiểm tra:
+```csharp
+private VipComponent? vipRef;
+private NormalComponent? normalRef;
+```
+
+### 4. Quên `StateHasChanged` hoặc đổi trạng thái ngoài luồng UI
+Nếu việc đổi `isVip` xảy ra trên thread khác (timer, background task), cần `InvokeAsync(StateHasChanged)`. Không re-render thì component VIP không được dựng → ref null.
+
+### 5. Đọc ref ngay sau khi `await` một thao tác bất đồng bộ
+```csharp
+isVip = true;
+await SomethingAsync();
+vipRef.DoX(); // có thể vẫn null nếu chưa qua chu kỳ render
+```
+Sau `await`, không đảm bảo render đã chạy xong. Vẫn nên xử lý trong `OnAfterRenderAsync`.
+
+## Cách debug đề xuất
+
+1. **Log trong từng lifecycle** của cha và 2 con để xác định thứ tự thực tế:
+   ```csharp
+   protected override void OnAfterRender(bool firstRender)
+       => Console.WriteLine($"Parent OnAfterRender first={firstRender}, vipRef={(vipRef is null ? "null" : "ok")}, normalRef={(normalRef is null ? "null" : "ok")}");
+   ```
+   Làm tương tự `OnInitialized`, `OnParametersSet` ở component con để biết chúng có thực sự được dựng khi `isVip = true` không.
+
+2. **Kiểm tra ref ngay trong `OnAfterRenderAsync`** thay vì trong handler. Nếu ở đây vẫn null thì vấn đề nằm ở markup/kiểu khai báo, không phải timing.
+
+3. **Đặt breakpoint ở constructor / `OnInitialized` của `VipComponent`** khi bấm switch. Nếu không hit, nghĩa là branch `@if` không thực sự chuyển sang VIP (sai điều kiện, sai binding).
+
+4. **Xem cây component bằng Blazor DevTools** (browser extension) để xác nhận `VipComponent` có thực sự được mount sau khi switch.
+
+5. **Thử thêm `@key`** cho hai nhánh để loại trừ trường hợp Blazor reuse instance:
+   ```razor
+   @if (isVip) {
+       <VipComponent @key="@("vip")" @ref="vipRef" />
+   } else {
+       <NormalComponent @key="@("normal")" @ref="normalRef" />
+   }
+   ```
+
+## Cần thêm dữ liệu
+
+Để chỉ chính xác lỗi, tôi cần xem:
+- File `.razor` của component cha (phần markup `@if` và phần code đọc ref).
+- Khai báo kiểu của `vipRef` và `normalRef`.
+- Vị trí code đang truy cập `vipRef` (handler nào, lifecycle nào).
+- Phiên bản .NET / Blazor (Server, WASM, hay hybrid) — hành vi render tương tự nhưng timing async có thể khác nhau.

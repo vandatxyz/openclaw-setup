@@ -1,0 +1,14 @@
+{
+  "task": "test-suite-v3",
+  "alias": "O8",
+  "model": "gfw/claude-opus-4-8",
+  "duration_s": 18.798,
+  "usage": {
+    "prompt_tokens": 2171,
+    "completion_tokens": 486,
+    "total_tokens": 2657
+  },
+  "status": "ok",
+  "chars": 1261,
+  "timestamp": "2026-07-05T13:04:20.947763+00:00"
+}

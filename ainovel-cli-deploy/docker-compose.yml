@@ -1,0 +1,12 @@
+services:
+  ainovel-cli:
+    image: ainovel-cli:local
+    build:
+      context: /root/.openclaw/workspace/ainovel-cli
+    network_mode: host
+    volumes:
+      - ./config:/root/.ainovel
+      - ./workspace:/workspace
+    stdin_open: true
+    tty: true
+    entrypoint: ["ainovel-cli"]

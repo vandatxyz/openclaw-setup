@@ -1,0 +1,23 @@
+Thời gian hoàn thành tối thiểu: **11 phút**.
+
+Timeline cụ thể:
+
+| Thời gian | Worker 1 | Worker 2 |
+|---|---|---|
+| 0 → 3 | A | B |
+| 3 → 4 | E | B |
+| 4 → 6 | C | rảnh |
+| 6 → 11 | D | rảnh |
+
+Giải thích ngắn:
+
+- A mất 3 phút, B mất 4 phút, nên nếu chạy song song từ đầu:
+  - A xong ở phút 3
+  - B xong ở phút 4
+- C chỉ chạy sau khi A và B xong, nên C sớm nhất bắt đầu ở phút 4.
+- C mất 2 phút, xong ở phút 6.
+- D chỉ chạy sau C, mất 5 phút, nên chạy từ phút 6 đến phút 11.
+- E mất 1 phút và có thể chạy bất kỳ lúc nào, nên có thể nhét vào khoảng phút 3 → 4.
+
+Vì chuỗi bắt buộc **B → C → D** mất `4 + 2 + 5 = 11` phút, nên không thể hoàn thành nhanh hơn 11 phút.  
+Do đó đáp án tối ưu là **11 phút**.

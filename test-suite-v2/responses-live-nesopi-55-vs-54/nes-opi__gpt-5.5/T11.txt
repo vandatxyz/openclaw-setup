@@ -1,0 +1,278 @@
+## 1. Các vấn đề
+
+1. **Performance — N+1 query nhiều tầng**
+   - Query orders:
+     ```csharp
+     _db.Orders.Where(...).ToList()
+     ```
+   - Với mỗi order lại query lines.
+   - Với mỗi line lại query product.
+   - Với mỗi order lại query customer.
+   - Nếu 100 orders, mỗi order 10 lines thì có thể sinh ra hơn 1,000 queries.
+
+2. **Performance — thiếu projection**
+   - Code load entity rồi tự map thủ công.
+   - Với API chỉ cần DTO, nên query trực tiếp ra `OrderDto` để DB tính `Total`, `LineCount`, `CustomerName`.
+
+3. **Performance — thiếu `AsNoTracking()`**
+   - Đây là read-only endpoint.
+   - EF Core mặc định track entities, gây overhead không cần thiết.
+
+4. **Performance / scalability — method sync blocking**
+   - Endpoint gọi DB đồng bộ bằng `ToList()`, `FirstOrDefault()`, `First()`.
+   - Trong API nên dùng async: `ToListAsync`, nhận `CancellationToken`.
+
+5. **Performance / correctness — cache static không giới hạn**
+   - `_cache` là `static Dictionary<Guid, OrderDto>`.
+   - Không có TTL, không eviction.
+   - Có nguy cơ memory leak theo thời gian.
+
+6. **Correctness — `Dictionary` static không thread-safe**
+   - API có nhiều request đồng thời.
+   - `Dictionary` không an toàn khi đọc/ghi concurrent.
+   - Có thể gây exception hoặc corrupt internal state.
+
+7. **Correctness — cache có thể stale**
+   - Nếu order lines, product price, customer name thay đổi thì DTO trong cache không cập nhật.
+   - API có thể trả dữ liệu cũ.
+
+8. **Correctness / design — cache key chỉ theo `OrderId`**
+   - DTO chứa `CustomerName`, `Total`, `LineCount`.
+   - Nếu dữ liệu liên quan thay đổi, cache không biết.
+   - Nếu hệ thống multi-tenant hoặc có soft-delete/filter theo user, cache theo `OrderId` có thể trả dữ liệu sai ngữ cảnh.
+
+9. **Correctness — swallow exception khi ghi cache**
+   ```csharp
+   try {
+       _cache[o.Id] = dto;
+   } catch { /* ignore */ }
+   ```
+   - Che giấu lỗi concurrency/memory.
+   - Không log, không biết cache đang hỏng.
+
+10. **Correctness — `_db.Customers.First(...)` có thể throw**
+    ```csharp
+    _db.Customers.First(c => c.Id == o.CustomerId)
+    ```
+    - Nếu customer không tồn tại hoặc data inconsistency, endpoint throw exception.
+    - Nếu relation bắt buộc thì nên dùng navigation/projection; nếu optional thì cần xử lý rõ.
+
+11. **Correctness — `product?.Price ?? 0` che giấu lỗi dữ liệu**
+    ```csharp
+    total += (product?.Price ?? 0) * l.Quantity;
+    ```
+    - Nếu product bị thiếu, total bị tính thấp xuống 0 thay vì báo lỗi hoặc xử lý nghiệp vụ rõ ràng.
+
+12. **Correctness / business — dùng giá hiện tại của Product để tính order total**
+    - Nếu `Product.Price` là giá hiện tại, tổng order lịch sử có thể sai.
+    - Thường order line nên lưu `UnitPrice` tại thời điểm đặt hàng.
+
+13. **Correctness — thứ tự trả về không xác định**
+    ```csharp
+    Where(...).ToList()
+    ```
+    - Không có `OrderBy`.
+    - DB không đảm bảo thứ tự ổn định giữa các lần gọi.
+
+14. **Design — service được `new` trực tiếp trong controller**
+    ```csharp
+    var svc = new OrderService(_db);
+    ```
+    - Bỏ qua DI container.
+    - Khó test, khó inject logger/cache/config.
+    - Nên inject `IOrderService`.
+
+15. **Design — repository/service đang phụ thuộc trực tiếp cache static global**
+    - Cache nằm trong service, không cấu hình được.
+    - Không có abstraction, khó test, khó invalidate.
+
+16. **Observability — không có logging/metrics**
+    - Không log lỗi cache.
+    - Không đo số query, thời gian query, cache hit/miss.
+    - Khó debug khi endpoint chậm hoặc dữ liệu sai.
+
+17. **API design — không có pagination**
+    - Endpoint trả toàn bộ orders của customer.
+    - Với customer lớn có thể trả payload rất lớn và query lâu.
+
+---
+
+## 2. Đề xuất refactor
+
+### Phương án khuyến nghị: bỏ cache static, query projection trực tiếp ra DTO
+
+```csharp
+public interface IOrderService
+{
+    Task<List<OrderDto>> GetOrdersByCustomerAsync(Guid customerId, CancellationToken ct);
+}
+
+public class OrderService : IOrderService
+{
+    private readonly AppDbContext _db;
+
+    public OrderService(AppDbContext db)
+    {
+        _db = db;
+    }
+
+    public async Task<List<OrderDto>> GetOrdersByCustomerAsync(
+        Guid customerId,
+        CancellationToken ct)
+    {
+        return await _db.Orders
+            .AsNoTracking()
+            .Where(o => o.CustomerId == customerId)
+            .OrderByDescending(o => o.CreatedAt)
+            .Select(o => new OrderDto
+            {
+                Id = o.Id,
+                CustomerName = o.Customer.Name,
+                LineCount = o.Lines.Count,
+                Total = o.Lines.Sum(l => l.Product.Price * l.Quantity),
+                CreatedAt = o.CreatedAt
+            })
+            .ToListAsync(ct);
+    }
+}
+```
+
+Controller:
+
+```csharp
+[ApiController]
+public class OrdersController : ControllerBase
+{
+    private readonly IOrderService _orders;
+
+    public OrdersController(IOrderService orders)
+    {
+        _orders = orders;
+    }
+
+    [HttpGet("/customers/{id}/orders")]
+    public async Task<IActionResult> Get(Guid id, CancellationToken ct)
+    {
+        var result = await _orders.GetOrdersByCustomerAsync(id, ct);
+        return Ok(result);
+    }
+}
+```
+
+Đăng ký DI ví dụ:
+
+```csharp
+services.AddScoped<IOrderService, OrderService>();
+```
+
+### Nếu cần tránh lỗi khi `Product` optional
+
+Nếu quan hệ `Line -> Product` có thể thiếu, cần quyết định nghiệp vụ. Ví dụ nếu muốn missing product tính 0:
+
+```csharp
+Total = o.Lines.Sum(l => l.Product == null ? 0 : l.Product.Price * l.Quantity)
+```
+
+Nhưng tốt hơn là không âm thầm tính 0 nếu đây là lỗi dữ liệu.
+
+### Nếu cần tính theo giá tại thời điểm mua
+
+Nên có `UnitPrice` trong `OrderLine`, rồi tính:
+
+```csharp
+Total = o.Lines.Sum(l => l.UnitPrice * l.Quantity)
+```
+
+Đây là thay đổi nghiệp vụ/schema, không chỉ refactor code.
+
+### Nếu vẫn muốn cache
+
+Không dùng `static Dictionary`. Dùng `IMemoryCache` hoặc distributed cache, có TTL và logging:
+
+```csharp
+public class OrderService : IOrderService
+{
+    private readonly AppDbContext _db;
+    private readonly IMemoryCache _cache;
+    private readonly ILogger<OrderService> _logger;
+
+    public OrderService(
+        AppDbContext db,
+        IMemoryCache cache,
+        ILogger<OrderService> logger)
+    {
+        _db = db;
+        _cache = cache;
+        _logger = logger;
+    }
+
+    public async Task<List<OrderDto>> GetOrdersByCustomerAsync(Guid customerId, CancellationToken ct)
+    {
+        var cacheKey = $"customer-orders:{customerId}";
+
+        if (_cache.TryGetValue(cacheKey, out List<OrderDto>? cached))
+        {
+            return cached;
+        }
+
+        var orders = await _db.Orders
+            .AsNoTracking()
+            .Where(o => o.CustomerId == customerId)
+            .OrderByDescending(o => o.CreatedAt)
+            .Select(o => new OrderDto
+            {
+                Id = o.Id,
+                CustomerName = o.Customer.Name,
+                LineCount = o.Lines.Count,
+                Total = o.Lines.Sum(l => l.Product.Price * l.Quantity),
+                CreatedAt = o.CreatedAt
+            })
+            .ToListAsync(ct);
+
+        _cache.Set(
+            cacheKey,
+            orders,
+            new MemoryCacheEntryOptions
+            {
+                AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(1),
+                Size = orders.Count
+            });
+
+        return orders;
+    }
+}
+```
+
+### Tradeoff
+
+- **Projection DTO**
+  - Ưu điểm: ít query, ít memory, nhanh hơn, phù hợp API read-only.
+  - Nhược điểm: không có tracked entity/navigation để update tiếp.
+
+- **Bỏ cache**
+  - Ưu điểm: dữ liệu luôn mới, code đơn giản, ít bug concurrency.
+  - Nhược điểm: mỗi request đều hit DB.
+
+- **Thêm cache chuẩn**
+  - Ưu điểm: giảm tải DB.
+  - Nhược điểm: có stale data nếu TTL/invalidation không chuẩn; cần policy rõ.
+
+- **Tính total ở DB**
+  - Ưu điểm: giảm data transfer và tránh N+1.
+  - Nhược điểm: query SQL có thể phức tạp hơn; cần index phù hợp.
+
+- **Pagination**
+  - Ưu điểm: bảo vệ API khi customer có nhiều order.
+  - Nhược điểm: thay đổi contract API nếu client đang kỳ vọng trả toàn bộ.
+
+---
+
+## 3. Hai câu hỏi nên hỏi team trước khi merge
+
+1. **Order total phải tính theo giá nào?**
+   - Giá hiện tại từ `Product.Price`, hay giá tại thời điểm đặt hàng từ `OrderLine.UnitPrice`?
+   - Nếu product bị xóa/missing thì API nên fail, bỏ qua line, hay tính 0?
+
+2. **Endpoint này có cần cache và pagination không?**
+   - Nếu cần cache: TTL bao lâu, invalidation khi order/product/customer thay đổi thế nào?
+   - Nếu customer có rất nhiều orders, API có chấp nhận thêm `page`, `pageSize` hoặc cursor pagination không?

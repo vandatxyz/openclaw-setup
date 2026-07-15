@@ -1,0 +1,18 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 9,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng, đầy đủ lifecycle và debug thực tế; bám sát ràng buộc."
+  },
+  "B": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 8,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Đúng phần chính nhưng phân tích và ví dụ debug kém sâu hơn A."
+  }
+}

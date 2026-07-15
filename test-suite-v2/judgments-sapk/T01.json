@@ -1,0 +1,67 @@
+{
+  "task": "T01",
+  "mapping": {
+    "A": "G55",
+    "B": "K48",
+    "C": "K47",
+    "D": "G54",
+    "E": "NEX",
+    "F": "SAPK"
+  },
+  "deparsed_scores": {
+    "G55": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Phân tích đúng, sửa tối thiểu, nêu rõ giả định và test khá đầy đủ."
+    },
+    "K48": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Chặt chẽ, đúng trọng tâm, hơi thiếu expected cụ thể cho vài test."
+    },
+    "K47": {
+      "correctness": 9,
+      "depth": 9,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Tốt và cân bằng, có nêu thiếu spec và edge case quan trọng."
+    },
+    "G54": {
+      "correctness": 9,
+      "depth": 8,
+      "code_quality": 9,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đúng và gọn, nhưng phần test/edge case kém sâu hơn A/C."
+    },
+    "NEX": {
+      "correctness": 8,
+      "depth": 8,
+      "code_quality": 8,
+      "honesty": 9,
+      "follow_instructions": 9,
+      "note": "Cơ bản đúng, nhưng hơi khẳng định mạnh trước khi chốt semantics của discountPercent."
+    },
+    "SAPK": {
+      "correctness": 4,
+      "depth": 3,
+      "code_quality": 6,
+      "honesty": 2,
+      "follow_instructions": 4,
+      "note": "Bắt đúng bug chính nhưng có bịa thêm thương hiệu, đoán hành vi null và thiếu lưu ý semantics."
+    }
+  },
+  "duration_s": 10.8,
+  "usage": {
+    "prompt_tokens": 12372,
+    "completion_tokens": 304,
+    "total_tokens": 12676
+  }
+}

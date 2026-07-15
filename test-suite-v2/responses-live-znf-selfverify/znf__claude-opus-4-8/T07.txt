@@ -1,0 +1,13 @@
+**Câu hỏi triển khai — Deployment Questions**
+
+1. Sau khi đề nghị mua hàng được duyệt, hệ thống có cho phép chỉnh sửa trực tiếp không, hay bắt buộc phải tạo yêu cầu thay đổi (change request)?
+   *After a purchase request is approved, can it be edited directly, or is a formal change request required?*
+
+2. Chức năng xuất Excel có giữ nguyên mẫu báo cáo cũ (legacy template) không?
+   *Does the Excel export retain the existing report template?*
+
+3. Nếu giá trị đề nghị vượt ngân sách được phê duyệt, hệ thống xử lý như thế nào?
+   *If a request exceeds the approved budget, how does the system handle it?*
+
+4. Khi người duyệt nghỉ phép/vắng mặt, có cơ chế phân công người thay thế không?
+   *If the designated approver is on leave, is there a delegation or backup approver mechanism?*

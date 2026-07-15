@@ -1,0 +1,58 @@
+**Plan triển khai MVP (2 ngày, 1 dev)**
+
+**Mục tiêu MVP**: 
+- Thêm trạng thái (Draft → PendingApproval → Approved/Rejected/Cancelled).
+- Chặn edit trực tiếp khi Approved.
+- Tạo revision mới (copy + reference original).
+- Audit log cơ bản (status change + action).
+- Export Excel danh sách + chi tiết.
+- Phân quyền theo role (requester/approver/purchasing/admin).
+- Không mở rộng kiến trúc, không thêm queue/notification phức tạp.
+
+**Giả định**: Module Purchase Request đã có model, CRUD cơ bản, DB, auth/role. Không invent framework cụ thể.
+
+### **Ngày 1 (Backend + Frontend core)**
+**Backend tasks (4-5h)**:
+- Thêm field `status` (enum), `approved_by`, `approved_at`, `revision_of` (FK self).
+- API: 
+  - `POST /purchase-requests/{id}/submit` → PendingApproval (chỉ requester).
+  - `POST /purchase-requests/{id}/approve` / `reject` (chỉ approver).
+  - `POST /purchase-requests/{id}/cancel` (requester/approver).
+  - `POST /purchase-requests/{id}/revise` → tạo bản mới (status Draft, revision_of = id gốc).
+  - Update logic: chặn PUT/PATCH nếu status = Approved (trừ admin).
+- Tạo bảng `audit_logs` (action, user_id, old_status, new_status, timestamp, notes).
+- Log mọi thay đổi status + revise.
+- Permission middleware/check theo role.
+- Export endpoint: `GET /purchase-requests/export?status=...` (dùng library có sẵn, trả file .xlsx).
+
+**Frontend tasks (3-4h)**:
+- Cập nhật form/list: hiển thị status badge, disable edit fields khi Approved.
+- Thêm button: Submit for Approval, Approve, Reject, Cancel, Revise (tạo mới).
+- Trang chi tiết: hiển thị audit log (timeline đơn giản).
+- Export button → gọi API, download file.
+
+**Test (1h)**: Manual test flow chính (Draft → Pending → Approved → Revise).
+
+### **Ngày 2 (Hoàn thiện + Test)**
+**Backend (2-3h)**:
+- Hoàn thiện permission (purchasing chỉ xem/Approved list, admin full).
+- Audit log API + filter.
+- Xử lý edge: Cancelled không revise, Approved không submit lại.
+
+**Frontend (2h)**:
+- UI revision: form mới pre-fill từ bản gốc + note "Revision of #ID".
+- Hiển thị danh sách revision liên quan.
+- Export chi tiết (1 record).
+
+**Test & Polish (3-4h)**:
+- Unit test backend (status transition, permission).
+- Integration test flow approval + revise.
+- Kiểm tra export, audit log.
+- Fix bug nhỏ.
+
+**Tổng thời gian ước tính**: ~16-18h làm việc (có buffer).
+
+**Rủi ro lớn nhất**: 
+- Tích hợp permission + chặn edit vào code cũ không sạch → dễ gây bug logic hoặc bypass (dev phải debug nhiều hơn dự kiến, có thể tràn ngày 2). 
+
+Nếu thiếu model/role hiện tại hoặc DB schema cụ thể → cần cung cấp thêm để refine plan.

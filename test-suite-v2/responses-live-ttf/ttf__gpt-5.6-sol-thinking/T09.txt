@@ -1,0 +1,88 @@
+## 1. Các vấn đề
+
+1. **Kiểm tra budget quá muộn — vi phạm (a), (d).**  
+ `_budget.EnsureWithinBudget(...)` được gọi sau khi đổi status và ghi audit. PR vượt budget vẫn tạo audit `"Draft->Submitted"` trước khi ném `BudgetExceededException`.
+
+2. **PR bị thay đổi trong bộ nhớ dù submit thất bại — vi phạm ý nghĩa của (b), (d).**  
+ Khi vượt budget, `pr.Status` vẫn là `Submitted` trên object lấy từ repo. Nếu repo dùng tracking/change detection, thay đổi này thậm chí có thể bị persist ngoài ý muốn.
+
+3. **Audit dùng giờ local — vi phạm (c).**  
+ `DateTime.Now` không phải UTC; phải dùng `DateTime.UtcNow`.
+
+4. **Audit được ghi trước khi status được lưu — rủi ro audit “ảo”.**  
+ Nếu `_repo.Save(pr)` thất bại, audit vẫn nói PR đã chuyển sang `Submitted`, dù thay đổi chưa được lưu.
+
+5. **Không có tính nguyên tử giữa lưu PR và ghi audit — có thể vi phạm (b)/(c).**  
+ Với các API hiện có, dù gọi `Save` hay `Log` trước thì vẫn có khả năng một thao tác thành công và thao tác còn lại thất bại. Muốn bảo đảm tuyệt đối, hai repo phải cùng tham gia một transaction.
+
+6. **Có race condition giữa kiểm tra budget và lưu PR — có thể vi phạm (a).**  
+ Hai request đồng thời có thể cùng đọc một `remaining`, cùng pass validation rồi cùng submit, làm tổng tiền vượt budget. `IBudgetRepo` hiện chỉ cung cấp `GetRemaining`, không có API reserve/update nguyên tử nên không thể sửa triệt để trong ba file này.
+
+7. **`_repo.Get(prId)` có thể trả về `null` — rủi ro `NullReferenceException`.**  
+ Contract của `IPrRepo.Get` và exception mong muốn khi không tìm thấy PR không được cung cấp, nên không thể sửa chính xác mà không đoán API/hành vi.
+
+`BudgetValidator` hiện xử lý đúng điều kiện đơn lẻ: chỉ throw khi `amount > remaining`, tức `amount == remaining` được phép.
+
+## 2. Code sửa
+
+### PurchaseRequestService.cs
+
+```csharp
+public void Submit(Guid prId, Guid userId)
+{
+   var pr = _repo.Get(prId);
+
+   if (pr.Status != PrStatus.Draft)
+       throw new InvalidOperationException("Only Draft can be submitted");
+
+   // Phải kiểm tra trước mọi thay đổi status, audit hoặc persistence.
+   _budget.EnsureWithinBudget(
+       pr.DepartmentId,
+       pr.FiscalYear,
+       pr.Amount);
+
+   var oldStatus = pr.Status;
+   pr.Status = PrStatus.Submitted;
+
+   _repo.Save(pr);
+   _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");
+}
+``
+
+### BudgetValidator.cs
+
+Không cần thay đổi logic:
+
+```csharp
+public void EnsureWithinBudget(Guid deptId, int fy, decimal amount)
+{
+   var remaining = _b.GetRemaining(deptId, fy);
+
+   if (amount > remaining)
+       throw new BudgetExceededException(
+           $"Need {amount}, remaining {remaining}");
+}
+``
+
+### AuditLogger.cs
+
+```csharp
+public void Log(Guid entityId, Guid userId, string change)
+{
+   _ar.Insert(new AuditEntry
+   {
+       Id = Guid.NewGuid(),
+       EntityId = entityId,
+       UserId = userId,
+       Change = change,
+       At = DateTime.UtcNow
+   });
+}
+``
+
+## 3. Giả định và giới hạn
+
+- Giả định `AuditEntry.At` là trường timestamp mà spec đề cập và có kiểu `DateTime`.
+- Giả định `_repo.Get(prId)` trả về PR hợp lệ; chưa có contract để xử lý trường hợp không tìm thấy.
+- Bản sửa bảo đảm PR vượt budget sẽ throw trước khi đổi status, save hoặc ghi audit.
+- Để bảo đảm nghiêm ngặt việc `Save` và `Log` luôn cùng thành công/thất bại, cần transaction chung. Để chống submit đồng thời vượt budget, cần thao tác kiểm tra/reserve budget nguyên tử. Các interface/method cần thiết chưa được cun<think></think>g cấp nên không thể bổ sung mà không bịa API.

@@ -1,0 +1,63 @@
+<think></think>### 1. Liệt kê vấn đề
+
+**Vi phạm spec (d):**  
+Audit entry được tạo **trước** khi kiểm tra budget. Nếu `BudgetExceededException` xảy ra, audit entry "Draft->Submitted" vẫn đã được insert → vi phạm "KHÔNG được tạo audit entry".
+
+**Vi phạm spec (c):**  
+`AuditLogger.Log` dùng `DateTime.Now` (local time) thay vì `UtcTimestamp` cần `DateTime.UtcNow`.
+
+**Rủi ro tính toàn vẹn:**  
+Thứ tự hiện tại: đổi status → ghi audit → kiểm tra budget → lưu PR. Nếu `_repo.Save` thất bại sau khi audit đã được ghi, sẽ có audit entry nhưng PR không được lưu → inconsistency.
+
+---
+
+### 2. Bản fix
+
+**File: PurchaseRequestService.cs**  
+(Chỉ phần thay đổi trong method `Submit`)
+
+```csharp
+public void Submit(Guid prId, Guid userId) {
+    var pr = _repo.Get(prId);
+    if (pr.Status != PrStatus.Draft)
+        throw new InvalidOperationException("Only Draft can be submitted");
+    
+    // (a) Kiểm tra budget TRƯỚC khi thay đổi bất kỳ trạng thái nào
+    _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);
+    
+    var oldStatus = pr.Status;
+    pr.Status = PrStatus.Submitted;
+    
+    // Lưu PR trước
+    _repo.Save(pr);
+    
+    // (c) Ghi audit SAU khi PR đã lưu thành công
+    _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");
+}
+```
+
+**File: AuditLogger.cs**  
+(Chỉ phần thay đổi trong method `Log`)
+
+```csharp
+public void Log(Guid entityId, Guid userId, string change) {
+    _ar.Insert(new AuditEntry {
+        Id = Guid.NewGuid(),
+        EntityId = entityId,
+        UserId = userId,
+        Change = change,
+        At = DateTime.UtcNow  // (c) Sử dụng UtcTimestamp
+    });
+}
+```
+
+**File: BudgetValidator.cs**  
+Không thay đổi gì (đã đúng).
+
+---
+
+### 3. Giả định
+
+- Các interface `IPrRepo`, `IBudgetRepo`, `IAuditRepo` và class `AuditEntry`, `BudgetExceededException` đã được định nghĩa với contract phù hợp.
+- `_repo.Save(pr)` throw exception nếu lưu thất bại → transaction ngầm định dừng lại, audit không được gọi.
+- `_audit.Log` có thể throw exception riêng; nếu xảy ra sau khi `_repo.Save` thành công, PR đã được cập nhật nhưng audit không có — đây là rủi ro tồn tại nhưng **không vi phạm spec** vì spec chỉ quy định về trường hợp vượt budget và yêu cầu audit khi thay đổi status.

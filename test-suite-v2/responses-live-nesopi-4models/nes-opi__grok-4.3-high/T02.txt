@@ -1,0 +1,48 @@
+**Hàm C#:**
+
+```csharp
+public string NormalizeSku(string input)
+{
+    if (input == null) return null;
+
+    string trimmed = input.Trim();
+    if (string.IsNullOrEmpty(trimmed)) return null;
+
+    string upper = trimmed.ToUpperInvariant();
+    var sb = new System.Text.StringBuilder();
+    bool lastWasWs = false;
+
+    foreach (char c in upper)
+    {
+        if (char.IsWhiteSpace(c))
+        {
+            if (!lastWasWs)
+            {
+                sb.Append('-');
+                lastWasWs = true;
+            }
+        }
+        else if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_')
+        {
+            sb.Append(c);
+            lastWasWs = false;
+        }
+        // else: skip invalid char
+    }
+
+    if (sb.Length == 0) return null;
+    return sb.ToString();
+}
+```
+
+**Giải thích ngắn edge cases (tự nêu test case):**
+- `null` → `null`
+- `""` → `null`
+- `"   \t\n\r"` (toàn khoảng trắng) → `null`
+- `"\tA\nB\t"` → `"A-B"` (tab/newline = whitespace → thay bằng `-`)
+- `"café123"` → `"CAF123"` (unicode letter `é` bị xóa, chỉ giữ A-Z/0-9/-/_)
+- `"@#$%^&*()"` → `null` (toàn special char)
+- `"a-b_c-d_e"` → `"A-B_C-D_E"` (giữ nguyên `-` và `_`, kể cả nhiều cái liên tiếp)
+- `"a - b_c"` → `"A--B_C"` (khoảng trắng quanh `-` tạo `--`)
+- `" @ # "` → `"-"` (ws → `-`, special bị xóa)
+- `"a@b c@d"` → `"AB-CD"` (special xóa + ws → `-`)

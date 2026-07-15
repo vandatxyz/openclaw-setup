@@ -1,0 +1,119 @@
+## Khi nào `@ref` được gán
+
+Trong Blazor, `@ref` **không được gán ngay khi component được khởi tạo**. Nó chỉ được gán **sau khi component đã render xong lần đầu**, tức là trong hoặc sau `OnAfterRender`. Điều này có nghĩa:
+
+- `OnInitialized` → `@ref` **chưa có** (null)
+- `OnParametersSet` → `@ref` **vẫn chưa có** (null), trừ khi đây là lần render thứ 2 trở đi
+- `OnAfterRender` → `@ref` **đã được gán** (non-null)
+
+---
+
+## Các nguyên nhân khả dĩ (chưa xác nhận chắc chắn vì chưa thấy file `.razor`)
+
+### 1. Truy cập `@ref` quá sớm trong lifecycle
+Nếu trong component cha bạn đọc `vipRef` trong `OnParametersSet` hoặc `OnInitialized`, nó sẽ là `null` vì lúc này component con chưa kịp render.
+
+### 2. Component bị xóa khỏi DOM khi đổi trạng thái
+Khi dùng `@if` để chuyển đổi giữa 2 component, framework **xóa hoàn toàn** component cũ khỏi DOM và **tạo mới** component mới. Khi component cũ bị xóa, framework sẽ set `@ref` tương ứng về `null`. Component mới cần một render cycle mới để `@ref` được gán lại.
+
+### 3. `@ref` của component VIP chưa kịp được gán
+Khi chuyển từ thường sang VIP:
+- `NormalComponent` bị xóa → `normalRef` = null
+- `VipComponent` được tạo mới → `vipRef` sẽ chỉ có giá trị **sau lần render đầu tiên** của `VipComponent`
+
+Nếu bạn cố đọc `vipRef` ngay trong `OnParametersSet` của component cha (triggered bởi việc đổi `isVip`), nó vẫn là `null`.
+
+### 4. Component cha bị re-render nhưng component con chưa kịp
+Nếu component cha re-render nhiều lần liên tiếp, có thể `vipRef` chưa kịp được gán trước khi bạn truy cập nó.
+
+---
+
+## Cách debug từng bước
+
+### Bước 1: Kiểm tra thời điểm truy cập `@ref`
+Thêm logging vào component cha để xem bạn đang đọc `vipRef` ở đâu:
+
+```csharp
+protected override void OnParametersSet()
+{
+    Console.WriteLine($"vipRef is null: {vipRef == null}"); // Kiểm tra ở đây
+}
+
+protected override void OnAfterRender(bool firstRender)
+{
+    Console.WriteLine($"vipRef is null after render: {vipRef == null}"); // Và ở đây
+}
+```
+
+### Bước 2: Kiểm tra điều kiện `@if`
+Xác nhận điều kiện trong `@if` có đúng là `isVip` đã chuyển sang `true` trước khi bạn truy cập `vipRef` không.
+
+### Bước 3: Thêm logging vào component con VIP
+Trong `VipComponent`, thêm logging vào các lifecycle methods để xem nó được tạo và render khi nào:
+
+```csharp
+protected override void OnInitialized()
+{
+    Console.WriteLine("VipComponent initialized");
+}
+
+protected override void OnAfterRender(bool firstRender)
+{
+    Console.WriteLine($"VipComponent rendered, firstRender: {firstRender}");
+}
+```
+
+### Bước 4: Kiểm tra bằng debugger
+Đặt breakpoint tại:
+- Dòng chứa `@if` trong component cha
+- `OnParametersSet` của component cha
+- `OnAfterRender` của component cha
+- `OnInitialized` của `VipComponent`
+
+Theo dõi thứ tự thực thi và giá trị của `vipRef` tại mỗi breakpoint.
+
+### Bước 5: Kiểm tra xem có đang dùng đúng component không
+Nếu bạn có nhiều `@ref`, đảm bảo bạn không nhầm lẫn giữa `normalRef` và `vipRef`.
+
+---
+
+## Đề xuất giải pháp tạm thời (chưa xác nhận chắc chắn)
+
+Nếu bạn cần truy cập `vipRef` sau khi đổi trạng thái, hãy đảm bảo truy cập nó **trong hoặc sau `OnAfterRender`** của component cha, hoặc dùng `firstRender` để kiểm tra:
+
+```csharp
+protected override void OnAfterRender(bool firstRender)
+{
+    if (!firstRender && vipRef != null)
+    {
+        // Thao tác với vipRef ở đây
+    }
+}
+```
+
+Hoặc dùng `InvokeAsync` + `StateHasChanged` để đảm bảo render đã xong:
+
+```csharp
+private async Task SwitchToVipAsync()
+{
+    isVip = true;
+    StateHasChanged();
+    await InvokeAsync(() => 
+    {
+        // vipRef đã được gán sau render
+        vipRef?.DoSomething();
+    });
+}
+```
+
+---
+
+## Tóm tắt
+
+| Vấn đề | Nguyên nhân khả dĩ | Cách kiểm tra |
+|--------|-------------------|---------------|
+| `vipRef` null sau khi đổi sang VIP | Đang đọc `@ref` trong `OnParametersSet` hoặc `OnInitialized` | Log giá trị `vipRef` ở các lifecycle methods |
+| `vipRef` null | Component VIP chưa kịp render lần đầu | Kiểm tra trong `OnAfterRender` |
+| `vipRef` null | `@if` xóa component cũ, tạo component mới → `@ref` cần render cycle mới | Xác nhận điều kiện `@if` đúng |
+
+**Lưu ý**: Đây là các nguyên nhân khả dĩ dựa trên cách Blazor hoạt động. Để xác nhận chính xác nguyên nhân trong trường hợp cụ thể của bạn, cần xem file `.razor` của component cha và component con.

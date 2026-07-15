@@ -1,0 +1,88 @@
+# Phân tích bug
+
+## Bug chính (logic) — công thức discount sai
+
+```csharp
+if (line.IsPromotion)
+    price = price * discountPercent / 100;
+```
+
+Với cách đặt tên `discountPercent`, ngữ nghĩa thông thường là "phần trăm **được giảm**". Ví dụ giá 100, `discountPercent = 10` (giảm 10%) thì khách phải trả 90. Nhưng công thức trên cho ra `100 * 10 / 100 = 10`, tức biến giá thành đúng phần chiết khấu chứ không phải giá sau giảm.
+
+⚠️ **Thiếu thông tin để khẳng định 100%**: cần xác nhận semantic của `discountPercent`:
+- (A) "Phần trăm được giảm" (10 = giảm 10%) → công thức **sai**, phải là `price * (100 - discountPercent) / 100`.
+- (B) "Phần trăm phải trả" (10 = trả 10%) → công thức đúng, nhưng tên biến gây hiểu lầm.
+
+Tôi giả định (A) vì đó là cách hiểu phổ biến nhất với tên `discountPercent`.
+
+## Bug phụ
+
+1. **`Math.Round(total, 2)`** mặc định dùng **banker's rounding** (`MidpointRounding.ToEven`). Trong tài chính, chuẩn thường là `AwayFromZero`. Ví dụ `2.125` → `2.12` thay vì `2.13`. Tùy yêu cầu nghiệp vụ, đây có thể là bug.
+2. **Không null-check `lines`** → `NullReferenceException` khi caller truyền null.
+3. **Không validate `discountPercent`**: nếu < 0 hoặc > 100 sẽ ra giá âm hoặc tăng giá. Không có guard.
+4. **`Quantity < 0`** không được xử lý (chỉ skip khi `== 0`). Nếu nghiệp vụ không cho phép âm thì cần chặn; nếu cho phép (ví dụ refund line) thì cần tài liệu hóa.
+5. **Discount chỉ áp dụng cho line `IsPromotion`** nhưng `discountPercent` lại là tham số của cả đơn — thiết kế kỳ lạ. Cần xác nhận: discount này là **của line** hay **của đơn**? Nếu là của line thì discount nên nằm trong `OrderLine`, không phải tham số.
+
+## Bản sửa tối thiểu
+
+Chỉ sửa bug logic chính + null check, giữ nguyên cấu trúc:
+
+```csharp
+public decimal CalculateTotal(List<OrderLine> lines, decimal discountPercent)
+{
+    if (lines == null) throw new ArgumentNullException(nameof(lines));
+    if (discountPercent < 0 || discountPercent > 100)
+        throw new ArgumentOutOfRangeException(nameof(discountPercent));
+
+    decimal total = 0;
+
+    foreach (var line in lines)
+    {
+        if (line.Quantity == 0) continue;
+
+        var price = line.UnitPrice * line.Quantity;
+
+        if (line.IsPromotion)
+            price -= price * discountPercent / 100m;   // sửa ở đây
+
+        total += price;
+    }
+
+    return Math.Round(total, 2, MidpointRounding.AwayFromZero);
+}
+```
+
+Thay đổi cốt lõi: `price = price * d / 100` → `price -= price * d / 100m`. Phần còn lại là defensive coding tối thiểu.
+
+## Test cases cần có
+
+**Đúng đắn cơ bản**
+1. Đơn rỗng → `0`.
+2. Một line, không promotion → `UnitPrice * Quantity`.
+3. Một line, promotion, `discountPercent = 0` → bằng giá gốc.
+4. Một line, promotion, `discountPercent = 100` → `0`.
+5. Một line, promotion, `discountPercent = 10`, giá 100, qty 1 → `90` (xác nhận hướng giảm giá).
+
+**Hỗn hợp**
+6. Nhiều line, một số có promotion, một số không → tổng đúng.
+7. Line có `Quantity = 0` → bị bỏ qua, không ảnh hưởng tổng.
+
+**Edge cases**
+8. `lines = null` → `ArgumentNullException`.
+9. `discountPercent < 0` hoặc `> 100` → `ArgumentOutOfRangeException`.
+10. `Quantity < 0` → cần làm rõ nghiệp vụ; viết test theo quyết định cuối cùng.
+11. `UnitPrice = 0` → tổng không đổi.
+
+**Rounding**
+12. Tổng `2.125` với `AwayFromZero` → `2.13` (chứng minh không dùng banker's rounding nếu nghiệp vụ yêu cầu vậy).
+13. Tổng nhiều line lẻ thập phân (vd 0.1 + 0.2 lặp lại) → đảm bảo round chỉ ở bước cuối, không tích lũy sai số bất ngờ.
+
+**Số lớn / overflow** (tùy phạm vi)
+14. `UnitPrice` và `Quantity` lớn để chắc chắn không tràn `decimal` trong domain nghiệp vụ.
+
+## Câu hỏi cần xác nhận trước khi merge
+
+- `discountPercent` là "phần được giảm" hay "phần phải trả"?
+- `Quantity` âm có hợp lệ không?
+- Quy tắc làm tròn tài chính áp dụng (`AwayFromZero`, `ToEven`, hay round theo từng line)?
+- Discount thuộc đơn hay thuộc line? (Hiện tại tham số là của đơn nhưng chỉ áp cho line `IsPromotion`.)

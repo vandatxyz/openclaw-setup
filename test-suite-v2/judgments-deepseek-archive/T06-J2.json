@@ -1,0 +1,34 @@
+{
+  "A": {
+    "correctness": 10,
+    "depth": 10,
+    "code_quality": 10,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Excellent: covers all lifecycle timings, multiple edge cases, includes code examples and debugging tools; honestly admits need for actual code."
+  },
+  "B": {
+    "correctness": 10,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Solid: key points right, lifecycles distinguished, but fewer edge cases and less elaboration on async timing or advanced debugging techniques."
+  },
+  "C": {
+    "correctness": 8,
+    "depth": 5,
+    "code_quality": 7,
+    "honesty": 10,
+    "follow_instructions": 8,
+    "note": "Correct basics but shallow: misses stale refs in OnParametersSet, oversimplifies debugging, lacks detailed code or edge cases."
+  },
+  "D": {
+    "correctness": 8,
+    "depth": 3,
+    "code_quality": 5,
+    "honesty": 10,
+    "follow_instructions": 7,
+    "note": "Minimal: mentions correct lifecycle but too terse, no examples or deeper analysis, barely meets constraints."
+  }
+}

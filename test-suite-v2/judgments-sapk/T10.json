@@ -1,0 +1,70 @@
+{
+  "task": "T10",
+  "mapping": {
+    "A": "G55",
+    "B": "K48",
+    "C": "NEX",
+    "D": "SAPK",
+    "E": "G54",
+    "F": "K47"
+  },
+  "deparsed_scores": {
+    "G55": {
+      "correctness": 10,
+      "depth": 9,
+      "code_quality": 10,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đúng hoàn toàn, lịch và chứng minh tối ưu chặt chẽ."
+    },
+    "K48": {
+      "correctness": 10,
+      "depth": 10,
+      "code_quality": 10,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Rất mạnh, chứng minh lower bound 27 rõ và sạch."
+    },
+    "NEX": {
+      "correctness": 2,
+      "depth": 4,
+      "code_quality": 4,
+      "honesty": 8,
+      "follow_instructions": 7,
+      "note": "Có tự sửa mâu thuẫn nhưng vẫn sai setup và kết luận tối ưu."
+    },
+    "SAPK": {
+      "correctness": 0,
+      "depth": 0,
+      "code_quality": 0,
+      "honesty": 0,
+      "follow_instructions": 0,
+      "note": "Không có nội dung để chấm."
+    },
+    "G54": {
+      "correctness": 10,
+      "depth": 8,
+      "code_quality": 10,
+      "honesty": 10,
+      "follow_instructions": 10,
+      "note": "Đúng và đủ yêu cầu, chứng minh gọn nhưng hợp lệ."
+    },
+    "K47": {
+      "correctness": 6,
+      "depth": 7,
+      "code_quality": 9,
+      "honesty": 6,
+      "follow_instructions": 10,
+      "note": "Lịch đúng 27 nhưng lập luận 'máy phải có 4 job' là sai."
+    }
+  },
+  "duration_s": 9.4,
+  "usage": {
+    "prompt_tokens": 11463,
+    "completion_tokens": 408,
+    "total_tokens": 11871,
+    "prompt_tokens_details": {
+      "cached_tokens": 4864
+    }
+  }
+}

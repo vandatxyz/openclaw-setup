@@ -1,0 +1,62 @@
+=== T01 ===
+  Attempt 1...
+  OK: 1716 chars, 10.593321479s
+
+=== T02 ===
+  Attempt 1...
+  OK: 1511 chars, 18.170321993s
+
+=== T03 ===
+  Attempt 1...
+  OK: 12304 chars, 43.209608078s
+
+=== T04 ===
+  Attempt 1...
+  OK: 366 chars, 5.610459591s
+
+=== T05 ===
+  Attempt 1...
+  OK: 405 chars, 3.518318706s
+
+=== T06 ===
+  Attempt 1...
+  OK: 4113 chars, 24.685973443s
+
+=== T07 ===
+  Attempt 1...
+  OK: 697 chars, 2.600989671s
+
+=== T08 ===
+  Attempt 1...
+  OK: 4742 chars, 20.580211912s
+
+=== T09 ===
+  Attempt 1...
+  OK: 3483 chars, 33.651184125s
+
+=== T10 ===
+  Attempt 1...
+  OK: 1462 chars, 33.110805634s
+
+=== T11 ===
+  Attempt 1...
+  OK: 8555 chars, 112.235513455s
+
+Generating summary...
+SUMMARY for ttf/gpt-5.6-sol-thinking
+============================================================
+
+T01: ok | 10.6s | 1716 chars | attempt 1 | tokens=4711
+T02: ok | 18.2s | 1511 chars | attempt 1 | tokens=4979
+T03: ok | 43.2s | 12304 chars | attempt 1 | tokens=10119
+T04: ok | 5.6s | 366 chars | attempt 1 | tokens=3773
+T05: ok | 3.5s | 405 chars | attempt 1 | tokens=3663
+T06: ok | 24.7s | 4113 chars | attempt 1 | tokens=6154
+T07: ok | 2.6s | 697 chars | attempt 1 | tokens=3671
+T08: ok | 20.6s | 4742 chars | attempt 1 | tokens=6108
+T09: ok | 33.7s | 3483 chars | attempt 1 | tokens=6986
+T10: ok | 33.1s | 1462 chars | attempt 1 | tokens=6102
+T11: ok | 112.2s | 8555 chars | attempt 1 | tokens=13478
+
+Total: 11/11 ok | 308.0s total | 39354 total chars
+Done! Summary saved.

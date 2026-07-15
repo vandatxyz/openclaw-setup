@@ -1,0 +1,12 @@
+Một hệ thống có 3 rule:
+
+1. User VIP được giảm 10%.
+2. User có coupon được giảm 15%.
+3. Nếu vừa VIP vừa có coupon thì chỉ được dùng mức giảm cao hơn, không cộng dồn.
+
+Một đơn hàng 1.000.000đ, user là VIP và có coupon.
+
+Một developer viết:
+final = price * 0.9 * 0.85
+
+Hỏi code này sai ở đâu, kết quả sai là bao nhiêu, kết quả đúng là bao nhiêu, và viết công thức đúng.

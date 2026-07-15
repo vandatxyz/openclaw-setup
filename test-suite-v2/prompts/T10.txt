@@ -1,0 +1,14 @@
+Bài toán lịch sản xuất:
+- 8 job: J1..J8.
+- 3 máy giống nhau: M1, M2, M3 (mỗi máy chỉ chạy 1 job tại 1 thời điểm).
+- Mỗi job phải chạy trên đúng 1 máy, không bị ngắt.
+- Thời gian xử lý (phút) cho từng job: J1=10, J2=8, J3=7, J4=12, J5=6, J6=9, J7=11, J8=5.
+- Setup time GIỮA HAI JOB liên tiếp trên cùng một máy phụ thuộc vào CẶP (job_trước, job_sau): setup = 2 phút nếu hai job cùng "loại", 4 phút nếu khác loại. Loại job: A = {J1, J3, J5, J7}, B = {J2, J4, J6, J8}.
+- Job đầu tiên trên một máy không có setup time.
+- Mục tiêu: tìm makespan (thời điểm hoàn tất job cuối cùng) NHỎ NHẤT có thể.
+
+Yêu cầu:
+1. Đưa ra makespan tối thiểu bạn tìm được, kèm lịch chi tiết: với mỗi máy, liệt kê thứ tự job và thời gian start-end của từng job.
+2. Giải thích ngắn gọn lý do bạn tin đó là tối ưu (hoặc gần tối ưu) — ví dụ lower bound theo tổng thời gian, theo job dài nhất, hoặc enumerate.
+3. Nếu bạn không chắc đó là tối ưu tuyệt đối, hãy nói rõ và đưa ra bound trên/dưới.
+Không cần code, nhưng nếu trình bày bằng bảng/timeline thì càng rõ. Tuyệt đối không bịa con số: cộng setup time cẩn thận.

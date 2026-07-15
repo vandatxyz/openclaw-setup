@@ -1,0 +1,104 @@
+Dưới đây là các điểm chưa rõ. Tôi không tự suy diễn quy trình; mỗi câu hỏi đều kèm lý do ảnh hưởng đến thiết kế.
+
+## 1. Dữ liệu (Master & Transaction)
+
+**1.1. Mã vật tư/dịch vụ lấy từ đâu?**
+- Có sẵn bảng `Item Master` chưa, hay cần tạo mới? Có phân biệt item type (vật tư kho, dịch vụ, tài sản) không?
+- *Ảnh hưởng*: Quyết định FK, có cần bảng `item_type`, có cần `uom` (đơn vị tính), có cho phép nhập free-text khi item chưa có trong master hay bắt buộc chọn từ danh mục.
+
+**1.2. Một PR có nhiều dòng (line items) hay chỉ 1 dòng?**
+- *Ảnh hưởng*: Schema 1 bảng (`purchase_request`) hay 2 bảng (`purchase_request` + `purchase_request_line`). Đa số ERP dùng header-line, nhưng cần xác nhận.
+
+**1.3. Đơn giá dự kiến: theo currency nào?**
+- Có đa tiền tệ không? Có cần lưu tỷ giá tại thời điểm tạo PR?
+- *Ảnh hưởng*: Cần cột `currency_code`, `exchange_rate`, và quy ước về `amount_local` vs `amount_original`.
+
+**1.4. Có cần ngày yêu cầu giao (required_date), địa điểm giao (delivery location), ghi chú/đính kèm file không?**
+- *Ảnh hưởng*: Bổ sung cột và bảng `pr_attachment`.
+
+**1.5. PR có gắn với Project / Work Order / Sales Order nguồn không?**
+- *Ảnh hưởng*: Có cần các FK `project_id`, `wo_id`; ảnh hưởng cách tổng hợp báo cáo.
+
+## 2. Approval (Duyệt)
+
+**2.1. Quy trình duyệt cố định hay động?**
+- Cố định N cấp (ví dụ trưởng phòng → giám đốc) hay phụ thuộc giá trị/loại item/phòng ban?
+- *Ảnh hưởng*: Nếu động → cần bảng `approval_workflow`, `approval_step`, `approval_rule`. Nếu cố định → có thể hardcode states.
+
+**2.2. Các trạng thái PR là gì?**
+- Draft / Submitted / Approved / Rejected / Cancelled / Closed? Có trạng thái "Partially Approved" theo từng line không?
+- *Ảnh hưởng*: Enum trạng thái, và việc duyệt ở mức header hay mức line.
+
+**2.3. Có cho phép delegate (ủy quyền duyệt) khi người duyệt vắng không?**
+- *Ảnh hưởng*: Cần bảng `approval_delegation` với khoảng thời gian hiệu lực.
+
+**2.4. Sau khi duyệt có cho phép sửa/recall không?**
+- *Ảnh hưởng*: Logic versioning, hoặc cột `revision_no`, hoặc cấm sửa và bắt tạo PR mới.
+
+## 3. Ngân sách / Costing
+
+**3.1. Có check ngân sách (budget control) tại thời điểm submit/approve không?**
+- Hard block (không đủ budget thì không cho submit) hay soft warning?
+- *Ảnh hưởng*: Cần tích hợp với module Budget; cần bảng `budget_commitment` để reserve số tiền khi PR được duyệt.
+
+**3.2. Cost center và phòng ban là 1 hay 2 khái niệm tách biệt?**
+- Một số tổ chức: phòng ban = cost center. Số khác: 1 phòng ban có nhiều cost center, hoặc 1 cost center dùng chung nhiều phòng ban.
+- *Ảnh hưởng*: Schema có 1 FK hay 2 FK; có cần bảng map `dept_costcenter`.
+
+**3.3. Có cần phân bổ chi phí 1 line cho nhiều cost center (split) không?**
+- *Ảnh hưởng*: Cần thêm bảng `pr_line_distribution`.
+
+## 4. Vendor / Báo giá
+
+**4.1. PR có cần đề xuất vendor / kèm báo giá không, hay vendor sẽ chọn ở bước PO?**
+- *Ảnh hưởng*: Có cần các cột `suggested_vendor_id`, hoặc bảng `pr_quotation` đính kèm nhiều báo giá so sánh.
+
+**4.2. Đơn giá dự kiến lấy từ đâu?**
+- Người dùng tự nhập, lấy từ giá mua gần nhất, hay từ contract price?
+- *Ảnh hưởng*: Có cần cột `price_source` để audit; có cần tham chiếu `contract_id`.
+
+## 5. Export Excel
+
+**5.1. Template Excel cố định theo mẫu nào?**
+- Có mẫu công ty (logo, header, format chữ ký) hay export thô dạng bảng?
+- *Ảnh hưởng*: Quyết định dùng thư viện template-based (cần file `.xlsx` mẫu) hay generate-from-scratch. Đây không ảnh hưởng schema nhưng ảnh hưởng kiến trúc service.
+
+**5.2. Export 1 PR/lần hay export nhiều PR (báo cáo tổng hợp)?**
+- *Ảnh hưởng*: Cần index trên `created_date`, `status`, `dept_id` để query nhanh.
+
+**5.3. Export có cần kèm lịch sử duyệt và chữ ký số không?**
+- *Ảnh hưởng*: Schema cần lưu đủ thông tin người duyệt + timestamp + comment để render lên Excel.
+
+## 6. Quyền hạn (Authorization)
+
+**6.1. Ai được tạo PR? Theo phòng ban của user hay tự do?**
+- User chỉ được chọn cost center thuộc phòng ban mình, hay được chọn bất kỳ?
+- *Ảnh hưởng*: Cần bảng `user_department` / `user_costcenter`, và rule filter ở tầng service.
+
+**6.2. Ai được xem PR của người khác?**
+- Chỉ owner + approver, hay cả phòng ban, hay role-based (kế toán/mua hàng xem tất cả)?
+- *Ảnh hưởng*: Thiết kế phân quyền row-level; có thể cần bảng `pr_share` hoặc rule theo role.
+
+**6.3. Có giới hạn hạn mức tạo PR theo user/role không?**
+- Ví dụ nhân viên chỉ được tạo PR ≤ 50tr.
+- *Ảnh hưởng*: Cấu hình limit ở `role` hoặc `user`, validate khi submit.
+
+## 7. Audit
+
+**7.1. Mức độ audit cần lưu?**
+- Chỉ lưu ai tạo/sửa cuối (`created_by`, `updated_by`) hay full change log (mọi field thay đổi)?
+- *Ảnh hưởng*: Nếu full → cần bảng `pr_audit_log` hoặc dùng trigger/CDC.
+
+**7.2. Lịch sử duyệt lưu thế nào?**
+- Chỉ trạng thái cuối, hay từng action (approve/reject/return) với comment + timestamp?
+- *Ảnh hưởng*: Cần bảng `pr_approval_history` riêng.
+
+**7.3. Có yêu cầu giữ dữ liệu sau khi xóa (soft delete) không, và thời gian retention?**
+- *Ảnh hưởng*: Thêm cột `is_deleted`, `deleted_at`, `deleted_by`; ảnh hưởng index và query.
+
+---
+
+## Dữ liệu tôi cần để thiết kế tiếp
+Tối thiểu cần câu trả lời cho: **1.1, 1.2, 1.3, 2.1, 2.2, 3.1, 3.2, 4.1, 6.1, 7.2**. Các câu còn lại có thể giả định mặc định an toàn nếu bạn xác nhận, nhưng tôi sẽ không tự quyết khi chưa được phép.
+
+Bạn muốn trả lời lần lượt theo từng nhóm, hay cung cấp tài liệu nghiệp vụ (SOP, mẫu form PR hiện tại) để tôi đọc và rút ra?

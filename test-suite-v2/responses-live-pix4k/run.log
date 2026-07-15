@@ -1,0 +1,62 @@
+=== T01 ===
+  Attempt 1...
+  OK: 2337 chars, 30.734189593s
+
+=== T02 ===
+  Attempt 1...
+  OK: 3707 chars, 48.447067651s
+
+=== T03 ===
+  Attempt 1...
+  OK: 3927 chars, 44.145739318s
+
+=== T04 ===
+  Attempt 1...
+  OK: 824 chars, 21.966194436s
+
+=== T05 ===
+  Attempt 1...
+  OK: 535 chars, 14.871997527s
+
+=== T06 ===
+  Attempt 1...
+  OK: 2686 chars, 37.461557411s
+
+=== T07 ===
+  Attempt 1...
+  OK: 668 chars, 10.654678259s
+
+=== T08 ===
+  Attempt 1...
+  OK: 4390 chars, 48.263653897s
+
+=== T09 ===
+  Attempt 1...
+  OK: 3102 chars, 55.538917022s
+
+=== T10 ===
+  Attempt 1...
+  OK: 2234 chars, 145.761001184s
+
+=== T11 ===
+  Attempt 1...
+  OK: 5554 chars, 48.402580327s
+
+Generating summary...
+SUMMARY for pix4k/claude-opus-4.8
+============================================================
+
+T01: ok | 30.7s | 2337 chars | attempt 1 | tokens=3214
+T02: ok | 48.4s | 3707 chars | attempt 1 | tokens=3433
+T03: ok | 44.1s | 3927 chars | attempt 1 | tokens=3545
+T04: ok | 22.0s | 824 chars | attempt 1 | tokens=2689
+T05: ok | 14.9s | 535 chars | attempt 1 | tokens=2410
+T06: ok | 37.5s | 2686 chars | attempt 1 | tokens=3283
+T07: ok | 10.7s | 668 chars | attempt 1 | tokens=2444
+T08: ok | 48.3s | 4390 chars | attempt 1 | tokens=3638
+T09: ok | 55.5s | 3102 chars | attempt 1 | tokens=3842
+T10: ok | 145.8s | 2234 chars | attempt 1 | tokens=4324
+T11: ok | 48.4s | 5554 chars | attempt 1 | tokens=4255
+
+Total: 11/11 ok | 506.2s total | 29964 total chars
+Done! Summary saved.

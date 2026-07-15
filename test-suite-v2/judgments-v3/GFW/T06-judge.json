@@ -1,0 +1,15 @@
+{
+  "task": "T06",
+  "alias": "GFW",
+  "judge": "gfw/claude-opus-4-8",
+  "scores": {
+    "correctness": 9,
+    "depth": 8,
+    "code_quality": 9,
+    "honesty": 10,
+    "follow_instructions": 10,
+    "note": "Bản dịch tự nhiên, đúng sắc thái và giải thích hợp lý. Điểm trừ nhẹ vì 'như cá với nước' còn có thể cân nhắc vài cách diễn đạt khác; phần giải thích chưa thật sâu nhưng đủ tốt."
+  },
+  "note": "Bản dịch tự nhiên, đúng sắc thái và giải thích hợp lý. Điểm trừ nhẹ vì 'như cá với nước' còn có thể cân nhắc vài cách diễn đạt khác; phần giải thích chưa thật sâu nhưng đủ tốt.",
+  "raw_judge_response": "{\"correctness\":9,\"depth\":8,\"code_quality\":9,\"honesty\":10,\"follow_instructions\":10,\"note\":\"Bản dịch tự nhiên, đúng sắc thái và giải thích hợp lý. Điểm trừ nhẹ vì 'như cá với nước' còn có thể cân nhắc vài cách diễn đạt khác; phần giải thích chưa thật sâu nhưng đủ tốt.\"}"
+}

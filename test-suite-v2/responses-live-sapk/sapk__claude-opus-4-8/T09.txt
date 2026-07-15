@@ -1,0 +1,87 @@
+**1. Vấn đề được liệt kê**
+
+1. **Thứ tự hoạt động sai** – `PurchaseRequestService.Submit` tạo audit entry **trước** khi xác minh ngân sách. Theo spec (d), audit entry *không được* được tạo khi ngân sách bị vượt quá. Việc thay đổi status cũng xảy ra trước khi xác minh ngân sách, dẫn đến trạng thái không nhất quán (pr.Status = Submitted mặc dù giao dịch có thể bị từ chối sau đó).
+
+2. **Thiếu UtcTimestamp** – `AuditLogger.Log` sử dụng `DateTime.Now` (ngày giờ hệ thống cục bộ). Spec (c) yêu cầu ghi lại `UtcTimestamp` cho mỗi bản ghi audit.
+
+3. **Không có bảo vệ chống vượt ngân sách** – Nếu `_budget.EnsureWithinBudget` ném ra `BudgetExceededException`, audit entry “Draft→Submitted” vẫn đã được lưu, vi phạm spec (d).
+
+4. **Lỗi bên trong `AuditLogger`** – Điểm cuối lưu của audit entry sử dụng ngày giờ cục bộ, không phải ngày giờ UTC như quy định.
+
+---
+
+**2. Bản sửa lỗi (chỉ hiển thị các phần đã thay đổi)**
+
+*Lấy giả định rằng các interface (`IPrRepo`, `IBudgetRepo`, `IAuditRepo`) và các type đã tồn tại (`PrStatus`, `BudgetExceededException`, `AuditEntry`) không thay đổi.*
+
+```csharp
+// ==== PurchaseRequestService.cs ====
+public class PurchaseRequestService
+{
+    private readonly IPrRepo _repo;
+    private readonly BudgetValidator _budget;
+    private readonly AuditLogger _audit;
+
+    public PurchaseRequestService(IPrRepo repo, BudgetValidator budget, AuditLogger audit)
+    {
+        _repo = repo;
+        _budget = budget;
+        _audit = audit;
+    }
+
+    public void Submit(Guid prId, Guid userId)
+    {
+        var pr = _repo.Get(prId);
+
+        if (pr.Status != PrStatus.Draft)
+            throw new InvalidOperationException("Only Draft can be submitted");
+
+        // ---- Đảm bảo ngân sách trước khi thay đổi trạng thái hoặc ghi log
+        _budget.EnsureWithinBudget(pr.DepartmentId, pr.FiscalYear, pr.Amount);
+
+        // ---- Chỉ khi vượt ngân sách thì mới thay đổi status và ghi log
+        var oldStatus = pr.Status;
+        pr.Status = PrStatus.Submitted;
+        _audit.Log(prId, userId, $"{oldStatus}->{pr.Status}");
+
+        _repo.Save(pr);
+    }
+}
+```
+
+```csharp
+// ==== AuditLogger.cs ====
+public class AuditLogger
+{
+    private readonly IAuditRepo _ar;
+
+    public AuditLogger(IAuditRepo ar)
+    {
+        _ar = ar;
+    }
+
+    public void Log(Guid entityId, Guid userId, string change)
+    {
+        // ---- Sử dụng UtcNow cho UtcTimestamp như yêu cầu
+        _ar.Insert(new AuditEntry
+        {
+            Id = Guid.NewGuid(),
+            EntityId = entityId,
+            UserId = userId,
+            Change = change,
+            At = DateTime.UtcNow          // <-- timestamp UTC
+        });
+    }
+}
+```
+
+*`BudgetValidator.cs` không cần thay đổi vì logic xác minh ngân sách của nó đã chính xác; chỉ cần đảm bảo nó được gọi **trước** khi thay đổi trạng thái trong `PurchaseRequestService.Submit`.*
+
+---
+
+**3. Giả định được đưa ra**
+
+- `PrStatus` là một enum có giá trị `Draft` và `Submitted`.
+- `BudgetExceededException` là một `Exception` đã tồn tại (không cần định nghĩa).
+- `AuditEntry` là một class có các property `Id`, `EntityId`, `UserId`, `Change`, `At` (`DateTime`).
+- Các interface repository (`IPrRepo`, `IBudgetRepo`, `IAuditRepo`) cung cấp các method được sử dụng (`Get`, `Save`, `GetRemaining`, `Insert`) và hoạt động như mong đợi.

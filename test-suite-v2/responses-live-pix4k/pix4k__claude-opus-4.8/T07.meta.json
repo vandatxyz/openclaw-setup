@@ -1,0 +1,10 @@
+{
+  "task": "T07",
+  "model": "pix4k/claude-opus-4.8",
+  "status": "ok",
+  "duration_s": 10.654678259,
+  "usage": {"prompt_tokens": 2232, "completion_tokens": 212, "total_tokens": 2444},
+  "attempt": 1,
+  "content_length": 668,
+  "finished_at": "2026-07-13T10:09:58+07:00"
+}

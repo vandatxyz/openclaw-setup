@@ -1,0 +1,47 @@
+## Phân tích bài toán
+
+**Thông tin đầu vào:**
+- Job A: 3 phút
+- Job B: 4 phút
+- Job C: 2 phút (cần A và B xong hết)
+- Job D: 5 phút (cần C xong)
+- Job E: 1 phút (không ràng buộc)
+- 2 Worker, mỗi worker chạy 1 job tại 1 thời điểm
+
+---
+
+## Xác định Critical Path
+
+Phụ thuộc: **A → C → D** và **B → C → D**
+
+Critical path dài nhất: **B(4) → C(2) → D(5) = 11 phút**
+
+→ Đây là **lower bound** tối thiểu, không thể ngắn hơn 11 phút vì B, C, D phải chạy tuần tự trên cùng 1 worker.
+
+---
+
+## Timeline tối ưu (11 phút)
+
+| Thời gian | Worker 1 | Worker 2 |
+|-----------|----------|----------|
+| 0 → 3 | **A** (3 phút) | **B** (4 phút) |
+| 3 → 4 | *(rảnh)* | B (tiếp tục) |
+| **4** | ✅ A xong, ✅ B xong → **C** bắt đầu | **E** (1 phút) |
+| 4 → 5 | **C** (tiếp tục) | **E** |
+| 5 → 6 | **C** (tiếp tục) | *(rảnh)* |
+| **6** | ✅ C xong → **D** bắt đầu | *(rảnh)* |
+| 6 → 11 | **D** (5 phút) | *(rảnh)* |
+| **11** | ✅ D xong → **Hoàn thành** | |
+
+---
+
+## Kết luận
+
+**Thời gian tối thiểu: 11 phút**
+
+**Lý do không thể nhanh hơn:**
+- B(4) → C(2) → D(5) phải chạy tuần tự = 11 phút
+- D không thể bắt đầu trước phút thứ 6 (vì C cần cả A và B xong, và B mất 4 phút)
+- Worker 2 rảnh từ phút 5, nhưng D đang chạy trên Worker 1 và không thể dời sang vì D đã ở giữa tiến trình
+
+**E được nhét vào khoảng trống 4→5 trên Worker 2** — không ảnh hưởng makespan vì critical path đã chiếm toàn bộ Worker 1.

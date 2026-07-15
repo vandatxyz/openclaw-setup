@@ -1,0 +1,91 @@
+Gọi các mệnh đề:
+
+- Lời A: “B vô tội.”  
+  → Đúng khi **B không phải tội phạm**.
+
+- Lời B: “Tôi vô tội.”  
+  → Đúng khi **B không phải tội phạm**.
+
+- Lời C: “A nói dối.”  
+  → Đúng khi lời A sai, tức là **B là tội phạm**.
+
+Điều kiện:
+
+1. Chỉ đúng **1 người nói thật**.
+2. Chỉ đúng **1 người là tội phạm**.
+
+Ta xét lần lượt từng khả năng tội phạm là A, B, hoặc C.
+
+---
+
+## Trường hợp 1: A là tội phạm
+
+Khi đó B vô tội.
+
+- A nói: “B vô tội.” → Đúng.
+- B nói: “Tôi vô tội.” → Đúng.
+- C nói: “A nói dối.” → Sai, vì A đang nói thật.
+
+Số người nói thật: **2 người** là A và B.
+
+Điều này mâu thuẫn với điều kiện “chỉ đúng 1 người nói thật”.
+
+Vậy **A không thể là tội phạm**.
+
+---
+
+## Trường hợp 2: B là tội phạm
+
+Khi đó B không vô tội.
+
+- A nói: “B vô tội.” → Sai.
+- B nói: “Tôi vô tội.” → Sai.
+- C nói: “A nói dối.” → Đúng, vì A nói sai.
+
+Số người nói thật: **1 người** là C.
+
+Số tội phạm: **1 người** là B.
+
+Cả hai điều kiện đều thỏa mãn.
+
+Vậy trường hợp này **nhất quán logic**.
+
+---
+
+## Trường hợp 3: C là tội phạm
+
+Khi đó B vô tội.
+
+- A nói: “B vô tội.” → Đúng.
+- B nói: “Tôi vô tội.” → Đúng.
+- C nói: “A nói dối.” → Sai, vì A nói thật.
+
+Số người nói thật: **2 người** là A và B.
+
+Điều này mâu thuẫn với điều kiện “chỉ đúng 1 người nói thật”.
+
+Vậy **C không thể là tội phạm**.
+
+---
+
+## Bảng tổng hợp
+
+| Giả sử tội phạm là | A nói “B vô tội” | B nói “Tôi vô tội” | C nói “A nói dối” | Số người nói thật | Hợp lệ? |
+|---|---|---|---|---|---|
+| A | Đúng | Đúng | Sai | 2 | Không |
+| B | Sai | Sai | Đúng | 1 | Có |
+| C | Đúng | Đúng | Sai | 2 | Không |
+
+---
+
+## Kết luận
+
+Người tội phạm là **B**.
+
+Khi B là tội phạm:
+
+- A nói sai.
+- B nói sai.
+- C nói thật.
+
+Do đó đúng chính xác **1 người nói thật**, và đúng chính xác **1 người là tội phạm**, phù hợp hoàn toàn với đề bài.

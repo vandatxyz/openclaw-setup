@@ -1,0 +1,14 @@
+node_modules/
+tmp/
+output/
+.openclaw/
+**/.git/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.pem
+*.key
+*service-account*.json
+credentials*.json
+claude-run.log

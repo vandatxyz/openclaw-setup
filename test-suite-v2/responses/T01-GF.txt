@@ -1,0 +1,24 @@
+**Bug logic chính:**
+
+Dòng `price = price * discountPercent / 100` khi `IsPromotion == true` là sai.
+
+- Ý nghĩa hiện tại: thay toàn bộ giá trị bằng **số tiền chiết khấu**, thay vì tính **giá sau chiết khấu**.
+- Ví dụ: `UnitPrice=100`, `Quantity=1`, `discountPercent=20` → kết quả = 20 (sai), phải là 80.
+
+**Bản sửa tối thiểu:**
+
+```csharp
+if (line.IsPromotion)
+    price = price * (100 - discountPercent) / 100;
+```
+
+**Test case cần có:**
+
+- Line thường (`IsPromotion=false`): tính đúng `UnitPrice * Quantity`
+- Line khuyến mãi (`IsPromotion=true`): tính đúng giá sau chiết khấu
+- Nhiều line (có lẫn promotion và thường)
+- `Quantity=0`: bị bỏ qua
+- `discountPercent=0` và `discountPercent=100`
+- Danh sách rỗng → trả về 0
+
+**Thiếu thông tin:** Không rõ `discountPercent` có được đảm bảo nằm trong [0,100] hay không, và có cần xử lý `lines=null` hay không.

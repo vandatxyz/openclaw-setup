@@ -1,0 +1,9 @@
+{
+  "task": "T10",
+  "model": "zunef/claude-opus-4-8",
+  "status": "http_429",
+  "duration_s": .071976046,
+  "usage": {},
+  "attempt": 4,
+  "content_length": 0
+}

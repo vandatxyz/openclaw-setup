@@ -1,0 +1,33 @@
+# Thời gian hoàn thành tối thiểu: **11 phút**
+
+## Phân tích
+
+Critical path (chuỗi phụ thuộc bắt buộc): `B → C → D` = 4 + 2 + 5 = **11 phút**
+
+- C phải đợi cả A và B xong, mà `max(A, B) = B = 4`
+- Sau đó C (2 phút), rồi D (5 phút) phải chạy tuần tự
+- Tổng work = 15 phút, với 2 worker thì lower bound lý thuyết là 7.5 phút, nhưng critical path 11 phút mới là ràng buộc thực sự
+
+## Timeline cụ thể
+
+```
+Time:     0    1    2    3    4    5    6    7    8    9    10   11
+Worker 1: |---- B (4) ----|---C(2)--|-------- D (5) ---------|
+Worker 2: |-- A (3) --|E(1)|         (idle từ phút 4)
+```
+
+Chi tiết:
+| Mốc | Worker 1 | Worker 2 |
+|-----|----------|----------|
+| 0–3 | B (đang chạy) | A |
+| 3–4 | B (đang chạy) | E |
+| 4–6 | C | idle |
+| 6–11 | D | idle |
+
+## Kiểm tra ràng buộc
+- A xong tại t=3, B xong tại t=4 → C bắt đầu được tại t=4 ✓
+- C xong tại t=6 → D bắt đầu được tại t=6 ✓
+- E chạy xen kẽ trong khe trống của Worker 2 ✓
+- Mỗi worker tại mọi thời điểm chỉ chạy 1 job ✓
+
+Không thể nhanh hơn 11 phút vì chuỗi `B → C → D` không thể song song hóa.

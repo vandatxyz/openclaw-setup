@@ -1,0 +1,23 @@
+{
+  "task": "T10",
+  "alias": "NP",
+  "model": "nes-opi/gpt-5.5-pro20x",
+  "duration_s": 112,
+  "usage": {
+    "prompt_tokens": 2764,
+    "completion_tokens": 2482,
+    "total_tokens": 5246,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "text_tokens": 0,
+      "audio_tokens": 0,
+      "image_tokens": 0
+    },
+    "completion_tokens_details": {
+      "text_tokens": 0,
+      "audio_tokens": 0,
+      "image_tokens": 0,
+      "reasoning_tokens": 0
+    }
+  }
+}

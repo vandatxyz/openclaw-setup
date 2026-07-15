@@ -1,0 +1,162 @@
+Dưới đây là một ước lượng kiểu Fermi, không tra cứu web, cho câu hỏi:
+
+> **Có bao nhiêu người Việt Nam dùng smartphone ít nhất 1 lần mỗi ngày vào năm 2025?**
+
+## 1. Định nghĩa và giả định
+
+Tôi hiểu “dùng smartphone ít nhất 1 lần mỗi ngày” là:
+
+- Có tiếp xúc thực tế với smartphone hằng ngày: gọi điện, nhắn tin, mạng xã hội, xem video, học tập, thanh toán, chơi game, v.v.
+- Không nhất thiết phải sở hữu riêng smartphone; trẻ em hoặc người già dùng máy của người thân cũng có thể được tính nếu dùng hằng ngày.
+- Không tính người chỉ dùng điện thoại phổ thông, hoặc chỉ dùng smartphone vài lần mỗi tuần.
+
+Giả định dân số Việt Nam năm 2025 khoảng:
+
+> **101 triệu người**
+
+Ta chia dân số theo nhóm tuổi và ước lượng tỷ lệ dùng smartphone hằng ngày ở từng nhóm.
+
+---
+
+## 2. Chia dân số theo nhóm tuổi
+
+Ước lượng cơ cấu dân số Việt Nam năm 2025:
+
+| Nhóm tuổi | Tỷ trọng dân số | Số người ước tính |
+|---|---:|---:|
+| 0–5 tuổi | 7% | 7,1 triệu |
+| 6–14 tuổi | 13% | 13,1 triệu |
+| 15–24 tuổi | 14% | 14,1 triệu |
+| 25–54 tuổi | 45% | 45,5 triệu |
+| 55–64 tuổi | 11% | 11,1 triệu |
+| 65+ tuổi | 10% | 10,1 triệu |
+| **Tổng** | **100%** | **101 triệu** |
+
+---
+
+## 3. Ước lượng tỷ lệ dùng smartphone hằng ngày
+
+### Kịch bản hợp lý nhất
+
+| Nhóm tuổi | Số người | Tỷ lệ dùng smartphone hằng ngày | Số người dùng hằng ngày |
+|---|---:|---:|---:|
+| 0–5 | 7,1 triệu | 5% | 0,4 triệu |
+| 6–14 | 13,1 triệu | 45% | 5,9 triệu |
+| 15–24 | 14,1 triệu | 95% | 13,4 triệu |
+| 25–54 | 45,5 triệu | 92% | 41,9 triệu |
+| 55–64 | 11,1 triệu | 75% | 8,3 triệu |
+| 65+ | 10,1 triệu | 45% | 4,5 triệu |
+
+Cộng lại:
+
+> 0,4 + 5,9 + 13,4 + 41,9 + 8,3 + 4,5  
+> = **74,4 triệu người**
+
+Vậy ước lượng hợp lý nhất là khoảng:
+
+> **74–75 triệu người Việt Nam dùng smartphone ít nhất 1 lần mỗi ngày vào năm 2025.**
+
+---
+
+## 4. Khoảng thấp nhất — hợp lý nhất — cao nhất
+
+Ta đưa ra ba kịch bản.
+
+### Kịch bản thấp
+
+Giả định thận trọng hơn:
+
+- Trẻ em dưới 14 tuổi ít được dùng smartphone hằng ngày hơn.
+- Người già dùng smartphone thấp hơn.
+- Một phần người ở nông thôn, người thu nhập thấp, người lao động lớn tuổi vẫn dùng điện thoại cơ bản hoặc không dùng smartphone hằng ngày.
+
+| Nhóm tuổi | Tỷ lệ dùng hằng ngày thấp |
+|---|---:|
+| 0–5 | 1% |
+| 6–14 | 25% |
+| 15–24 | 85% |
+| 25–54 | 82% |
+| 55–64 | 55% |
+| 65+ | 25% |
+
+Tính ra xấp xỉ:
+
+> **61 triệu người**
+
+### Kịch bản hợp lý nhất
+
+Như tính ở trên:
+
+> **74–75 triệu người**
+
+### Kịch bản cao
+
+Giả định smartphone đã rất phổ biến:
+
+- Hầu hết người 15–54 dùng smartphone hằng ngày.
+- Trẻ em đi học dùng điện thoại của bố mẹ hoặc có máy riêng nhiều hơn.
+- Người cao tuổi cũng dùng Zalo, gọi video, xem tin tức, giải trí.
+
+| Nhóm tuổi | Tỷ lệ dùng hằng ngày cao |
+|---|---:|
+| 0–5 | 10% |
+| 6–14 | 65% |
+| 15–24 | 98% |
+| 25–54 | 97% |
+| 55–64 | 88% |
+| 65+ | 65% |
+
+Tính ra xấp xỉ:
+
+> **83–84 triệu người**
+
+---
+
+## 5. Kết quả cuối cùng
+
+Ước lượng Fermi:
+
+> **Số người Việt Nam dùng smartphone ít nhất 1 lần mỗi ngày vào năm 2025:**  
+> **khoảng 61 — 75 — 84 triệu người**
+
+Trong đó:
+
+- **Thấp:** khoảng **61 triệu**
+- **Hợp lý nhất:** khoảng **74–75 triệu**
+- **Cao:** khoảng **83–84 triệu**
+
+Nói gọn:
+
+> Một ước lượng hợp lý là **khoảng 75 triệu người**, với khoảng bất định rộng khoảng **60 đến 85 triệu người**.
+
+---
+
+## 6. Những yếu tố làm kết quả không chắc chắn
+
+Các yếu tố chính gây sai số:
+
+1. **Định nghĩa “dùng smartphone”**
+   - Nếu chỉ tính người sở hữu smartphone riêng, con số sẽ thấp hơn.
+   - Nếu tính cả trẻ em dùng máy của cha mẹ, con số sẽ cao hơn.
+
+2. **Tần suất “ít nhất 1 lần mỗi ngày”**
+   - Nhiều người có smartphone nhưng không dùng mỗi ngày, đặc biệt là người già.
+   - Ngược lại, ở nhóm lao động và học sinh, việc dùng hằng ngày rất phổ biến.
+
+3. **Nhóm trẻ em**
+   - Trẻ 0–5 tuổi có thể xem YouTube, gọi video, chơi game trên máy của cha mẹ, nhưng có nên tính là “người dùng smartphone” hay không là điểm gây tranh luận.
+   - Nhóm 6–14 tuổi cũng khó ước lượng vì phụ thuộc vào quy định gia đình và trường học.
+
+4. **Người cao tuổi**
+   - Một phần lớn người cao tuổi dùng Zalo, gọi video, đọc tin tức.
+   - Nhưng cũng có nhiều người vẫn dùng điện thoại cơ bản hoặc nhờ con cháu thao tác hộ.
+
+5. **Khác biệt đô thị — nông thôn, thu nhập, nghề nghiệp**
+   - Ở thành thị, tỷ lệ dùng smartphone hằng ngày có thể gần bão hòa.
+   - Ở một số vùng nông thôn, miền núi hoặc nhóm thu nhập thấp, tỷ lệ có thể thấp hơn.
+
+6. **Sở hữu nhiều thiết bị không làm tăng số người**
+   - Một người có hai smartphone vẫn chỉ tính là một người dùng.
+   - Do đó không thể lấy số lượng thuê bao di động hoặc số máy bán ra để suy trực tiếp thành số người dùng.
+
+Kết luận: **75 triệu người dùng hằng ngày** là một điểm giữa khá hợp lý cho Việt Nam năm 2025.

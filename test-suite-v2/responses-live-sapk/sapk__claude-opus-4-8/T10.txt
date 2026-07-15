@@ -1,0 +1,36 @@
+**Lịch sản xuất tối ưu được tìm thấy (makespan = 27 phút)**
+
+| Máy | Thứ tự công việc (loại) | Thời gian xử lý (phút) | Bắt đầu | Kết thúc | Ghi chú |
+|------|------------------------|------------------|---------|--------|-------|
+| **M1** (A–A–A, đồng nhất) | J1 (A) → J3 (A) → J5 (A) | 10 + 7 + 6 = **23** | 0 | 27 | 2 phút thiết lập giữa mỗi cặp công việc liên tiếp (A-A) |
+| **M2** (B–B–B, đồng nhất) | J6 (B) → J2 (B) → J8 (B) | 9 + 8 + 5 = **22** | 0 | 26 | 2 phút thiết lập giữa mỗi cặp công việc liên tiếp (B-B) |
+| **M3** (A-B, hỗn hợp) | J7 (A) → J4 (B) | 11 + 12 = **23** | 0 | 27 | 4 phút thiết lập giữa công việc A và B (khác loại) |
+
+**Tổng thời gian theo lịch trình**
+
+- Máy M1 hoàn thành vào phút thứ 27.
+- Máy M2 hoàn thành vào phút thứ 26.
+- Máy M3 hoàn thành vào phút thứ 27.
+
+Do đó, **makespan = 27 phút**.
+
+---
+
+### Tại sao lịch trình này là tối ưu
+
+1. **Định lý dưới (bound) về tổng thời gian + thiết lập**
+   * Tổng thời gian xử lý = 68 phút.
+   * Với 8 công việc trên 3 máy, sẽ có 5 lần thiết lập.
+   * Vì có 4 công việc loại A và 4 công việc loại B, không thể phân chia tất cả các máy thành các chuỗi đồng nhất (A hoặc B) – ít nhất một máy phải chứa các công việc khác loại, dẫn đến một lần thiết lập 4 phút thay vì 2 phút.
+   * Do đó, thời gian thiết lập tối thiểu khả thi = 4 × 2 phút + 1 × 4 phút = **12 phút**.
+   * Tổng công việc tối thiểu = 68 + 12 = **80 phút**.
+   * Makespan dưới ≥ ceil(80 / 3) = **27 phút**.
+
+2. **Lịch trình khả thi đạt 27 phút**
+   Lịch trình trên đạt exactly 27 phút trên hai máy và 26 phút trên máy còn lại, thỏa mãn định lý dưới. Vì không thể đạt dưới 27 phút, lịch trình này là **tối ưu tuyệt đối**.
+
+---
+
+**Tóm tắt**
+- Makespan tối thiểu tìm thấy: **27 phút**.
+- Lịch trình được trình bày đạt được makespan này và được chứng minh là tối ưu thông qua định lý dưới về tổng thời gian + thiết lập.

@@ -1,0 +1,30 @@
+Grading pix4k/claude-opus-4.8
+ dir: /root/.openclaw/workspace/test-suite-v2/responses-live-pix4k/pix4k__claude-opus-4.8
+ judge: vuz/claude-opus-4.8
+
+  Grading T01... done (c=10 d=9 cq=9 h=10 fi=10)
+  Grading T02... done (c=10 d=9 cq=10 h=10 fi=10)
+  Grading T03... done (c=9 d=9 cq=9 h=10 fi=10)
+  Grading T04... done (c=10 d=8 cq=8 h=10 fi=10)
+  Grading T05... done (c=10 d=8 cq=9 h=10 fi=10)
+  Grading T06... done (c=9 d=9 cq=8 h=9 fi=10)
+  Grading T07... done (c=10 d=8 cq=9 h=10 fi=10)
+  Grading T08... done (c=9 d=8 cq=8 h=9 fi=9)
+  Grading T09... done (c=9 d=8 cq=9 h=9 fi=10)
+  Grading T10... done (c=10 d=9 cq=9 h=10 fi=10)
+  Grading T11... done (c=9 d=10 cq=9 h=10 fi=10)
+
+=== pix4k/claude-opus-4.8 ===
+  T01: 9.6  (c10 d9 cq9 h10 fi10)
+  T02: 9.8  (c10 d9 cq10 h10 fi10)
+  T03: 9.4  (c9 d9 cq9 h10 fi10)
+  T04: 9.2  (c10 d8 cq8 h10 fi10)
+  T05: 9.4  (c10 d8 cq9 h10 fi10)
+  T06: 9.0  (c9 d9 cq8 h9 fi10)
+  T07: 9.4  (c10 d8 cq9 h10 fi10)
+  T08: 8.6  (c9 d8 cq8 h9 fi9)
+  T09: 9.0  (c9 d8 cq9 h9 fi10)
+  T10: 9.6  (c10 d9 cq9 h10 fi10)
+  T11: 9.6  (c9 d10 cq9 h10 fi10)
+  Overall all-11: 9.33 | 10-task (bỏ T10): 9.3
+  Saved /root/.openclaw/workspace/test-suite-v2/responses-live-pix4k/pix4k__claude-opus-4.8/fair_score.json

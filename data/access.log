@@ -1,0 +1,1359 @@
+[2026-05-31T08:03:03.280Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-05-31T08:03:18.163Z] [AUDIT] login.fail {"ip":"127.0.0.1","username":"admin","reason":"password"}
+[2026-05-31T08:03:18.291Z] [AUDIT] login.ok {"ip":"127.0.0.1","username":"admin"}
+[2026-05-31T08:03:18.338Z] [AUDIT] key.create {"id":"key_abde8a28","name":"smoke-test","by":"127.0.0.1"}
+[2026-05-31T08:03:33.694Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-05-31T08:03:35.679Z] [AUDIT] login.fail {"ip":"127.0.0.1","username":"admin","reason":"password"}
+[2026-05-31T08:03:35.788Z] [AUDIT] login.ok {"ip":"127.0.0.1","username":"admin"}
+[2026-05-31T08:03:35.833Z] [AUDIT] key.create {"id":"key_c0646411","name":"smoke-test","by":"127.0.0.1"}
+[2026-05-31T08:04:20.705Z] [AUDIT] login.ok {"ip":"127.0.0.1","username":"admin"}
+[2026-05-31T08:04:20.720Z] [AUDIT] key.create {"id":"key_9977f5f3","name":"scope-debug","by":"127.0.0.1"}
+[2026-05-31T08:05:27.126Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/messages"}
+[2026-05-31T08:05:44.553Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/messages"}
+[2026-05-31T08:05:48.919Z] [AUDIT] login.ok {"ip":"127.0.0.1","username":"admin"}
+[2026-05-31T08:05:48.936Z] [AUDIT] key.create {"id":"key_5f92887c","name":"public-scope-test","by":"127.0.0.1"}
+[2026-05-31T08:05:59.286Z] [AUDIT] login.ok {"ip":"127.0.0.1","username":"admin"}
+[2026-05-31T08:05:59.300Z] [AUDIT] key.create {"id":"key_00ce7485","name":"public-scope-test","by":"127.0.0.1"}
+[2026-05-31T08:05:59.321Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"scope","path":"/v1/messages"}
+[2026-05-31T08:06:24.243Z] [AUDIT] login.ok {"ip":"127.0.0.1","username":"admin"}
+[2026-05-31T08:06:24.309Z] [AUDIT] key.revoke {"id":"key_abde8a28","by":"127.0.0.1"}
+[2026-05-31T08:06:24.330Z] [AUDIT] key.revoke {"id":"key_c0646411","by":"127.0.0.1"}
+[2026-05-31T08:06:24.349Z] [AUDIT] key.revoke {"id":"key_9977f5f3","by":"127.0.0.1"}
+[2026-05-31T08:06:24.369Z] [AUDIT] key.revoke {"id":"key_5f92887c","by":"127.0.0.1"}
+[2026-05-31T08:06:24.389Z] [AUDIT] key.revoke {"id":"key_00ce7485","by":"127.0.0.1"}
+[2026-05-31T08:06:56.877Z] [AUDIT] login.ok {"ip":"127.0.0.1","username":"admin"}
+[2026-05-31T08:10:44.665Z] [AUDIT] login.fail {"ip":"14.167.77.32","username":"admin","reason":"password"}
+[2026-05-31T08:10:52.886Z] [AUDIT] login.fail {"ip":"14.167.77.32","username":"admin","reason":"password"}
+[2026-05-31T08:11:34.849Z] [AUDIT] login.fail {"ip":"14.167.77.32","username":"admin","reason":"password"}
+[2026-05-31T08:12:43.173Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-05-31T08:12:52.900Z] [AUDIT] login.ok {"ip":"127.0.0.1","username":"admin"}
+[2026-05-31T08:12:52.984Z] [AUDIT] login.fail {"ip":"127.0.0.1","username":"admin","reason":"password"}
+[2026-05-31T08:13:44.090Z] [AUDIT] login.ok {"ip":"14.167.77.32","username":"admin"}
+[2026-05-31T08:15:49.668Z] [AUDIT] key.create {"id":"key_7a91f133","name":"test","by":"14.167.77.32"}
+[2026-05-31T08:21:52.443Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-05-31T08:21:54.304Z] [AUDIT] login.ok {"ip":"127.0.0.1","username":"admin"}
+[2026-05-31T08:21:54.318Z] [AUDIT] key.create {"id":"key_f66f56ba","name":"test-hard-delete","by":"127.0.0.1"}
+[2026-05-31T08:21:54.334Z] [AUDIT] key.revoke {"id":"key_f66f56ba","by":"127.0.0.1"}
+[2026-05-31T08:21:54.395Z] [AUDIT] key.delete_permanent {"id":"key_f66f56ba","name":"test-hard-delete","by":"127.0.0.1"}
+[2026-05-31T08:22:10.911Z] [AUDIT] login.ok {"ip":"14.167.77.32","username":"admin"}
+[2026-05-31T08:22:17.584Z] [AUDIT] key.delete_permanent {"id":"key_abde8a28","name":"smoke-test","by":"14.167.77.32"}
+[2026-05-31T08:22:19.178Z] [AUDIT] key.delete_permanent {"id":"key_c0646411","name":"smoke-test","by":"14.167.77.32"}
+[2026-05-31T08:22:20.457Z] [AUDIT] key.delete_permanent {"id":"key_9977f5f3","name":"scope-debug","by":"14.167.77.32"}
+[2026-05-31T08:33:23.918Z] [AUDIT] key.delete_permanent {"id":"key_5f92887c","name":"public-scope-test","by":"14.167.77.32"}
+[2026-05-31T08:33:25.529Z] [AUDIT] key.delete_permanent {"id":"key_00ce7485","name":"public-scope-test","by":"14.167.77.32"}
+[2026-05-31T08:33:39.444Z] [AUDIT] key.revoke {"id":"key_7a91f133","by":"14.167.77.32"}
+[2026-05-31T08:33:46.882Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:33:47.032Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:33:47.503Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:33:47.720Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:33:48.644Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:33:48.888Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:33:50.720Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:33:51.380Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:33:54.871Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:33:56.020Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:34:04.692Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:34:05.353Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:34:22.253Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:34:23.791Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:34:27.864Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:34:28.545Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:34:29.764Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:34:59.638Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:35:33.950Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:36:13.905Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:36:53.782Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"revoked","path":"/v1/messages"}
+[2026-05-31T08:44:36.572Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-05-31T08:44:38.479Z] [AUDIT] login.ok {"ip":"127.0.0.1","username":"admin"}
+[2026-05-31T08:48:16.685Z] [AUDIT] login.fail {"ip":"14.167.77.32","username":"admin","reason":"password"}
+[2026-05-31T08:48:40.884Z] [AUDIT] login.ok {"ip":"14.167.77.32","username":"admin"}
+[2026-05-31T08:52:40.913Z] [AUDIT] key.delete_permanent {"id":"key_7a91f133","name":"test","by":"14.167.77.32"}
+[2026-05-31T10:42:56.859Z] [AUDIT] login.ok {"ip":"127.0.0.1","username":"admin"}
+[2026-05-31T10:42:56.881Z] [AUDIT] key.create {"id":"key_9a87c4cc","name":"scope-restore-check","by":"127.0.0.1"}
+[2026-05-31T10:43:00.700Z] [AUDIT] key.delete_permanent {"id":"key_9a87c4cc","name":"scope-restore-check","by":"127.0.0.1"}
+[2026-05-31T10:43:15.434Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-05-31T10:43:17.306Z] [AUDIT] login.ok {"ip":"127.0.0.1","username":"admin"}
+[2026-05-31T10:43:17.328Z] [AUDIT] key.create {"id":"key_0d417bac","name":"scope-after-fix","by":"127.0.0.1"}
+[2026-05-31T10:43:21.469Z] [AUDIT] key.delete_permanent {"id":"key_0d417bac","name":"scope-after-fix","by":"127.0.0.1"}
+[2026-05-31T10:44:25.569Z] [AUDIT] login.ok {"ip":"127.0.0.1","username":"admin"}
+[2026-05-31T10:44:25.582Z] [AUDIT] key.create {"id":"key_4e3cb5e6","name":"scope-real-test","by":"127.0.0.1"}
+[2026-05-31T10:44:27.246Z] [WARN] api.unauthorized {"ip":"8.8.8.8","reason":"scope","path":"/v1/chat/completions"}
+[2026-05-31T10:44:27.259Z] [WARN] api.unauthorized {"ip":"8.8.8.8","reason":"scope","path":"/v1/chat/completions"}
+[2026-05-31T10:44:27.275Z] [AUDIT] key.delete_permanent {"id":"key_4e3cb5e6","name":"scope-real-test","by":"127.0.0.1"}
+[2026-05-31T17:45:10.894Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-05-31T17:45:11.528Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-05-31T17:45:12.720Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-05-31T17:45:15.304Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-05-31T17:45:20.173Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-05-31T17:45:28.957Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-05-31T17:46:56.533Z] [AUDIT] login.fail {"ip":"14.167.77.32","username":"admin","reason":"password"}
+[2026-05-31T17:47:04.857Z] [AUDIT] login.ok {"ip":"14.167.77.32","username":"admin"}
+[2026-05-31T17:47:13.484Z] [AUDIT] key.create {"id":"key_be2ea828","name":"test","by":"14.167.77.32"}
+[2026-05-31T17:47:35.895Z] [AUDIT] key.revoke {"id":"key_be2ea828","by":"14.167.77.32"}
+[2026-05-31T17:47:37.360Z] [AUDIT] key.delete_permanent {"id":"key_be2ea828","name":"test","by":"14.167.77.32"}
+[2026-06-01T01:27:15.209Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-01T01:27:43.366Z] [AUDIT] key.create {"id":"key_2660afd3","name":"datnv","by":"113.160.100.76"}
+[2026-06-01T03:20:24.714Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-01T04:58:48.876Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T04:58:49.392Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:58:50.185Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:58:52.381Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:58:52.835Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T04:58:53.804Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:58:57.928Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:58:58.446Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:58:59.591Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:08.003Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:08.905Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:10.173Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:11.527Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:11.962Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:12.814Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T04:59:14.927Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:15.419Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T04:59:16.205Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:20.309Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:20.776Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:21.665Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T04:59:29.750Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:30.205Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T04:59:31.118Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:33.079Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T04:59:33.616Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:34.638Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:36.755Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:37.239Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T04:59:38.055Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:42.154Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:42.601Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:43.537Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:51.684Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T04:59:52.106Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T04:59:52.955Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T05:00:00.182Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T05:00:02.824Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T05:00:03.275Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T05:00:04.199Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T05:00:06.287Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T05:00:06.776Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T05:00:07.651Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T05:00:11.716Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T05:00:12.152Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T05:00:13.109Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T05:00:21.235Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T05:00:21.723Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T05:00:22.706Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T05:00:23.674Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T05:00:24.084Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T05:00:24.984Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T05:00:27.094Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T05:00:27.588Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T05:00:28.457Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T05:00:32.550Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T05:00:33.007Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T05:00:34.027Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T05:00:42.094Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T05:00:42.628Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-01T05:00:43.644Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T06:19:47.941Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-01T09:07:22.374Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-01T09:07:25.693Z] [AUDIT] key.revoke {"id":"key_2660afd3","by":"113.160.100.76"}
+[2026-06-01T09:07:27.293Z] [AUDIT] key.delete_permanent {"id":"key_2660afd3","name":"datnv","by":"113.160.100.76"}
+[2026-06-01T09:07:34.532Z] [AUDIT] key.create {"id":"key_fd2e567d","name":"anhbh","by":"113.160.100.76"}
+[2026-06-01T09:33:36.577Z] [AUDIT] key.revoke {"id":"key_fd2e567d","by":"113.160.100.76"}
+[2026-06-01T09:33:38.758Z] [AUDIT] key.delete_permanent {"id":"key_fd2e567d","name":"anhbh","by":"113.160.100.76"}
+[2026-06-01T09:37:01.339Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-01T09:45:48.768Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-02T03:04:33.435Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-02T04:35:14.545Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-02T06:05:38.274Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-02T06:54:52.801Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-02T07:12:10.506Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-02T08:32:30.698Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-06-02T09:12:23.499Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-03T01:27:04.781Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-03T01:27:39.376Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:27:40.051Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-03T01:27:41.106Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:27:43.315Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:27:43.852Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:27:44.788Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:27:48.891Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-03T01:27:49.395Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-03T01:27:50.414Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:27:58.546Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:27:59.135Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:28:00.119Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:28:01.393Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:28:01.963Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:28:02.976Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-03T01:28:05.308Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:28:05.869Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:28:06.799Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:28:10.919Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:28:11.500Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T01:28:12.433Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T02:59:33.130Z] [WARN] api.unauthorized {"ip":"42.112.16.10","reason":"invalid","path":"/v1/messages"}
+[2026-06-03T02:59:33.746Z] [WARN] api.unauthorized {"ip":"42.112.16.10","reason":"invalid","path":"/v1/messages"}
+[2026-06-03T02:59:34.948Z] [WARN] api.unauthorized {"ip":"42.112.16.10","reason":"invalid","path":"/v1/messages"}
+[2026-06-03T02:59:37.258Z] [WARN] api.unauthorized {"ip":"42.112.16.10","reason":"invalid","path":"/v1/messages"}
+[2026-06-03T02:59:41.764Z] [WARN] api.unauthorized {"ip":"42.112.16.10","reason":"invalid","path":"/v1/messages"}
+[2026-06-03T02:59:51.267Z] [WARN] api.unauthorized {"ip":"42.112.16.10","reason":"invalid","path":"/v1/messages"}
+[2026-06-03T03:00:08.489Z] [WARN] api.unauthorized {"ip":"42.112.16.10","reason":"invalid","path":"/v1/messages"}
+[2026-06-03T03:00:43.207Z] [WARN] api.unauthorized {"ip":"42.112.16.10","reason":"invalid","path":"/v1/messages"}
+[2026-06-03T03:01:21.675Z] [WARN] api.unauthorized {"ip":"42.112.16.10","reason":"invalid","path":"/v1/messages"}
+[2026-06-03T03:01:58.495Z] [WARN] api.unauthorized {"ip":"42.112.16.10","reason":"invalid","path":"/v1/messages"}
+[2026-06-03T03:02:32.070Z] [WARN] api.unauthorized {"ip":"42.112.16.10","reason":"invalid","path":"/v1/messages"}
+[2026-06-03T03:43:51.978Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-03T03:44:11.530Z] [AUDIT] key.create {"id":"key_dee66a78","name":"anhbh","by":"113.160.100.76"}
+[2026-06-03T04:23:52.535Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-03T04:24:08.466Z] [AUDIT] customer.login.ok {"ip":"127.0.0.1","key_id":"key_smokeportal","key_name":"customer-portal-smoke"}
+[2026-06-03T04:27:08.210Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-03T04:27:57.251Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_6dee859f","key_name":"legacy-bf14 (migrated from nginx)"}
+[2026-06-03T04:28:18.664Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-03T04:29:11.018Z] [AUDIT] customer.login.ok {"ip":"42.112.16.10","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-03T04:29:22.950Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-03T04:30:27.456Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-03T04:44:49.992Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-03T04:45:24.310Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-03T04:45:24.751Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:45:25.576Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:07.274Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-03T04:46:07.623Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:07.759Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:08.299Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:08.688Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-03T04:46:08.886Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:09.207Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:09.617Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:10.588Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:12.742Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:13.244Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:14.117Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:18.384Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:18.898Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:19.866Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:27.930Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-03T04:46:28.400Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:29.364Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:30.813Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:30.870Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:46:31.314Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-03T04:46:31.382Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T04:47:16.182Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-03T04:50:21.936Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-03T04:51:02.368Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-03T06:13:58.923Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-03T06:15:56.352Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-03T06:16:29.342Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-03T06:16:30.566Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T06:16:32.368Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T06:28:57.328Z] [AUDIT] key.create {"id":"key_0c9fc1be","name":"datnv","by":"113.160.100.76"}
+[2026-06-03T06:33:41.403Z] [AUDIT] customer.login.ok {"ip":"117.7.227.219","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-03T06:39:18.818Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.3149.1780468758815' -> '/root/key-manager/data/keys.json'"}
+[2026-06-03T07:10:03.903Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-03T07:19:25.750Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-03T07:49:36.208Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-03T07:51:27.572Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-03T07:51:46.740Z] [AUDIT] key.expiry.update {"id":"key_6dee859f","name":"legacy-bf14 (migrated from nginx)","by":"113.160.100.76","prev_expires_at":null,"next_expires_at":"2026-07-31T07:51:00.000Z"}
+[2026-06-03T07:52:18.260Z] [AUDIT] key.expiry.update {"id":"key_6dee859f","name":"legacy-bf14 (migrated from nginx)","by":"113.160.100.76","prev_expires_at":"2026-07-31T07:51:00.000Z","next_expires_at":null}
+[2026-06-03T07:55:42.930Z] [AUDIT] customer.login.ok {"ip":"171.244.0.4","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-03T08:53:39.804Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-03T10:04:34.824Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-03T10:11:50.490Z] [AUDIT] key.expiry.update {"id":"key_dee66a78","name":"anhbh","by":"113.160.100.76","prev_expires_at":"2026-07-03T03:44:11.528Z","next_expires_at":null}
+[2026-06-03T10:19:03.564Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-03T10:19:33.037Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-03T10:19:48.008Z] [WARN] quota.daily_input.exceeded {"ip":"113.160.100.76","key_id":"key_quota_smoke","usedToday":0,"estimatedIn":29,"dailyLimit":10,"path":"/v1/chat/completions"}
+[2026-06-03T10:19:53.633Z] [AUDIT] key.daily_input_quota.update {"id":"key_dee66a78","name":"anhbh","by":"113.160.100.76","prev_daily_input_token_limit":null,"next_daily_input_token_limit":33000000}
+[2026-06-03T10:20:04.245Z] [AUDIT] key.daily_input_quota.update {"id":"key_0c9fc1be","name":"datnv","by":"113.160.100.76","prev_daily_input_token_limit":null,"next_daily_input_token_limit":33000000}
+[2026-06-03T10:26:51.450Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-03T10:27:07.127Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-03T11:47:10.900Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-03T11:47:43.398Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T11:47:43.926Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T11:47:44.780Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T11:48:30.427Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T11:48:30.479Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T11:48:30.919Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-03T11:48:30.978Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T11:48:31.804Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T11:48:31.993Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T11:48:31.995Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T11:48:32.497Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T11:48:33.354Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T11:48:35.683Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T11:48:36.179Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T11:48:37.007Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T11:49:22.608Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-03T11:50:44.223Z] [AUDIT] login.ok {"ip":"113.185.45.103","username":"admin"}
+[2026-06-03T11:57:54.940Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-03T12:53:38.832Z] [AUDIT] login.ok {"ip":"14.167.77.32","username":"admin"}
+[2026-06-03T13:19:06.810Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-03T13:19:41.802Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:19:42.316Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:19:43.341Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:20:28.302Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:20:28.352Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:20:28.838Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:20:28.852Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:20:29.823Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:20:29.825Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:20:30.010Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:20:30.542Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:20:31.501Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:20:33.800Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:20:34.368Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:20:35.287Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-03T13:20:39.443Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:20:39.970Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:20:40.826Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:21:26.425Z] [AUDIT] login.ok {"ip":"14.167.77.32","username":"admin"}
+[2026-06-03T13:28:23.644Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-03T13:28:54.560Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:28:55.049Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:28:55.919Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:29:40.591Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:29:40.652Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:29:41.109Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:29:41.249Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:29:42.361Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:29:42.363Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-03T13:29:42.539Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-03T13:29:43.143Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-03T13:29:44.234Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-03T13:29:46.455Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-03T13:29:46.964Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-03T13:29:47.915Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-03T13:29:52.025Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-03T13:29:52.546Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-03T13:29:53.606Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-03T13:30:45.401Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-03T13:40:36.007Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-04T01:40:11.018Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-04T02:21:59.701Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T03:25:30.554Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-04T03:40:11.593Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-04T03:52:35.053Z] [AUDIT] customer.login.ok {"ip":"171.244.0.121","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T03:59:18.249Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T04:07:32.056Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-04T04:09:26.867Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T04:10:23.350Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/models"}
+[2026-06-04T04:15:41.392Z] [AUDIT] customer.login.ok {"ip":"171.244.0.121","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T04:24:28.590Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-04T04:24:52.178Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T04:27:30.906Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-04T04:28:05.880Z] [AUDIT] customer.login.ok {"ip":"171.244.0.121","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T04:28:26.307Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_0c9fc1be","key_name":"datnv"}
+[2026-06-04T04:31:10.610Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T04:31:37.829Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-04T04:32:14.308Z] [AUDIT] customer.login.fail {"ip":"113.160.100.76","reason":"missing_key"}
+[2026-06-04T04:32:20.717Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T04:33:11.778Z] [AUDIT] customer.login.ok {"ip":"171.244.0.121","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T04:38:11.242Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-04T05:26:16.964Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-04T05:26:17.452Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-04T05:26:18.355Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:20.692Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:21.271Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:22.386Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:26.658Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:27.163Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:28.055Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:36.194Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:36.630Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:37.525Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:39.500Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:40.169Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:41.173Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:43.273Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:43.755Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:44.661Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-04T05:26:48.790Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:49.542Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:26:50.529Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-04T05:26:58.827Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-04T05:26:59.371Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-04T05:27:00.226Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-04T05:27:01.682Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:27:02.185Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:27:03.175Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:27:05.451Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-04T05:27:06.017Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:27:06.933Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:27:11.000Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-04T05:27:11.441Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-04T05:27:12.334Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:27:20.445Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-04T05:27:21.137Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-04T05:27:22.070Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-04T05:30:00.117Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:03.264Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:03.840Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:04.867Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:07.191Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:07.769Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:08.937Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:13.169Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:13.737Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:14.609Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:22.665Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:23.261Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:24.371Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:26.813Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:27.387Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:28.394Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:30.568Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:31.029Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:32.177Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:36.235Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:36.637Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:37.630Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:45.709Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:46.284Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:47.307Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:48.490Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:49.082Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:50.026Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:52.185Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:52.695Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:53.930Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:58.001Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:58.766Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T05:30:59.740Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-04T06:20:02.515Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-04T06:34:51.973Z] [AUDIT] customer.login.ok {"ip":"171.244.0.121","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T06:36:18.995Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-04T06:40:19.982Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T07:14:45.534Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-04T07:45:44.136Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T07:46:00.739Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-04T08:47:07.231Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.221840.1780562827224' -> '/root/key-manager/data/keys.json'"}
+[2026-06-04T08:48:13.002Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-04T08:48:31.125Z] [AUDIT] customer.login.ok {"ip":"171.244.0.121","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T08:52:18.069Z] [AUDIT] key.daily_input_quota.update {"id":"key_dee66a78","name":"anhbh","by":"113.160.100.76","prev_daily_input_token_limit":33000000,"next_daily_input_token_limit":38460000}
+[2026-06-04T08:55:13.343Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T09:42:03.159Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-04T09:42:46.658Z] [AUDIT] key.daily_input_quota.update {"id":"key_dee66a78","name":"anhbh","by":"113.160.100.76","prev_daily_input_token_limit":38460000,"next_daily_input_token_limit":null}
+[2026-06-04T09:42:52.450Z] [AUDIT] key.daily_input_quota.update {"id":"key_0c9fc1be","name":"datnv","by":"113.160.100.76","prev_daily_input_token_limit":33000000,"next_daily_input_token_limit":null}
+[2026-06-04T09:45:50.807Z] [AUDIT] login.fail {"ip":"113.160.100.76","username":"admin","reason":"password"}
+[2026-06-04T09:45:54.243Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T09:58:50.103Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-04T10:05:54.324Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-04T10:06:22.959Z] [AUDIT] login.fail {"ip":"127.0.0.1","username":"admin","reason":"password"}
+[2026-06-04T10:06:46.311Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-04T10:12:30.138Z] [AUDIT] customer.login.ok {"ip":"171.244.0.121","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T10:12:39.151Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-04T10:13:15.669Z] [AUDIT] login.fail {"ip":"113.160.100.76","username":"admin","reason":"password"}
+[2026-06-04T10:13:16.710Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-04T10:13:46.843Z] [AUDIT] key.quota.update {"id":"key_dee66a78","name":"anhbh","by":"113.160.100.76","prev_daily_input_token_limit":null,"next_daily_input_token_limit":50000000,"prev_period_input_token_limit":null,"next_period_input_token_limit":500000000,"prev_period_days":null,"next_period_days":15}
+[2026-06-04T10:14:10.768Z] [AUDIT] customer.login.ok {"ip":"171.244.0.121","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-04T10:14:55.243Z] [AUDIT] key.quota.update {"id":"key_0c9fc1be","name":"datnv","by":"113.160.100.76","prev_daily_input_token_limit":null,"next_daily_input_token_limit":50000000,"prev_period_input_token_limit":null,"next_period_input_token_limit":500000000,"prev_period_days":null,"next_period_days":15}
+[2026-06-04T10:18:31.722Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-05T00:52:38.317Z] [AUDIT] customer.login.ok {"ip":"42.112.16.10","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-05T01:27:55.458Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-05T02:15:24.360Z] [AUDIT] customer.login.ok {"ip":"42.112.16.10","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-05T02:42:24.013Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-05T02:42:34.218Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_0c9fc1be","key_name":"datnv"}
+[2026-06-05T02:50:19.219Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-05T02:50:37.682Z] [AUDIT] key.create {"id":"key_94931b55","name":"deep-seek-unlimited","by":"113.160.100.76"}
+[2026-06-05T03:07:18.015Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_0c9fc1be","key_name":"datnv"}
+[2026-06-05T03:08:44.192Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-05T03:08:45.454Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:08:45.923Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:08:46.902Z] [ERROR] upstream.connect.error {"err":"write ECONNRESET"}
+[2026-06-05T03:08:49.041Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:08:49.498Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:08:50.431Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:08:54.653Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:08:55.135Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:08:56.082Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:09:04.195Z] [ERROR] upstream.connect.error {"err":"write ECONNRESET"}
+[2026-06-05T03:09:04.725Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:09:05.688Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:09:07.335Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:09:07.861Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:09:08.960Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:09:11.165Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:09:11.753Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:09:12.666Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:09:16.844Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:09:17.387Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:09:18.367Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:09:26.699Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:09:27.214Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:09:28.266Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:09:29.826Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:09:30.295Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:09:31.298Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:09:33.522Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:09:34.048Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:09:34.938Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:09:39.071Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:09:39.773Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:09:40.781Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:09:48.906Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:09:49.502Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:09:50.352Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:27:38.054Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:27:38.670Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:27:39.739Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:27:42.507Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:27:44.567Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:27:46.152Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:27:50.687Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:27:51.277Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:27:52.166Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:00.891Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:01.534Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:02.557Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:05.617Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:06.273Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:07.205Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:28:09.522Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:10.072Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:11.069Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:15.181Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:28:15.703Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:28:16.546Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:24.674Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:25.121Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:26.113Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:30.654Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:31.206Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:32.183Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:34.564Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:35.143Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:28:36.133Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:28:40.375Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:40.948Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:28:41.852Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:28:50.149Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:28:50.646Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:28:51.616Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:30:00.283Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:30:04.853Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:30:05.415Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:30:06.363Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:30:08.711Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:30:09.257Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:30:10.194Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:30:14.394Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:30:14.966Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:55:27.438Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-05T03:56:00.884Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-05T03:56:03.511Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:56:04.172Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:56:05.169Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:56:07.562Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:56:08.105Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:56:09.063Z] [ERROR] upstream.connect.error {"err":"write ECONNRESET"}
+[2026-06-05T03:56:13.335Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:56:13.864Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:56:14.800Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:56:23.059Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:56:23.702Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:56:24.784Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:56:26.584Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:56:27.099Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:56:28.066Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:56:30.287Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:56:30.877Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:56:31.805Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:56:35.907Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:56:36.443Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:56:37.320Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:56:45.520Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:56:46.029Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:56:47.035Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:56:48.380Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:56:48.829Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:56:49.709Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:56:51.985Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:56:52.495Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:56:53.359Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:56:57.740Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:56:58.270Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:56:59.299Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:57:07.421Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:57:07.968Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:57:08.831Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:57:10.239Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:57:10.745Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:57:11.557Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:57:13.806Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:57:14.277Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:57:15.163Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:57:19.300Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:57:19.818Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:57:20.693Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:57:28.842Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:57:29.387Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:57:30.618Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T03:57:32.875Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:57:33.351Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:57:34.366Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:57:36.593Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:57:37.003Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:57:38.178Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T03:57:42.258Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:57:42.721Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T03:57:43.623Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T04:08:43.444Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T04:08:43.896Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:08:44.678Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:08:47.031Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:08:47.498Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:08:48.535Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:08:52.695Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:08:53.169Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:08:54.102Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:02.221Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:02.705Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:03.480Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:05.478Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:05.907Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:06.767Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:09.217Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:09.709Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:10.629Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:14.850Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:15.386Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:16.222Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:24.375Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:24.902Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:25.799Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:27.775Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:28.378Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:29.229Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:31.451Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:31.941Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:32.960Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:37.126Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:37.719Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:38.691Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:46.810Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:47.260Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:09:48.286Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:10:10.394Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T04:10:10.584Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T04:10:10.590Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T04:20:35.113Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T04:21:12.942Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T04:21:59.236Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T04:23:42.641Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T04:25:34.690Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T04:30:24.585Z] [AUDIT] customer.login.ok {"ip":"171.244.0.4","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-05T04:32:52.240Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.690.1780633972237' -> '/root/key-manager/data/keys.json'"}
+[2026-06-05T05:06:01.300Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-05T05:06:01.785Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-05T05:06:02.670Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-05T05:06:04.729Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:06:05.194Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T05:06:06.192Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:06:10.281Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T05:06:10.679Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:06:11.778Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T05:06:19.923Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:06:20.416Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:06:21.244Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:06:22.593Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:06:23.089Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:06:24.011Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:06:26.065Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:06:26.492Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T05:06:27.486Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:06:31.568Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:06:32.059Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:06:33.078Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:06:41.135Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:06:41.663Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T05:06:42.625Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:05.395Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:05.893Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-05T05:44:06.770Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-05T05:44:09.680Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T05:44:10.207Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:11.031Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:15.170Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:15.658Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:16.624Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:24.733Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:25.199Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:26.125Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:27.718Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:28.203Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:29.071Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:31.193Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-05T05:44:31.802Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:32.619Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:36.865Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:37.464Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:38.401Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:46.531Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:47.098Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:48.084Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:50.759Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:51.182Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:52.108Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:54.255Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:54.741Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:55.814Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:44:59.969Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:45:00.688Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:45:01.658Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:45:09.747Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:45:10.266Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T05:45:11.104Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T06:26:05.546Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-05T06:26:37.488Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:26:38.023Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:26:39.007Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:26:41.331Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:26:41.854Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:26:42.636Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:26:46.805Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:26:47.346Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:26:48.333Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:26:56.536Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:26:57.012Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:26:57.826Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:26:59.725Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:27:00.340Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:27:01.395Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:27:03.781Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:27:04.294Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:27:05.182Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:27:09.436Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:27:10.045Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:27:11.013Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-05T06:28:00.993Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-05T06:30:00.323Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-05T06:41:12.835Z] [AUDIT] customer.login.ok {"ip":"117.7.227.219","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-05T08:14:16.361Z] [AUDIT] customer.login.ok {"ip":"171.244.0.4","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-05T08:21:53.765Z] [AUDIT] login.ok {"ip":"14.167.77.32","username":"admin"}
+[2026-06-05T08:25:59.093Z] [AUDIT] key.quota.update {"id":"key_dee66a78","name":"anhbh","by":"14.167.77.32","prev_daily_input_token_limit":50000000,"next_daily_input_token_limit":100000000,"prev_period_input_token_limit":500000000,"next_period_input_token_limit":500000000,"prev_period_days":15,"next_period_days":15}
+[2026-06-05T08:27:21.926Z] [AUDIT] customer.login.ok {"ip":"14.167.77.32","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-05T11:53:52.935Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-05T15:04:36.972Z] [AUDIT] login.ok {"ip":"14.167.77.32","username":"admin"}
+[2026-06-05T15:12:24.487Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-06-05T15:12:24.808Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:25.769Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:28.146Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:28.593Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:29.618Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:33.795Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:34.360Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:35.392Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:43.484Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:43.953Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:44.939Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:46.363Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:46.810Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:47.827Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:50.020Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:50.533Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:51.406Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:55.572Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:56.042Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:12:56.855Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:13:04.998Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:13:05.501Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:13:06.572Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:13:08.174Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:13:08.659Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:13:09.598Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:13:11.829Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:13:12.265Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:13:13.051Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:13:17.167Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:13:17.582Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:13:18.610Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:13:26.818Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:13:27.287Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-05T15:13:28.185Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-06T01:42:05.217Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20128"}
+[2026-06-06T01:42:40.175Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-06T01:42:44.068Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-06-06T01:43:54.057Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-06T01:43:54.967Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-06T01:43:56.477Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-06T01:43:59.160Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-06T01:44:04.174Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-06T01:44:13.698Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-06T01:44:30.097Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-06T01:45:09.901Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-06T01:46:33.252Z] [AUDIT] customer.login.ok {"ip":"14.167.77.32","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-06T01:47:58.278Z] [AUDIT] customer.login.ok {"ip":"117.7.227.219","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-06T01:49:26.384Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-06T01:49:26.907Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-06T01:49:27.745Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-06T01:49:58.997Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-06T01:51:06.204Z] [AUDIT] customer.login.ok {"ip":"117.7.227.219","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-06T04:21:10.808Z] [AUDIT] customer.login.ok {"ip":"171.244.0.4","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-06T06:32:38.657Z] [AUDIT] customer.login.ok {"ip":"14.167.77.32","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-06T07:36:55.635Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-06T08:06:33.299Z] [AUDIT] customer.login.ok {"ip":"117.7.227.219","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-07T18:24:43.839Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:24:45.918Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:24:48.846Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:24:55.525Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:24:57.468Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:25:00.099Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:25:12.200Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:25:14.877Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:25:18.283Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:25:27.637Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:25:29.849Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:25:35.326Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:25:37.268Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:25:39.790Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:26:02.800Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:26:04.785Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-07T18:26:07.429Z] [ERROR] router.error {"err":"body too large","stack":["Error: body too large","    at IncomingMessage.<anonymous> (/root/key-manager/server.js:141:55)","    at IncomingMessage.emit (node:events:519:28)"]}
+[2026-06-08T00:38:31.196Z] [AUDIT] customer.login.ok {"ip":"117.7.227.219","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-08T01:55:15.876Z] [AUDIT] customer.login.ok {"ip":"171.244.0.4","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-08T06:37:25.565Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-08T07:24:00.435Z] [AUDIT] customer.login.ok {"ip":"171.244.0.4","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-08T08:09:45.523Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-09T02:08:15.193Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-09T04:15:17.052Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-06-09T06:48:51.952Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-09T06:58:46.107Z] [AUDIT] customer.login.ok {"ip":"117.7.227.219","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-09T07:58:45.238Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.780520.1780991925231' -> '/root/key-manager/data/keys.json'"}
+[2026-06-09T07:59:02.635Z] [AUDIT] customer.login.ok {"ip":"117.7.227.219","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-09T09:13:30.955Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-06-09T09:13:38.116Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20131"}
+[2026-06-09T09:13:58.840Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-09T10:09:25.205Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-09T13:41:13.386Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/models"}
+[2026-06-10T01:58:15.082Z] [AUDIT] customer.login.ok {"ip":"171.244.0.4","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-10T02:51:06.281Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.16518.1781059866275' -> '/root/key-manager/data/keys.json'"}
+[2026-06-10T03:52:03.655Z] [AUDIT] customer.login.ok {"ip":"171.244.0.4","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-10T07:46:31.259Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-10T07:46:32.660Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-10T07:46:34.597Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-10T07:48:05.444Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-10T09:35:08.535Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-10T09:35:09.141Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-10T09:35:10.051Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-10T09:35:12.498Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-10T09:35:13.059Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-10T09:35:13.955Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-10T09:35:18.130Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-10T09:35:18.618Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-10T09:35:19.664Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-10T15:00:07.288Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:00:07.886Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:00:09.007Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:00:11.573Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:00:15.900Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:00:24.294Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:00:42.031Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:01:47.438Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:01:48.045Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:01:49.310Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:01:51.435Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:01:55.774Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:02:04.482Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:02:21.927Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:02:54.627Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:03:27.826Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:04:07.516Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:04:47.080Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:04:47.656Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:04:48.945Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:04:51.040Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:04:55.774Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:04:57.021Z] [AUDIT] login.ok {"ip":"14.167.77.32","username":"admin"}
+[2026-06-10T15:05:05.727Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:05:24.548Z] [WARN] api.unauthorized {"ip":"14.167.77.32","reason":"invalid","path":"/v1/messages"}
+[2026-06-10T15:05:34.830Z] [AUDIT] key.create {"id":"key_07e1fc65","name":"mythos-unlimited","by":"14.167.77.32"}
+[2026-06-11T02:22:29.994Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T02:22:30.002Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-11T02:22:30.484Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-11T02:22:31.435Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-11T02:22:33.580Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T02:22:34.070Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T02:22:35.013Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T02:22:39.217Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T02:22:40.329Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T02:22:41.413Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T02:22:49.569Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T02:22:50.072Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T02:22:50.942Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T02:22:52.400Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T02:22:52.860Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T02:22:53.777Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T02:22:55.880Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T02:22:56.379Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T02:22:57.311Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T02:23:01.421Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T02:23:01.925Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T02:23:02.818Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T03:22:53.100Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-11T03:36:42.502Z] [AUDIT] key.quota.update {"id":"key_0c9fc1be","name":"datnv","by":"113.160.100.76","prev_daily_input_token_limit":50000000,"next_daily_input_token_limit":null,"prev_period_input_token_limit":500000000,"next_period_input_token_limit":null,"prev_period_days":15,"next_period_days":null}
+[2026-06-11T03:54:53.875Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.16518.1781150093859' -> '/root/key-manager/data/keys.json'"}
+[2026-06-11T04:02:17.688Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-11T04:05:06.696Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.16518.1781150706695' -> '/root/key-manager/data/keys.json'"}
+[2026-06-11T04:52:40.698Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:52:41.187Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-11T04:52:42.135Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-11T04:52:44.514Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:52:45.046Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:52:45.920Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:52:50.264Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:52:50.728Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:52:51.658Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:52:59.944Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:53:00.477Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:53:01.283Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:53:04.676Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:53:05.179Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:53:05.996Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:53:08.599Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:53:09.073Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:53:09.909Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T04:53:14.396Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:53:14.868Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:53:15.805Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:53:24.278Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T04:53:24.741Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T06:41:29.707Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_0c9fc1be","key_name":"datnv"}
+[2026-06-11T07:10:45.507Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.16518.1781161845505' -> '/root/key-manager/data/keys.json'"}
+[2026-06-11T07:58:32.116Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-11T08:30:35.326Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:35.332Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:35.875Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-11T08:30:35.892Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-11T08:30:36.770Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-11T08:30:36.800Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-11T08:30:39.046Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T08:30:39.264Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:39.537Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:39.697Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:40.314Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T08:30:40.676Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:44.360Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T08:30:44.950Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:44.954Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:45.442Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T08:30:45.844Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:46.394Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T08:30:53.915Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T08:30:54.389Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T08:30:54.615Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:55.098Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:55.270Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T08:30:56.035Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T08:30:56.156Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T08:30:56.601Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:57.532Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:57.614Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:58.015Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:58.881Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-11T08:30:59.672Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T08:31:00.148Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-11T16:50:20.919Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-11T17:36:40.753Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-11T17:47:58.573Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-12T01:58:26.822Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-12T03:47:26.135Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-12T04:45:29.533Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-12T10:23:00.902Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-12T10:25:59.361Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-12T10:26:00.079Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-12T10:26:01.379Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-12T10:26:03.954Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-12T10:26:08.777Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-12T10:26:17.451Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-12T10:26:33.641Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-12T10:27:09.769Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-12T10:27:44.205Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-12T10:28:17.794Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-12T10:28:57.809Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:37:46.926Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:37:47.776Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:37:49.293Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:37:51.685Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:37:56.345Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:38:05.101Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:38:22.029Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:38:57.969Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:39:35.729Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:40:08.177Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:40:45.041Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:43:42.718Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:43:43.381Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:43:44.669Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:43:47.137Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:43:52.074Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:44:00.545Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:44:18.701Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:44:57.154Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:45:36.702Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:46:13.309Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T00:46:46.655Z] [WARN] api.unauthorized {"ip":"117.7.227.219","reason":"invalid","path":"/v1/messages"}
+[2026-06-13T17:19:41.719Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.16518.1781371181716' -> '/root/key-manager/data/keys.json'"}
+[2026-06-14T10:10:58.135Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.16518.1781431858133' -> '/root/key-manager/data/keys.json'"}
+[2026-06-14T14:41:41.833Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.16518.1781448101830' -> '/root/key-manager/data/keys.json'"}
+[2026-06-17T14:09:21.858Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/models"}
+[2026-06-17T14:09:21.881Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/messages"}
+[2026-06-17T14:09:21.919Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/api/v1/messages"}
+[2026-06-17T14:38:37.241Z] [WARN] api.unauthorized {"ip":"14.167.77.147","reason":"invalid","path":"/v1/chat/completions"}
+[2026-06-18T03:22:29.108Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-18T22:03:04.286Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-18T23:03:04.455Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-19T00:03:04.407Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-19T03:03:31.191Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"invalid","path":"/v1/chat/completions"}
+[2026-06-19T03:03:31.204Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"invalid","path":"/api/v1/chat/completions"}
+[2026-06-19T03:03:38.406Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"invalid","path":"/v1/chat/completions"}
+[2026-06-19T03:03:44.197Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"invalid","path":"/v1/chat/completions"}
+[2026-06-19T03:03:45.219Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"invalid","path":"/v1/chat/completions"}
+[2026-06-19T03:03:46.239Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"invalid","path":"/v1/chat/completions"}
+[2026-06-19T05:03:04.648Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-19T06:03:17.532Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-19T06:55:02.514Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.16518.1781852102511' -> '/root/key-manager/data/keys.json'"}
+[2026-06-19T07:06:20.564Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-06-19T07:10:14.251Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-19T07:53:39.610Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-06-19T09:08:57.001Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-19T09:08:57.521Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-19T10:57:19.701Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-20T02:22:17.947Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/models"}
+[2026-06-22T14:37:49.061Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-23T08:28:03.577Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-23T08:28:04.192Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-23T08:28:05.506Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-23T08:28:07.993Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-23T08:28:12.302Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-23T08:28:22.108Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-23T08:28:38.908Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-23T08:29:14.642Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-23T08:29:47.622Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-23T08:30:27.656Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-23T08:31:04.697Z] [WARN] api.unauthorized {"ip":"171.244.0.4","reason":"invalid","path":"/v1/messages"}
+[2026-06-23T11:03:04.503Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-23T14:52:28.135Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-23T17:03:04.665Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-23T21:03:03.972Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-24T08:36:14.006Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-24T09:26:04.209Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/models"}
+[2026-06-24T09:31:35.936Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/messages"}
+[2026-06-24T09:32:03.511Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/models"}
+[2026-06-24T10:05:05.601Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-25T06:54:25.284Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-25T17:41:52.484Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/chat/completions"}
+[2026-06-25T17:41:59.268Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/models"}
+[2026-06-26T08:19:33.378Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-06-26T08:19:34.214Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-26T09:13:27.782Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-06-26T09:35:10.728Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-26T09:35:11.225Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-26T09:35:12.245Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-26T09:35:15.126Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-26T09:35:15.661Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-26T09:35:16.524Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-26T09:35:21.315Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-26T09:35:21.798Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-26T09:35:22.575Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-27T02:18:08.708Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/models"}
+[2026-06-27T02:34:38.270Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.257781.1782527678261' -> '/root/key-manager/data/keys.json'"}
+[2026-06-27T02:36:15.206Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.257781.1782527775205' -> '/root/key-manager/data/keys.json'"}
+[2026-06-27T14:12:36.956Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-27T14:15:03.535Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-06-27T17:26:57.228Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/models"}
+[2026-06-27T19:02:33.383Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-27T19:06:34.731Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-06-28T02:05:06.853Z] [WARN] api.unauthorized {"ip":"168.110.194.19","reason":"missing","path":"/api/v1/login"}
+[2026-06-28T02:06:23.496Z] [WARN] api.unauthorized {"ip":"168.110.194.19","reason":"missing","path":"/api/v1/login"}
+[2026-06-28T02:06:27.884Z] [WARN] api.unauthorized {"ip":"168.110.194.19","reason":"missing","path":"/api/v1/login"}
+[2026-06-28T02:06:31.814Z] [WARN] api.unauthorized {"ip":"168.110.194.19","reason":"missing","path":"/api/v1/login"}
+[2026-06-28T02:06:36.105Z] [WARN] api.unauthorized {"ip":"168.110.194.19","reason":"missing","path":"/api/v1/login"}
+[2026-06-28T02:06:44.442Z] [WARN] api.unauthorized {"ip":"168.110.194.19","reason":"missing","path":"/api/v1/login"}
+[2026-06-28T02:06:46.887Z] [WARN] api.unauthorized {"ip":"168.110.194.19","reason":"missing","path":"/api/v1/login"}
+[2026-06-28T02:07:49.433Z] [WARN] api.unauthorized {"ip":"168.110.194.19","reason":"missing","path":"/api/v1/login"}
+[2026-06-28T02:07:52.519Z] [WARN] api.unauthorized {"ip":"168.110.194.19","reason":"missing","path":"/api/v1/login"}
+[2026-06-28T02:07:53.551Z] [WARN] api.unauthorized {"ip":"168.110.194.19","reason":"missing","path":"/api/v1/login"}
+[2026-06-28T03:38:16.323Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-28T03:46:04.402Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-28T03:46:04.866Z] [ERROR] upstream.connect.error {"err":"write ECONNRESET"}
+[2026-06-28T03:46:05.756Z] [ERROR] upstream.connect.error {"err":"write ECONNRESET"}
+[2026-06-28T03:46:08.756Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-28T03:46:09.310Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-28T05:08:54.376Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T05:08:54.828Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T05:33:06.558Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-28T05:33:07.463Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-28T05:33:08.492Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-28T05:33:10.667Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-28T05:33:11.170Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-28T05:33:11.997Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-28T05:33:16.334Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-28T05:33:16.809Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-28T05:40:45.419Z] [ERROR] upstream.connect.error {"err":"write ECONNRESET"}
+[2026-06-28T05:40:45.854Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-28T06:15:02.640Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-28T06:15:03.134Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-06-28T09:53:01.781Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-28T09:53:40.746Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T09:53:41.306Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T09:53:42.299Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T09:53:44.593Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T09:53:45.082Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T09:53:45.988Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T09:53:50.182Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T09:53:50.700Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T10:52:47.467Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-28T10:54:17.809Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-28T10:54:18.265Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T10:54:19.138Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T10:54:21.315Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T10:54:21.836Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T10:54:22.614Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T10:54:26.705Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T10:54:27.174Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T10:54:28.103Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:25:34.024Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-28T12:26:11.548Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:26:12.053Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:26:13.019Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:26:15.227Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:26:15.682Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:26:16.491Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:26:20.682Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:26:21.209Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:37:35.916Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-28T12:38:10.423Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:38:10.943Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:38:11.865Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:38:14.093Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:38:14.557Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:38:15.550Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:38:19.806Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T12:38:20.331Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-28T12:38:21.347Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T17:07:26.749Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/chat/completions"}
+[2026-06-28T17:08:58.100Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"invalid","path":"/v1/chat/completions"}
+[2026-06-28T17:09:21.194Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/models"}
+[2026-06-28T17:11:13.882Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/models"}
+[2026-06-28T17:13:00.125Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/models"}
+[2026-06-28T17:19:23.682Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-06-28T17:48:18.975Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"invalid","path":"/v1/chat/completions"}
+[2026-06-28T18:13:38.600Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-28T18:27:51.621Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-28T18:27:52.135Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T18:27:53.070Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T18:27:55.157Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-28T18:27:55.635Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T18:27:56.659Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T18:28:00.739Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T18:38:05.408Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-28T18:38:05.927Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-28T18:38:06.796Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-28T18:38:08.899Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T18:38:09.372Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-06-28T18:38:10.242Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-06-29T03:22:22.076Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/api/v1/models"}
+[2026-06-29T04:00:38.632Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-06-29T04:00:50.874Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-29T04:33:26.405Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-06-29T04:39:43.099Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-29T07:29:57.996Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-06-29T08:10:56.939Z] [AUDIT] key.quota.update {"id":"key_dee66a78","name":"anhbh","by":"113.160.100.76","prev_daily_input_token_limit":100000000,"next_daily_input_token_limit":null,"prev_period_input_token_limit":500000000,"next_period_input_token_limit":null,"prev_period_days":15,"next_period_days":null}
+[2026-06-29T08:35:12.700Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-29T09:22:57.365Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.946464.1782724977362' -> '/root/key-manager/data/keys.json'"}
+[2026-06-29T09:31:03.641Z] [AUDIT] customer.login.ok {"ip":"171.244.0.4","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-29T09:37:32.749Z] [AUDIT] customer.login.fail {"ip":"113.160.100.76","reason":"invalid"}
+[2026-06-29T09:37:41.517Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_07e1fc65","key_name":"mythos-unlimited"}
+[2026-06-29T09:43:12.901Z] [AUDIT] customer.login.ok {"ip":"113.160.100.76","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-06-29T15:55:58.959Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-06-29T15:59:07.150Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-30T01:58:17.736Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-06-30T01:58:58.915Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-30T02:14:53.016Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-06-30T02:15:50.257Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-06-30T04:56:31.730Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.2205206.1782795391728' -> '/root/key-manager/data/keys.json'"}
+[2026-06-30T09:17:49.486Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.2205206.1782811069482' -> '/root/key-manager/data/keys.json'"}
+[2026-07-01T05:05:16.878Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-07-01T05:05:17.534Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-07-01T05:05:18.725Z] [ERROR] upstream.connect.error {"err":"write EPIPE"}
+[2026-07-01T06:44:56.925Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-01T07:24:05.438Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-01T08:16:03.026Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-07-01T08:16:09.869Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-07-01T08:16:13.656Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-07-01T08:16:16.693Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-07-01T08:16:36.145Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-01T08:26:48.377Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-01T08:45:02.931Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-01T08:49:03.076Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-01T08:49:46.864Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-01T09:04:03.843Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-01T09:07:16.529Z] [AUDIT] login.fail {"ip":"113.160.100.76","username":"admin","reason":"password"}
+[2026-07-01T09:07:20.602Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-07-01T09:07:33.765Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-01T09:13:14.372Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-01T09:20:18.742Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-01T09:39:47.426Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-01T09:56:03.607Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-07-01T09:58:12.379Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-07-01T10:06:23.317Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-07-01T10:20:41.024Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-07-01T10:23:45.448Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-01T10:27:58.139Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/chat/completions"}
+[2026-07-01T10:35:14.152Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-01T10:36:57.521Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-01T14:47:48.974Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.3941992.1782917268821' -> '/root/key-manager/data/keys.json'"}
+[2026-07-01T14:55:42.208Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-07-01T14:56:47.501Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/chat/completions"}
+[2026-07-01T14:57:13.791Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/chat/completions"}
+[2026-07-01T14:57:55.470Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"invalid","path":"/v1/chat/completions"}
+[2026-07-02T01:55:16.304Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T01:57:08.407Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-07-02T02:01:05.306Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T02:14:51.882Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T03:18:00.838Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"invalid","path":"/v1/chat/completions"}
+[2026-07-02T03:18:57.501Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"invalid","path":"/v1/chat/completions"}
+[2026-07-02T03:34:34.805Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T03:36:51.751Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/models"}
+[2026-07-02T03:37:54.468Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/models"}
+[2026-07-02T03:38:37.354Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/chat/completions"}
+[2026-07-02T03:55:30.112Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T04:05:33.253Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T04:22:30.136Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/chat/completions"}
+[2026-07-02T04:24:36.998Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T04:38:29.076Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T04:54:20.523Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-07-02T04:54:20.888Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-07-02T04:54:21.713Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-02T04:54:22.995Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-02T04:54:23.076Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-02T04:54:23.632Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-02T04:54:24.613Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-02T07:00:28.689Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T07:06:14.676Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-02T07:06:14.680Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-07-02T07:06:15.155Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-07-02T07:06:15.740Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T07:06:15.887Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-02T07:06:16.075Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-02T07:06:16.624Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-02T07:06:18.201Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-02T07:06:18.512Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-02T07:06:19.002Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-02T07:06:19.968Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-02T07:06:22.347Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-02T07:06:22.704Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-02T07:06:23.135Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-02T07:06:23.922Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-02T07:06:25.400Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-02T07:06:26.128Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-02T07:06:27.117Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-02T07:06:29.234Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-02T07:06:29.639Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-02T07:06:30.583Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-02T07:06:32.320Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-02T07:06:32.761Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-02T07:34:02.496Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T07:48:56.314Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T07:57:46.915Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T08:05:48.590Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T08:16:36.137Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-07-02T08:17:27.619Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T08:28:34.992Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T08:34:19.350Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T08:45:04.526Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-07-02T08:45:24.947Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-02T08:45:25.584Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-07-02T08:45:26.469Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-07-02T08:49:54.501Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T08:58:14.305Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T09:06:01.022Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-07-02T09:11:32.948Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T09:23:36.899Z] [AUDIT] customer.login.fail {"ip":"127.0.0.1","reason":"invalid"}
+[2026-07-02T09:26:14.569Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.1034011.1782984374564' -> '/root/key-manager/data/keys.json'"}
+[2026-07-02T09:38:16.390Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-02T09:38:27.951Z] [AUDIT] customer.login.fail {"ip":"172.19.0.5","reason":"invalid"}
+[2026-07-02T09:41:19.996Z] [AUDIT] customer.login.fail {"ip":"172.19.0.5","reason":"invalid"}
+[2026-07-02T09:44:37.841Z] [AUDIT] customer.login.ok {"ip":"172.19.0.5","key_id":"key_57950453","key_name":"TEST_DEBATE_TEMP"}
+[2026-07-02T10:17:05.878Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.1034011.1782987425876' -> '/root/key-manager/data/keys.json'"}
+[2026-07-02T10:21:23.258Z] [AUDIT] customer.login.ok {"ip":"172.19.0.5","key_id":"key_07e1fc65","key_name":"mythos-unlimited"}
+[2026-07-02T10:30:07.865Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-03T03:24:42.789Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-03T04:06:21.990Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-03T04:16:55.953Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-03T04:32:02.246Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"missing","path":"/v1/messages"}
+[2026-07-03T09:08:04.368Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-07-04T13:21:31.756Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.714.1783171291746' -> '/root/key-manager/data/keys.json'"}
+[2026-07-04T14:18:00.814Z] [AUDIT] customer.login.ok {"ip":"172.19.0.3","key_id":"key_07e1fc65","key_name":"mythos-unlimited"}
+[2026-07-06T01:56:20.554Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-07-06T02:04:49.499Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.3112637.1783303489494' -> '/root/key-manager/data/keys.json'"}
+[2026-07-06T02:31:58.709Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-07-06T02:39:34.808Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-07-06T02:39:35.165Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-07-06T02:39:36.046Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-06T02:43:47.701Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-07-06T07:20:02.706Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-07-06T07:20:06.620Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20131"}
+[2026-07-06T07:34:25.995Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-07-06T07:44:22.376Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"invalid","path":"/v1/chat/completions"}
+[2026-07-06T09:24:26.459Z] [WARN] api.unauthorized {"ip":"113.160.100.76","reason":"invalid","path":"/v1/chat/completions"}
+[2026-07-07T08:18:45.379Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-07T08:55:07.338Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-07T08:55:08.679Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-07-07T08:55:10.522Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-07-07T12:08:04.899Z] [AUDIT] customer.login.ok {"ip":"172.19.0.3","key_id":"key_dee66a78","key_name":"anhbh"}
+[2026-07-08T03:53:55.492Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/models"}
+[2026-07-08T03:54:13.669Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"invalid","path":"/v1/models"}
+[2026-07-08T03:59:02.171Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"invalid","path":"/v1/models"}
+[2026-07-08T04:15:58.021Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.3387403.1783484158017' -> '/root/key-manager/data/keys.json'"}
+[2026-07-09T04:50:09.294Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-09T04:50:09.870Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-09T04:50:10.910Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-09T04:50:16.633Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-09T04:50:17.322Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-09T04:50:18.269Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-09T04:50:25.491Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-09T04:50:26.121Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-09T04:50:27.032Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-09T08:10:43.883Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-07-09T08:11:30.270Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-09T08:11:30.415Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-09T08:11:30.865Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-09T08:11:31.011Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-09T08:11:32.186Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-09T08:11:32.385Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-09T08:11:32.567Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-09T08:11:32.825Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-09T08:11:33.073Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-09T08:11:33.174Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-09T08:11:33.606Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-09T08:11:33.905Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-10T04:11:40.799Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/chat/completions"}
+[2026-07-10T04:11:57.579Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/models"}
+[2026-07-10T04:12:07.298Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"invalid","path":"/v1/chat/completions"}
+[2026-07-10T09:08:33.816Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-10T09:08:34.340Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-10T09:08:35.241Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-10T09:08:39.222Z] [ERROR] upstream.connect.error {"err":"read ECONNRESET"}
+[2026-07-10T09:08:39.715Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-10T09:08:40.645Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-10T09:13:08.153Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-07-10T09:29:25.978Z] [INFO] listening {"bind":"127.0.0.1","port":18790,"upstream":"http://127.0.0.1:20132"}
+[2026-07-11T14:59:05.856Z] [WARN] api.unauthorized {"ip":"54.86.50.139","reason":"missing","path":"/v1/chat/completions"}
+[2026-07-11T15:00:08.236Z] [WARN] api.unauthorized {"ip":"54.86.50.139","reason":"invalid","path":"/v1/chat/completions"}
+[2026-07-11T17:07:35.345Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.1076147.1783789655341' -> '/root/key-manager/data/keys.json'"}
+[2026-07-11T18:27:03.240Z] [ERROR] upstream.connect.error {"err":"socket hang up"}
+[2026-07-11T18:27:03.982Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-07-11T18:27:05.248Z] [ERROR] upstream.connect.error {"err":"connect ECONNREFUSED 127.0.0.1:20132"}
+[2026-07-11T18:44:14.066Z] [ERROR] upstream.error {"err":"aborted"}
+[2026-07-12T13:53:59.494Z] [WARN] api.unauthorized {"ip":"113.175.11.214","reason":"missing","path":"/v1/chat/completions"}
+[2026-07-12T13:54:13.119Z] [WARN] api.unauthorized {"ip":"113.175.11.214","reason":"missing","path":"/v1/chat/completions"}
+[2026-07-12T13:54:18.163Z] [WARN] api.unauthorized {"ip":"113.175.11.214","reason":"missing","path":"/v1/chat/completions"}
+[2026-07-12T13:54:19.568Z] [WARN] api.unauthorized {"ip":"113.175.11.214","reason":"missing","path":"/v1/chat/completions"}
+[2026-07-12T14:11:31.303Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/chat/completions"}
+[2026-07-12T14:11:40.405Z] [WARN] api.unauthorized {"ip":"103.249.116.175","reason":"missing","path":"/v1/chat/completions"}
+[2026-07-12T15:54:53.275Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.1076147.1783871693270' -> '/root/key-manager/data/keys.json'"}
+[2026-07-13T04:53:16.593Z] [AUDIT] login.ok {"ip":"113.160.100.76","username":"admin"}
+[2026-07-14T09:31:27.861Z] [AUDIT] customer.login.ok {"ip":"172.19.0.3","key_id":"key_07e1fc65","key_name":"mythos-unlimited"}
+[2026-07-15T04:19:06.138Z] [ERROR] keys.write {"err":"ENOENT: no such file or directory, rename '/root/key-manager/data/keys.json.tmp.1076147.1784089146125' -> '/root/key-manager/data/keys.json'"}

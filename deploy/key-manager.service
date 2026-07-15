@@ -1,0 +1,30 @@
+[Unit]
+Description=9Router Key Manager (sidecar)
+After=network.target
+Documentation=https://github.com/vandatxyz/key-9router-manager
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/root/key-manager
+EnvironmentFile=/root/key-manager/.env
+ExecStart=/usr/bin/node /root/key-manager/server.js
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/root/key-manager/data /root/secrets
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+
+[Install]
+WantedBy=multi-user.target

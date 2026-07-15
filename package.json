@@ -1,0 +1,13 @@
+{
+  "name": "key-9router-manager",
+  "version": "0.1.0",
+  "description": "Sidecar quản lý API key cho 9router với expire, scope, usage tracking. Một sản phẩm của Nguyễn Văn Đạt.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/smoke.js"
+  },
+  "author": "Nguyễn Văn Đạt",
+  "license": "MIT",
+  "private": true
+}

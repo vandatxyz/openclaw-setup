@@ -1,0 +1,89 @@
+{
+  "keys": [
+    {
+      "id": "key_6dee859f",
+      "name": "legacy-bf14 (migrated from nginx)",
+      "key_hash": "c5eaf39f4cc941903384493894a159b02cb001efb1fa0961214c763a86ed1a13",
+      "last4": "bf14",
+      "created_at": "2026-05-31T08:03:11Z",
+      "expires_at": null,
+      "last_used_at": "2026-06-25T17:42:44.869Z",
+      "use_count": 209,
+      "scope": [
+        "*"
+      ],
+      "active": true,
+      "updated_at": "2026-06-03T07:52:18.259Z"
+    },
+    {
+      "id": "key_dee66a78",
+      "name": "anhbh",
+      "key_hash": "e378055c6090690f9b67bc63d8b72ce5384843ab30d8125ed991f1f294821728",
+      "last4": "bc45",
+      "created_at": "2026-06-03T03:44:11.528Z",
+      "expires_at": null,
+      "last_used_at": "2026-07-02T01:19:48.827Z",
+      "use_count": 1886,
+      "scope": [
+        "*"
+      ],
+      "active": true,
+      "updated_at": "2026-06-29T08:10:56.937Z",
+      "daily_input_token_limit": null,
+      "period_input_token_limit": null,
+      "period_days": null
+    },
+    {
+      "id": "key_0c9fc1be",
+      "name": "datnv",
+      "key_hash": "8c98ba90fa455e9f1356286e77bb849c697eb6b33b4d81efb611f7445513abac",
+      "last4": "0109",
+      "created_at": "2026-06-03T06:28:57.324Z",
+      "expires_at": null,
+      "last_used_at": "2026-06-12T06:33:38.548Z",
+      "use_count": 610,
+      "scope": [
+        "*"
+      ],
+      "active": true,
+      "daily_input_token_limit": null,
+      "updated_at": "2026-06-11T03:36:42.501Z",
+      "period_input_token_limit": null,
+      "period_days": null
+    },
+    {
+      "id": "key_94931b55",
+      "name": "deep-seek-unlimited",
+      "key_hash": "34109bd9cea72db6e6640218e2022c1dc339aa82e92d51382416b71eca35e93c",
+      "last4": "daea",
+      "created_at": "2026-06-05T02:50:37.681Z",
+      "expires_at": null,
+      "last_used_at": null,
+      "use_count": 0,
+      "scope": [
+        "*"
+      ],
+      "active": true,
+      "daily_input_token_limit": null,
+      "period_input_token_limit": null,
+      "period_days": null
+    },
+    {
+      "id": "key_07e1fc65",
+      "name": "mythos-unlimited",
+      "key_hash": "caebaccd1ad4aab50fd930b3befc5e6d617c289b5ee5bc1cec1e79a984061dcc",
+      "last4": "76d5",
+      "created_at": "2026-06-10T15:05:34.827Z",
+      "expires_at": "2027-06-10T15:05:34.827Z",
+      "last_used_at": "2026-07-15T09:30:52.914Z",
+      "use_count": 11469,
+      "scope": [
+        "*"
+      ],
+      "active": true,
+      "daily_input_token_limit": null,
+      "period_input_token_limit": null,
+      "period_days": null
+    }
+  ]
+}

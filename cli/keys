@@ -1,0 +1,165 @@
+#!/usr/bin/env node
+/**
+ * cli/keys — CLI helper gọi REST nội bộ key-manager.
+ *
+ * Usage:
+ *   ./keys list
+ *   ./keys add <name> [--expire=30] [--scope=*]
+ *   ./keys revoke <key_id>
+ *   ./keys usage [--since=2026-05-01]
+ *
+ * Cần biến môi trường KM_ADMIN_USER + KM_ADMIN_PASSWORD (đọc từ /root/secrets/key-manager-admin.txt).
+ *
+ * Một sản phẩm của Nguyễn Văn Đạt.
+ */
+"use strict";
+
+const http = require("http");
+const fs = require("fs");
+
+const HOST = process.env.KM_HOST || "127.0.0.1";
+const PORT = parseInt(process.env.KM_PORT || "18790", 10);
+const USER = process.env.KM_ADMIN_USER || "admin";
+const PASS = process.env.KM_ADMIN_PASSWORD || (() => {
+  try { return fs.readFileSync("/root/secrets/key-manager-admin.txt", "utf8").trim(); }
+  catch { return ""; }
+})();
+
+let _cookie = null;
+
+function req(method, path, body) {
+  return new Promise((resolve, reject) => {
+    const data = body ? JSON.stringify(body) : null;
+    const r = http.request({
+      host: HOST, port: PORT, path, method,
+      headers: {
+        "Content-Type": "application/json",
+        ...(data ? { "Content-Length": Buffer.byteLength(data) } : {}),
+        ...(_cookie ? { Cookie: _cookie } : {}),
+      },
+    }, (res) => {
+      const chunks = [];
+      res.on("data", c => chunks.push(c));
+      res.on("end", () => {
+        const buf = Buffer.concat(chunks).toString("utf8");
+        const setCookie = res.headers["set-cookie"];
+        if (setCookie) {
+          const m = setCookie[0].match(/(kmsid=[a-f0-9]+)/);
+          if (m) _cookie = m[1];
+        }
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          try { resolve(JSON.parse(buf)); } catch { resolve(buf); }
+        } else {
+          reject(new Error(`HTTP ${res.statusCode}: ${buf}`));
+        }
+      });
+    });
+    r.on("error", reject);
+    if (data) r.write(data);
+    r.end();
+  });
+}
+
+async function login() {
+  if (!PASS) throw new Error("KM_ADMIN_PASSWORD chưa set (hoặc /root/secrets/key-manager-admin.txt không đọc được)");
+  await req("POST", "/admin/api/login", { username: USER, password: PASS });
+}
+
+function parseArgs(argv) {
+  const args = { _: [], opts: {} };
+  for (const a of argv.slice(2)) {
+    if (a.startsWith("--")) {
+      const [k, v] = a.slice(2).split("=");
+      args.opts[k] = v ?? true;
+    } else {
+      args._.push(a);
+    }
+  }
+  return args;
+}
+
+const cmds = {
+  async list() {
+    const r = await req("GET", "/admin/api/keys");
+    if (r.keys.length === 0) { console.log("(no keys)"); return; }
+    console.log("ID            | Name                            | Last4 | Scope        | Expires             | Status   | Uses");
+    console.log("-".repeat(120));
+    for (const k of r.keys) {
+      const status = !k.active ? "revoked" : (k.expires_at && new Date(k.expires_at) < new Date()) ? "expired" : "active";
+      console.log(
+        `${k.id.padEnd(13)} | ${(k.name || "").padEnd(31).slice(0, 31)} | ${("..." + k.last4).padEnd(5)} | ${(k.scope || ["*"]).join(",").padEnd(12)} | ${(k.expires_at || "never").padEnd(19).slice(0, 19)} | ${status.padEnd(8)} | ${k.use_count || 0}`
+      );
+    }
+  },
+  async add(args) {
+    const name = args._[1];
+    if (!name) throw new Error("Cần tên: keys add <name>");
+    const expires_in_days = parseInt(args.opts.expire || "30", 10);
+    const scope = (args.opts.scope || "*").split(",").map(s => s.trim());
+    const r = await req("POST", "/admin/api/keys", { name, expires_in_days, scope });
+    console.log("✓ Created key:");
+    console.log("  id:    ", r.key.id);
+    console.log("  name:  ", r.key.name);
+    console.log("  expires:", r.key.expires_at || "never");
+    console.log("  scope: ", (r.key.scope || ["*"]).join(", "));
+    console.log("");
+    console.log("KEY (lưu ngay, chỉ hiển thị 1 lần):");
+    console.log("  " + r.key.plain_key);
+  },
+  async revoke(args) {
+    const id = args._[1];
+    if (!id) throw new Error("Cần key id: keys revoke <key_id>");
+    await req("DELETE", "/admin/api/keys/" + encodeURIComponent(id));
+    console.log("✓ Revoked", id);
+  },
+  async usage(args) {
+    const q = args.opts.since ? `?since=${encodeURIComponent(args.opts.since)}` : "";
+    const r = await req("GET", "/admin/api/usage" + q);
+    if (Object.keys(r.totals).length === 0) { console.log("(no usage)"); return; }
+    console.log("Key              | Input    | Output   | Cache+   | Cache-   | Requests | Top model");
+    console.log("-".repeat(100));
+    for (const [id, u] of Object.entries(r.totals)) {
+      const top = Object.entries(u.byModel || {}).sort((a, b) => b[1] - a[1])[0];
+      console.log(
+        `${id.padEnd(16)} | ${String(u.in).padStart(8)} | ${String(u.out).padStart(8)} | ${String(u.cache_create).padStart(8)} | ${String(u.cache_read).padStart(8)} | ${String(u.requests).padStart(8)} | ${top ? top[0] + " (" + top[1] + ")" : "—"}`
+      );
+    }
+  },
+  help() {
+    console.log(`9Router Key Manager CLI
+
+Usage:
+  keys list
+  keys add <name> [--expire=30] [--scope=*]
+  keys revoke <key_id>
+  keys usage [--since=2026-05-01]
+
+Examples:
+  keys add claude-code-laptop --expire=30 --scope=kr/*
+  keys add gpt-tester --expire=7 --scope=cx/*
+  keys list
+  keys revoke key_a1b2c3d4
+  keys usage --since=2026-05-01
+
+ENV (đọc từ /root/secrets/key-manager-admin.txt nếu KM_ADMIN_PASSWORD chưa set):
+  KM_ADMIN_USER       (default: admin)
+  KM_ADMIN_PASSWORD
+  KM_HOST             (default: 127.0.0.1)
+  KM_PORT             (default: 18790)
+`);
+  },
+};
+
+(async () => {
+  const args = parseArgs(process.argv);
+  const cmd = args._[0];
+  if (!cmd || cmd === "help" || cmd === "-h" || cmd === "--help") return cmds.help();
+  if (!cmds[cmd]) { console.error("Lệnh không tồn tại:", cmd); cmds.help(); process.exit(2); }
+  try {
+    if (cmd !== "help") await login();
+    await cmds[cmd](args);
+  } catch (e) {
+    console.error("Error:", e.message);
+    process.exit(1);
+  }
+})();

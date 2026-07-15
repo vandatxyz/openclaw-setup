@@ -1,0 +1,1225 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9Router Key Manager</title>
+<style>
+:root {
+  --bg: #090b10;
+  --bg2: #0d1118;
+  --panel: rgba(17, 22, 31, 0.88);
+  --panel-strong: #131926;
+  --panel2: #0b0f17;
+  --border: rgba(150, 170, 210, 0.14);
+  --border-strong: rgba(150, 170, 210, 0.22);
+  --fg: #eef2ff;
+  --muted: #98a2b3;
+  --muted-2: #6f7b8f;
+  --accent: #7c9cff;
+  --accent-2: #9b8cff;
+  --accent-hover: #6b8df8;
+  --danger: #ff6b88;
+  --danger-hover: #f05474;
+  --ok: #51d6a1;
+  --warn: #f7c66a;
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.32);
+  --sidebar-w: 250px;
+}
+* { box-sizing: border-box; }
+html { background: radial-gradient(circle at top left, rgba(124,156,255,0.14), transparent 30%), radial-gradient(circle at top right, rgba(155,140,255,0.10), transparent 24%), linear-gradient(180deg, var(--bg2), var(--bg)); }
+body { margin: 0; font: 14px/1.55 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; background: transparent; color: var(--fg); }
+button, input, select { font: inherit; }
+button { cursor: pointer; transition: all 0.18s ease; }
+a { color: inherit; }
+
+.shell { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; }
+@media (max-width: 1024px) { :root { --sidebar-w: 88px; } }
+@media (max-width: 800px) {
+  :root { --sidebar-w: 1fr; }
+  .shell { grid-template-columns: 1fr; }
+}
+
+.sidebar {
+  position: sticky; top: 0; height: 100vh;
+  background: linear-gradient(180deg, rgba(11,15,23,0.96), rgba(10,13,20,0.92));
+  backdrop-filter: blur(18px);
+  border-right: 1px solid var(--border);
+  padding: 24px 14px 16px;
+  display: flex; flex-direction: column;
+}
+.sidebar .brand { padding: 0 14px 20px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+.sidebar .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+.sidebar .brand small { color: var(--muted); font-size: 11px; }
+.sidebar nav { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.sidebar nav a {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  color: var(--muted); text-decoration: none; cursor: pointer;
+  border: 1px solid transparent; border-radius: 12px;
+}
+.sidebar nav a:hover { color: var(--fg); background: rgba(255,255,255,0.035); border-color: rgba(255,255,255,0.04); }
+.sidebar nav a.active {
+  color: #fff;
+  background: linear-gradient(135deg, rgba(124,156,255,0.18), rgba(155,140,255,0.10));
+  border-color: rgba(124,156,255,0.30);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+  font-weight: 600;
+}
+.sidebar nav a .ico { font-size: 17px; width: 18px; text-align: center; }
+.sidebar nav a .label { font-size: 13.5px; }
+@media (max-width: 1024px) { .sidebar nav a .label { display: none; } .sidebar .brand small { display: none; } .sidebar .brand { padding-inline: 10px; } }
+@media (max-width: 800px) {
+  .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); padding: 0; }
+  .sidebar .brand { display: flex; align-items: center; justify-content: space-between; padding: 16px; margin: 0; }
+  .sidebar .brand small { display: none; }
+  .sidebar nav { display: flex; flex-direction: row; overflow-x: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 10px 12px; gap: 8px; }
+  .sidebar nav a { flex: 0 0 auto; padding: 10px 12px; gap: 8px; }
+  .sidebar nav a .label { display: inline; font-size: 12.5px; }
+  .sidebar .me, .sidebar .footer-side { padding: 12px 16px; }
+}
+.sidebar .footer-side { padding: 14px 14px 0; border-top: 1px solid var(--border); color: var(--muted-2); font-size: 11px; }
+.sidebar .me { display: flex; align-items: center; gap: 10px; padding: 10px 14px 16px; }
+.sidebar .me .avatar {
+  width: 36px; height: 36px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 10px 30px rgba(124,156,255,0.28);
+  display: flex; align-items: center; justify-content: center; font-weight: 700; color: #0a0a0a;
+}
+.sidebar .me .info { flex: 1; min-width: 0; }
+.sidebar .me .info .nm { font-size: 12.5px; color: var(--fg); font-weight: 600; }
+.sidebar .me .info .ip { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.content { padding: 34px 38px 64px; max-width: 1320px; width: 100%; }
+@media (max-width: 1024px) { .content { padding: 24px 20px 40px; } }
+@media (max-width: 640px) { .content { padding: 16px 12px 26px; } }
+.page { display: none; }
+.page.active { display: block; }
+.page h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 6px; }
+.page .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+
+.section {
+  background: linear-gradient(180deg, rgba(19,25,38,0.92), rgba(16,21,33,0.88));
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px 20px 18px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.section h3 { margin: 0 0 14px; font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+.section p.hint { color: var(--muted); margin: 0 0 14px; font-size: 12.5px; }
+
+input, select {
+  background: rgba(10,13,20,0.9); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 12px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+}
+input:focus, select:focus { outline: none; border-color: rgba(124,156,255,0.55); box-shadow: 0 0 0 4px rgba(124,156,255,0.12); }
+button {
+  background: rgba(255,255,255,0.015); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 14px;
+}
+button:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #0a0a0a; border-color: transparent; font-weight: 700; }
+button.primary:hover { background: linear-gradient(135deg, var(--accent-hover), #8f7dff); border-color: transparent; }
+button.danger { color: var(--danger); border-color: rgba(255,107,136,0.35); }
+button.danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+button.danger-solid { background: var(--danger); color: #fff; border-color: var(--danger); }
+button.danger-solid:hover { background: var(--danger-hover); border-color: var(--danger-hover); }
+button.icon { padding: 5px 9px; font-size: 13px; }
+button.ghost { color: var(--muted); background: rgba(255,255,255,0.01); }
+
+form.create-key { display: grid; grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(140px, 1fr)) auto; gap: 12px; align-items: end; }
+form.create-key .field { min-width: 0; }
+form.create-key .field.wide { grid-column: span 2; }
+form.create-key label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 6px; }
+form.create-key input, form.create-key select { width: 100%; }
+form.create-key .field .microcopy { margin-top: 6px; font-size: 11px; color: var(--muted-2); }
+@media (max-width: 1180px) { form.create-key { grid-template-columns: 1fr 1fr 1fr; } form.create-key .field.wide { grid-column: span 1; } }
+@media (max-width: 760px) { form.create-key { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { form.create-key { grid-template-columns: 1fr; } }
+
+.table-wrap { width: 100%; overflow-x: auto; overflow-y: visible; -webkit-overflow-scrolling: touch; }
+.table-wrap table { min-width: 760px; }
+.table-wrap.narrow table { min-width: 520px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: top; }
+th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-2); font-weight: 700; }
+tbody tr:hover td { background: rgba(255,255,255,0.015); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.actions-row td { white-space: nowrap; }
+tr.actions-row td:last-child { white-space: normal; width: 64px; min-width: 64px; max-width: 64px; position: relative; overflow: visible; }
+tr.actions-row td:last-child .ctx-btn { cursor: pointer; padding: 7px 9px; font-size: 16px; background: rgba(255,255,255,0.02); color: var(--muted); border: 1px solid var(--border); border-radius: 10px; display: inline-flex; align-items: center; gap: 4px; }
+tr.actions-row td:last-child .ctx-btn:hover { border-color: var(--fg); color: var(--fg); background: rgba(255,255,255,0.04); }
+tr.actions-row td:last-child .ctx-menu { display: none; position: fixed; z-index: 300; background: linear-gradient(180deg, rgba(24,31,46,0.98), rgba(17,22,34,0.98)); border: 1px solid var(--border-strong); border-radius: 14px; padding: 6px 0; min-width: 190px; box-shadow: 0 18px 48px rgba(0,0,0,0.55); }
+tr.actions-row td:last-child .ctx-menu button { display: block; width: 100%; text-align: left; padding: 10px 14px; border: 0; border-radius: 0; margin: 0; font-size: 13px; background: transparent; }
+tr.actions-row td:last-child .ctx-menu button:hover { background: rgba(255,255,255,0.06); }
+tr.actions-row td:last-child .ctx-wrap { position: relative; display: inline-flex; justify-content: flex-end; width: 100%; }
+@media (max-width: 640px) {
+  tr.actions-row td:last-child { width: 52px; min-width: 52px; max-width: 52px; }
+}
+
+.tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; border: 1px solid var(--border); color: var(--muted); background: rgba(255,255,255,0.02); }
+.tag.ok { color: var(--ok); border-color: rgba(81,214,161,0.28); background: rgba(81,214,161,0.08); }
+.tag.expired { color: var(--warn); border-color: rgba(247,198,106,0.25); background: rgba(247,198,106,0.08); }
+.tag.revoked { color: var(--danger); border-color: rgba(255,107,136,0.25); background: rgba(255,107,136,0.08); }
+
+.modal-bg { position: fixed; inset: 0; background: rgba(4,6,10,0.78); display: none; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(8px); }
+.modal-bg.show { display: flex; }
+.modal { background: linear-gradient(180deg, rgba(20,25,38,0.96), rgba(15,20,31,0.96)); border: 1px solid var(--border); border-radius: 18px; padding: 24px; max-width: 540px; width: 92%; max-height: min(90vh, 760px); overflow: auto; box-shadow: var(--shadow); }
+.modal h3 { margin: 0 0 12px; font-size: 16px; }
+.modal .key-display { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #0d1015; padding: 12px; border-radius: 10px; word-break: break-all; border: 1px solid var(--border); margin: 12px 0; user-select: all; }
+.modal .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+@media (max-width: 640px) { .modal { width: calc(100% - 20px); padding: 18px; } .modal .actions > button { flex: 1 1 auto; } }
+
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--panel-strong); border: 1px solid var(--border); padding: 12px 18px; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,0.40); display: none; z-index: 200; }
+.toast.show { display: block; }
+
+.empty { color: var(--muted); padding: 28px; text-align: center; font-size: 13px; }
+
+.login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+.login-card { background: linear-gradient(180deg, rgba(19,25,38,0.95), rgba(15,20,31,0.95)); border: 1px solid var(--border); border-radius: 22px; padding: 32px; max-width: 400px; width: 100%; box-shadow: var(--shadow); }
+.login-card h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+.login-card p { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+.login-card .row { margin-bottom: 12px; }
+.login-card .row label { display: block; margin-bottom: 5px; font-size: 12px; color: var(--muted); }
+.login-card .row input { width: 100%; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; align-items: stretch; }
+@media (max-width: 1100px) { .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .stats-grid { grid-template-columns: 1fr; } }
+.stat-card {
+  position: relative; overflow: hidden;
+  min-height: 132px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: linear-gradient(180deg, rgba(20,26,39,0.94), rgba(16,21,33,0.92));
+  border: 1px solid var(--border);
+  border-radius: 18px; padding: 16px 16px 14px;
+  box-shadow: var(--shadow);
+}
+.stat-card::before {
+  content: ""; position: absolute; inset: 0 auto auto 0; width: 100%; height: 1px;
+  background: linear-gradient(90deg, rgba(124,156,255,0.4), transparent 55%); opacity: 0.75;
+}
+.stat-card .label { font-size: 10.5px; color: var(--muted-2); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+.stat-card .value { font-size: 29px; font-weight: 800; margin-top: 6px; line-height: 1.12; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.stat-card .sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+.stat-card.accent { background: linear-gradient(180deg, rgba(28,35,54,0.98), rgba(18,23,36,0.96)); border-color: rgba(124,156,255,0.22); }
+.stat-card.quota-card { grid-column: span 2; }
+.stat-card.quota-card .value { color: #f4f7ff; }
+.quota-progress { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; margin-top: 12px; }
+.quota-progress > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+@media (max-width: 800px) { .stat-card.quota-card { grid-column: span 1; } }
+
+.detail-row { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.detail-row a { color: var(--muted); text-decoration: none; cursor: pointer; }
+.detail-row a:hover { color: var(--accent); }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.page-head { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:20px; }
+.page-head .title-block { display: flex; flex-direction: column; gap: 2px; }
+.page-head .eyebrow { color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; }
+.page-head .page-actions { display: flex; align-items: center; gap: 10px; }
+.overview-hero {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) auto; gap: 18px; align-items: center;
+  padding: 22px 22px 18px; margin-bottom: 18px;
+  background: linear-gradient(135deg, rgba(124,156,255,0.14), rgba(155,140,255,0.08) 35%, rgba(20,26,39,0.95) 100%);
+  border: 1px solid rgba(124,156,255,0.18); border-radius: 22px; box-shadow: var(--shadow);
+}
+.overview-hero .hero-title { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.overview-hero .hero-value { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; }
+.overview-hero .hero-meta { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+.overview-hero .hero-pill { border: 1px solid rgba(124,156,255,0.24); background: rgba(255,255,255,0.04); color: #d9e4ff; border-radius: 999px; padding: 8px 12px; font-size: 12px; white-space: nowrap; }
+.metric-note { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.mini-bar { width: 100%; min-width: 110px; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.05); overflow: hidden; }
+.mini-bar > span { display:block; height:100%; border-radius:inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.card-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom: 10px; }
+.card-head .meta { color: var(--muted-2); font-size: 11.5px; }
+@media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } .overview-hero { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .page-head { flex-direction: column; align-items: stretch; } .page-head > button, .page-head .page-actions > button { width: 100%; } .page-head .page-actions { width: 100%; } .overview-hero { padding: 18px; } .stat-card .value { font-size: 24px; } }
+
+.quota-stack { display: flex; flex-direction: column; gap: 8px; min-width: 210px; }
+.quota-pill { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
+.quota-pill strong { font-size: 13px; }
+.quota-pill small { color: var(--muted); }
+.quota-pill .tone { color: var(--fg); font-weight: 700; }
+.quota-window { color: var(--muted-2); font-size: 11px; margin-top: -2px; }
+
+</style>
+</head>
+<body>
+
+<div id="login-view" class="login-screen" style="display:none;">
+  <div class="login-card">
+    <h2>9Router Key Manager</h2>
+    <p>Đăng nhập admin hoặc dùng API key để xem usage của riêng anh/chị.</p>
+    <form id="login-form">
+      <div class="row">
+        <label>Loại đăng nhập</label>
+        <select id="login-type">
+          <option value="admin" selected>Admin</option>
+          <option value="customer">Khách hàng (API key)</option>
+        </select>
+      </div>
+      <div id="admin-login-fields">
+        <div class="row">
+          <label>Tài khoản</label>
+          <input id="login-username" type="text" autocomplete="username" value="admin">
+        </div>
+        <div class="row">
+          <label>Mật khẩu</label>
+          <input id="login-password" type="password" autocomplete="current-password">
+        </div>
+      </div>
+      <div id="customer-login-fields" style="display:none;">
+        <div class="row">
+          <label>API key</label>
+          <input id="login-api-key" type="password" autocomplete="off" placeholder="km_xxxxxxxxxxxxxxxx">
+        </div>
+      </div>
+      <button type="submit" class="primary" style="width:100%;">Đăng nhập</button>
+      <div id="login-error" style="color:var(--danger);font-size:12.5px;margin-top:10px;display:none;"></div>
+    </form>
+    <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:24px;opacity:0.6;">
+      Một sản phẩm của Nguyễn Văn Đạt 🚀
+    </div>
+  </div>
+</div>
+
+<div id="app-view" class="shell" style="display:none;">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>🔐 Key Manager</h1>
+      <small>9Router Proxy Admin</small>
+    </div>
+    <nav>
+      <a data-page="overview" class="active"><span class="ico">📊</span><span class="label">Tổng quan</span></a>
+      <a data-page="keys" id="nav-keys"><span class="ico">🔑</span><span class="label">API Keys</span></a>
+      <a data-page="usage"><span class="ico">📈</span><span class="label">Usage tokens</span></a>
+      <a data-page="key-detail" style="display:none;"><span class="ico">🔍</span><span class="label">Chi tiết key</span></a>
+    </nav>
+    <div class="me">
+      <div class="avatar">A</div>
+      <div class="info">
+        <div class="nm" id="me-name">admin</div>
+        <div class="ip" id="me-ip">—</div>
+      </div>
+    </div>
+    <div class="footer-side">
+      <button id="logout-btn" class="ghost" style="width:100%;">Đăng xuất</button>
+      <div style="margin-top:10px;text-align:center;opacity:0.6;">Một sản phẩm của<br>Nguyễn Văn Đạt 🚀</div>
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <!-- Page: Overview ─────────────────── -->
+    <section class="page active" data-page="overview">
+      <div class="page-head">
+        <div class="title-block">
+          <div class="eyebrow">Dashboard</div>
+          <h2 style="margin:0;">Tổng quan</h2>
+          <p class="subtitle" style="margin:4px 0 0;" id="ov-greeting">Đang tải...</p>
+          <p class="subtitle" style="margin:8px 0 0;display:none;" id="customer-note">Anh/chị đang xem portal của chính API key này.</p>
+        </div>
+        <div class="page-actions">
+          <button id="ov-refresh" class="ghost">🔄 Làm mới</button>
+        </div>
+      </div>
+
+      <div class="overview-hero">
+        <div>
+          <div class="hero-title">Tổng input tokens hôm nay</div>
+          <div class="hero-value" id="ov-hero-input">—</div>
+          <div class="hero-meta" id="ov-hero-meta">Đang tổng hợp usage gần đây...</div>
+        </div>
+        <div class="hero-pill" id="ov-hero-pill">Realtime overview</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="label">🔑 Keys hoạt động</div><div class="value" id="ov-active">—</div><div class="sub" id="ov-active-sub">trên tổng số</div></div>
+        <div class="stat-card"><div class="label">📊 Tổng requests</div><div class="value" id="ov-requests">—</div><div class="sub" id="ov-requests-sub">tất cả thời gian</div></div>
+        <div class="stat-card"><div class="label">📥 Input tokens</div><div class="value" id="ov-input">—</div><div class="sub" id="ov-input-sub">tất cả</div></div>
+        <div class="stat-card"><div class="label">📤 Output tokens</div><div class="value" id="ov-output">—</div><div class="sub" id="ov-output-sub">tất cả</div></div>
+        <div class="stat-card accent"><div class="label">💰 Chi phí ước tính</div><div class="value" id="ov-cost">—</div><div class="sub">USD (tham khảo)</div></div>
+        <div class="stat-card"><div class="label">⚡ Hôm nay</div><div class="value" id="ov-24h">—</div><div class="sub" id="ov-24h-sub">00:00–23:59</div></div>
+        <div class="stat-card quota-card accent" id="ov-quota-card" style="display:none;"><div class="label" id="ov-quota-label">📏 Quota input</div><div class="value" id="ov-quota">—</div><div class="sub" id="ov-quota-sub">—</div><div class="quota-progress"><span id="ov-quota-bar" style="width:0%"></span></div></div>
+      </div>
+
+      <div class="section">
+        <h3>📈 Hoạt động 14 ngày qua (số requests / ngày)</h3>
+        <div id="ov-chart" style="min-height:160px;"></div>
+        <div id="ov-chart-empty" class="empty" style="display:none;">Chưa có dữ liệu.</div>
+      </div>
+
+      <div class="two-col">
+        <div class="section">
+          <div class="card-head"><h3>🏆 Top 5 keys</h3><div class="meta">Hiệu suất theo API key</div></div>
+          <div class="table-wrap narrow"><table id="ov-top-table"><thead><tr><th>Key</th><th class="num">Requests</th><th class="num">In</th><th class="num">Out</th></tr></thead><tbody></tbody></table></div>
+          <div id="ov-top-empty" class="empty" style="display:none;">Chưa có usage data.</div>
+        </div>
+        <div class="section">
+          <div class="card-head"><h3>🤖 Top 5 models</h3><div class="meta">Phân bổ request nổi bật</div></div>
+          <div class="table-wrap narrow"><table id="ov-models-table"><thead><tr><th>Model</th><th class="num">Requests</th><th>Phân bổ</th></tr></thead><tbody></tbody></table></div>
+          <div id="ov-models-empty" class="empty" style="display:none;">Chưa có usage data.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>🕒 20 request gần nhất</h3>
+        <div class="table-wrap"><table id="ov-recent-table">
+          <thead><tr><th>Thời gian</th><th>Key</th><th>Model</th><th class="num">In</th><th class="num">Out</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <div id="ov-recent-empty" class="empty" style="display:none;">Chưa có request nào.</div>
+      </div>
+    </section>
+
+    <!-- Page: Keys ─────────────────────── -->
+    <section class="page" data-page="keys">
+      <h2>API Keys</h2>
+      <p class="subtitle">Tạo, xem, thu hồi (soft) hoặc xóa (hard) các API key.</p>
+      <div id="keys-locked" class="section" style="display:none;"><h3>🔒 Chỉ dành cho admin</h3><p class="hint" style="margin:0;">Khách hàng không xem được danh sách toàn bộ key.</p></div>
+
+      <div class="section">
+        <h3>➕ Tạo API key mới</h3>
+        <form class="create-key" id="form-create">
+          <div class="field wide">
+            <label>Tên (mô tả ngắn)</label>
+            <input id="ck-name" type="text" maxlength="80" required placeholder="VD: claude-code-laptop">
+          </div>
+          <div class="field">
+            <label>Hết hạn sau</label>
+            <select id="ck-expire">
+              <option value="0">Không hết hạn</option>
+              <option value="1">1 ngày</option>
+              <option value="7">7 ngày</option>
+              <option value="30" selected>30 ngày</option>
+              <option value="90">90 ngày</option>
+              <option value="365">1 năm</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Phạm vi model</label>
+            <select id="ck-scope">
+              <option value="*" selected>Tất cả</option>
+              <option value="kr/*">Chỉ kr/* (Kiro Claude)</option>
+              <option value="cx/*">Chỉ cx/* (Codex)</option>
+              <option value="ds/*">Chỉ ds/* (DeepSeek)</option>
+              <option value="xai/*">Chỉ xai/* (Grok)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Limit input / ngày</label>
+            <input id="ck-daily-input-limit" type="number" min="0" step="1" placeholder="0 = không giới hạn">
+          </div>
+          <div class="field">
+            <label>Limit input / chu kỳ</label>
+            <input id="ck-period-input-limit" type="number" min="0" step="1" placeholder="0 = không giới hạn">
+            <div class="microcopy">Chu kỳ lặp, tính từ lúc tạo key.</div>
+          </div>
+          <div class="field">
+            <label>Chu kỳ quota</label>
+            <select id="ck-period-days">
+              <option value="7">7 ngày</option>
+              <option value="15">15 ngày</option>
+              <option value="30" selected>30 ngày</option>
+            </select>
+          </div>
+          <div class="field"><button type="submit" class="primary">Tạo key</button></div>
+        </form>
+      </div>
+
+      <div class="section">
+        <h3>🔑 Danh sách keys</h3>
+        <p class="hint"><strong>Thu hồi</strong>: vô hiệu hóa nhưng giữ trong list. <strong>Xóa</strong>: xóa hẳn, không khôi phục.</p>
+        <div class="table-wrap"><table>
+          <thead>
+            <tr>
+              <th>Tên</th><th>Last 4</th><th>Scope</th><th>Tạo</th><th>Hết hạn</th>
+              <th>Quota</th><th>Lần dùng cuối</th><th class="num">Requests</th><th>Trạng thái</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="keys-tbody"></tbody>
+        </table></div>
+        <div id="keys-empty" class="empty" style="display:none;">Chưa có key nào. Tạo key đầu tiên ở trên.</div>
+      </div>
+    </section>
+
+    <!-- Page: Usage ────────────────────── -->
+    <section class="page" data-page="usage">
+      <h2>Usage tokens</h2>
+      <p class="subtitle">Tổng tokens input / output cho mỗi key. Click vào tên key để xem chi tiết.</p>
+      <div class="section">
+        <div class="table-wrap narrow"><table>
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th class="num">Input</th>
+              <th class="num">Output</th>
+              <th class="num">Requests</th>
+              <th>Top model</th>
+            </tr>
+          </thead>
+          <tbody id="usage-tbody"></tbody>
+        </table></div>
+        <div id="usage-empty" class="empty" style="display:none;">Chưa có usage data.</div>
+      </div>
+    </section>
+
+    <!-- Page: Key detail ───────────────── -->
+    <section class="page" data-page="key-detail">
+      <div class="detail-row"><a id="back-to-keys">← Quay lại</a></div>
+      <div id="kd-customer-note" class="subtitle" style="display:none;margin-top:-8px;">Đây là chi tiết usage của chính API key đang đăng nhập.</div>
+      <h2 id="kd-name">—</h2>
+      <p class="subtitle" id="kd-id">—</p>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="label">Tổng requests</div><div class="value" id="kd-requests">—</div></div>
+        <div class="stat-card"><div class="label">Input tokens</div><div class="value" id="kd-in">—</div></div>
+        <div class="stat-card"><div class="label">Output tokens</div><div class="value" id="kd-out">—</div></div>
+        <div class="stat-card"><div class="label">Chi phí ước tính</div><div class="value" id="kd-cost">—</div></div>
+      </div>
+
+      <div class="section">
+        <h3>Theo model</h3>
+        <div class="table-wrap narrow"><table>
+          <thead><tr><th>Model</th><th class="num">Requests</th><th class="num">Input</th><th class="num">Output</th></tr></thead>
+          <tbody id="kd-models"></tbody>
+        </table></div>
+        <div id="kd-models-empty" class="empty" style="display:none;">Chưa có usage cho key này.</div>
+      </div>
+
+      <div class="section">
+        <h3>50 request gần nhất</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Thời gian</th><th>Model</th><th class="num">Input</th><th class="num">Output</th><th class="num">Bytes</th><th>Status</th></tr></thead>
+          <tbody id="kd-recent"></tbody>
+        </table></div>
+        <div id="kd-recent-empty" class="empty" style="display:none;">Chưa có request nào.</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="modal" class="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3>✅ Key đã được tạo</h3>
+    <p style="color:var(--muted);margin:0 0 8px;font-size:12.5px;">Đây là <strong>lần duy nhất</strong> key được hiển thị. Hãy copy và lưu ngay vào nơi an toàn.</p>
+    <div class="key-display" id="modal-key"></div>
+    <div class="actions">
+      <button class="ghost" onclick="copyKey()">📋 Copy key</button>
+      <button class="primary" onclick="closeModal()">Đã lưu</button>
+    </div>
+  </div>
+</div>
+
+<div id="expiry-modal" class="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3>🗓️ Sửa hạn key</h3>
+    <p style="color:var(--muted);margin:0 0 12px;font-size:12.5px;">Sửa ngày hết hạn của key hiện có. Không đổi giá trị key.</p>
+    <div class="row" style="margin-bottom:12px;">
+      <label>Key</label>
+      <div id="expiry-key-label" class="key-display" style="margin:6px 0 0;">—</div>
+    </div>
+    <div class="row" style="margin-bottom:12px;">
+      <label>Chế độ</label>
+      <select id="expiry-mode">
+        <option value="date" selected>Đặt ngày hết hạn mới</option>
+        <option value="permanent">Chuyển thành vĩnh viễn</option>
+      </select>
+    </div>
+    <div class="row" id="expiry-date-row">
+      <label>Ngày hết hạn mới</label>
+      <input id="expiry-date" type="datetime-local">
+    </div>
+    <div class="actions">
+      <button class="ghost" onclick="closeExpiryModal()">Hủy</button>
+      <button class="primary" onclick="submitExpiryModal()">Lưu hạn mới</button>
+    </div>
+  </div>
+</div>
+
+<div id="quota-modal" class="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3>📏 Sửa quota key</h3>
+    <p style="color:var(--muted);margin:0 0 12px;font-size:12.5px;">Sửa quota/ngày và quota chu kỳ 7/15/30 ngày. Chu kỳ được neo từ lúc tạo key. Giá trị 0 = không giới hạn.</p>
+    <div class="row" style="margin-bottom:12px;">
+      <label>Key</label>
+      <div id="quota-key-label" class="key-display" style="margin:6px 0 0;">—</div>
+    </div>
+    <div class="row" style="margin-bottom:12px;">
+      <label>Limit input token / ngày</label>
+      <input id="quota-daily-input-limit" type="number" min="0" step="1" placeholder="0 = không giới hạn">
+    </div>
+    <div class="row" style="margin-bottom:12px;">
+      <label>Limit input token / chu kỳ</label>
+      <input id="quota-period-input-limit" type="number" min="0" step="1" placeholder="0 = không giới hạn">
+    </div>
+    <div class="row">
+      <label>Chu kỳ quota</label>
+      <select id="quota-period-days">
+        <option value="7">7 ngày</option>
+        <option value="15">15 ngày</option>
+        <option value="30" selected>30 ngày</option>
+      </select>
+    </div>
+    <div class="actions">
+      <button class="ghost" onclick="closeQuotaModal()">Hủy</button>
+      <button class="primary" onclick="submitQuotaModal()">Lưu quota</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let me = null;
+let cachedKeys = [];
+let editingExpiryKeyId = null;
+let editingQuotaKeyId = null;
+function isCustomer() { return me && me.role === "customer"; }
+
+// ── Helpers ─────────────────────────────
+function fmtDate(s) {
+  if (!s) return "—";
+  const d = new Date(s);
+  return d.toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
+}
+function fmtDT(s) { if (!s) return "—"; return new Date(s).toLocaleString("vi-VN", { hour12: false }); }
+function fmtNum(n) { return (n || 0).toLocaleString("vi-VN"); }
+function fmtKB(n) { if (!n) return "—"; if (n < 1024) return n + " B"; if (n < 1024*1024) return (n/1024).toFixed(1) + " KB"; return (n/1024/1024).toFixed(2) + " MB"; }
+function fmtUSD(n) { return "$" + (n || 0).toFixed(4); }
+function tsRel(s) {
+  if (!s) return "—";
+  const ms = Date.now() - new Date(s).getTime();
+  if (ms < 60000) return Math.round(ms / 1000) + "s trước";
+  if (ms < 3600000) return Math.round(ms / 60000) + "p trước";
+  if (ms < 86400000) return Math.round(ms / 3600000) + "h trước";
+  return Math.round(ms / 86400000) + "d trước";
+}
+function statusTag(k) {
+  if (!k.active) return '<span class="tag revoked">đã thu hồi</span>';
+  if (k.expires_at && new Date(k.expires_at) < new Date()) return '<span class="tag expired">hết hạn</span>';
+  return '<span class="tag ok">hoạt động</span>';
+}
+function topModel(byModel) {
+  if (!byModel) return "—";
+  const e = Object.entries(byModel).sort((a, b) => (b[1].requests || b[1]) - (a[1].requests || a[1]))[0];
+  if (!e) return "—";
+  const cnt = e[1].requests !== undefined ? e[1].requests : e[1];
+  return e[0] + " (" + cnt + ")";
+}
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+}
+function toast(msg, isErr) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.style.color = isErr ? "var(--danger)" : "var(--fg)";
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2400);
+}
+async function api(method, path, body) {
+  const opt = { method, headers: { "Content-Type": "application/json" }, credentials: "same-origin" };
+  if (body) opt.body = JSON.stringify(body);
+  const r = await fetch(path, opt);
+  if (!r.ok) throw new Error(r.status + ": " + (await r.text()));
+  return r.json();
+}
+
+// Pricing rough-estimate (USD per 1M tokens)
+const PRICING = {
+  "kr/claude-opus":  { in: 5,    out: 25 },
+  "kr/claude-sonnet":{ in: 3,    out: 15 },
+  "kr/claude-haiku": { in: 1,    out: 5 },
+  "cx/gpt-5.5":      { in: 8,    out: 32 },
+  "cx/gpt-5.4":      { in: 6,    out: 24 },
+  "cx/gpt-5.3":      { in: 6,    out: 24 },
+  "cx/gpt-5.2":      { in: 5,    out: 20 },
+  "cx/gpt-5.1":      { in: 4,    out: 16 },
+  "cx/gpt-5":        { in: 3,    out: 12 },
+  "ds/":             { in: 0.14, out: 0.28 },
+  "xai/grok-4-fast": { in: 0.2,  out: 0.5 },
+  "xai/grok-4":      { in: 3,    out: 15 },
+};
+function priceFor(model) {
+  if (!model) return { in: 2, out: 8 };
+  for (const k of Object.keys(PRICING).sort((a, b) => b.length - a.length)) {
+    if (model.startsWith(k)) return PRICING[k];
+  }
+  return { in: 2, out: 8 };
+}
+function estCost(byModel) {
+  let cost = 0;
+  for (const m in byModel) {
+    const u = byModel[m];
+    const p = priceFor(m);
+    cost += (u.in / 1e6) * p.in + (u.out / 1e6) * p.out;
+  }
+  return cost;
+}
+
+function renderBarChart(container, data) {
+  const w = container.clientWidth || 800;
+  const h = 180;
+  const pad = { top: 10, right: 14, bottom: 28, left: 40 };
+  const innerW = w - pad.left - pad.right;
+  const innerH = h - pad.top - pad.bottom;
+  const max = Math.max(1, ...data.map(d => d.value));
+  const slot = innerW / data.length;
+  const barW = slot * 0.7;
+  let bars = "";
+  let labels = "";
+  let yticks = "";
+  for (let i = 0; i < data.length; i++) {
+    const d = data[i];
+    const x = pad.left + i * slot + (slot - barW) / 2;
+    const bh = (d.value / max) * innerH;
+    const y = pad.top + innerH - bh;
+    bars += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + bh + '" rx="3" fill="' + (d.value > 0 ? "var(--accent)" : "#2a2f37") + '" opacity="0.85"><title>' + d.label + ': ' + d.value + ' requests</title></rect>';
+    if (i % 2 === 0) {
+      labels += '<text x="' + (x + barW / 2) + '" y="' + (h - 8) + '" text-anchor="middle" font-size="10" fill="var(--muted)">' + d.label.slice(5) + '</text>';
+    }
+    if (d.value > 0) {
+      bars += '<text x="' + (x + barW / 2) + '" y="' + (y - 4) + '" text-anchor="middle" font-size="10" fill="var(--fg)">' + d.value + '</text>';
+    }
+  }
+  for (let t = 0; t <= 4; t++) {
+    const v = Math.round((max * t) / 4);
+    const y = pad.top + innerH - (innerH * t / 4);
+    yticks += '<line x1="' + pad.left + '" y1="' + y + '" x2="' + (pad.left + innerW) + '" y2="' + y + '" stroke="var(--border)" stroke-dasharray="2,3" opacity="0.4"/>';
+    yticks += '<text x="' + (pad.left - 6) + '" y="' + (y + 3) + '" text-anchor="end" font-size="10" fill="var(--muted)">' + v + '</text>';
+  }
+  container.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="' + h + '">' + yticks + bars + labels + '</svg>';
+}
+
+// ── Page navigation ─────────────────────
+function navigate(page, ctx) {
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.dataset.page === page));
+  document.querySelectorAll(".sidebar nav a[data-page]").forEach(a => a.classList.toggle("active", a.dataset.page === page));
+  if (page === "key-detail") document.querySelector('.sidebar nav a[data-page="key-detail"]').style.display = "flex";
+  if (page === "overview") loadOverview();
+  if (page === "keys") loadKeys();
+  if (page === "usage") loadUsage();
+  if (page === "key-detail" && ctx && ctx.keyId) loadKeyDetail(ctx.keyId);
+}
+
+document.querySelectorAll(".sidebar nav a[data-page]").forEach(a => {
+  a.addEventListener("click", e => { e.preventDefault(); navigate(a.dataset.page); });
+});
+
+// ── Loaders ─────────────────────────────
+async function loadOverview() {
+  const usageReq = api("GET", "/admin/api/usage");
+  const recentReq = api("GET", "/admin/api/usage/recent?limit=20");
+  let keys = { keys: [] };
+  if (!isCustomer()) keys = await api("GET", "/admin/api/keys");
+  const [usage, recent] = await Promise.all([usageReq, recentReq]);
+  cachedKeys = keys.keys || [];
+
+  // Greeting
+  const h = new Date().getHours();
+  const greet = h < 11 ? "Chào buổi sáng" : h < 14 ? "Chào buổi trưa" : h < 18 ? "Chào buổi chiều" : "Chào buổi tối";
+  if (isCustomer()) {
+    $("ov-greeting").textContent = greet + ", đây là tổng quan usage của API key của anh/chị.";
+    $("customer-note").style.display = "block";
+    $("ov-active").textContent = (me.key && me.key.active ? 1 : 0);
+    $("ov-active-sub").textContent = me.key ? ("key ..." + (me.key.last4 || "????")) : "1 key";
+  } else {
+    $("ov-greeting").textContent = greet + ", anh Đạt 🥰  ·  " + new Date().toLocaleString("vi-VN", { dateStyle: "full", timeStyle: "short" });
+    $("customer-note").style.display = "none";
+    const active = keys.keys.filter(k => k.active && (!k.expires_at || new Date(k.expires_at) > new Date())).length;
+    $("ov-active").textContent = active;
+    $("ov-active-sub").textContent = "trên tổng " + keys.keys.length + " keys";
+  }
+
+  const quotaCard = $("ov-quota-card");
+  if (isCustomer() && me.key && ((me.key.daily_input_token_limit && me.key.daily_input_token_limit > 0) || (me.key.period_input_token_limit && me.key.period_input_token_limit > 0))) {
+    const dailyUsed = me.key.daily_input_token_used || 0;
+    const dailyLimit = me.key.daily_input_token_limit || 0;
+    const periodUsed = me.key.period_input_token_used || 0;
+    const periodLimit = me.key.period_input_token_limit || 0;
+    let label = "";
+    let remaining = 0;
+    let pct = 0;
+    if (periodLimit > 0) {
+      remaining = Math.max(0, periodLimit - periodUsed);
+      pct = Math.min(100, Math.round((periodUsed / periodLimit) * 100));
+      $("ov-quota-label").textContent = "📏 Quota chu kỳ";
+      label = "đã dùng " + fmtNum(periodUsed) + " / " + fmtNum(periodLimit) + " token / " + (me.key.period_days || 30) + " ngày";
+      if (me.key.period_window_start && me.key.period_window_end) {
+        label += " · " + fmtDate(me.key.period_window_start) + " → " + fmtDate(me.key.period_window_end);
+      }
+      if (dailyLimit > 0) label += " · hôm nay " + fmtNum(dailyUsed) + "/" + fmtNum(dailyLimit);
+    } else {
+      remaining = Math.max(0, dailyLimit - dailyUsed);
+      pct = dailyLimit > 0 ? Math.min(100, Math.round((dailyUsed / dailyLimit) * 100)) : 0;
+      $("ov-quota-label").textContent = "📏 Quota hôm nay";
+      label = "đã dùng " + fmtNum(dailyUsed) + " / " + fmtNum(dailyLimit) + " token hôm nay";
+    }
+    quotaCard.style.display = "block";
+    quotaCard.classList.add("accent");
+    $("ov-quota").textContent = fmtNum(remaining);
+    $("ov-quota-sub").textContent = label + " · " + pct + "%";
+    $("ov-quota-bar").style.width = pct + "%";
+  } else {
+    quotaCard.style.display = "none";
+    $("ov-quota").textContent = "—";
+    $("ov-quota-sub").textContent = "—";
+    $("ov-quota-bar").style.width = "0%";
+  }
+
+  let totIn = 0, totOut = 0, totReq = 0;
+  let todayInput = 0;
+  const byModel = {};
+  const byDayAll = {};
+  let totalCost = 0;
+  for (const id in usage.totals) {
+    const u = usage.totals[id];
+    totIn += u.in; totOut += u.out; totReq += u.requests;
+    for (const m in (u.byModel || {})) {
+      const mu = u.byModel[m];
+      if (!byModel[m]) byModel[m] = { requests: 0, in: 0, out: 0 };
+      byModel[m].requests += mu.requests || 0;
+      byModel[m].in += mu.in || 0;
+      byModel[m].out += mu.out || 0;
+    }
+    for (const day in (u.byDay || {})) byDayAll[day] = (byDayAll[day] || 0) + u.byDay[day];
+    totalCost += estCost(u.byModel || {});
+  }
+  const todayKey = usage.dayKey || (me.key && me.key.daily_input_token_day) || new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Saigon" });
+  for (const id in usage.totals) {
+    const u = usage.totals[id];
+    todayInput += ((u.byDayInput && u.byDayInput[todayKey]) || 0);
+  }
+  if (isCustomer() && todayInput === 0 && me.key && typeof me.key.daily_input_token_used === "number") {
+    todayInput = me.key.daily_input_token_used || 0;
+  }
+
+  $("ov-requests").textContent = fmtNum(totReq);
+  $("ov-requests-sub").textContent = Object.keys(byModel).length + " models đang dùng";
+  $("ov-input").textContent = fmtNum(totIn);
+  $("ov-output").textContent = fmtNum(totOut);
+  $("ov-cost").textContent = fmtUSD(totalCost);
+  $("ov-hero-input").textContent = fmtNum(todayInput);
+  $("ov-hero-meta").textContent = fmtNum(totReq) + " requests · " + Object.keys(byModel).length + " models · output " + fmtNum(totOut) + (isCustomer() && me.key && me.key.period_input_token_limit ? ' · chu kỳ ' + (me.key.period_days || 30) + ' ngày' : '');
+
+  let todayRequests = 0;
+  for (const id in usage.totals) {
+    const u = usage.totals[id];
+    todayRequests += ((u.byDay && u.byDay[todayKey]) || 0);
+  }
+  $("ov-24h").textContent = fmtNum(todayRequests);
+  $("ov-24h-sub").textContent = "requests hôm nay";
+  $("ov-hero-pill").textContent = fmtNum(todayRequests) + " request hôm nay";
+
+  // 14-day chart
+  const days = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    days.push({ label: key, value: byDayAll[key] || 0 });
+  }
+  const chartEl = $("ov-chart");
+  if (days.every(d => d.value === 0)) {
+    chartEl.innerHTML = "";
+    $("ov-chart-empty").style.display = "block";
+  } else {
+    $("ov-chart-empty").style.display = "none";
+    renderBarChart(chartEl, days);
+  }
+
+  // Top 5 keys
+  const top = Object.entries(usage.totals).sort((a, b) => b[1].requests - a[1].requests).slice(0, 5);
+  const nameById = isCustomer() && me.key ? { [me.key.id]: me.key.name || ("Key ..." + (me.key.last4 || "????")) } : Object.fromEntries((keys.keys || []).map(k => [k.id, k.name]));
+  const tbody = $("ov-top-table").querySelector("tbody");
+  tbody.innerHTML = "";
+  $("ov-top-empty").style.display = top.length === 0 ? "block" : "none";
+  for (const [id, u] of top) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = '<td><a class="kd-link" data-id="' + id + '" style="cursor:pointer;color:var(--accent);text-decoration:none;">' + escapeHtml(nameById[id] || id) + '</a></td><td class="num">' + fmtNum(u.requests) + '</td><td class="num">' + fmtNum(u.in) + '</td><td class="num">' + fmtNum(u.out) + '</td>';
+    tbody.appendChild(tr);
+  }
+  tbody.querySelectorAll(".kd-link").forEach(a => a.addEventListener("click", e => { e.preventDefault(); navigate("key-detail", { keyId: a.dataset.id }); }));
+
+  // Top 5 models
+  const mtbody = $("ov-models-table").querySelector("tbody");
+  mtbody.innerHTML = "";
+  const topModels = Object.entries(byModel).sort((a, b) => b[1].requests - a[1].requests).slice(0, 5);
+  $("ov-models-empty").style.display = topModels.length === 0 ? "block" : "none";
+  const maxModelReq = topModels[0] ? topModels[0][1].requests : 1;
+  for (const [m, mu] of topModels) {
+    const pct = (mu.requests / maxModelReq) * 100;
+    const tr = document.createElement("tr");
+    tr.innerHTML = '<td>' + escapeHtml(m) + '</td><td class="num">' + fmtNum(mu.requests) + '</td><td><div class="mini-bar"><span style="width:' + pct + '%"></span></div></td>';
+    mtbody.appendChild(tr);
+  }
+
+  // Recent
+  const rtbody = $("ov-recent-table").querySelector("tbody");
+  rtbody.innerHTML = "";
+  $("ov-recent-empty").style.display = recent.records.length === 0 ? "block" : "none";
+  for (const r of recent.records.slice(0, 20)) {
+    const kname = nameById[r.key_id] || r.key_id || "—";
+    const statusOk = (r.status >= 200 && r.status < 300) ? "ok" : "revoked";
+    const tr = document.createElement("tr");
+    tr.innerHTML = '<td><span title="' + fmtDT(r.ts) + '">' + tsRel(r.ts) + '</span></td><td><a class="kd-link" data-id="' + r.key_id + '" style="cursor:pointer;color:var(--accent);text-decoration:none;">' + escapeHtml(kname) + '</a></td><td>' + escapeHtml(r.model || "—") + '</td><td class="num">' + fmtNum(r.in) + '</td><td class="num">' + fmtNum(r.out) + '</td><td><span class="tag ' + statusOk + '">' + (r.status || "?") + '</span></td>';
+    rtbody.appendChild(tr);
+  }
+  rtbody.querySelectorAll(".kd-link").forEach(a => a.addEventListener("click", e => { e.preventDefault(); navigate("key-detail", { keyId: a.dataset.id }); }));
+}
+
+async function loadKeys() {
+  if (isCustomer()) {
+    $("keys-locked").style.display = "block";
+    document.querySelector('section[data-page="keys"] form.create-key').style.display = "none";
+    document.querySelector('section[data-page="keys"] table').style.display = "none";
+    document.querySelector('section[data-page="keys"] .hint').style.display = "none";
+    $("keys-empty").style.display = "none";
+    return;
+  }
+  $("keys-locked").style.display = "none";
+  document.querySelector('section[data-page="keys"] form.create-key').style.display = "grid";
+  document.querySelector('section[data-page="keys"] table').style.display = "table";
+  document.querySelector('section[data-page="keys"] .hint').style.display = "block";
+  const data = await api("GET", "/admin/api/keys");
+  cachedKeys = data.keys;
+  const tbody = $("keys-tbody");
+  tbody.innerHTML = "";
+  $("keys-empty").style.display = data.keys.length === 0 ? "block" : "none";
+  for (const k of data.keys) {
+    const tr = document.createElement("tr");
+    tr.classList.add("actions-row");
+    const expDisplay = k.expires_at ? fmtDate(k.expires_at) : '<span class="tag">vĩnh viễn</span>';
+    const scopes = (k.scope || ["*"]).map(s => '<span class="tag">' + escapeHtml(s) + '</span>').join(" ");
+    const quotaBits = [];
+    if (k.daily_input_token_limit && k.daily_input_token_limit > 0) {
+      quotaBits.push('<div class="quota-pill"><span><strong>' + fmtNum(k.daily_input_token_limit) + '</strong> <small>/ ngày</small></span><span class="tone">còn ' + fmtNum(Math.max(0, k.daily_input_token_limit - (k.daily_input_token_used || 0))) + '</span></div>');
+    }
+    if (k.period_input_token_limit && k.period_input_token_limit > 0) {
+      const periodWindow = (k.period_window_start && k.period_window_end)
+        ? '<div class="quota-window">chu kỳ hiện tại: ' + fmtDate(k.period_window_start) + ' → ' + fmtDate(k.period_window_end) + '</div>'
+        : '';
+      quotaBits.push('<div class="quota-pill"><span><strong>' + fmtNum(k.period_input_token_limit) + '</strong> <small>/ ' + (k.period_days || 30) + ' ngày</small></span><span class="tone">còn ' + fmtNum(Math.max(0, k.period_input_token_limit - (k.period_input_token_used || 0))) + '</span></div>' + periodWindow);
+    }
+    const dailyLimit = quotaBits.length ? '<div class="quota-stack">' + quotaBits.join('') + '</div>' : '<span class="tag">không giới hạn</span>';
+    tr.innerHTML =
+      '<td><a class="kd-link" data-id="' + k.id + '" style="cursor:pointer;color:var(--accent);text-decoration:none;">' + escapeHtml(k.name) + '</a><br><small style="color:var(--muted);font-size:11px;">' + k.id + '</small></td>' +
+      '<td><code>...' + k.last4 + '</code></td>' +
+      '<td>' + scopes + '</td>' +
+      '<td>' + fmtDate(k.created_at) + '</td>' +
+      '<td>' + expDisplay + '</td>' +
+      '<td>' + dailyLimit + '</td>' +
+      '<td>' + fmtDate(k.last_used_at) + '</td>' +
+      '<td class="num">' + fmtNum(k.use_count) + '</td>' +
+      '<td>' + statusTag(k) + '</td>' +
+      '<td>' +
+        '<span class="ctx-wrap">' +
+        '<button class="ctx-btn" data-id="' + k.id + '">⋮</button>' +
+        '<div class="ctx-menu" id="ctxmenu-' + k.id + '">' +
+          '<button class="ghost expiry-btn" data-id="' + k.id + '">🗓️ Sửa hạn</button>' +
+          '<button class="ghost quota-btn" data-id="' + k.id + '">📏 Quota</button>' +
+          (k.active ? '<button class="ghost revoke-btn" data-id="' + k.id + '" data-name="' + escapeHtml(k.name) + '">⛔ Thu hồi</button>' : "") +
+          '<button class="danger delete-btn" data-id="' + k.id + '" data-name="' + escapeHtml(k.name) + '">🗑️ Xóa</button>' +
+        '</div>' +
+        '</span>' +
+      '</td>';
+    tbody.appendChild(tr);
+  }
+  tbody.querySelectorAll(".ctx-btn").forEach(b => {
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const id = b.dataset.id;
+      const menu = document.getElementById("ctxmenu-" + id);
+      if (!menu) return;
+      const isOpen = menu.style.display === "block";
+      closeAllCtxMenus();
+      if (!isOpen) openCtxMenu(b, menu);
+    });
+  });
+  tbody.querySelectorAll(".expiry-btn").forEach(b => {
+    b.addEventListener("click", () => { closeAllCtxMenus(); openExpiryModal(b.dataset.id); });
+  });
+  tbody.querySelectorAll(".quota-btn").forEach(b => {
+    b.addEventListener("click", () => { closeAllCtxMenus(); openQuotaModal(b.dataset.id); });
+  });
+  tbody.querySelectorAll(".revoke-btn").forEach(b => {
+    b.addEventListener("click", () => { closeAllCtxMenus(); revokeKey(b.dataset.id, b.dataset.name, false); });
+  });
+  tbody.querySelectorAll(".delete-btn").forEach(b => {
+    b.addEventListener("click", () => { closeAllCtxMenus(); revokeKey(b.dataset.id, b.dataset.name, true); });
+  });
+  tbody.querySelectorAll(".kd-link").forEach(a => {
+    a.addEventListener("click", e => { e.preventDefault(); navigate("key-detail", { keyId: a.dataset.id }); });
+  });
+}
+
+async function loadUsage() {
+  const usage = await api("GET", "/admin/api/usage");
+  let keys = { keys: [] };
+  if (!isCustomer()) keys = await api("GET", "/admin/api/keys");
+  const nameById = isCustomer() && me.key ? { [me.key.id]: me.key.name || ("Key ..." + (me.key.last4 || "????")) } : Object.fromEntries((keys.keys || []).map(k => [k.id, k.name]));
+  const tbody = $("usage-tbody");
+  tbody.innerHTML = "";
+  const ids = Object.keys(usage.totals);
+  $("usage-empty").style.display = ids.length === 0 ? "block" : "none";
+  for (const id of ids) {
+    const u = usage.totals[id];
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      '<td><a class="kd-link" data-id="' + id + '" style="cursor:pointer;color:var(--accent);text-decoration:none;">' + escapeHtml(nameById[id] || id) + '</a><br><small style="color:var(--muted);font-size:11px;">' + id + '</small></td>' +
+      '<td class="num">' + fmtNum(u.in) + '</td>' +
+      '<td class="num">' + fmtNum(u.out) + '</td>' +
+      '<td class="num">' + fmtNum(u.requests) + '</td>' +
+      '<td>' + escapeHtml(topModel(u.byModel)) + '</td>';
+    tbody.appendChild(tr);
+  }
+  tbody.querySelectorAll(".kd-link").forEach(a => {
+    a.addEventListener("click", e => { e.preventDefault(); navigate("key-detail", { keyId: a.dataset.id }); });
+  });
+}
+
+async function loadKeyDetail(keyId) {
+  if (isCustomer() && me.key && keyId !== me.key.id) keyId = me.key.id;
+  let keys = { keys: [] };
+  if (!isCustomer()) keys = await api("GET", "/admin/api/keys");
+  const [usage, recent] = await Promise.all([
+    api("GET", "/admin/api/usage?key_id=" + encodeURIComponent(keyId)),
+    api("GET", "/admin/api/usage/recent?limit=50&key_id=" + encodeURIComponent(keyId)),
+  ]);
+  const k = isCustomer() ? (me.key ? { id: me.key.id, name: me.key.name, last4: me.key.last4, active: me.key.active, expires_at: me.key.expires_at } : null) : keys.keys.find(k => k.id === keyId);
+  $("kd-name").textContent = k ? k.name : keyId;
+  $("kd-id").innerHTML = 'ID: <code>' + keyId + '</code>' + (k ? ' · last4: <code>...' + k.last4 + '</code> · ' + statusTag(k) : "");
+  $("kd-customer-note").style.display = isCustomer() ? "block" : "none";
+  const u = usage.totals[keyId] || { requests: 0, in: 0, out: 0, byModel: {} };
+  $("kd-requests").textContent = fmtNum(u.requests);
+  $("kd-in").textContent = fmtNum(u.in);
+  $("kd-out").textContent = fmtNum(u.out);
+  $("kd-cost").textContent = fmtUSD(estCost(u.byModel || {}));
+
+  const tbm = $("kd-models");
+  tbm.innerHTML = "";
+  const models = Object.entries(u.byModel || {});
+  $("kd-models-empty").style.display = models.length === 0 ? "block" : "none";
+  for (const [m, mu] of models.sort((a, b) => b[1].requests - a[1].requests)) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = '<td>' + escapeHtml(m) + '</td><td class="num">' + fmtNum(mu.requests) + '</td><td class="num">' + fmtNum(mu.in) + '</td><td class="num">' + fmtNum(mu.out) + '</td>';
+    tbm.appendChild(tr);
+  }
+
+  const tbr = $("kd-recent");
+  tbr.innerHTML = "";
+  $("kd-recent-empty").style.display = recent.records.length === 0 ? "block" : "none";
+  for (const r of recent.records) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = '<td>' + fmtDT(r.ts) + '</td><td>' + escapeHtml(r.model || "—") + '</td><td class="num">' + fmtNum(r.in) + '</td><td class="num">' + fmtNum(r.out) + '</td><td class="num">' + fmtKB(r.bytes) + '</td><td>' + (r.status || "—") + '</td>';
+    tbr.appendChild(tr);
+  }
+}
+
+// ── Mutations ───────────────────────────
+function toDatetimeLocalValue(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const pad = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
+function openExpiryModal(id) {
+  const k = cachedKeys.find(x => x.id === id);
+  if (!k) return toast("Không tìm thấy key", true);
+  editingExpiryKeyId = id;
+  $("expiry-key-label").textContent = k.name + " (" + id + ")";
+  $("expiry-mode").value = k.expires_at ? "date" : "permanent";
+  $("expiry-date").value = toDatetimeLocalValue(k.expires_at || new Date(Date.now() + 30 * 86400 * 1000).toISOString());
+  $("expiry-date-row").style.display = $("expiry-mode").value === "date" ? "block" : "none";
+  $("expiry-modal").classList.add("show");
+}
+
+async function submitExpiryModal() {
+  if (!editingExpiryKeyId) return;
+  try {
+    const mode = $("expiry-mode").value;
+    const body = mode === "permanent"
+      ? { permanent: true }
+      : { expires_at: new Date($("expiry-date").value).toISOString() };
+    await api("PATCH", "/admin/api/keys/" + encodeURIComponent(editingExpiryKeyId) + "/expiry", body);
+    toast("Đã cập nhật hạn key");
+    closeExpiryModal();
+    await loadKeys();
+  } catch (e) { toast("Lỗi: " + e.message, true); }
+}
+
+function closeExpiryModal() {
+  $("expiry-modal").classList.remove("show");
+  editingExpiryKeyId = null;
+}
+
+function openQuotaModal(id) {
+  const k = cachedKeys.find(x => x.id === id);
+  if (!k) return toast("Không tìm thấy key", true);
+  editingQuotaKeyId = id;
+  $("quota-key-label").textContent = k.name + " (" + id + ")";
+  $("quota-daily-input-limit").value = k.daily_input_token_limit || 0;
+  $("quota-period-input-limit").value = k.period_input_token_limit || 0;
+  $("quota-period-days").value = k.period_days || 30;
+  $("quota-modal").classList.add("show");
+}
+
+async function submitQuotaModal() {
+  if (!editingQuotaKeyId) return;
+  try {
+    const n = parseInt($("quota-daily-input-limit").value || "0", 10);
+    const periodLimit = parseInt($("quota-period-input-limit").value || "0", 10);
+    const periodDays = parseInt($("quota-period-days").value || "30", 10);
+    await api("PATCH", "/admin/api/keys/" + encodeURIComponent(editingQuotaKeyId) + "/quota", {
+      daily_input_token_limit: Number.isFinite(n) && n > 0 ? n : 0,
+      period_input_token_limit: Number.isFinite(periodLimit) && periodLimit > 0 ? periodLimit : 0,
+      period_days: [7, 15, 30].includes(periodDays) ? periodDays : 30,
+    });
+    toast("Đã cập nhật quota key");
+    closeQuotaModal();
+    await loadKeys();
+  } catch (e) { toast("Lỗi: " + e.message, true); }
+}
+
+function closeQuotaModal() {
+  $("quota-modal").classList.remove("show");
+  editingQuotaKeyId = null;
+}
+function closeAllCtxMenus() {
+  document.querySelectorAll(".ctx-menu").forEach(m => {
+    m.style.display = "none";
+    m.style.left = "";
+    m.style.top = "";
+  });
+}
+function openCtxMenu(btn, menu) {
+  menu.style.display = "block";
+  menu.style.visibility = "hidden";
+  const rect = btn.getBoundingClientRect();
+  const mw = menu.offsetWidth || 190;
+  const mh = menu.offsetHeight || 160;
+  const gap = 8;
+  let left = rect.right - mw;
+  let top = rect.bottom + gap;
+  if (left < 8) left = Math.min(rect.left, window.innerWidth - mw - 8);
+  if (left + mw > window.innerWidth - 8) left = window.innerWidth - mw - 8;
+  if (top + mh > window.innerHeight - 8) top = Math.max(8, rect.top - mh - gap);
+  menu.style.left = left + "px";
+  menu.style.top = top + "px";
+  menu.style.visibility = "visible";
+}
+document.addEventListener("click", closeAllCtxMenus);
+window.addEventListener("resize", closeAllCtxMenus);
+window.addEventListener("scroll", closeAllCtxMenus, true);
+
+async function revokeKey(id, name, hard) {
+  const action = hard ? "XÓA HẲN" : "Thu hồi";
+  const warn = hard ? "\nKey sẽ biến mất khỏi danh sách hoàn toàn, không thể khôi phục." : "\nKey sẽ ngừng hoạt động ngay nhưng vẫn giữ trong list để xem lại usage.";
+  if (!confirm(action + ' key "' + name + '"?' + warn)) return;
+  try {
+    const url = "/admin/api/keys/" + encodeURIComponent(id) + (hard ? "?hard=1" : "");
+    await api("DELETE", url);
+    toast(hard ? "Đã xóa hẳn key" : "Đã thu hồi key");
+    await loadKeys();
+  } catch (e) { toast("Lỗi: " + e.message, true); }
+}
+
+$("form-create").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = $("ck-name").value.trim();
+  const days = parseInt($("ck-expire").value, 10);
+  const scope = [$("ck-scope").value];
+  const dailyInputLimit = parseInt($("ck-daily-input-limit").value || "0", 10);
+  const periodInputLimit = parseInt($("ck-period-input-limit").value || "0", 10);
+  const periodDays = parseInt($("ck-period-days").value || "30", 10);
+  try {
+    const r = await api("POST", "/admin/api/keys", {
+      name, expires_in_days: days, scope,
+      daily_input_token_limit: Number.isFinite(dailyInputLimit) && dailyInputLimit > 0 ? dailyInputLimit : 0,
+      period_input_token_limit: Number.isFinite(periodInputLimit) && periodInputLimit > 0 ? periodInputLimit : 0,
+      period_days: [7, 15, 30].includes(periodDays) ? periodDays : 30,
+    });
+    $("modal-key").textContent = r.key.plain_key;
+    $("modal").classList.add("show");
+    $("ck-name").value = "";
+    $("ck-daily-input-limit").value = "";
+    $("ck-period-input-limit").value = "";
+    $("ck-period-days").value = "30";
+    await loadKeys();
+  } catch (e) { toast("Lỗi: " + e.message, true); }
+});
+
+$("logout-btn").addEventListener("click", async () => {
+  await fetch("/admin/api/logout", { method: "POST", credentials: "same-origin" });
+  location.reload();
+});
+
+$("login-type").addEventListener("change", () => {
+  const t = $("login-type").value;
+  $("admin-login-fields").style.display = t === "admin" ? "block" : "none";
+  $("customer-login-fields").style.display = t === "customer" ? "block" : "none";
+});
+
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("login-error").style.display = "none";
+  const t = $("login-type").value;
+  try {
+    if (t === "customer") {
+      await api("POST", "/admin/api/login", { login_type: "customer", api_key: $("login-api-key").value });
+    } else {
+      await api("POST", "/admin/api/login", { login_type: "admin", username: $("login-username").value, password: $("login-password").value });
+    }
+    location.reload();
+  } catch (err) {
+    $("login-error").textContent = t === "customer"
+      ? "API key không hợp lệ, đã hết hạn, bị thu hồi, hoặc IP đang bị tạm khóa."
+      : "Sai tài khoản hoặc mật khẩu (hoặc IP đang bị tạm khóa do nhập sai nhiều lần).";
+    $("login-error").style.display = "block";
+  }
+});
+
+$("expiry-mode").addEventListener("change", () => {
+  $("expiry-date-row").style.display = $("expiry-mode").value === "date" ? "block" : "none";
+});
+
+$("back-to-keys").addEventListener("click", e => { e.preventDefault(); navigate("keys"); });
+
+$("ov-refresh").addEventListener("click", () => loadOverview());
+
+window.copyKey = function () {
+  navigator.clipboard.writeText($("modal-key").textContent).then(() => toast("Đã copy"));
+};
+window.closeModal = function () { $("modal").classList.remove("show"); };
+window.closeExpiryModal = closeExpiryModal;
+window.submitExpiryModal = submitExpiryModal;
+window.closeQuotaModal = closeQuotaModal;
+window.submitQuotaModal = submitQuotaModal;
+
+// ── Bootstrap ───────────────────────────
+(async () => {
+  try {
+    const r = await fetch("/admin/api/me", { credentials: "same-origin" });
+    if (r.ok) {
+      me = await r.json();
+      $("app-view").style.display = "grid";
+      $("me-ip").textContent = me.ip || "?";
+      $("me-name").textContent = me.role === "customer" ? ((me.key && me.key.name) || "customer") : (me.username || "admin");
+      if (me.role === "customer") {
+        $("nav-keys").style.display = "none";
+      }
+      navigate("overview");
+      return;
+    }
+  } catch {}
+  $("login-view").style.display = "flex";
+})();
+</script>
+</body>
+</html>

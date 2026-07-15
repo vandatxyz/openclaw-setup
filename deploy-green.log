@@ -1,0 +1,11 @@
+===== DEPLOY GREEN 2026-07-07 15:55:05 =====
+[15:55:05] old green image id: sha256:607dea4c9b41344859db26641375a17d572c99163921ced5b3b4f24f320a057c
+[15:55:05] recreating green with new image
+ Container 9router-green Recreate 
+ Container 9router-green Recreated 
+ Container 9router-green Starting 
+ Container 9router-green Started 
+[15:55:11] waiting 20s for boot
+[15:55:31] probe 1: running=9router-green health={"ok":true}
+[15:55:31] SUCCESS: green up and healthy with new image
+[15:55:31] DONE-OK
